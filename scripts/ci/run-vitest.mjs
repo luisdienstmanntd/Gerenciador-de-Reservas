@@ -23,10 +23,10 @@ function publishCoverage(rawDirectory, directory) {
     for (const [filename, metrics] of Object.entries(summary)) {
         if (filename === 'total') continue;
         const name = relative(filename);
-        if (!name.startsWith('js/') || name.endsWith('.test.js')) throw new Error('Unexpected coverage module');
+        if ((!name.startsWith('js/') && name !== 'sw.js') || name.endsWith('.test.js')) throw new Error('Unexpected coverage module');
         normalized[name] = metrics;
     }
-    const expected = functionalFiles(path.join(root, 'js')).sort();
+    const expected = [...functionalFiles(path.join(root, 'js')), 'sw.js'].sort();
     const actual = Object.keys(normalized).filter(name => name !== 'total').sort();
     if (JSON.stringify(expected) !== JSON.stringify(actual)) throw new Error('Incomplete coverage denominator');
     mkdirSync(path.join(directory, 'coverage'), { recursive: true });
@@ -54,7 +54,7 @@ export function runVitest({ directory, config, coverage = true }) {
         '--outputFile=' + raw];
     if (config) args.push('--config=' + config);
     if (coverage) args.push('--coverage.enabled', '--coverage.provider=v8',
-        '--coverage.reportOnFailure', '--coverage.include=js/**/*.js',
+        '--coverage.reportOnFailure', '--coverage.include=js/**/*.js', '--coverage.include=sw.js',
         '--coverage.exclude=**/*.test.js', '--coverage.reporter=json-summary',
         '--coverage.reportsDirectory=' + rawCoverage);
     const result = spawnSync(process.execPath, args, {
