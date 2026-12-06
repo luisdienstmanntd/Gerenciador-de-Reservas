@@ -9,11 +9,13 @@ import { compare, inspectFiles } from './detect-regressions.mjs';
 const fixture = () => ({
     baseline: { schema: 1, expectedTotal: 2, tests: [{ file: 'a', name: 'pass' }, { file: 'a', name: 'fail' }],
         failures: [{ file: 'a', name: 'fail', errorContains: 'AssertionError' }] },
-    report: { total: 2, passed: 1, failed: 1, pending: 0, tests: [
+    report: { total: 2, passed: 1, failed: 1, pending: 0,
+        runtime: { schema: 1, started: true, finalized: true, expectedModules: 1,
+            completedModules: 1, unhandledErrors: 0, moduleErrors: 0, processTimeout: false, reason: 'failed' }, tests: [
         { file: 'a', name: 'pass', status: 'passed', error: '' },
         { file: 'a', name: 'fail', status: 'failed', error: 'AssertionError: synthetic' },
     ] },
-    execution: { exitCode: 1, signal: null, spawnError: null },
+    execution: { exitCode: 1, signal: null, spawnError: null, validationErrors: [] },
 });
 const run = f => compare(f.baseline, f.report, f.execution);
 test('identical baseline is recognized while Vitest exit remains one', () => {
@@ -25,6 +27,7 @@ test('new failure cannot be accepted', () => {
 });
 test('resolved failure requires review', () => {
     const f = fixture(); f.report.tests[1].status = 'passed'; f.report.failed = 0; f.report.passed = 2; f.execution.exitCode = 0;
+    f.report.runtime.reason = 'passed';
     assert.equal(run(f).resolved.length, 1); assert.equal(run(f).ok, false);
 });
 test('identity swap at same failure count is detected', () => {
@@ -95,4 +98,49 @@ test('CLI report generation failure returns failure and structured diagnostic', 
         assert.equal(child.status, 1);
         assert.equal(JSON.parse(readFileSync(output, 'utf8')).ok, false);
     } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+test('global error concurrent with identical known assertion failures is rejected', () => {
+    const f = fixture(); f.report.runtime.unhandledErrors = 1;
+    assert.equal(run(f).ok, false);
+    assert.equal(run(f).known.length, 1);
+});
+test('initialization error outside assertions is rejected', () => {
+    const f = fixture(); f.report.runtime.moduleErrors = 1; assert.equal(run(f).ok, false);
+});
+test('partial module completion is rejected with identical assertion counts', () => {
+    const f = fixture(); f.report.runtime.expectedModules = 2; assert.equal(run(f).ok, false);
+});
+test('missing lifecycle is rejected', () => {
+    const f = fixture(); delete f.report.runtime; assert.equal(run(f).ok, false);
+});
+test('interrupted lifecycle is rejected', () => {
+    const f = fixture(); f.report.runtime.reason = 'interrupted'; assert.equal(run(f).ok, false);
+});
+test('late process timeout after assertions is rejected', () => {
+    const f = fixture(); f.report.runtime.processTimeout = true; assert.equal(run(f).ok, false);
+});
+test('failed report or coverage generation is rejected', () => {
+    const f = fixture(); f.execution.validationErrors = ['missing report']; assert.equal(run(f).ok, false);
+});
+test('lifecycle completion must be explicit', () => {
+    const f = fixture(); f.report.runtime.finalized = false; assert.equal(run(f).ok, false);
+});
+import { runScripts, scripts } from './run-synthetic.mjs';
+test('each synthetic failure is preserved even when later scripts pass', () => {
+    for (let failed = 0; failed < scripts.length; failed++) {
+        let index = 0;
+        const result = runScripts(() => ({ status: index++ === failed ? 1 : 0 }));
+        assert.equal(result.exitCode, 1);
+        assert.equal(result.results[failed].exitCode, 1);
+        assert.equal(index, scripts.length);
+    }
+});
+test('synthetic process error cannot be masked by later success', () => {
+    let index = 0;
+    const result = runScripts(() => index++ === 0 ? { status: null, error: { code: 'ENOENT' } } : { status: 0 });
+    assert.equal(result.exitCode, 1);
+    assert.equal(result.results.length, scripts.length);
+});
+test('synthetic scripts pass only when every command passes', () => {
+    assert.equal(runScripts(() => ({ status: 0 })).exitCode, 0);
 });

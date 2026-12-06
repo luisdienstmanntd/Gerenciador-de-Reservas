@@ -23,6 +23,17 @@ export function compare(baseline, report, execution) {
     if (!execution || ![0, 1].includes(execution.exitCode) || execution.signal || execution.spawnError) {
         errors.push('Execution failed or status missing');
     }
+    if (!Array.isArray(execution?.validationErrors) || execution.validationErrors.length) {
+        errors.push('Execution report generation failed or diagnostics missing');
+    }
+    const runtime = report.runtime;
+    if (!runtime || runtime.schema !== 1 || runtime.started !== true || runtime.finalized !== true
+        || !['passed', 'failed'].includes(runtime.reason) || runtime.processTimeout !== false
+        || !Number.isInteger(runtime.expectedModules) || runtime.expectedModules <= 0
+        || runtime.completedModules !== runtime.expectedModules
+        || runtime.unhandledErrors !== 0 || runtime.moduleErrors !== 0) {
+        errors.push('Global, asynchronous, collection, interrupted or incomplete execution');
+    }
     const current = new Map();
     for (const test of report.tests) {
         if (typeof test.file !== 'string' || !test.file || typeof test.name !== 'string' || !test.name
@@ -52,6 +63,7 @@ export function compare(baseline, report, execution) {
         || report.failed !== counts.failed || report.pending !== counts.pending) errors.push('Incomplete or inconsistent report');
     if (report.total < baseline.tests.length) errors.push('Unexpected test count reduction');
     if (execution?.exitCode !== (counts.failed ? 1 : 0)) errors.push('Exit status contradicts test results');
+    if (runtime?.reason !== (counts.failed ? 'failed' : 'passed')) errors.push('Lifecycle contradicts assertions');
     if (added.length) errors.push('New failures');
     if (resolved.length) errors.push('Resolved failures require reviewed baseline reconciliation');
     if (removed.length) errors.push('Tests removed');
