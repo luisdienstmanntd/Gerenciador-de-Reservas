@@ -26,9 +26,14 @@ const usuarioAtual = () => localStorage.getItem('usuario_nome') || 'sistema';
 
 /**
  * Registra uma ação no log
- * @param {string} acao - 'CRIAR' | 'EDITAR' | 'EXCLUIR' | 'DESBLOQUEAR'
+ * @param {string} acao - CRIAR, EDITAR, EXCLUIR, DESBLOQUEAR, CANCELAR, RESTAURAR ou OBSERVAR
  * @param {Object} dadosAntes - Dados antes da alteração (null para criar)
  * @param {Object} dadosDepois - Dados depois da alteração (null para excluir)
+ * OBSERVAR exige confirmação do schema hospedado.
+ * @returns {Promise<boolean>} true quando o INSERT recebeu resposta sem erro.
+ * false em recusa ou falha de transporte; no transporte o resultado pode ser
+ * desconhecido. Não verifica persistência por leitura nem garante atomicidade.
+ * Captura erros para preservar a atualização principal. Não repete o INSERT.
  */
 export async function registrarLog(acao, dadosAntes = null, dadosDepois = null) {
     try {
@@ -102,6 +107,7 @@ export function _resumir(dados) {
 
 const CONFIG_ACAO = {
     CRIAR:       { cor: 'var(--cor-sucesso)', label: 'CRIADO',       icone: _iconeCheck()   },
+    OBSERVAR:    { cor: 'var(--cor-aviso)', label: 'OBSERVAÇÃO', icone: _iconeLapis() },
     EDITAR:      { cor: 'var(--cor-aviso)', label: 'EDITADO',      icone: _iconeLapis()   },
     EXCLUIR:     { cor: 'var(--cor-erro)', label: 'EXCLUÍDO',     icone: _iconeLixeira() },
     DESBLOQUEAR: { cor: 'var(--cor-info)', label: 'DESBLOQUEADO', icone: _iconeCadeado() },
@@ -388,15 +394,15 @@ function _renderizarItem(log) {
     var detalhesHtml = parts.length
         ? '<div class="tl-detalhes">' +
           parts.map(function(p, i) {
-              return (i > 0 ? '<span class="tl-sep">●</span>' : '') + '<span>' + p + '</span>';
+              return (i > 0 ? '<span class="tl-sep">●</span>' : '') + '<span>' + escapeHtml(p) + '</span>';
           }).join('') +
           '</div>'
         : '';
 
     // Diff — só existe quando a edição alterou de fato algum campo rastreado.
-    // Só EDITAR expande: CRIAR não tem "antes" (nada existia), EXCLUIR/DESBLOQUEAR/
+    // EDITAR e OBSERVAR expandem: CRIAR não tem "antes" (nada existia), EXCLUIR/DESBLOQUEAR/
     // CANCELAR/RESTAURAR não precisam do detalhe pra fazer sentido no log.
-    var camposAlterados = (log.acao === 'EDITAR' && log.dadosAntes && log.dadosDepois)
+    var camposAlterados = (['EDITAR', 'OBSERVAR'].includes(log.acao) && log.dadosAntes && log.dadosDepois)
         ? _camposAlterados(log.dadosAntes, log.dadosDepois)
         : [];
     var temDetalhes   = camposAlterados.length > 0;
@@ -415,15 +421,17 @@ function _renderizarItem(log) {
                 '<div class="tl-card-topo" style="background:' + cfg.cor + ';"></div>' +
                 '<div class="tl-card-corpo">' +
                     '<div class="tl-card-principal">' +
-                        '<span class="tl-badge" style="background:var(--accent-soft);color:' + cfg.cor + ';">' + cfg.label + '</span>' +
-                        '<span class="tl-nome">' + nome + '</span>' +
+                        '<span class="tl-badge" style="background:var(--accent-soft);color:' + cfg.cor + ';">' + escapeHtml(cfg.label) + '</span>' +
+                        '<span class="tl-nome">' + escapeHtml(nome) + '</span>' +
                         '<div class="tl-meta">' +
                             '<span class="tl-meta-item">' + _iconeRelogio() + ' ' + horaSec + '</span>' +
-                            '<span class="tl-meta-item">' + _iconeUsuario() + ' ' + (log.usuario || 'sistema') + '</span>' +
+                            '<span class="tl-meta-item">' + _iconeUsuario() + ' ' + escapeHtml(log.usuario || 'sistema') + '</span>' +
                         '</div>' +
                     '</div>' +
                     detalhesHtml +
                     dicaHtml +
+                    (log.reservaId && /^[0-9a-f-]{36}$/i.test(log.reservaId)
+                        ? '<button type="button" class="tl-historico-reserva" data-reserva-id="' + log.reservaId + '">Histórico da reserva</button>' : '') +
                 '</div>' +
                 diffHtml +
             '</div>' +
@@ -453,8 +461,8 @@ function _renderizarDiff(log, camposAlterados) {
         return (
             '<tr class="linha-alterada">' +
                 '<td class="col-campo">' + LABELS_CAMPOS[c] + '</td>' +
-                '<td class="col-antes">' + vAntes  + '</td>' +
-                '<td class="col-depois">' + vDepois + '</td>' +
+                '<td class="col-antes">' + escapeHtml(vAntes) + '</td>' +
+                '<td class="col-depois">' + escapeHtml(vDepois) + '</td>' +
             '</tr>'
         );
     }).join('');
@@ -517,7 +525,7 @@ window.buscarLogsPorNomeDebounced = buscarLogsPorNomeDebounced;
 
 /**
  * Chamado pelo sino após navegar para a tela de logs.
- * Carrega os logs do dia da reserva, destaca o item e expande o diff.
+ * Consulta os eventos pela reserva, renderiza os retornados e destaca o mais recente.
  * @param {string} reservaId
  */
 window.destacarLogPorReservaId = async function(reservaId) {
@@ -557,7 +565,7 @@ window.destacarLogPorReservaId = async function(reservaId) {
         todos.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
         const logAlvo = todos[0];
 
-        container.innerHTML = _renderizarTimeline([logAlvo]);
+        container.innerHTML = _renderizarTimeline(todos, { agruparPorDia: true });
 
         requestAnimationFrame(() => {
             const cardEl = document.getElementById('log-' + logAlvo.id);
@@ -579,3 +587,9 @@ window.destacarLogPorReservaId = async function(reservaId) {
     }
 };
 
+
+// Consulta por referência já existente, sem duplicar identificação pessoal.
+document.addEventListener('click', event => {
+    const botao = event.target.closest?.('.tl-historico-reserva');
+    if (botao) window.destacarLogPorReservaId(botao.dataset.reservaId);
+});

@@ -72,7 +72,7 @@ it.each([false, 'rejeicao'])('falha de log %s avisa sem rejeitar atualização s
     else registrarLog.mockRejectedValue(new Error('log'));
     await expect(adicionarObservacao('r', 'nova')).resolves.toBeUndefined();
     expect(update).toHaveBeenCalledTimes(1);
-    expect(notificarAviso).toHaveBeenCalledWith(expect.stringContaining('Alteração salva'));
+    expect(notificarAviso).toHaveBeenCalledWith(expect.stringContaining('Alteração salva'), 0);
 });
 it.each([
     { bloqueado: false, somenteHospedes: true, obs: 'evento' },
@@ -91,4 +91,11 @@ it('repetição continua anexando e produz dois eventos, sem idempotência prome
     await adicionarObservacao('r', 'nova');
     expect(update).toHaveBeenLastCalledWith({ obs: 'ANTERIOR | NOVA | NOVA' });
     expect(registrarLog).toHaveBeenCalledTimes(2);
+});
+
+it('falha de auditoria do bloqueio mantém UPDATE e aviso explícito', async () => {
+    registrarLog.mockResolvedValue(false);
+    await expect(atualizarBloqueio('r', { bloqueado: true, obs: 'evento' })).resolves.toBeUndefined();
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(notificarAviso).toHaveBeenCalledWith(expect.stringContaining('auditoria não foi confirmada'), 0);
 });

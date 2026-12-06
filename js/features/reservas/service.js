@@ -650,7 +650,7 @@ async function registrarAlteracaoPontual(acao, id, antes, depois) {
         console.error('Falha ao registrar auditoria da alteração:', erro);
     }
     if (gravado === false) {
-        notificarAviso('Alteração salva. Não foi possível registrar a auditoria; informe a gerência.');
+        notificarAviso('Alteração salva. A auditoria não foi confirmada; informe a gerência antes de repetir a operação.', 0);
     }
 }
 
