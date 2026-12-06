@@ -17,7 +17,7 @@ try {
     const report = JSON.parse(readFileSync(raw, 'utf8'));
     // Only synthetic test identifiers, status and first error line are published.
     const tests = report.testResults.flatMap(suite => suite.assertionResults.map(test => ({
-        file: path.relative(process.cwd(), suite.name).replaceAll('\', '/'),
+        file: path.relative(process.cwd(), suite.name).split(path.sep).join('/'),
         name: test.fullName,
         status: test.status,
         error: (test.failureMessages?.[0] || '').replace(/\u001b\[[0-9;]*m/g, '').split('\n')[0],
