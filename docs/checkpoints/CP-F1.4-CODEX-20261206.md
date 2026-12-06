@@ -11,3 +11,15 @@ Checkpoint runner 47642082508: instalação Windows, checks isolados, SQL e dete
 Checkpoint após segunda execução: runner 47710634184 comprovou baseline 348/313/35 com relatório estruturado e exit1 preservado. Correção tmpfs manteve isolamento efetivo. Manifesto usa identidades UTF-8 exatas; problema de decodificação CP1252 durante geração local foi corrigido antes da comparação e não mudou testes.
 Detector ampliado para 18 testes, incluindo CLI, relatório ausente com baseline válido, JSON inválido, skip explícito e contradição do exit code. Mensagens estáveis no manifesto restringidas a erro exato/fragmento funcional sem identificadores dinâmicos do bundler.
 Próxima ação: validar head final nos runners e registrar resultados. Cobertura pendente de autorização de devDependency exata, conforme docs/F1.4-ci.md.
+
+## Evidências finais da infraestrutura
+
+SHA de código validado 317777476d3233c29c95d0ee66afcdc2188365ce.
+Runner real https://github.com/luisdienstmanntd/Gerenciador-de-Reservas/actions/runs/47710791264 concluído. installation-windows SUCCESS; isolated-checks SUCCESS; regressions SUCCESS; vitest FAILURE com exit code 1 real.
+Relatório Vitest 348/313/35. Detector ok=true, known=35, added=0, resolved=0, removed=0, ignored=0. Manifestos sem alteração inesperada. Sandbox ativo comprovou ausência de rede externa/credenciais/socket e fonte readonly.
+18 testes da infraestrutura aprovados localmente e job correspondente aprovado no runner; scripts sintéticos e SQL PGlite aprovados. Relatórios estruturados e comparação publicados como artifacts, retenção sete dias. Não mede cobertura nesta atividade.
+Arquivos modificados exclusivamente: .github/workflows/quality.yml, scripts/ci/{Dockerfile,baseline-main.json,check-isolation.mjs,detect-regressions.mjs,detector-checks.mjs,run-vitest.mjs}, docs/F1.4-ci.md e este checkpoint. package.json/package-lock.json, código funcional, heartbeat e configurações administrativas preservados. git diff --check aprovado.
+PR draft #11. Primeiro checkpoint remoto a75c670, seguido por checkpoints de implementação e recuperação. SHA deste checkpoint pode ser obtido no head do PR para evitar autorreferência circular.
+Limitações: imagem do runner ubuntu/windows não é digest imutável; imagem de teste Node e Actions são fixas. Actions não auditadas integralmente. Proteção administrativa é proposta. Cobertura depende de aprovação específica de @vitest/coverage-v8 4.1.9; nenhuma alteração de dependência executada.
+Pendências futuras PR #10 registradas em docs/F1.4-ci.md sem mudar SHA revisado ou seu checkpoint. F0.2 permanece com Claude.
+Próxima ação exata: revisão independente do PR #11, aprovação separada do provedor de cobertura e posterior aprovação administrativa dos gates. Nenhum merge/deploy autorizado nesta atividade.
