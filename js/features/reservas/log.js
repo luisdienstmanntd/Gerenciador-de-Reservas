@@ -44,9 +44,11 @@ export async function registrarLog(acao, dadosAntes = null, dadosDepois = null) 
         });
         if (error) throw error;
         console.log(`📝 Log registrado: ${acao}`);
+        return true;
     } catch (e) {
         // Log de auditoria não deve interromper o fluxo principal
         console.error('❌ Erro ao registrar log:', e);
+        return false;
     }
 }
 

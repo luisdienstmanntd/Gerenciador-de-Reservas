@@ -1,0 +1,15 @@
+# CP F1.5A — Codex — 2026-12-06
+
+Branch fix/f1-5a-audit-observations-blocks. Base 1791749002cb8d71a65f7ce9012c887daccd39dd. Escopo exclusivo F13-032/033. F0.1 bloqueada; F0.2 pendente.
+Antes da implementação: adicionarObservacao lê e concatena, atualizarBloqueio atualiza diretamente. Ambos usam _confirmarEscrita e não registram log. Registro inexistente deve continuar rejeitando sem sucesso falso. Leitura/UPDATE com erro devem impedir log. registrarLog captura erros e retorna undefined, sem sinalizar falha ao chamador.
+Contrato versionado: migration 20261103120000_log_auditoria.sql acrescenta OBSERVAR; schema hospedado não confirmado. Bloqueio de publicação até confirmação efetiva de constraint, campos e permissões. EDITAR já consta do contrato inicial.
+Autor: usuarioAtual do mecanismo atual; usuario_id atribuído no banco versionado. Não introduzir permissões. Snapshot mínimo: id, data, horario, obs, bloqueado, somenteHospedes. Evitar copiar nome, telefone, apartamento e outros campos pessoais.
+Risco: leitura, update e log separados; concorrência pode tornar snapshot anterior antigo e concatenação perder atualização. Solução transacional/CAS exige fatia estrutural própria, não autorizada aqui. Repetição de observação continua concatenando e pode duplicar texto/evento.
+Plano: leitura anterior obrigatória, update existente, log após sucesso; retorno booleano de registrarLog para distinguir falha sem rejeitar atualização já salva; aviso explícito ao usuário. Sem fallback de ação.
+Próxima ação: implementar e testar, incluindo falhas e contrato SQL local.
+
+Validação concluída: npm ci Windows Node 22.15.0/npm 10.9.2 aprovado. 18 testes novos (15 service.audit + 3 log.persistence). Vitest 366/333/33. Comparação por arquivo+nome completo com relatório F1.3 confirmou somente resolução de F13-032/F13-033, sem falhas novas; demais 33 identidades preservadas. Três scripts sintéticos e test:sql PGlite passaram. SQL existente testa todas as ações incluindo OBSERVAR/EDITAR, default usuario_id e rejeição de autor forjado.
+registrarLog agora retorna true/false conforme resposta INSERT, preservando captura interna de erro. Isso é confirmação da resposta recebida, não prova de leitura posterior ou garantia transacional. Chamadores anteriores ignoram o retorno. Os dois fluxos avisam de falha de auditoria após update sem rejeitar atualização salva.
+Arquivos: service.js, log.js, dois arquivos novos de testes e este checkpoint. Sem dependências ou migrations alteradas. Risco residual: concorrência pode sobrescrever observação e snapshots podem envelhecer; operações não atômicas, repetição não idempotente, política estrutural permanece pendente.
+Ajuste de ferramenta: preservados finais de linha originais dos módulos, sem churn de arquivos alheios; configuração local de whitespace reconhece CRLF.
+Publicação BLOQUEADA até verificação do schema/permissões hospedados e revisão independente. Próxima ação: revisar PR draft e autorizar verificação F0.2/contrato remoto antes de integrar/publicar.
