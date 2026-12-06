@@ -7,3 +7,7 @@ Isolamento: npm ci --ignore-scripts na preparação sem credenciais de produçã
 Próxima ação: implementar manifesto de identidades e detector fail-closed, reproduzir Linux e executar runners reais.
 
 Checkpoint runner 47642082508: instalação Windows, checks isolados, SQL e detector unitário passaram. Vitest falhou antes do relatório por EROFS na pasta temporária de bundle Vite. Detector recusou relatório ausente. Correção de infraestrutura mantém readonly e adiciona tmpfs apenas para .vite-temp/.vite; nenhuma exclusão de teste ou afrouxamento de assertion. Próxima ação: nova execução real.
+
+Checkpoint após segunda execução: runner 47710634184 comprovou baseline 348/313/35 com relatório estruturado e exit1 preservado. Correção tmpfs manteve isolamento efetivo. Manifesto usa identidades UTF-8 exatas; problema de decodificação CP1252 durante geração local foi corrigido antes da comparação e não mudou testes.
+Detector ampliado para 18 testes, incluindo CLI, relatório ausente com baseline válido, JSON inválido, skip explícito e contradição do exit code. Mensagens estáveis no manifesto restringidas a erro exato/fragmento funcional sem identificadores dinâmicos do bundler.
+Próxima ação: validar head final nos runners e registrar resultados. Cobertura pendente de autorização de devDependency exata, conforme docs/F1.4-ci.md.

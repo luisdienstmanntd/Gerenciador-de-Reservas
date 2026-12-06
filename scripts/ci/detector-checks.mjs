@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { compare, inspectFiles } from './detect-regressions.mjs';
 
 const fixture = () => ({
-    baseline: { schema: 1, tests: [{ file: 'a', name: 'pass' }, { file: 'a', name: 'fail' }],
+    baseline: { schema: 1, expectedTotal: 2, tests: [{ file: 'a', name: 'pass' }, { file: 'a', name: 'fail' }],
         failures: [{ file: 'a', name: 'fail', errorContains: 'AssertionError' }] },
     report: { total: 2, passed: 1, failed: 1, pending: 0, tests: [
         { file: 'a', name: 'pass', status: 'passed', error: '' },
@@ -51,7 +52,13 @@ test('signal and spawn error fail closed', () => {
     const f = fixture(); f.execution.signal = 'SIGTERM'; f.execution.spawnError = 'ENOENT'; assert.equal(run(f).ok, false);
 });
 test('missing generated report fails closed', () => {
-    assert.throws(() => inspectFiles('missing-baseline', 'missing-report', 'missing-execution'));
+    const dir = mkdtempSync(join(tmpdir(), 'ci-missing-report-'));
+    try {
+        const f = fixture(), base = join(dir, 'baseline'), status = join(dir, 'status');
+        writeFileSync(base, JSON.stringify(f.baseline));
+        writeFileSync(status, JSON.stringify(f.execution));
+        assert.throws(() => inspectFiles(base, join(dir, 'missing-report'), status));
+    } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 test('invalid generated JSON fails closed', () => {
     const dir = mkdtempSync(join(tmpdir(), 'ci-detector-'));
@@ -70,4 +77,22 @@ test('changed stable error requires review', () => {
 test('passing new tests are allowed without dropping old tests', () => {
     const f = fixture(); f.report.tests.push({ file: 'new', name: 'new', status: 'passed' }); f.report.total++; f.report.passed++;
     assert.equal(run(f).ok, true);
+});
+test('explicit skipped test cannot be accepted', () => {
+    const f = fixture(); f.report.tests[0].status = 'skipped'; f.report.passed--; f.report.pending++;
+    assert.equal(run(f).ok, false);
+});
+test('contradictory execution exit fails closed', () => {
+    const f = fixture(); f.execution.exitCode = 0; assert.equal(run(f).ok, false);
+});
+test('CLI report generation failure returns failure and structured diagnostic', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ci-cli-'));
+    try {
+        const f = fixture(), base = join(dir, 'baseline'), output = join(dir, 'diagnostic');
+        writeFileSync(base, JSON.stringify(f.baseline));
+        const child = spawnSync(process.execPath, ['scripts/ci/detect-regressions.mjs',
+            base, join(dir, 'missing-report'), join(dir, 'missing-status'), output]);
+        assert.equal(child.status, 1);
+        assert.equal(JSON.parse(readFileSync(output, 'utf8')).ok, false);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
 });

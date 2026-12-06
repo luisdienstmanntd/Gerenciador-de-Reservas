@@ -7,7 +7,10 @@ export function compare(baseline, report, execution) {
     const errors = [];
     const known = [], added = [], resolved = [], removed = [], ignored = [], changedErrors = [];
     if (!baseline || baseline.schema !== 1 || !Array.isArray(baseline.tests)
-        || !Array.isArray(baseline.failures) || !baseline.tests.length) {
+        || !Array.isArray(baseline.failures) || !baseline.tests.length
+        || baseline.expectedTotal !== baseline.tests.length
+        || baseline.tests.some(test => typeof test.file !== 'string' || !test.file
+            || typeof test.name !== 'string' || !test.name)) {
         throw new Error('Invalid baseline');
     }
     const original = new Set(baseline.tests.map(identity));

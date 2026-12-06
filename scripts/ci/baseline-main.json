@@ -1402,7 +1402,7 @@
       "name": "A6: gráfico de composição usa PAX em todos os tipos",
       "f13": "F13-001",
       "classification": "Teste desatualizado",
-      "errorContains": "AssertionError",
+      "errorContains": "AssertionError: expected [ 3, +0, +0, +0, 4 ] to deeply equal [ 3, +0, +0, 4 ]",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-001)"
     },
     {
@@ -1410,7 +1410,7 @@
       "name": "A8: callbacks da assinatura anterior da Home são descartados",
       "f13": "F13-002",
       "classification": "Teste desatualizado",
-      "errorContains": "TypeError",
+      "errorContains": "callbacks[1] is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-002)"
     },
     {
@@ -1418,7 +1418,7 @@
       "name": "A9: erro da semana apresenta indisponibilidade em vez de série de zeros",
       "f13": "F13-003",
       "classification": "Requisito indefinido",
-      "errorContains": "AssertionError",
+      "errorContains": "AssertionError: expected '8' to be '—' // Object.is equality",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-003)"
     },
     {
@@ -1426,7 +1426,7 @@
       "name": "consulta do intervalo descarta resposta antiga e também resultados após unsubscribe",
       "f13": "F13-004",
       "classification": "Teste desatualizado",
-      "errorContains": "TypeError",
+      "errorContains": "releases[1] is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-004)"
     },
     {
@@ -1434,7 +1434,7 @@
       "name": "criarReserva com idFixo grava o id; sem idFixo o banco gera",
       "f13": "F13-005",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "AssertionError",
+      "errorContains": "AssertionError: expected undefined to be 'id-antigo' // Object.is equality",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-005)"
     },
     {
@@ -1442,7 +1442,7 @@
       "name": "limparLogsAntigos chama a RPC com 24 meses e devolve 0 em erro",
       "f13": "F13-006",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "limparLogsAntigos is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-006)"
     },
     {
@@ -1450,7 +1450,7 @@
       "name": "_resumir guarda originalBase, posicao e pagamento pra permitir recriar a reserva",
       "f13": "F13-007",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "AssertionError",
+      "errorContains": "AssertionError: expected { id: '', data: '', nomes: '', …(15) } to match object { originalBase: '20:00', …(2) }",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-007)"
     },
     {
@@ -1458,7 +1458,7 @@
       "name": "_aplicarFiltros modo \"dia da alteração\" filtra criado_em pelos limites do dia LOCAL convertidos pra UTC",
       "f13": "F13-008",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_aplicarFiltros) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-008)"
     },
     {
@@ -1466,7 +1466,7 @@
       "name": "_aplicarFiltros modo \"noite da reserva\" filtra a data dentro dos dois snapshots",
       "f13": "F13-009",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_aplicarFiltros) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-009)"
     },
     {
@@ -1474,7 +1474,7 @@
       "name": "_aplicarFiltros chips viram um IN de ações; chip \"Editados\" inclui OBSERVAR",
       "f13": "F13-010",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_aplicarFiltros) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-010)"
     },
     {
@@ -1482,7 +1482,7 @@
       "name": "_aplicarFiltros filtra por usuário exato",
       "f13": "F13-011",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_aplicarFiltros) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-011)"
     },
     {
@@ -1490,7 +1490,7 @@
       "name": "_aplicarFiltros busca procura nome, apto, código e mesa nos dois snapshots e neutraliza caracteres do PostgREST",
       "f13": "F13-012",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_aplicarFiltros) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-012)"
     },
     {
@@ -1498,7 +1498,7 @@
       "name": "_aplicarFiltros - noite + busca combina os dois num único .or() com and(), sem depender de parâmetros repetidos",
       "f13": "F13-013",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_aplicarFiltros) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-013)"
     },
     {
@@ -1506,7 +1506,7 @@
       "name": "_aplicarFiltros - noite + busca remove *,  e delimitadores do termo",
       "f13": "F13-014",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_aplicarFiltros) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-014)"
     },
     {
@@ -1514,7 +1514,7 @@
       "name": "_resumoDosLogs conta por ação e ordena usuários do mais ativo pro menos",
       "f13": "F13-015",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_resumoDosLogs) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-015)"
     },
     {
@@ -1522,7 +1522,7 @@
       "name": "_renderizarTimeline escapa nome, obs e usuário (XSS armazenado)",
       "f13": "F13-016",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_renderizarTimeline) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-016)"
     },
     {
@@ -1530,7 +1530,7 @@
       "name": "_renderizarTimeline EDITAR com campos alterados vira cartão expansível acessível, com diff",
       "f13": "F13-017",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_renderizarTimeline) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-017)"
     },
     {
@@ -1538,7 +1538,7 @@
       "name": "_renderizarTimeline EXCLUIR oferece \"Recriar reserva\" e mostra os dados registrados; EDITAR não oferece",
       "f13": "F13-018",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_renderizarTimeline) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-018)"
     },
     {
@@ -1546,7 +1546,7 @@
       "name": "_renderizarTimeline não oferece recriar quando um RECRIAR da mesma reserva já está na lista; histórico não repete o botão \"Histórico\"",
       "f13": "F13-019",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_renderizarTimeline) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-019)"
     },
     {
@@ -1554,7 +1554,7 @@
       "name": "_renderizarTimeline EXCLUIR -> RECRIAR -> EXCLUIR de novo: só o último EXCLUIR oferece recriar",
       "f13": "F13-020",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_renderizarTimeline) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-020)"
     },
     {
@@ -1562,7 +1562,7 @@
       "name": "_renderizarTimeline reserva cancelada e depois excluída não oferece recriar",
       "f13": "F13-021",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_renderizarTimeline) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-021)"
     },
     {
@@ -1570,7 +1570,7 @@
       "name": "_renderizarTimeline eventos sem reserva (LOGIN, CONFIG, NOSHOW) renderizam sem quebrar",
       "f13": "F13-022",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "_renderizarTimeline) is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-022)"
     },
     {
@@ -1578,7 +1578,7 @@
       "name": "atualizarNoShowsAutomaticamente — log de auditoria registra NOSHOW com a quantidade quando marcou alguma reserva",
       "f13": "F13-023",
       "classification": "Requisito indefinido",
-      "errorContains": "AssertionError",
+      "errorContains": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ 'NOSHOW', null, …(1) ]",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-023)"
     },
     {
@@ -1586,7 +1586,7 @@
       "name": "atualizarNoShowsAutomaticamente — log de auditoria falha ao registrar o log não lança exceção",
       "f13": "F13-024",
       "classification": "Requisito indefinido",
-      "errorContains": "Error",
+      "errorContains": "Error: expected 2 to be +0 // Object.is equality",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-024)"
     },
     {
@@ -1594,7 +1594,7 @@
       "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log recusa quando a reserva já existe e não grava nada",
       "f13": "F13-025",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "recriarReservaDoLog is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-025)"
     },
     {
@@ -1602,7 +1602,7 @@
       "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log recusa snapshot de bloqueio ou sem nome",
       "f13": "F13-026",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "recriarReservaDoLog is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-026)"
     },
     {
@@ -1610,7 +1610,7 @@
       "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log cria com o MESMO id (idFixo) e registra RECRIAR",
       "f13": "F13-027",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "recriarReservaDoLog is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-027)"
     },
     {
@@ -1618,7 +1618,7 @@
       "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log log antigo sem originalBase/posicao: usa horario e posição 0",
       "f13": "F13-028",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "recriarReservaDoLog is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-028)"
     },
     {
@@ -1626,7 +1626,7 @@
       "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log posição original ocupada → usa a primeira livre do bloco",
       "f13": "F13-029",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "recriarReservaDoLog is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-029)"
     },
     {
@@ -1634,7 +1634,7 @@
       "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log 23505 na corrida de posição: recalcula e tenta de novo",
       "f13": "F13-030",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "recriarReservaDoLog is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-030)"
     },
     {
@@ -1642,7 +1642,7 @@
       "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log erro do banco: propaga (rethrow) e não registra log",
       "f13": "F13-031",
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
-      "errorContains": "TypeError",
+      "errorContains": "recriarReservaDoLog is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-031)"
     },
     {
@@ -1650,7 +1650,7 @@
       "name": "adicionarObservacao / atualizarBloqueio — auditoria adicionarObservacao registra OBSERVAR com obs antes e depois",
       "f13": "F13-032",
       "classification": "Bug funcional confirmado",
-      "errorContains": "AssertionError",
+      "errorContains": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ 'OBSERVAR', …(2) ]",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-032)"
     },
     {
@@ -1658,7 +1658,7 @@
       "name": "adicionarObservacao / atualizarBloqueio — auditoria atualizarBloqueio registra EDITAR com o estado anterior",
       "f13": "F13-033",
       "classification": "Bug funcional confirmado",
-      "errorContains": "AssertionError",
+      "errorContains": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ 'EDITAR', ObjectContaining{…}, …(1) ]",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-033)"
     },
     {
@@ -1666,7 +1666,7 @@
       "name": "validarTelefone rejeita formato sem parênteses",
       "f13": "F13-034",
       "classification": "Teste desatualizado",
-      "errorContains": "AssertionError",
+      "errorContains": "AssertionError: expected true to be false // Object.is equality",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-034)"
     },
     {
@@ -1674,7 +1674,7 @@
       "name": "formatarTelefone trunca além de 11 dígitos",
       "f13": "F13-035",
       "classification": "Teste desatualizado",
-      "errorContains": "AssertionError",
+      "errorContains": "AssertionError: expected '549999988887777' to be '(54) 99999-8888' // Object.is equality",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-035)"
     }
   ]
