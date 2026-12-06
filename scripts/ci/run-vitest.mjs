@@ -62,7 +62,8 @@ export function runVitest({ directory, config, coverage = true }) {
         env: { ...process.env, CI_RUNTIME_REPORT: runtime },
     });
     const execution = { exitCode: result.status ?? 2, signal: result.signal,
-        spawnError: result.error?.code ?? null, validationErrors: [] };
+        spawnError: result.error?.code ?? null, validationErrors: [],
+        testedCommit: process.env.CI_TESTED_SHA || null };
     try {
         const report = JSON.parse(readFileSync(raw, 'utf8'));
         const lifecycle = JSON.parse(readFileSync(runtime, 'utf8'));

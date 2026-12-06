@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 
 export const identity = test => JSON.stringify([test.file, test.name]);
 
@@ -73,7 +74,15 @@ export function compare(baseline, report, execution) {
 }
 
 export function inspectFiles(baselinePath, reportPath, executionPath) {
-    return compare(...[baselinePath, reportPath, executionPath].map(file => JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))));
+    const rawBaseline = readFileSync(baselinePath, 'utf8');
+    const baseline = JSON.parse(rawBaseline.replace(/^\uFEFF/, ''));
+    const report = JSON.parse(readFileSync(reportPath, 'utf8'));
+    const execution = JSON.parse(readFileSync(executionPath, 'utf8'));
+    return { ...compare(baseline, report, execution), provenance: {
+        baselineSourceCommit: baseline.sourceCommit ?? null,
+        baselineSha256: createHash('sha256').update(rawBaseline).digest('hex'),
+        testedCommit: execution.testedCommit ?? null,
+    } };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
