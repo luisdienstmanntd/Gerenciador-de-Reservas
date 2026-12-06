@@ -51,7 +51,7 @@ jobs:
         run: |
           mkdir -p results
           chmod 777 results
-          docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --cpus 2 --memory 4g --mount type=bind,source="$PWD/results",target=/results quality node scripts/ci/run-vitest.mjs
+          docker run --rm --network none --read-only --tmpfs /tmp --tmpfs /app/node_modules/.vite-temp:rw,mode=1777 --tmpfs /app/node_modules/.vite:rw,mode=1777 --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --cpus 2 --memory 4g --mount type=bind,source="$PWD/results",target=/results quality node scripts/ci/run-vitest.mjs
       - name: Publish structured report even on failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

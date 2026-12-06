@@ -30,5 +30,7 @@ try {
     console.log(JSON.stringify({ total: report.numTotalTests, passed: report.numPassedTests, failed: report.numFailedTests }));
 } catch (error) {
     writeFileSync(path.join(directory, 'report-error.txt'), 'Vitest report missing or invalid: ' + error.name);
+    // Startup diagnostics come from the isolated process without host credentials.
+    console.error((result.stderr || '').slice(0, 4000));
 }
 process.exitCode = exitCode;

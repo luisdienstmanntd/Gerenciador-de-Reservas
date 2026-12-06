@@ -5,3 +5,5 @@ Main exige baseline 348/313/35. Baseline PR #10 não aplicável.
 Versões propostas Node 24.23.0/npm 11.21.3: índice oficial consultado em 06/12 indica último patch 24 LTS; inclui releases de segurança anteriores 24.22.3 (10/11) e 24.22.1 (20/10). Imagem Docker fixada por digest e verificação de versões. Actions oficiais resolvidas via API e fixadas por SHA.
 Isolamento: npm ci --ignore-scripts na preparação sem credenciais de produção; execução dos testes em contêiner sem rede, sem capabilities, root filesystem readonly, /tmp descartável, sem env do host e apenas diretório de resultados gravável.
 Próxima ação: implementar manifesto de identidades e detector fail-closed, reproduzir Linux e executar runners reais.
+
+Checkpoint runner 47642082508: instalação Windows, checks isolados, SQL e detector unitário passaram. Vitest falhou antes do relatório por EROFS na pasta temporária de bundle Vite. Detector recusou relatório ausente. Correção de infraestrutura mantém readonly e adiciona tmpfs apenas para .vite-temp/.vite; nenhuma exclusão de teste ou afrouxamento de assertion. Próxima ação: nova execução real.
