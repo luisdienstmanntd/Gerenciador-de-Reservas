@@ -1,0 +1,73 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { compare, inspectFiles } from './detect-regressions.mjs';
+
+const fixture = () => ({
+    baseline: { schema: 1, tests: [{ file: 'a', name: 'pass' }, { file: 'a', name: 'fail' }],
+        failures: [{ file: 'a', name: 'fail', errorContains: 'AssertionError' }] },
+    report: { total: 2, passed: 1, failed: 1, pending: 0, tests: [
+        { file: 'a', name: 'pass', status: 'passed', error: '' },
+        { file: 'a', name: 'fail', status: 'failed', error: 'AssertionError: synthetic' },
+    ] },
+    execution: { exitCode: 1, signal: null, spawnError: null },
+});
+const run = f => compare(f.baseline, f.report, f.execution);
+test('identical baseline is recognized while Vitest exit remains one', () => {
+    const f = fixture(); assert.equal(run(f).ok, true); assert.equal(f.execution.exitCode, 1);
+});
+test('new failure cannot be accepted', () => {
+    const f = fixture(); f.report.tests[0].status = 'failed'; f.report.failed = 2; f.report.passed = 0;
+    assert.equal(run(f).added.length, 1); assert.equal(run(f).ok, false);
+});
+test('resolved failure requires review', () => {
+    const f = fixture(); f.report.tests[1].status = 'passed'; f.report.failed = 0; f.report.passed = 2; f.execution.exitCode = 0;
+    assert.equal(run(f).resolved.length, 1); assert.equal(run(f).ok, false);
+});
+test('identity swap at same failure count is detected', () => {
+    const f = fixture(); f.report.tests[0].status = 'failed'; f.report.tests[1].status = 'passed';
+    const r = run(f); assert.equal(r.added.length, 1); assert.equal(r.resolved.length, 1); assert.equal(r.ok, false);
+});
+test('removed test and count reduction', () => {
+    const f = fixture(); f.report.tests.shift(); f.report.total--; f.report.passed--;
+    assert.equal(run(f).removed.length, 1); assert.equal(run(f).ok, false);
+});
+test('ignored test', () => {
+    const f = fixture(); f.report.tests[0].status = 'pending'; f.report.passed--; f.report.pending++;
+    assert.equal(run(f).ignored.length, 1); assert.equal(run(f).ok, false);
+});
+test('incomplete report counts', () => {
+    const f = fixture(); f.report.total++; assert.equal(run(f).ok, false);
+});
+test('invalid report fails closed', () => {
+    const f = fixture(); assert.throws(() => compare(f.baseline, {}, f.execution));
+});
+test('execution failure', () => {
+    const f = fixture(); f.execution.exitCode = 2; assert.equal(run(f).ok, false);
+});
+test('signal and spawn error fail closed', () => {
+    const f = fixture(); f.execution.signal = 'SIGTERM'; f.execution.spawnError = 'ENOENT'; assert.equal(run(f).ok, false);
+});
+test('missing generated report fails closed', () => {
+    assert.throws(() => inspectFiles('missing-baseline', 'missing-report', 'missing-execution'));
+});
+test('invalid generated JSON fails closed', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ci-detector-'));
+    try {
+        const f = fixture(), base = join(dir, 'baseline'), report = join(dir, 'report'), status = join(dir, 'status');
+        writeFileSync(base, JSON.stringify(f.baseline)); writeFileSync(report, '{'); writeFileSync(status, JSON.stringify(f.execution));
+        assert.throws(() => inspectFiles(base, report, status));
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+test('duplicate identities fail closed', () => {
+    const f = fixture(); f.report.tests.push(f.report.tests[0]); assert.throws(() => run(f));
+});
+test('changed stable error requires review', () => {
+    const f = fixture(); f.report.tests[1].error = 'TypeError'; assert.equal(run(f).ok, false);
+});
+test('passing new tests are allowed without dropping old tests', () => {
+    const f = fixture(); f.report.tests.push({ file: 'new', name: 'new', status: 'passed' }); f.report.total++; f.report.passed++;
+    assert.equal(run(f).ok, true);
+});
