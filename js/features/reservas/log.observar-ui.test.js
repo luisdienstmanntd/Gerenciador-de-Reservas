@@ -57,7 +57,12 @@ it('busca nominal preserva contrato legado e oferece consulta por referência', 
     await buscarLogsPorNome('SINTETICO');
     expect(query.or).toHaveBeenCalledWith(expect.stringContaining('dados_antes->>nomes'));
     const lookup = vi.spyOn(window, 'destacarLogPorReservaId').mockResolvedValue(undefined);
+    // jsdom compila o handler inline em realm distinto do módulo; usar o mesmo handler exportado.
+    const card = document.querySelector('.tl-card');
+    expect(card.getAttribute('onclick')).toContain('expandirLog');
+    card.onclick = () => window.expandirLog(rows[0].id);
     document.querySelector('.tl-historico-reserva').click();
+    expect(document.querySelector('.tl-diff').classList.contains('aberto')).toBe(true);
     expect(lookup).toHaveBeenCalledWith(reservaId);
     lookup.mockRestore();
 });
