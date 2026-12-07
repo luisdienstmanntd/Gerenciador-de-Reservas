@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 353,
+  "expectedTotal": 379,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -1414,6 +1414,110 @@
     {
       "file": "qa-analytics-audit.test.js",
       "name": "Cortesia cancelada não entra no total nem na composição"
+    },
+    {
+      "file": "js/features/reservas/log.observar-ui.test.js",
+      "name": "busca nominal preserva contrato legado e oferece consulta por referência"
+    },
+    {
+      "file": "js/features/reservas/log.observar-ui.test.js",
+      "name": "carregarLogs apresenta OBSERVAR com ícone, rótulo e detalhes anteriores/posteriores"
+    },
+    {
+      "file": "js/features/reservas/log.observar-ui.test.js",
+      "name": "consulta por referência exibe eventos antigos e minimizados sem depender do nome"
+    },
+    {
+      "file": "js/features/reservas/log.observar-ui.test.js",
+      "name": "escapa observações, nome e autor maliciosos no conteúdo apresentado"
+    },
+    {
+      "file": "js/features/reservas/log.observar-ui.test.js",
+      "name": "eventos antigos sem snapshots completos continuam renderizando"
+    },
+    {
+      "file": "js/features/reservas/log.persistence.test.js",
+      "name": "confirma resposta de INSERT e usa autor disponível sem copiar campos desconhecidos"
+    },
+    {
+      "file": "js/features/reservas/log.persistence.test.js",
+      "name": "constraint ou permissão recusada retorna false, sem trocar a ação"
+    },
+    {
+      "file": "js/features/reservas/log.persistence.test.js",
+      "name": "exceção de transporte retorna false"
+    },
+    {
+      "file": "js/features/reservas/service.audit-feedback.test.js",
+      "name": "aviso real sobrevive ao fechamento do modal e a um toast posterior"
+    },
+    {
+      "file": "js/features/reservas/service.audit-feedback.test.js",
+      "name": "chamadores reais encerram os dois fluxos após fechar modal sem sucesso posterior"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "bloqueio com erro de UPDATE não audita"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "bloqueio com erro de leitura não atualiza nem audita"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "bloqueio inexistente não atualiza nem audita"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "bloqueio mantém regras de normalização {\"bloqueado\":false,\"somenteHospedes\":true,\"obs\":\"evento\"}"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "bloqueio mantém regras de normalização {\"bloqueado\":true,\"somenteHospedes\":false,\"obs\":\"\"}"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "bloqueio sem linha atualizada não audita"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "falha de auditoria do bloqueio mantém UPDATE e aviso explícito"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "falha de log false avisa sem rejeitar atualização salva"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "falha de log rejeicao avisa sem rejeitar atualização salva"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "observacao com erro de UPDATE não audita"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "observacao com erro de leitura não atualiza nem audita"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "observacao inexistente não atualiza nem audita"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "observacao sem linha atualizada não audita"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "observação vazia não lê nem grava"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "preserva observação, audita após sucesso e minimiza snapshots"
+    },
+    {
+      "file": "js/features/reservas/service.audit.test.js",
+      "name": "repetição continua anexando e produz dois eventos, sem idempotência prometida"
     }
   ],
   "failures": [
@@ -1656,35 +1760,23 @@
       "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
       "errorContains": "recriarReservaDoLog is not a function",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-031)"
-    },
-    {
-      "file": "js/features/reservas/service.fluxos.test.js",
-      "name": "adicionarObservacao / atualizarBloqueio — auditoria adicionarObservacao registra OBSERVAR com obs antes e depois",
-      "f13": "F13-032",
-      "classification": "Bug funcional confirmado",
-      "errorContains": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ 'OBSERVAR', …(2) ]",
-      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-032)"
-    },
-    {
-      "file": "js/features/reservas/service.fluxos.test.js",
-      "name": "adicionarObservacao / atualizarBloqueio — auditoria atualizarBloqueio registra EDITAR com o estado anterior",
-      "f13": "F13-033",
-      "classification": "Bug funcional confirmado",
-      "errorContains": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ 'EDITAR', ObjectContaining{…}, …(1) ]",
-      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-033)"
     }
   ],
   "reconciliation": {
-    "baseCommit": "a70222c7f4f87474673d4ff6c80082e7f0987783",
-    "resolved": [
+    "baseCommit": "f6833f5fb4ce2158c10f51e5168672f5a9c680b3",
+    "priorResolved": [
       "F13-001",
       "F13-034",
       "F13-035"
     ],
-    "addedTests": 5,
+    "resolved": [
+      "F13-032",
+      "F13-033"
+    ],
+    "addedTests": 26,
     "removedTests": 0,
     "ignoredTests": 0,
     "newFailures": 0,
-    "evidence": "docs/checkpoints/CP-F1.5C1-CODEX-20261207.md"
+    "evidence": "docs/checkpoints/CP-F1.5A-CODEX-20261206.md"
   }
 }
