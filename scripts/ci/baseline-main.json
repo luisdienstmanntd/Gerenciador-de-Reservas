@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 348,
+  "expectedTotal": 353,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -1394,17 +1394,29 @@
     {
       "file": "js/features/reservas/validators.test.js",
       "name": "destacarCamposInvalidos / limparHighlightCampos limparHighlightCampos remove todas as marcações"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "telefone — decisão vigente de contato e máscara aceita contatos válidos com máscara, sem máscara e com prefixo brasileiro"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "telefone — decisão vigente de contato e máscara mantém o telefone opcional e formata entrada parcial progressivamente"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "telefone — decisão vigente de contato e máscara rejeita DDD inválido, número incompleto e dígitos excedentes"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "Cortesia é separada por perfil e contribui ao total de pessoas"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "Cortesia cancelada não entra no total nem na composição"
     }
   ],
   "failures": [
-    {
-      "file": "qa-analytics-audit.test.js",
-      "name": "A6: gráfico de composição usa PAX em todos os tipos",
-      "f13": "F13-001",
-      "classification": "Teste desatualizado",
-      "errorContains": "AssertionError: expected [ 3, +0, +0, +0, 4 ] to deeply equal [ 3, +0, +0, 4 ]",
-      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-001)"
-    },
     {
       "file": "qa-analytics-audit.test.js",
       "name": "A8: callbacks da assinatura anterior da Home são descartados",
@@ -1660,22 +1672,19 @@
       "classification": "Bug funcional confirmado",
       "errorContains": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ 'EDITAR', ObjectContaining{…}, …(1) ]",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-033)"
-    },
-    {
-      "file": "js/features/reservas/validators.test.js",
-      "name": "validarTelefone rejeita formato sem parênteses",
-      "f13": "F13-034",
-      "classification": "Teste desatualizado",
-      "errorContains": "AssertionError: expected true to be false // Object.is equality",
-      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-034)"
-    },
-    {
-      "file": "js/features/reservas/validators.test.js",
-      "name": "formatarTelefone trunca além de 11 dígitos",
-      "f13": "F13-035",
-      "classification": "Teste desatualizado",
-      "errorContains": "AssertionError: expected '549999988887777' to be '(54) 99999-8888' // Object.is equality",
-      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-035)"
     }
-  ]
+  ],
+  "reconciliation": {
+    "baseCommit": "a70222c7f4f87474673d4ff6c80082e7f0987783",
+    "resolved": [
+      "F13-001",
+      "F13-034",
+      "F13-035"
+    ],
+    "addedTests": 5,
+    "removedTests": 0,
+    "ignoredTests": 0,
+    "newFailures": 0,
+    "evidence": "docs/checkpoints/CP-F1.5C1-CODEX-20261207.md"
+  }
 }
