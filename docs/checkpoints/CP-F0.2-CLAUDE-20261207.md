@@ -4,18 +4,24 @@ Branch audit/f0-2-hosted-schema, base origin/main a70222c7f4f87474673d4ff6c80082
 
 ## Estado da main e proteção
 
-Main a70222c integrou o PR #11 (.github/workflows/quality.yml; docs/F1.4-ci.md). Jobs: installation-windows, isolated-checks, regressions e vitest.
-
-Ruleset Protecao-main, ID 28922070, ativo e sem bypass, verificado pela API do GitHub em 07/12/2026 conforme comunicação do proprietário: pull requests obrigatórios; branch atualizada antes do merge; resolução obrigatória de conversas; sem force push; sem exclusão da main; merge como único método de integração; checks obrigatórios installation-windows, isolated-checks e regressions. Vitest não é obrigatório enquanto existirem as 35 falhas conhecidas. Esta sessão não verificou o ruleset diretamente e não o modificou.
+Main a70222c integrou o PR #11 (CI de qualidade; ver docs/F1.4-ci.md). A main está protegida por ruleset administrativo, com PR e checks obrigatórios, conforme informado pelo proprietário. Detalhes administrativos (identificadores, exceções e configurações) não são reproduzidos neste repositório público; esta sessão não verificou nem modificou o ruleset.
 
 ## Execução
 
-Fetch e leitura direta de origin/main, docs/F1.4-ci.md e do checkpoint CP-F1.4. Projeto Supabase confirmado pelo código (fiamtckdglzdrynmrlpj). Auditoria por catálogo registrada em docs/F0.2-auditoria-supabase-hospedado.md, sem leitura de dados pessoais, sem escrita.
+Fetch e leitura direta de origin/main e da documentação de CI. Projeto Supabase identificado pelo código. Auditoria somente leitura por catálogo; nenhuma escrita. A revisão independente do PR #12 (SHA fcdb7e18a5fb1a32169e466c685c3f844c74d6c4) confirmou os arquivos e os checks obrigatórios.
 
-## Resultado
+## Revisão documental complementar (esta versão)
 
-PR #10 compatível com o banco hospedado, sem migration. Riscos e divergências no relatório: TRUNCATE/TRIGGER/REFERENCES ainda concedidos a anon/authenticated; limpar_logs_antigos executável por qualquer autenticado e sem chamador; cinco views sem security_invoker; histórico de migrations divergente (versões distintas, status_recepcao sem arquivo, pagamento_direto sem registro, 13 migrations antigas sem registro).
+- A view de auditoria calcula campos_alterados só para EDITAR; para OBSERVAR é nulo. Diferenciados: compatibilidade de inserção, apresentação na interface (diff no cliente) e exposição nas views.
+- Sanitização por o repositório ser público: relatório público reduzido a conclusões e categorias; evidências detalhadas, configuração administrativa e plano de correção foram movidos para relatório privado.
+- Recomendação sobre limpeza de logs ajustada: nenhuma limpeza automática, agendamento ou exclusão antes de política de retenção explicitamente aprovada.
+- Diferenciada a identidade autenticada (usuario_id) da confiabilidade do conteúdo do evento.
+- Diferenciados: compatibilidade com o catálogo, homologação funcional (pendente) e segurança integral (não afirmada).
 
-## Pendências e próxima ação
+## Limitação reconhecida
 
-Escopo ainda não auditado: auth, storage, realtime, configuração do Auth, privilégios default, sequences, extensões de agendamento, Vault. Correções sugeridas dependem de aprovação e de migration própria. Próxima ação: revisão deste relatório pelo proprietário; nenhum merge ou deploy autorizado.
+O commit fcdb7e1, já publicado nesta branch pública, contém a versão detalhada anterior do relatório. O histórico não foi reescrito nem foi usado force push; a versão anterior permanece acessível pelo histórico do PR. A exposição deve ser tratada como ocorrida.
+
+## Resultado e próxima ação
+
+PR #10 compatível com o catálogo; sem homologação funcional e sem afirmação de segurança integral. F0.2B (Auth, privilégios default, sequences, Realtime, Storage, agendamento e Vault) executada em leitura e registrada em relatório privado, com a configuração do Auth ainda não verificada. Próxima ação: revisão do proprietário; PR #12 permanece em draft; nenhum merge ou deploy autorizado.
