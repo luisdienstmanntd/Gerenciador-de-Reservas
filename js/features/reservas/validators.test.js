@@ -39,8 +39,9 @@ describe('validarTelefone', () => {
         expect(validarTelefone('(54) 99999-8888')).toBe(true);
     });
 
+    // Identidade histórica F13-034 preservada para rastreabilidade; regra vigente aceita dígitos válidos sem máscara.
     it('rejeita formato sem parênteses', () => {
-        expect(validarTelefone('54 99999-8888')).toBe(false);
+        expect(validarTelefone('54 99999-8888')).toBe(true);
     });
 
     it('rejeita número incompleto', () => {
@@ -220,8 +221,34 @@ describe('formatarTelefone', () => {
         expect(formatarTelefone('(54) 99999-8888')).toBe('(54) 99999-8888');
     });
 
+    // Identidade histórica F13-035 preservada; o excesso deve permanecer para validação rejeitá-lo.
     it('trunca além de 11 dígitos', () => {
-        expect(formatarTelefone('549999988887777')).toBe('(54) 99999-8888');
+        const valor = '549999988887777';
+        expect(formatarTelefone(valor)).toBe(valor);
+        expect(validarTelefone(formatarTelefone(valor))).toBe(false);
+    });
+});
+
+describe('telefone — decisão vigente de contato e máscara', () => {
+    it('aceita contatos válidos com máscara, sem máscara e com prefixo brasileiro', () => {
+        expect(validarTelefone('(51) 99999-9999')).toBe(true);
+        expect(validarTelefone('51999999999')).toBe(true);
+        expect(validarTelefone(formatarTelefone('+55 51 99999-9999'))).toBe(true);
+        expect(formatarTelefone('+55 51 99999-9999')).toBe('(51) 99999-9999');
+    });
+
+    it('rejeita DDD inválido, número incompleto e dígitos excedentes', () => {
+        expect(validarTelefone('(00) 99999-9999')).toBe(false);
+        expect(validarTelefone('(51) 99999-999')).toBe(false);
+        const excedente = '519999999991';
+        expect(formatarTelefone(excedente)).toBe(excedente);
+        expect(validarTelefone(formatarTelefone(excedente))).toBe(false);
+    });
+
+    it('mantém o telefone opcional e formata entrada parcial progressivamente', () => {
+        expect(validarTelefone('')).toBe(true);
+        expect(formatarTelefone('51')).toBe('(51');
+        expect(formatarTelefone('51999')).toBe('(51) 999');
     });
 });
 

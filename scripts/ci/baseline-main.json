@@ -1,0 +1,1690 @@
+{
+  "schema": 1,
+  "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
+  "expectedTotal": 353,
+  "tests": [
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: totais dos cards e Dashboard excluem canceladas e bloqueios sem nome"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: filtro hospede exibe somente a reserva esperada"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: filtro externo exibe somente a reserva esperada"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: filtro passante exibe somente a reserva esperada"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: filtro roomservice exibe somente a reserva esperada"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: filtro criancas exibe somente a reserva esperada"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: filtro menuDegustacao exibe somente a reserva esperada"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: filtro cancelados exibe somente a reserva esperada"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: período inclui limites e desconta somente exclusões dentro do intervalo"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: datas específicas não duplicam dia e usam quantidade de dias selecionados"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A1: resposta antiga não sobrescreve consulta de período mais recente"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A2: atualização da grade preserva o Dashboard do período"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A3: erro na nova consulta remove resultados antigos e sinaliza indisponibilidade"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A4: período invertido é rejeitado antes da consulta"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A5: alterar exclusões invalida consulta pendente até nova análise"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A6: gráfico de composição usa PAX em todos os tipos"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A7: horário personalizado aparece na curva e nos totais"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A8: callbacks da assinatura anterior da Home são descartados"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A9: erro da semana apresenta indisponibilidade em vez de série de zeros"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A10: canceladas e no-show não entram no giro de mesas"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A11: Home acompanha os sete dias e uma atualização futura redesenha a previsão"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "OK: trocar a data da grade ignora callback pendente do dia anterior"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "alterar datas na tela invalida uma análise pendente"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "excluir todos os dias é rejeitado sem produzir ocupação zero fictícia"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "sair do Dashboard descarta resposta pendente e encerra atualização ao vivo"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "evento ao vivo refaz o período analisado em vez de usar o dia da grade"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "trocar data da grade limpa totais antigos, sinaliza falha e recupera após nova leitura"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "tempo médio de mesa não mistura tempo de entrega de Room Service"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "R1: paginação lê todas as 1141 linhas mesmo com limite de servidor menor que o solicitado"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "R1: leitura erro falha sem devolver resultado parcial"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "R1: leitura vazia falha sem devolver resultado parcial"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "R1: leitura contagem falha sem devolver resultado parcial"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "R1: leitura duplicada falha sem devolver resultado parcial"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "assinatura observa transferências e reconexão e revisa periodicamente alterações sem evento"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "consulta do intervalo descarta resposta antiga e também resultados após unsubscribe"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "grade atualiza origem quando outro dispositivo transfere reserva para fora do dia"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "OK: tradução do banco preserva data, tipo, PAX, crianças, cancelamento e horário curto"
+    },
+    {
+      "file": "qa-audit.test.js",
+      "name": "QA01: atribuir/iniciar/finalizar/cancelar mesa rejeitam erro SQL"
+    },
+    {
+      "file": "qa-audit.test.js",
+      "name": "QA02: mover horario não registra sucesso quando UPDATE é negado"
+    },
+    {
+      "file": "qa-audit.test.js",
+      "name": "QA03: cancelamento remove bloqueios automaticos vinculados"
+    },
+    {
+      "file": "qa-audit.test.js",
+      "name": "QA04: reduzir de 6 para 4 adultos remove o segundo bloqueio"
+    },
+    {
+      "file": "qa-audit.test.js",
+      "name": "QA06: criação recarrega bloco após conflito de índice SQL"
+    },
+    {
+      "file": "qa-audit.test.js",
+      "name": "QA07: semeadura usa transação atômica de servidor"
+    },
+    {
+      "file": "qa-audit.test.js",
+      "name": "QA08: restaurar reserva grande restabelece bloqueios automaticos"
+    },
+    {
+      "file": "qa-audit.test.js",
+      "name": "QA14: UPDATE de mesa com zero linhas não informa sucesso"
+    },
+    {
+      "file": "qa-audit.test.js",
+      "name": "Room Service e canceladas não ocupam posição de salão"
+    },
+    {
+      "file": "qa-dashboard.test.js",
+      "name": "QA09: dashboard usa capacidade 60 e mesa 20 configuradas"
+    },
+    {
+      "file": "qa-db.test.js",
+      "name": "QA12: substituir cliente troca vínculo sem reescrever cadastro compartilhado"
+    },
+    {
+      "file": "qa-db.test.js",
+      "name": "preencher apartamento do mesmo hóspede mantém cadastro e código da reserva"
+    },
+    {
+      "file": "qa-db.test.js",
+      "name": "UPDATE de zero linhas na camada de banco rejeita"
+    },
+    {
+      "file": "qa-db.test.js",
+      "name": "preserva status de recepção do deploy na tradução e na atualização validada"
+    },
+    {
+      "file": "qa-db.test.js",
+      "name": "no-show automático preserva chegadas, atendimento, canceladas, vazios e o dia atual"
+    },
+    {
+      "file": "qa-db.test.js",
+      "name": "criarReserva com idFixo grava o id; sem idFixo o banco gera"
+    },
+    {
+      "file": "qa-db.test.js",
+      "name": "limparLogsAntigos chama a RPC com 24 meses e devolve 0 em erro"
+    },
+    {
+      "file": "qa-listener.test.js",
+      "name": "QA10: usuario do log e sino acompanha login sem recarregar pagina"
+    },
+    {
+      "file": "qa-listener.test.js",
+      "name": "QA11: tablets nao geram notificacoes extras ao receber INSERT"
+    },
+    {
+      "file": "qa-live-auth.test.js",
+      "name": "preserves password recovery form and valid profile request"
+    },
+    {
+      "file": "qa-live-auth.test.js",
+      "name": "recovery event opens new password panel and rejects mismatched passwords"
+    },
+    {
+      "file": "qa-live-auth.test.js",
+      "name": "new password submission keeps existing update and signout flow"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --acao-texto sobre --acao-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --acao-texto sobre --acao-hover atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --texto sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --texto sobre --input-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --texto-suave sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --texto-suave sobre --fundo atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --texto-suave sobre --accent-soft atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --sidebar-texto sobre --sidebar-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-sucesso sobre --sucesso-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-aviso sobre --aviso-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-erro sobre --erro-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-info sobre --info-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-roomservice sobre --roomservice-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --primaria sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-sucesso sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-aviso sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-erro sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-info sobre --accent-soft atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --cor-roomservice sobre --accent-soft atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --vermelho sobre --erro-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --roomservice sobre --roomservice-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro --menu sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro foco visível contra --card-bg"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro foco visível contra --input-bg"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro foco visível contra --fundo"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — claro limite de campos atende contraste não textual"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --acao-texto sobre --acao-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --acao-texto sobre --acao-hover atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --texto sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --texto sobre --input-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --texto-suave sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --texto-suave sobre --fundo atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --texto-suave sobre --accent-soft atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --sidebar-texto sobre --sidebar-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-sucesso sobre --sucesso-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-aviso sobre --aviso-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-erro sobre --erro-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-info sobre --info-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-roomservice sobre --roomservice-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --primaria sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-sucesso sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-aviso sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-erro sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-info sobre --accent-soft atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --cor-roomservice sobre --accent-soft atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --vermelho sobre --erro-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --roomservice sobre --roomservice-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro --menu sobre --card-bg atende texto normal"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro foco visível contra --card-bg"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro foco visível contra --input-bg"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro foco visível contra --fundo"
+    },
+    {
+      "file": "qa-palette-contrast.test.js",
+      "name": "Contraste de tokens — escuro limite de campos atende contraste não textual"
+    },
+    {
+      "file": "qa-palette-theme.test.js",
+      "name": "a troca de tema recria Home e Dashboard com os tokens atuais sem consultar o banco novamente"
+    },
+    {
+      "file": "qa-palette-theme.test.js",
+      "name": "filtro selecionado mantém cartões utilizáveis opacos e anuncia a seleção"
+    },
+    {
+      "file": "qa-responsive-navigation.test.js",
+      "name": "ao abrir diálogo desativa o fundo e leva o foco para uma ação do formulário"
+    },
+    {
+      "file": "qa-responsive-navigation.test.js",
+      "name": "Tab e Shift+Tab permanecem nas ações do diálogo"
+    },
+    {
+      "file": "qa-responsive-navigation.test.js",
+      "name": "fechar o diálogo libera o fundo e devolve o foco ao botão que o abriu"
+    },
+    {
+      "file": "qa-review-db.test.js",
+      "name": "RV05 leitura é delegada a UPDATE atômico no servidor"
+    },
+    {
+      "file": "qa-review-db.test.js",
+      "name": "RV04b removing channel suppresses old pending HTTP callback"
+    },
+    {
+      "file": "qa-review.test.js",
+      "name": "RV02 Room Service from another date opens and preserves its date on edit"
+    },
+    {
+      "file": "qa-review.test.js",
+      "name": "RV03 converting room service to restaurant clears ROOM table"
+    },
+    {
+      "file": "qa-review.test.js",
+      "name": "RV04 callback from old day cannot overwrite new day after unsubscribe"
+    },
+    {
+      "file": "qa-review.test.js",
+      "name": "RV02 late reservation lookup cannot reopen a closed modal"
+    },
+    {
+      "file": "qa-review.test.js",
+      "name": "RV02 time change outside grid uses reservation date and that day capacity"
+    },
+    {
+      "file": "qa-timers-mesas.test.js",
+      "name": "timer restaurante 89 min usa timer-verde"
+    },
+    {
+      "file": "qa-timers-mesas.test.js",
+      "name": "timer restaurante 90 min usa timer-amarelo"
+    },
+    {
+      "file": "qa-timers-mesas.test.js",
+      "name": "timer restaurante 114 min usa timer-amarelo"
+    },
+    {
+      "file": "qa-timers-mesas.test.js",
+      "name": "timer restaurante 115 min usa timer-vermelho"
+    },
+    {
+      "file": "qa-timers-mesas.test.js",
+      "name": "timer roomservice 44 min usa timer-verde"
+    },
+    {
+      "file": "qa-timers-mesas.test.js",
+      "name": "timer roomservice 45 min usa timer-vermelho"
+    },
+    {
+      "file": "qa-timers-mesas.test.js",
+      "name": "QA13: reserva cancelada libera mesa no seletor"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "consulta é somente leitura e diferencia horário cheio de horário livre"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "grava nova data e horário em um único update e registra ambos no log"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "revalida horário cheio no destino sem gravar alteração parcial"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "posição extra na origem não força encaixe quando o destino tem vagas"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "não conta canceladas, Room Service, a própria reserva ou seus bloqueios como outra ocupação"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "prévia respeita bloqueios semanais ainda não materializados sem gravá-los"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "bloqueios semanais já removidos manualmente não voltam na prévia"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "mudança de dia sem mudar hora preserva o bloco de um horário personalizado"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "reconcilia os bloqueios de grupo no novo dia e horário"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "formulário permite escolher outro horário após encontrar 21h cheio"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "troca somente o horário mesmo mantendo a data"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "falha de consulta não permite confirmar e uma nova data permite tentar novamente"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "resposta antiga não substitui disponibilidade da data mais recente"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "confirmação de encaixe usa a data e o horário selecionados"
+    },
+    {
+      "file": "qa-transferencia.test.js",
+      "name": "erro de escrita mantém formulário aberto e permite tentar outro horário"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_horaCurta corta os segundos do formato time do Postgres (HH:MM:SS → HH:MM)"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_horaCurta mantém HH:MM intacto"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_horaCurta repassa null/undefined/vazio sem quebrar"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraReservaApp achata o join reservas+hospedes no formato camelCase que a UI usa"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraReservaApp aplica defaults seguros quando a linha não tem hóspede (bloqueio/slot vazio)"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraReservaApp mapeia os campos de cancelamento (soft-delete, bug #57)"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraReservaApp preserva depositoRetido === 0 (não vira null pelo || )"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraColunasReserva NUNCA inclui mesa_identificador — mesa é só de atribuirMesa()/cancelarMesa() (bug #63)"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraColunasReserva converte o formato achatado da UI pras colunas snake_case do Postgres"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraColunasReserva usa horario como original_base quando originalBase não veio"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraColunasReserva marca confiavel_para_tempo=false pra jantar anterior ao corte (30/06/2026)"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraColunasReserva marca confiavel_para_tempo=true a partir do dia do corte"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraColunasReserva NUNCA inclui origem_dados — default do banco no insert; no update, incluir sobrescreveria o importacao histórico"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraConfigSistemaApp converte a linha snake_case pro formato achatado da UI"
+    },
+    {
+      "file": "js/core/database.test.js",
+      "name": "_paraConfigSistemaApp bloqueios_semanais ausente (linha antiga) vira objeto vazio"
+    },
+    {
+      "file": "js/core/notificacao.test.js",
+      "name": "notificar cria o container de toasts uma única vez e anexa o toast nele"
+    },
+    {
+      "file": "js/core/notificacao.test.js",
+      "name": "notificar exibe o rótulo do tipo em caixa alta e a mensagem"
+    },
+    {
+      "file": "js/core/notificacao.test.js",
+      "name": "notificar usa a cor de acento do tipo na borda esquerda"
+    },
+    {
+      "file": "js/core/notificacao.test.js",
+      "name": "notificar remove o toast sozinho após a duração padrão do tipo"
+    },
+    {
+      "file": "js/core/notificacao.test.js",
+      "name": "notificar duração 0 = não fecha sozinho (só ao clicar)"
+    },
+    {
+      "file": "js/core/notificacao.test.js",
+      "name": "notificar adapta as cores no dark mode"
+    },
+    {
+      "file": "js/core/notificacao.test.js",
+      "name": "atalhos tipados notificarSucesso/notificarAviso/notificarErro delegam pro tipo certo"
+    },
+    {
+      "file": "js/core/notificacao.test.js",
+      "name": "notificarErrosValidacao lista cada erro com bullet e quebra de linha, sem fechar sozinho"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getHorariosPadrao retorna os 7 horários publicados do serviço de jantar até 23h"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getDataAtual / setDataAtual retorna a data em memória quando não há input #dataFiltro na tela"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getDataAtual / setDataAtual prioriza o valor do input #dataFiltro quando presente"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getDataAtual / setDataAtual setDataAtual também atualiza o input #dataFiltro se ele existir"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getTodasReservas / setTodasReservas começa vazio"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getTodasReservas / setTodasReservas retorna o array definido por setTodasReservas"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getConfig retorna valores padrão quando não há configuração salva"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getConfig retorna a configuração aplicada por setConfigSistema (sincronizada via Supabase)"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "linhasExtras (getLinhasExtras / setLinhasExtras / adicionarLinhaExtra / removerLinhaExtra) começa vazio"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "linhasExtras (getLinhasExtras / setLinhasExtras / adicionarLinhaExtra / removerLinhaExtra) adicionarLinhaExtra incrementa a partir de zero"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "linhasExtras (getLinhasExtras / setLinhasExtras / adicionarLinhaExtra / removerLinhaExtra) adicionarLinhaExtra acumula em chamadas sucessivas"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "linhasExtras (getLinhasExtras / setLinhasExtras / adicionarLinhaExtra / removerLinhaExtra) removerLinhaExtra permite valores negativos (Regra Absoluta #3 — nunca aplicar Math.max(0, ...))"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "linhasExtras (getLinhasExtras / setLinhasExtras / adicionarLinhaExtra / removerLinhaExtra) cada horário é independente"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "linhasExtras (getLinhasExtras / setLinhasExtras / adicionarLinhaExtra / removerLinhaExtra) setLinhasExtras substitui o objeto inteiro"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getFiltroAtivo / setFiltroAtivo começa sem filtro (null)"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "getFiltroAtivo / setFiltroAtivo retorna o filtro definido"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "unsubscribe (reservas e config_dia) getUnsubscribe/setUnsubscribe armazenam a função de cancelamento do listener"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "unsubscribe (reservas e config_dia) getUnsubscribeConfig/setUnsubscribeConfig são independentes do listener de reservas"
+    },
+    {
+      "file": "js/core/state.test.js",
+      "name": "unsubscribe (reservas e config_dia) getUnsubscribeConfigSistema/setUnsubscribeConfigSistema são independentes dos outros dois"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "ajustarHora incrementa e decrementa a hora"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "ajustarHora dá a volta: 23 + 1 → 00"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "ajustarHora dá a volta: 00 - 1 → 23"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "ajustarHora sempre exibe dois dígitos (zero à esquerda)"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "ajustarHora não quebra quando o display não existe"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "ajustarMinuto avança em passos de 15 minutos"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "ajustarMinuto dá a volta: 45 + 15 → 00"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "ajustarMinuto dá a volta: 00 - 15 → 45"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "alternarTema switch ligado → dark-theme no body + persiste no localStorage"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "alternarTema switch desligado → remove dark-theme + persiste light"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "toggleAlterarHorario mostra o relógio quando o checkbox está marcado"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "toggleAlterarHorario esconde o relógio quando o checkbox está desmarcado"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "alternarEdicaoConfig destrava o input quando o switch liga e trava quando desliga"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "alternarEdicaoBloqueiosSemanais mostra a lista de regras + botão \"+ ADICIONAR REGRA\" quando o switch liga e esconde quando desliga"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "carregarConfiguracoes — bloqueios antecipados sempre abre com o switch desligado e a lista/botão de adicionar escondidos, mesmo se a config tiver regras"
+    },
+    {
+      "file": "js/ui/controls.test.js",
+      "name": "carregarConfiguracoes — bloqueios antecipados renderiza as regras salvas na lista (mesmo oculta, os dados já estão prontos ao ligar o switch)"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "atualizarMiniCards soma adultos+crianças no total e separa por tipo"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "atualizarMiniCards cancelada conta no card Cancelamentos e sai de TODOS os outros totais"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "atualizarMiniCards bloqueios e linhas vazias não contam em nada"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "atualizarMiniCards oculta cards condicionais quando zerados e mostra quando têm valor"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "atualizarMiniCards degustação soma só os ADULTOS das reservas com menu"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "atualizarMiniCards calcula o tempo médio só das mesas finalizadas em janela válida (0-300min)"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "atualizarMiniCards mostra \"-- min\" quando nenhuma mesa foi finalizada"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — sem filtro renderiza os 7 blocos publicados com 3 linhas base cada"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — sem filtro coloca a reserva na célula da sua posição dentro do bloco"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — sem filtro linhas extras aumentam o bloco correspondente"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — sem filtro cancelada NUNCA disputa posição com reserva ativa (bug #58)"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — sem filtro reserva real tem prioridade sobre doc vazio na mesma posição (v5.9)"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — sem filtro bloqueio renderiza com texto BLOQUEADO e observação"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — sem filtro escapa HTML nos nomes (XSS armazenado, bug #32)"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — sem filtro expande o limite do bloco quando reserva real existe além do range (v5.8)"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — com filtro filtro por tipo mostra só as reservas daquele tipo"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — com filtro filtro \"cancelados\" mostra só as canceladas, com selo"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — com filtro filtro \"criancas\" mostra só reservas com chd > 0"
+    },
+    {
+      "file": "js/ui/render.test.js",
+      "name": "renderizarGrid — com filtro não quebra quando o container não existe"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_paraLogApp converte a linha de reservas_log (snake_case) pro formato da timeline"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_resumir inclui a data da noite — única fonte histórica após EXCLUIR/RESTAURAR"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_resumir aplica defaults seguros pra campos ausentes"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_resumir carrega os campos de cancelamento (canceladoEm/depositoRetido)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_resumir não inclui campos fora da lista rastreada (ex: status de recepção)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_resumir guarda originalBase, posicao e pagamento pra permitir recriar a reserva"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_resumir inclui whatsapp/avulsa/menuDegustacao — evita reserva editada sem diff detectável"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_camposAlterados detecta só os campos que mudaram"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_camposAlterados retorna vazio quando nada mudou"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_camposAlterados trata null/undefined como string vazia (não acusa mudança falsa)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_camposAlterados compara por valor convertido em string (0 ≠ \"\", false ≠ true)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros modo \"dia da alteração\" filtra criado_em pelos limites do dia LOCAL convertidos pra UTC"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros modo \"noite da reserva\" filtra a data dentro dos dois snapshots"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros chips viram um IN de ações; chip \"Editados\" inclui OBSERVAR"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros filtra por usuário exato"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros busca procura nome, apto, código e mesa nos dois snapshots e neutraliza caracteres do PostgREST"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros - noite + busca combina os dois num único .or() com and(), sem depender de parâmetros repetidos"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros - noite + busca remove *,  e delimitadores do termo"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_resumoDosLogs conta por ação e ordena usuários do mais ativo pro menos"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline escapa nome, obs e usuário (XSS armazenado)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline EDITAR com campos alterados vira cartão expansível acessível, com diff"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline EXCLUIR oferece \"Recriar reserva\" e mostra os dados registrados; EDITAR não oferece"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline não oferece recriar quando um RECRIAR da mesma reserva já está na lista; histórico não repete o botão \"Histórico\""
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline EXCLUIR -> RECRIAR -> EXCLUIR de novo: só o último EXCLUIR oferece recriar"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline reserva cancelada e depois excluída não oferece recriar"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline eventos sem reserva (LOGIN, CONFIG, NOSHOW) renderizam sem quebrar"
+    },
+    {
+      "file": "js/features/reservas/no-show.test.js",
+      "name": "atualizarNoShowsAutomaticamente — log de auditoria registra NOSHOW com a quantidade quando marcou alguma reserva"
+    },
+    {
+      "file": "js/features/reservas/no-show.test.js",
+      "name": "atualizarNoShowsAutomaticamente — log de auditoria não registra nada quando não havia o que marcar (idempotente)"
+    },
+    {
+      "file": "js/features/reservas/no-show.test.js",
+      "name": "atualizarNoShowsAutomaticamente — log de auditoria sem sessão não toca no banco nem no log"
+    },
+    {
+      "file": "js/features/reservas/no-show.test.js",
+      "name": "atualizarNoShowsAutomaticamente — log de auditoria falha ao registrar o log não lança exceção"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "salvarApenasHorario — reserva real mudando de bloco ocupa a primeira linha base livre do destino, ignorando a posição de origem (bug #65)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "salvarApenasHorario — reserva real mudando de bloco destino cheio → lança semDisponibilidade e NÃO grava nada"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "salvarApenasHorario — reserva real mudando de bloco destino cheio + permitirNovaLinha → grava na primeira posição além das linhas base"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "salvarApenasHorario — reserva real mudando de bloco linhas extras já abertas no destino contam como capacidade disponível"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "salvarApenasHorario — linha vazia move deletando o doc antigo e criando um novo no destino"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "alterarData — checagem de capacidade no destino (bug #66) mantém a posição quando ela está livre na data de destino"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "alterarData — checagem de capacidade no destino (bug #66) posição ocupada mas bloco com vaga → usa outra linha base livre"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "alterarData — checagem de capacidade no destino (bug #66) destino cheio → lança semDisponibilidade e NÃO grava nada"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "alterarData — checagem de capacidade no destino (bug #66) destino cheio + permitirNovaLinha → grava além das linhas base"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "alterarData — checagem de capacidade no destino (bug #66) exige id e novaData"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "aplicarBloqueiosSemanais — transação no servidor delega a data para RPC transacional, sem semeadura client-side"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "aplicarBloqueiosSemanais — transação no servidor não oculta erros da transação"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "salvarReserva — log de auditoria (bug: editar paxs não abria detalhes no Log) registra o log com o estado REAL anterior (do banco), não os dados recém-submetidos"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log recusa quando a reserva já existe e não grava nada"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log recusa snapshot de bloqueio ou sem nome"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log cria com o MESMO id (idFixo) e registra RECRIAR"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log log antigo sem originalBase/posicao: usa horario e posição 0"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log posição original ocupada → usa a primeira livre do bloco"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log 23505 na corrida de posição: recalcula e tenta de novo"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log erro do banco: propaga (rethrow) e não registra log"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "adicionarObservacao / atualizarBloqueio — auditoria adicionarObservacao registra OBSERVAR com obs antes e depois"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "adicionarObservacao / atualizarBloqueio — auditoria atualizarBloqueio registra EDITAR com o estado anterior"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_calcularPosicaoLivre retorna a posição desejada quando o bloco está vazio"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_calcularPosicaoLivre retorna a posição desejada quando ela está livre, mesmo com outras ocupadas"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_calcularPosicaoLivre ignora reservas vazias (sem nomes/bloqueado/somenteHospedes) ao calcular ocupação"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_calcularPosicaoLivre considera bloqueio (sem nome) como posição ocupada"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_calcularPosicaoLivre considera \"somente hóspedes\" como posição ocupada"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_calcularPosicaoLivre quando a posição desejada está ocupada, procura a partir de 0 (preenche buracos, não só cresce) — bug histórico #25/#26"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_calcularPosicaoLivre encontra a primeira posição livre em sequência quando 0 também está ocupada"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_calcularPosicaoLivre trata posicao ausente na reserva como 0 (?? 0)"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_calcularPosicaoLivre usa 0 como posição desejada padrão quando não informada"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_totalLinhasBloco bloco de horário padrão tem 3 linhas base"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_totalLinhasBloco bloco de horário editado (fora do padrão) tem 1 linha base"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_totalLinhasBloco soma as linhas extras abertas pro bloco"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_linhasExtrasNecessarias reservas de até 3 pessoas não consomem linha extra"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_linhasExtrasNecessarias cada 2 pessoas além da linha própria consomem 1 linha extra"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_linhasExtrasNecessarias nunca retorna negativo (0 pessoas, dados sujos)"
+    },
+    {
+      "file": "js/features/reservas/service.test.js",
+      "name": "_diaSemanaDe retorna o dia da semana correto (getDay 0-6) sem rollover de fuso"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarNaoVazio rejeita string vazia"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarNaoVazio rejeita string só com espaços"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarNaoVazio aceita texto com conteúdo real"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarTelefone aceita vazio (telefone é opcional)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarTelefone aceita formato correto (XX) XXXXX-XXXX"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarTelefone rejeita formato sem parênteses"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarTelefone rejeita número incompleto"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarApartamento aceita vazio (opcional para externos/passantes)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarApartamento aceita apenas dígitos"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarApartamento rejeita letras misturadas"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarPax rejeita zero adultos"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarPax aceita 1 adulto (mínimo)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarPax aceita 20 adultos (máximo)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarPax rejeita 21 adultos (acima do máximo)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarPax rejeita valores não numéricos"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarPax rejeita negativos"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarCriancas aceita zero (nenhuma criança)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarCriancas aceita 10 (máximo)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarCriancas rejeita 11 (acima do máximo)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarCriancas rejeita negativos"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarHorario aceita horário válido no formato HH:MM"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarHorario aceita meia-noite (00:00)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarHorario aceita a última hora do dia (23:59)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarHorario rejeita hora inválida (24:00)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarHorario rejeita minuto inválido (20:60)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarHorario rejeita vazio"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarHorario rejeita formato sem zero à esquerda"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva aprova uma reserva completa e válida"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva reprova sem nome (e não é bloqueio)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva aprova bloqueio sem nome"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva reprova hóspede sem apto (não é bloqueio)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva aprova bloqueio sem apto, mesmo com tipo hospede (default do form)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva aprova somenteHospedes sem apto, mesmo com tipo hospede"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva reprova horário inválido"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva reprova paxs = 0"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva exige apartamento OU código de reserva para hóspede"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva aceita hóspede com código de reserva mas sem apto (pré check-in)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva exige apartamento para room service"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva não exige apartamento para externo/passante"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarReserva reprova telefone em formato inválido quando preenchido"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "formatarTelefone formata progressivamente enquanto digita"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "formatarTelefone ignora caracteres não numéricos"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "formatarTelefone trunca além de 11 dígitos"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "formatarValorMonetario remove tudo que não é dígito"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarCapacidade rejeita total zero"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarCapacidade aceita total dentro da capacidade padrão (30)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarCapacidade rejeita total acima da capacidade padrão"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "validarCapacidade respeita capacidade customizada"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "escapeHtml escapa tags HTML perigosas"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "escapeHtml escapa aspas duplas e simples"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "escapeHtml escapa &"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "escapeHtml trata null/undefined como string vazia"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "escapeHtml não altera texto sem caracteres especiais"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "destacarCamposInvalidos / limparHighlightCampos marca o campo nomes quando vazio"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "destacarCamposInvalidos / limparHighlightCampos marca apto quando hóspede sem apartamento"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "destacarCamposInvalidos / limparHighlightCampos não marca nada quando os dados são válidos"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "destacarCamposInvalidos / limparHighlightCampos não marca campos em bloqueios (sem nome exigido)"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "destacarCamposInvalidos / limparHighlightCampos limparHighlightCampos remove todas as marcações"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "telefone — decisão vigente de contato e máscara aceita contatos válidos com máscara, sem máscara e com prefixo brasileiro"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "telefone — decisão vigente de contato e máscara mantém o telefone opcional e formata entrada parcial progressivamente"
+    },
+    {
+      "file": "js/features/reservas/validators.test.js",
+      "name": "telefone — decisão vigente de contato e máscara rejeita DDD inválido, número incompleto e dígitos excedentes"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "Cortesia é separada por perfil e contribui ao total de pessoas"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "Cortesia cancelada não entra no total nem na composição"
+    }
+  ],
+  "failures": [
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A8: callbacks da assinatura anterior da Home são descartados",
+      "f13": "F13-002",
+      "classification": "Teste desatualizado",
+      "errorContains": "callbacks[1] is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-002)"
+    },
+    {
+      "file": "qa-analytics-audit.test.js",
+      "name": "A9: erro da semana apresenta indisponibilidade em vez de série de zeros",
+      "f13": "F13-003",
+      "classification": "Requisito indefinido",
+      "errorContains": "AssertionError: expected '8' to be '—' // Object.is equality",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-003)"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "consulta do intervalo descarta resposta antiga e também resultados após unsubscribe",
+      "f13": "F13-004",
+      "classification": "Teste desatualizado",
+      "errorContains": "releases[1] is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-004)"
+    },
+    {
+      "file": "qa-db.test.js",
+      "name": "criarReserva com idFixo grava o id; sem idFixo o banco gera",
+      "f13": "F13-005",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "AssertionError: expected undefined to be 'id-antigo' // Object.is equality",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-005)"
+    },
+    {
+      "file": "qa-db.test.js",
+      "name": "limparLogsAntigos chama a RPC com 24 meses e devolve 0 em erro",
+      "f13": "F13-006",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "limparLogsAntigos is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-006)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_resumir guarda originalBase, posicao e pagamento pra permitir recriar a reserva",
+      "f13": "F13-007",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "AssertionError: expected { id: '', data: '', nomes: '', …(15) } to match object { originalBase: '20:00', …(2) }",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-007)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros modo \"dia da alteração\" filtra criado_em pelos limites do dia LOCAL convertidos pra UTC",
+      "f13": "F13-008",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_aplicarFiltros) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-008)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros modo \"noite da reserva\" filtra a data dentro dos dois snapshots",
+      "f13": "F13-009",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_aplicarFiltros) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-009)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros chips viram um IN de ações; chip \"Editados\" inclui OBSERVAR",
+      "f13": "F13-010",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_aplicarFiltros) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-010)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros filtra por usuário exato",
+      "f13": "F13-011",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_aplicarFiltros) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-011)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros busca procura nome, apto, código e mesa nos dois snapshots e neutraliza caracteres do PostgREST",
+      "f13": "F13-012",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_aplicarFiltros) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-012)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros - noite + busca combina os dois num único .or() com and(), sem depender de parâmetros repetidos",
+      "f13": "F13-013",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_aplicarFiltros) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-013)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_aplicarFiltros - noite + busca remove *,  e delimitadores do termo",
+      "f13": "F13-014",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_aplicarFiltros) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-014)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_resumoDosLogs conta por ação e ordena usuários do mais ativo pro menos",
+      "f13": "F13-015",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_resumoDosLogs) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-015)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline escapa nome, obs e usuário (XSS armazenado)",
+      "f13": "F13-016",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_renderizarTimeline) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-016)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline EDITAR com campos alterados vira cartão expansível acessível, com diff",
+      "f13": "F13-017",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_renderizarTimeline) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-017)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline EXCLUIR oferece \"Recriar reserva\" e mostra os dados registrados; EDITAR não oferece",
+      "f13": "F13-018",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_renderizarTimeline) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-018)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline não oferece recriar quando um RECRIAR da mesma reserva já está na lista; histórico não repete o botão \"Histórico\"",
+      "f13": "F13-019",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_renderizarTimeline) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-019)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline EXCLUIR -> RECRIAR -> EXCLUIR de novo: só o último EXCLUIR oferece recriar",
+      "f13": "F13-020",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_renderizarTimeline) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-020)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline reserva cancelada e depois excluída não oferece recriar",
+      "f13": "F13-021",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_renderizarTimeline) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-021)"
+    },
+    {
+      "file": "js/features/reservas/log.test.js",
+      "name": "_renderizarTimeline eventos sem reserva (LOGIN, CONFIG, NOSHOW) renderizam sem quebrar",
+      "f13": "F13-022",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "_renderizarTimeline) is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-022)"
+    },
+    {
+      "file": "js/features/reservas/no-show.test.js",
+      "name": "atualizarNoShowsAutomaticamente — log de auditoria registra NOSHOW com a quantidade quando marcou alguma reserva",
+      "f13": "F13-023",
+      "classification": "Requisito indefinido",
+      "errorContains": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ 'NOSHOW', null, …(1) ]",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-023)"
+    },
+    {
+      "file": "js/features/reservas/no-show.test.js",
+      "name": "atualizarNoShowsAutomaticamente — log de auditoria falha ao registrar o log não lança exceção",
+      "f13": "F13-024",
+      "classification": "Requisito indefinido",
+      "errorContains": "Error: expected 2 to be +0 // Object.is equality",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-024)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log recusa quando a reserva já existe e não grava nada",
+      "f13": "F13-025",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "recriarReservaDoLog is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-025)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log recusa snapshot de bloqueio ou sem nome",
+      "f13": "F13-026",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "recriarReservaDoLog is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-026)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log cria com o MESMO id (idFixo) e registra RECRIAR",
+      "f13": "F13-027",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "recriarReservaDoLog is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-027)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log log antigo sem originalBase/posicao: usa horario e posição 0",
+      "f13": "F13-028",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "recriarReservaDoLog is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-028)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log posição original ocupada → usa a primeira livre do bloco",
+      "f13": "F13-029",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "recriarReservaDoLog is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-029)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log 23505 na corrida de posição: recalcula e tenta de novo",
+      "f13": "F13-030",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "recriarReservaDoLog is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-030)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "recriarReservaDoLog — desfazer exclusão a partir do snapshot do log erro do banco: propaga (rethrow) e não registra log",
+      "f13": "F13-031",
+      "classification": "Funcionalidade implementada e retirada do frontend; retomada pendente",
+      "errorContains": "recriarReservaDoLog is not a function",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-031)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "adicionarObservacao / atualizarBloqueio — auditoria adicionarObservacao registra OBSERVAR com obs antes e depois",
+      "f13": "F13-032",
+      "classification": "Bug funcional confirmado",
+      "errorContains": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ 'OBSERVAR', …(2) ]",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-032)"
+    },
+    {
+      "file": "js/features/reservas/service.fluxos.test.js",
+      "name": "adicionarObservacao / atualizarBloqueio — auditoria atualizarBloqueio registra EDITAR com o estado anterior",
+      "f13": "F13-033",
+      "classification": "Bug funcional confirmado",
+      "errorContains": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ 'EDITAR', ObjectContaining{…}, …(1) ]",
+      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-033)"
+    }
+  ],
+  "reconciliation": {
+    "baseCommit": "a70222c7f4f87474673d4ff6c80082e7f0987783",
+    "resolved": [
+      "F13-001",
+      "F13-034",
+      "F13-035"
+    ],
+    "addedTests": 5,
+    "removedTests": 0,
+    "ignoredTests": 0,
+    "newFailures": 0,
+    "evidence": "docs/checkpoints/CP-F1.5C1-CODEX-20261207.md"
+  }
+}

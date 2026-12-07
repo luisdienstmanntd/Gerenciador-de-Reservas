@@ -108,7 +108,30 @@ it('A5: alterar exclusões invalida consulta pendente até nova análise',async(
 it('A6: gráfico de composição usa PAX em todos os tipos',()=>{
     window.processarDashboard([row('H','2026-10-21',3),row('R','2026-10-21',4,{tipo:'roomservice'})]);
     const mix=charts.find(c=>c.config.data.labels?.some(label=>label.startsWith('Room Service'))).config.data.datasets[0].data;
-    expect(value('kpiTotalPax')).toBe(7);expect(mix).toEqual([3,0,0,4]);expect(value('kpiOcupacao')).toBe('10.0%');
+    expect(value('kpiTotalPax')).toBe(7);expect(mix).toEqual([3,0,0,0,4]);expect(value('kpiOcupacao')).toBe('10.0%');
+});
+
+it('Cortesia é separada por perfil e contribui ao total de pessoas', () => {
+    window.processarDashboard([
+        row('H', '2026-10-21', 3),
+        row('C', '2026-10-21', 2, { tipo: 'cortesia', chd: 1 }),
+        row('R', '2026-10-21', 4, { tipo: 'roomservice' }),
+    ]);
+    const mix = charts.find(c => c.config.data.labels?.some(label => label.startsWith('Room Service'))).config.data;
+    expect(mix.labels).toEqual(['Hóspede (PAX)', 'Externo (PAX)', 'Passante (PAX)', 'Cortesia (PAX)', 'Room Service (PAX)']);
+    expect(mix.datasets[0].data).toEqual([3, 0, 0, 3, 4]);
+    expect(mix.datasets[0].data.reduce((total, pessoas) => total + pessoas, 0)).toBe(10);
+    expect(value('kpiTotalPax')).toBe(10);
+});
+
+it('Cortesia cancelada não entra no total nem na composição', () => {
+    window.processarDashboard([
+        row('C', '2026-10-21', 2, { tipo: 'cortesia' }),
+        row('X', '2026-10-21', 5, { tipo: 'cortesia', canceladoEm: '2026-10-20T12:00:00Z' }),
+    ]);
+    const mix = charts.find(c => c.config.data.labels?.some(label => label.startsWith('Room Service'))).config.data;
+    expect(mix.datasets[0].data).toEqual([0, 0, 0, 2, 0]);
+    expect(value('kpiTotalPax')).toBe(2);
 });
 
 it('A7: horário personalizado aparece na curva e nos totais',()=>{

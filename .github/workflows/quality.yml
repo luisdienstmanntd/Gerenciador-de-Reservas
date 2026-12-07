@@ -1,0 +1,106 @@
+name: Quality
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installation-windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.23.0
+      - name: Verify versions and install without lifecycle scripts
+        shell: pwsh
+        run: |
+          if ((node -v) -ne 'v24.23.0') { throw 'Node mismatch' }
+          if ((npm -v) -ne '11.21.3') { throw 'npm mismatch' }
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code -- package.json package-lock.json
+
+  vitest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build tracked source and clean dependencies
+        run: git archive HEAD | docker build -t quality -f scripts/ci/Dockerfile -
+      - name: Verify installed manifest hashes
+        run: |
+          sha256sum package.json package-lock.json > /tmp/expected-manifests
+          docker run --rm --network none quality sha256sum package.json package-lock.json > /tmp/actual-manifests
+          diff -u /tmp/expected-manifests /tmp/actual-manifests
+          git diff --exit-code -- package.json package-lock.json
+      - name: Verify sandbox
+        run: docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges quality node scripts/ci/check-isolation.mjs
+      - name: Full Vitest with real exit code
+        run: |
+          mkdir -p results
+          chmod 777 results
+          docker run --rm --network none --read-only --tmpfs /tmp --tmpfs /app/node_modules/.vite-temp:rw,mode=1777 --tmpfs /app/node_modules/.vite:rw,mode=1777 --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --cpus 2 --memory 4g --mount type=bind,source="$PWD/results",target=/results --env CI_TESTED_SHA="${{ github.sha }}" quality node scripts/ci/run-vitest.mjs
+      - name: Publish structured report even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: vitest-results
+          path: results/
+          if-no-files-found: error
+          retention-days: 7
+
+  isolated-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: git archive HEAD | docker build -t quality -f scripts/ci/Dockerfile -
+      - name: Detector infrastructure tests
+        run: docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges quality node --test scripts/ci/detector-checks.mjs
+      - name: Real Vitest global error fixtures
+        run: docker run --rm --network none --read-only --tmpfs /tmp --tmpfs /app/node_modules/.vite-temp:rw,mode=1777 --tmpfs /app/node_modules/.vite:rw,mode=1777 --cap-drop ALL --security-opt no-new-privileges quality node --test scripts/ci/runtime-checks.mjs
+      - name: Synthetic scripts allowlist
+        run: docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges quality node scripts/ci/run-synthetic.mjs
+      - name: SQL in disposable in-memory PGlite
+        run: docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges quality npm run test:sql
+
+  regressions:
+    needs: vitest
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.23.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: vitest-results
+          path: results
+      - name: Compare identities independently of Vitest status
+        run: node scripts/ci/detect-regressions.mjs scripts/ci/baseline-main.json results/vitest.json results/execution.json results/regressions.json
+      - name: Publish comparison
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: regression-comparison
+          path: results/regressions.json
+          if-no-files-found: error
+          retention-days: 7
