@@ -54,3 +54,11 @@ Próxima ação: revisão independente do PR #10 no novo head, verificar checks 
 - CI da main 47956419874: checks obrigatórios aprovados, Vitest 321 aprovados e 32 falhas conhecidas; detector sem novas falhas ou erros adicionais.
 - Autorização: homologar com dados sintéticos, navegador real e serviços isolados; preservar escopo, sem deploy, migration, escrita hospedada ou merge do PR #10. Nenhum teste de homologação desta retomada executado ainda.
 - Próximo passo: verificar referências documentais, testar fluxos isolados, executar suíte e CI, registrar evidências e limitações. Atomicidade, conteúdo, concorrência e idempotência permanecem riscos não resolvidos.
+
+### Evidências intermediárias de homologação
+
+- No commit `410e7cf3dd3af4fcf21c438c82948aeed61380d5`, suíte Vitest local: 379 testes, 349 aprovados, 30 falhas conhecidas, nenhum ignorado. CI 47956684730 aprovou installation-windows, isolated-checks e regressions; Vitest permaneceu reprovado conforme baseline.
+- Vitest direcionado: 27 testes aprovados, incluindo fixture temporária descartada para concorrência; duas leituras simultâneas de estado antigo resultaram em perda de uma observação, com dois eventos de log. Repetição pode duplicar. Não foi incluída identidade nova no manifesto.
+- Chromium real, fixture descartável local, módulos reais de log e validação e serviço simulado: card OBSERVAR abriu por handler inline, diff antes/depois exibido; carga maliciosa como texto sem nó img; botão de histórico consultou reserva_id sintético e apresentou evento antigo; filtro nominal gerou consulta esperada. Fixture não reproduz integralmente aplicação, autenticação, RLS ou banco hospedado.
+- Os testes de serviço cobrem OBSERVAR/EDITAR, minimização, falha de auditoria após UPDATE, aviso, operação repetida e outros fluxos com mocks; identidade do autor no banco é conclusão da F0.2, não verificação autenticada nesta fixture. Não houve escrita hospedada. Sem garantia transacional, integridade de conteúdo, concorrência segura ou idempotência.
+- Corrigidas referências desatualizadas sobre a proposta F2 publicada e a disponibilidade ainda não comprovada de evidência privada durável. Próximo passo: CI do SHA final e revisão independente; pendem homologação integrada e aprovação específica antes de qualquer integração.
