@@ -25,3 +25,12 @@ O commit fcdb7e1, já publicado nesta branch pública, contém a versão detalha
 ## Resultado e próxima ação
 
 PR #10 compatível com o catálogo; sem homologação funcional e sem afirmação de segurança integral. F0.2B (Auth, privilégios default, sequences, Realtime, Storage, agendamento e Vault) executada em leitura e registrada em relatório privado, com a configuração do Auth ainda não verificada. Próxima ação: revisão do proprietário; PR #12 permanece em draft; nenhum merge ou deploy autorizado.
+
+## Retomada pelo Codex — revisão documental
+
+- Responsável atual: Codex; branch `audit/f0-2-hosted-schema`, PR #12 em draft. Head inicial: `8fe0454169c3fb91d539233a278c9c7c16aeb8b6`.
+- Main após integração autorizada do PR #15: `870bb58a9ad913f4eb433ccecb9975d7798003de`; sincronização por merge, sem force push. F0.1 concluída.
+- Escopo: revisão das evidências existentes, sanitização, painel e checkpoint; nenhuma nova auditoria hospedada, escrita, migration, deploy ou mudança de permissões. PRs #5 e #10 preservados.
+- Conclusões preservadas: compatibilidade de catálogo para inserção não comprova homologação funcional nem segurança integral. Diferença de apresentação na view, integridade do conteúdo, atomicidade, concorrência e idempotência permanecem relevantes. Configuração Auth não verificada.
+- Removidos identificadores detalhados de migrations do resumo público atual; categorias de divergências mantidas. O histórico público anterior continua acessível, conforme limitação acima.
+- Arquivos alterados nesta retomada: painel, relatório público e este checkpoint. CI e SHA final devem ser consultados no GitHub. Próxima ação: concluir CI, atualizar resultados e aguardar revisão independente; não integrar o PR #12 sem autorização.
