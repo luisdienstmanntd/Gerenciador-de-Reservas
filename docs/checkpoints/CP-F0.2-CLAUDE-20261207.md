@@ -34,3 +34,5 @@ PR #10 compatível com o catálogo; sem homologação funcional e sem afirmaçã
 - Conclusões preservadas: compatibilidade de catálogo para inserção não comprova homologação funcional nem segurança integral. Diferença de apresentação na view, integridade do conteúdo, atomicidade, concorrência e idempotência permanecem relevantes. Configuração Auth não verificada.
 - Removidos identificadores detalhados de migrations do resumo público atual; categorias de divergências mantidas. O histórico público anterior continua acessível, conforme limitação acima.
 - Arquivos alterados nesta retomada: painel, relatório público e este checkpoint. CI e SHA final devem ser consultados no GitHub. Próxima ação: concluir CI, atualizar resultados e aguardar revisão independente; não integrar o PR #12 sem autorização.
+
+- CI da main `870bb58`, execução 47955492513: `installation-windows`, `isolated-checks` e `regressions` aprovados; Vitest falhou com baseline conhecido, detector sem erros adicionais. Artefatos `vitest-results` e `regression-comparison` disponíveis. A CI do head do PR deve ser verificada no GitHub após o push final.

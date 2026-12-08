@@ -85,7 +85,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 
 ## 11. Estado dos testes
 
-- Main `d94d389`: Vitest 353 testes, 321 aprovados, **32 falhas conhecidas** (baseline em `scripts/ci/baseline-main.json`); CI na main (run 47954640211) com `installation-windows`, `isolated-checks` e `regressions` aprovados.
+- Main `870bb58`: `installation-windows`, `isolated-checks` e `regressions` aprovados na execução 47955492513; Vitest falhou conforme baseline conhecido, com detector aprovado e sem erros adicionais. Baseline esperado: 353 testes, 321 aprovados e 32 falhas conhecidas (`scripts/ci/baseline-main.json`).
 - PR #10 `d6629b6`/`762f212`: 379 testes, 349 aprovados, 30 falhas; detector sem falhas novas; cobertura Linux (linhas) ≈ 57,6%. Há pendência de validar handlers inline em navegador real.
 - Checks obrigatórios para a main: `installation-windows`, `isolated-checks`, `regressions`. O `vitest` **não** é obrigatório enquanto houver falhas conhecidas e continua aparecendo como falho (esperado). Detalhes: `docs/F1.4-ci.md`.
 - Nenhum teste ponta a ponta contra o banco hospedado foi feito.
