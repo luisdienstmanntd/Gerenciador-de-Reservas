@@ -24,7 +24,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 | F2 | Segurança e controle de acesso | Planejado, conforme subdivisões abaixo |
 | Histórico | Migração Firestore → Supabase (plano em `plano_de_ação.md`), sincronização GitHub × produção, Log de auditoria, Cortesia, BI (ver `productlog.md`) | Concluída |
 | F0.1 | Mecanismo de continuidade entre IAs | Concluída após revisão e integração do PR #14. Não depende da recuperação de sessões ou computadores anteriores. |
-| F0.2 | Auditoria somente leitura do Supabase hospedado (parecer sobre o PR #10) | Concluída; documentação em revisão no PR #12 |
+| F0.2 | Auditoria somente leitura do Supabase hospedado (parecer sobre o PR #10) | Concluída; documentação integrada pelo PR #12 |
 | F0.2B | Auditoria complementar (Auth, privilégios padrão, Realtime, Storage, agendamento, Vault) | Executada em leitura; resumo sanitizado neste PR de continuidade; **configuração do Auth não verificada** |
 | F1.1 | Instalação reproduzível (lockfile) | Concluída (PR #8) |
 | F1.2/F1.3 | Baseline de testes e classificação individual das falhas (G1–G8) | Concluída (PR #9); `docs/F1.3-falhas-vitest.md` |
@@ -49,7 +49,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x) e segurança (F0.2/F2). Ciclo corrente: revisão documental e sincronização do PR #12. O PR #10 aguarda revisão independente e homologação. Cada integração depende de autorização específica. F1.5B/F1.5C.x e F2 são propostas pendentes.
+Fortalecimento (F1.x) e segurança (F0.2/F2). Ciclo corrente: homologação isolada do PR #10; PR #12 documental integrado. Cada integração depende de autorização específica. F1.5B/F1.5C.x e F2 são propostas pendentes.
 
 ## 5. Fatias concluídas
 
@@ -57,8 +57,8 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), todas integrad
 
 ## 6. Fatias em andamento
 
-- F1.5A — PR #10 (draft), responsável atual Codex. Aguardando revisão independente do SHA atual e autorização de integração.
-- F0.2 — PR #12 (draft), responsável atual Codex após transferência do Claude. Revisão documental e sincronização com a main autorizadas; aguarda CI e revisão independente do SHA final.
+- F1.5A — PR #10 (draft), responsável atual Codex. Homologação isolada em andamento; integração exige revisão e autorização específicas.
+- F0.2 — relatório documental integrado pelo PR #12; homologação funcional do PR #10 ocorre em F1.5A.
 - F0.1 concluída; registro documental integrado pelo PR #15.
 
 ## 7. Fatias pendentes
@@ -67,7 +67,7 @@ F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (30 falhas restant
 
 ## 8. Último SHA confirmado da main
 
-`870bb58a9ad913f4eb433ccecb9975d7798003de` (merge do PR #15), confirmado por `git fetch` em 2026-12-07. Reconfirme antes de agir: a main pode ter avançado.
+`fa0da6ad5d63368cc0884c53641fa402d4201730` (merge do PR #12), confirmado por `git fetch` em 2026-12-07. Reconfirme antes de agir: a main pode ter avançado.
 
 ## 9. PRs ativos (conferidos em 2026-12-07)
 
@@ -122,7 +122,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-1. Concluir a CI do PR #12 e aguardar revisão independente do SHA final; integração requer autorização específica.
+1. Concluir a homologação isolada e a CI do PR #10; aguardar revisão independente do SHA final e autorização específica.
 2. Cada atividade concluída ou interrompida atualiza `IA_ESTADO.md` e seu checkpoint na respectiva branch, com persistência remota.
 3. Aguardar orientação do proprietário para homologação do PR #10 ou seleção de outra fatia. F2.0 é proposta, não atividade autorizada.
 
@@ -144,4 +144,4 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - Pendente para retomar: aguardar revisão; executar F2.0 só com orientação do proprietário. Checkpoints: `docs/checkpoints/CP-CONTINUIDADE-CLAUDE-20261207.md` e `CP-F0.2-CLAUDE-20261207.md` (na branch do PR #12).
 
 ### Codex
-- Responsável atual pela revisão e sincronização documental da F0.2 no PR #12. PR #10 permanece em draft e aguarda revisão independente. Detalhes no checkpoint desta atividade.
+- Responsável atual pela homologação isolada F1.5A no PR #10. Trabalho em andamento; detalhes no checkpoint da atividade.

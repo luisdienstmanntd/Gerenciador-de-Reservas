@@ -47,3 +47,10 @@ Próxima ação: validar CI GitHub após correção de teste e solicitar revisã
 CI real após ajuste de teste: run 47793810865 no head d6629b66292eddde346648713d52eee9d886b78a. installation-windows, isolated-checks e regressions SUCCESS; vitest FAILURE esperado com 379/349/30 e exit1. Detector 30 falhas conhecidas, zero novas/removidas/ignoradas; 28/28 módulos de teste concluídos, zero erros não tratados/de coleta.
 Cobertura Linux: 28 módulos funcionais, linhas 57,64%, funções 53,87%, branches 54,18%, statements 55,80%. Scripts sintéticos e SQL isolado incluídos no job aprovado. HTML/JSON disponíveis como artifacts. Compatibilidade F0.2 é conclusão sanitizada de PR #12 ainda em revisão, não homologação. Teste jsdom usa bind explícito do handler real, exigindo posterior E2E para evidência de handler inline em navegador.
 Próxima ação: revisão independente do PR #10 no novo head, verificar checks do head final e obter autorização específica de integração. Sem deploy, migração ou escrita hospedada.
+
+## Retomada F1.5A — homologação isolada (WIP)
+
+- Codex: PR #10 draft; head inicial `762f212bdd027fc184fe33361d6b11e631492cc6`. Main `fa0da6ad5d63368cc0884c53641fa402d4201730` integrada por merge controlado; PR #12 documental integrado.
+- CI da main 47956419874: checks obrigatórios aprovados, Vitest 321 aprovados e 32 falhas conhecidas; detector sem novas falhas ou erros adicionais.
+- Autorização: homologar com dados sintéticos, navegador real e serviços isolados; preservar escopo, sem deploy, migration, escrita hospedada ou merge do PR #10. Nenhum teste de homologação desta retomada executado ainda.
+- Próximo passo: verificar referências documentais, testar fluxos isolados, executar suíte e CI, registrar evidências e limitações. Atomicidade, conteúdo, concorrência e idempotência permanecem riscos não resolvidos.
