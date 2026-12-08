@@ -20,7 +20,7 @@ Estado conferido por `git fetch` e API REST do GitHub em 2026-12-07: main `f6833
 ## Pendências e riscos
 
 - `productlog.md` não foi alterado, para evitar conflito com outros agentes ativos; a entrada correspondente deve ser acrescentada quando o PR for aprovado.
-- O roadmap por fases foi reconstruído de checkpoints e PRs (não havia documento único) e a F0.1 não tem definição localizada: o proprietário deve confirmar.
+- O proprietário definiu F0.1 como mecanismo de continuidade entre IAs. Fica concluída após revisão, aprovação e integração deste PR. A recuperação de sessões antigas não é necessária.
 - O repositório é público: o commit `fcdb7e1` da branch do PR #12 contém a versão detalhada anterior do relatório F0.2 e permanece no histórico (sem reescrita ou force push). Tratar como divulgado.
 - PR #12 está atrás da main e precisa ser atualizado antes de merge.
 - Verificação do Auth ainda pendente (F2.0).
@@ -28,3 +28,10 @@ Estado conferido por `git fetch` e API REST do GitHub em 2026-12-07: main `f6833
 ## Próxima ação exata
 
 Revisão do proprietário deste PR e do PR #12. Em seguida, F2.0 (verificação do Auth) conforme `IA_ESTADO.md`. Nenhum merge ou deploy autorizado.
+
+## Transferência e ajustes — Codex, 2026-12-07
+
+O proprietário informou que o Claude encerrou suas atividades neste projeto e transferiu ao Codex a continuidade e os ajustes do PR #14. Responsável atual desta atividade: Codex. Revisão independente do SHA f7ba8e9 concluída, com ajustes documentais solicitados antes de nova revisão.
+Roadmap F0–F14 completado, com subdivisões existentes preservadas e fases futuras identificadas como planejamento. Painel atualizado com estado remoto e PR #10, distinção de autorizações, propostas e revisões. Claude e Codex são intercambiáveis mediante autorização, sem responsabilidades técnicas permanentes.
+Main remota f6833f5fb4ce2158c10f51e5168672f5a9c680b3. PR #10 permanece draft no SHA 762f212bdd027fc184fe33361d6b11e631492cc6; PR #12 em revisão e PR #5 preservado. CI do SHA anterior f7ba8e9 teve três checks obrigatórios aprovados e Vitest falhou com baseline conhecido. A CI do novo SHA será conferida no GitHub.
+Próxima ação: publicar ajustes na branch deste PR, confirmar os três checks e aguardar revisão independente. Nenhum merge, deploy ou escrita hospedada autorizado.

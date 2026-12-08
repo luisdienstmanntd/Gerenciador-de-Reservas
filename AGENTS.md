@@ -20,8 +20,8 @@ Este protocolo complementa a regra acima. Objetivo: qualquer IA, em qualquer ses
 
 1. `AGENTS.md` (este arquivo) e `CLAUDE.md`.
 2. `IA_ESTADO.md`: painel central. Contém fase atual, PRs, autorizações vigentes, bloqueios e a **próxima atividade exata**.
-3. Estado remoto real: `git fetch origin`, SHA de `origin/main`, `git ls-remote --heads origin`, PRs abertos (`gh api repos/luisdienstmanntd/Gerenciador-de-Reservas/pulls?state=open`) e checks do HEAD relevante. **O GitHub prevalece sobre o painel.** Se divergirem, registre a divergência e investigue antes de agir.
-4. Somente então: o checkpoint da atividade em `docs/checkpoints/` e os arquivos estritamente necessários. Leia `productlog.md` por inteiro antes de alterar código (regra acima); para análise e documentação, basta consultar as entradas ligadas à tarefa.
+3. Estado remoto real: `git fetch origin`, SHA de `origin/main`, `git ls-remote --heads origin`, PRs abertos (`gh api repos/luisdienstmanntd/Gerenciador-de-Reservas/pulls?state=open`), branches de trabalho e resultados mais recentes da CI no HEAD relevante. **O GitHub prevalece sobre o painel.** Se divergirem, registre a divergência e investigue antes de agir.
+4. Somente então: os checkpoints relevantes, inclusive os ainda não integrados nas branches/PRs remotos, e os arquivos estritamente necessários. Leia `productlog.md` por inteiro antes de alterar código (regra acima); para análise e documentação, basta consultar as entradas ligadas à tarefa.
 
 Não carregue o histórico inteiro em toda sessão. Cada documento tem um papel único; não duplique informação, aponte para ela.
 
@@ -39,7 +39,7 @@ Não carregue o histórico inteiro em toda sessão. Cada documento tem um papel 
 
 - Ao **concluir** uma atividade, ao **interromper** o trabalho (inclusive por limite de créditos ou de contexto) ou ao **transferir** para outra IA, a IA atualiza o `IA_ESTADO.md` **e** o seu checkpoint, publica na sua branch e confere o estado remoto depois do push.
 - Registre checkpoint também antes da primeira alteração, após cada marco verificável, antes de operação longa ou arriscada e quando perceber que o limite pode estar próximo. Não espere o fim: limites e quedas de conexão acontecem sem aviso.
-- Trabalho incompleto vai para uma branch identificada, com a marca **WIP**, testes que falham, o que não foi executado e o próximo passo. Nunca apresente WIP como pronto.
+- Trabalho incompleto deve possuir checkpoint persistido em branch remota identificada e, preferencialmente, PR draft. Identifique o estado como **WIP**, os testes que falham, o que não foi executado e o próximo passo. O painel central aprovado deve estar na main. Nunca apresente WIP como pronto.
 - Edite no `IA_ESTADO.md` apenas o que mudou (campos do painel e o **próprio** bloco em "Registro por agente"). Em conflito de merge, preserve ambas as versões e reconcilie; nunca apague o registro de outra IA.
 - O documento não contém o hash do commit que o grava; esse hash vem do Git.
 - Resultados de teste sempre citam o commit testado; nunca atribua resultado a outro commit. Não declare nada "pronto" sem evidência real.
@@ -53,6 +53,6 @@ Não carregue o histórico inteiro em toda sessão. Cada documento tem um papel 
 ## Autorização e limites
 
 - O painel, um checkpoint ou o registro de outra IA **nunca** autorizam merge, deploy, migration, alteração de permissões, escrita no banco ou alteração do ruleset. Exigem autorização específica e explícita do proprietário.
-- Silêncio, interrupção ou registro antigo não transferem a tarefa de uma IA para outra. Sem autorização registrada, observe, registre e pergunte.
-- Respeite o isolamento entre agentes: não altere PR, branch ou arquivos reservados a outra IA ativa (ver "Responsabilidades dos agentes" no `IA_ESTADO.md`). Não há bloqueio distribuído: `git fetch` e um arquivo versionado não impedem trabalho simultâneo; se não for possível confirmar exclusividade, não trabalhe em paralelo na mesma área.
+- Claude e Codex podem assumir qualquer fase mediante autorização do proprietário. Registre apenas o responsável atual de cada atividade. Silêncio ou registro antigo não constituem autorização de mudança.
+- Respeite o isolamento entre agentes: não altere PR, branch ou arquivos reservados a outra IA ativa (ver "Responsáveis atuais" no `IA_ESTADO.md`). Não há bloqueio distribuído: `git fetch` e um arquivo versionado não impedem trabalho simultâneo; se não for possível confirmar exclusividade, não trabalhe em paralelo na mesma área.
 - Antes de qualquer ação em serviço hospedado (banco, hosting, workflows), confira execuções em andamento e não repita operação com resultado incerto.
