@@ -610,3 +610,54 @@ O Power BI pode exigir atualização do esquema e dos dados para detectar as nov
 ### Aplicação remota — view BI Cortesia
 
 Migration 20261105015614 aplicada no Supabase e verificada. Comparação das colunas adicionadas com os dados detalhados em 204 dias retornou zero divergências. SELECT para authenticated permanece permitido, anon continua sem SELECT e opções da view permanecem inalteradas. Nenhuma reserva foi modificada. Atualizar esquema e dados no Power BI para detectar as novas colunas.
+
+## PL-2026-12-07-001 — Continuidade entre IAs e conclusão da F0.1
+
+- **Data:** 2026-12-07, horário de Brasília
+- **Status:** Vigente
+- **Tipo:** Decisão, Documentação
+- **Solicitado por:** proprietário
+- **Responsável:** Codex, com trabalho documental anterior do Claude
+- **Arquivos afetados:** AGENTS.md, CLAUDE.md, IA_ESTADO.md e documentos relacionados no PR #14
+- **Relacionados:** PR #14, checkpoint CP-CONTINUIDADE-CLAUDE-20261207.md
+- **Substitui:** não se aplica
+
+### Pedido
+
+Estabelecer continuidade entre IAs pelo GitHub, com painel central na main e checkpoints persistidos em branches remotas.
+
+### Por que foi pedido
+
+Permitir que agentes retomem atividades sem depender de arquivos locais ou memória de sessão e preservar trabalho simultâneo.
+
+### Problema observado
+
+A continuidade anterior dependia de material indisponível em outra máquina e de contexto disperso entre branches e sessões.
+
+### Causa
+
+Não havia painel central integrado que reunisse estado, autorizações e referências aos checkpoints remotos.
+
+### Decisão
+
+F0.1 corresponde ao mecanismo de continuidade entre IAs. Claude e Codex podem assumir qualquer fase com autorização do proprietário. O estado remoto confirmado prevalece sobre registros desatualizados. Fases futuras do roadmap são planejamento e não constituem autorização.
+
+### O que foi feito
+
+PR #14 integrou as instruções, painel central, checkpoint e documentos sanitizados. O proprietário revisou e autorizou o merge do SHA a9fea5c529c63beb666b9f5681a380cb40ff7341. A main resultante é d94d389e9217569bb59364a5e60c6ed0c4338258.
+
+### Erros e tentativas que não funcionaram
+
+A recuperação do worktree anterior ficou bloqueada; o proprietário posteriormente definiu que não era necessária para concluir F0.1.
+
+### Validação
+
+Antes do merge, os três checks obrigatórios do PR #14 estavam aprovados e o detector preservava o baseline conhecido. A CI da main e suas limitações estão no checkpoint CP-F0.1-CONCLUSAO-CODEX-20261207.md.
+
+### Resultado
+
+A F0.1 foi concluída com o painel central na main. A presente entrada e a atualização do painel aguardam revisão em PR próprio.
+
+### Riscos, limitações e pendências
+
+Checkpoints em branches ainda não integradas exigem consulta explícita ao remoto. PRs #5, #10 e #12 continuam independentes e exigem suas próprias revisões e autorizações. A política de segurança do repositório público exige manter evidências sensíveis fora do Git.
