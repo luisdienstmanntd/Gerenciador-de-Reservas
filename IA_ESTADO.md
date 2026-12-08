@@ -23,7 +23,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 | F1 | Estabilização, testes e CI | Em andamento, conforme subdivisões abaixo |
 | F2 | Segurança e controle de acesso | Planejado, conforme subdivisões abaixo |
 | Histórico | Migração Firestore → Supabase (plano em `plano_de_ação.md`), sincronização GitHub × produção, Log de auditoria, Cortesia, BI (ver `productlog.md`) | Concluída |
-| F0.1 | Mecanismo de continuidade entre IAs | Em revisão no PR #14; concluída somente após revisão, aprovação e integração. Não depende da recuperação de sessões ou computadores anteriores. |
+| F0.1 | Mecanismo de continuidade entre IAs | Concluída após revisão e integração do PR #14. Não depende da recuperação de sessões ou computadores anteriores. |
 | F0.2 | Auditoria somente leitura do Supabase hospedado (parecer sobre o PR #10) | Concluída; documentação em revisão no PR #12 |
 | F0.2B | Auditoria complementar (Auth, privilégios padrão, Realtime, Storage, agendamento, Vault) | Executada em leitura; resumo sanitizado neste PR de continuidade; **configuração do Auth não verificada** |
 | F1.1 | Instalação reproduzível (lockfile) | Concluída (PR #8) |
@@ -49,7 +49,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x) e segurança (F0.2/F2). Ciclo corrente: revisão dos PRs #14, #12 e #10. Cada integração depende de autorização específica. F1.5B/F1.5C.x e F2 são propostas pendentes.
+Fortalecimento (F1.x) e segurança (F0.2/F2). Ciclo corrente: revisão da atualização documental F0.1 e dos PRs #12 e #10. Cada integração depende de autorização específica. F1.5B/F1.5C.x e F2 são propostas pendentes.
 
 ## 5. Fatias concluídas
 
@@ -59,15 +59,15 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), todas integrad
 
 - F1.5A — PR #10 (draft), responsável atual Codex. Aguardando revisão independente do SHA atual e autorização de integração.
 - F0.2 — PR #12 (draft), responsável atual Codex após transferência do Claude. Relatório sanitizado aguarda revisão; sincronização da branch é atividade futura, sujeita à autorização e ao isolamento.
-- F0.1 — branch `docs/ai-continuity`, PR #14 (draft), responsável atual Codex. Ajustes documentais autorizados; integração aguarda revisão e autorização.
+- Registro documental da conclusão F0.1 — branch `docs/f0-1-completion`, responsável atual Codex. Aguardará revisão do PR próprio.
 
 ## 7. Fatias pendentes
 
-F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (30 falhas restantes no PR #10, 32 na main); F0.1 (aguarda revisão e integração); reconciliação do PR #5; destino do histórico de migrations (F2.1).
+F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (30 falhas restantes no PR #10, 32 na main); registro documental da conclusão F0.1 (aguarda revisão); reconciliação do PR #5; destino do histórico de migrations (F2.1).
 
 ## 8. Último SHA confirmado da main
 
-`f6833f5fb4ce2158c10f51e5168672f5a9c680b3` (merge do PR #13), confirmado por `git fetch` em 2026-12-07. Reconfirme antes de agir: a main pode ter avançado.
+`d94d389e9217569bb59364a5e60c6ed0c4338258` (merge do PR #14), confirmado por `git fetch` em 2026-12-07. Reconfirme antes de agir: a main pode ter avançado.
 
 ## 9. PRs ativos (conferidos em 2026-12-07)
 
@@ -76,17 +76,17 @@ F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (30 falhas restant
 | #5 | `fix/home-atualizacao-automatica` | aberto, não draft, conflito com a main, parado desde 2026-10-24 | preservado | Não modificar sem pedido do proprietário. |
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `762f212bdd027fc184fe33361d6b11e631492cc6` | Codex | Base sincronizada após PR #13; 379 testes, 349 aprovados e 30 falhas conhecidas. F0.2 reporta compatibilidade de catálogo; PR #12 segue em revisão. Aguarda revisão independente, homologação e autorização específica. |
 | #12 | `audit/f0-2-hosted-schema` | draft, head `8fe0454`; checks obrigatórios aprovados; atrás da main | Codex, por transferência | Documentação F0.2 sanitizada; revisão independente anterior ao SHA `fcdb7e1`, houve ajustes posteriores. |
-| #14 | `docs/ai-continuity` | draft | Codex | Ajustes documentais autorizados; aguarda nova revisão. |
+| F0.1 registro | `docs/f0-1-completion` | PR documental em preparação | Codex | Atualização do painel e histórico após integração do PR #14. |
 
 ## 10. Responsáveis atuais e intercambialidade
 
-O proprietário decide autorizações e aprovações. Claude e Codex podem assumir qualquer fase mediante autorização do proprietário, sem responsabilidades técnicas permanentes por IA. O Claude encerrou sua sessão neste projeto e está temporariamente em outro projeto. O Codex recebeu a continuidade e responde atualmente pelos ajustes documentais do PR #14; responsáveis por demais atividades estão no quadro de PRs.
+O proprietário decide autorizações e aprovações. Claude e Codex podem assumir qualquer fase mediante autorização do proprietário, sem responsabilidades técnicas permanentes por IA. O Claude encerrou sua sessão neste projeto e está temporariamente em outro projeto. O Codex recebeu a continuidade e responde atualmente pelo registro documental da conclusão F0.1; responsáveis por demais atividades estão no quadro de PRs.
 
 Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch, PR ou arquivos reservados a outro agente ativo.
 
 ## 11. Estado dos testes
 
-- Main `f6833f5`: Vitest 353 testes, 321 aprovados, **32 falhas conhecidas** (baseline em `scripts/ci/baseline-main.json`); CI na main (run 47792869436) com `installation-windows`, `isolated-checks` e `regressions` aprovados.
+- Main `d94d389`: Vitest 353 testes, 321 aprovados, **32 falhas conhecidas** (baseline em `scripts/ci/baseline-main.json`); CI na main (run 47954640211) com `installation-windows`, `isolated-checks` e `regressions` aprovados.
 - PR #10 `d6629b6`/`762f212`: 379 testes, 349 aprovados, 30 falhas; detector sem falhas novas; cobertura Linux (linhas) ≈ 57,6%. Há pendência de validar handlers inline em navegador real.
 - Checks obrigatórios para a main: `installation-windows`, `isolated-checks`, `regressions`. O `vitest` **não** é obrigatório enquanto houver falhas conhecidas e continua aparecendo como falho (esperado). Detalhes: `docs/F1.4-ci.md`.
 - Nenhum teste ponta a ponta contra o banco hospedado foi feito.
@@ -98,7 +98,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 - 32 falhas de teste conhecidas aguardam decisões de produto (F1.3/F1.5B/F1.5C.x).
 - PR #12 atrás da main; PR #5 com conflito.
 - Acesso HTTPS direto ao endpoint do Auth do projeto foi recusado pelo proxy do ambiente da sessão (não contornado).
-- F0.1 aguarda revisão, aprovação e integração do PR #14.
+- O registro documental da conclusão de F0.1 aguarda revisão em PR próprio.
 
 ## 13. Decisões aprovadas
 
@@ -116,20 +116,20 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 15. Autorizações e propostas
 
-- Autorização atual: Codex pode ajustar os documentos da branch `docs/ai-continuity`, realizar commit e push para atualizar o PR #14 e acompanhar a CI. A transferência do Claude para o Codex foi expressamente informada pelo proprietário.
+- Autorização atual: Codex pode preparar por PR próprio a atualização documental do painel e do productlog após integração do PR #14. A transferência do Claude para o Codex foi expressamente informada pelo proprietário.
 - PR #10 e PR #12 aguardam revisão e decisões específicas. PR #5 está preservado. Nenhuma alteração nesses PRs está autorizada nesta atividade.
 - F1.5B, F1.5C.x, F2 e fases posteriores são propostas ou planejamento. Nenhuma execução funcional decorre deste painel.
 - Nenhum merge, deploy, migration, alteração de permissões, escrita no banco ou alteração do ruleset está autorizado por este registro.
 
 ## 16. Próxima atividade exata
 
-1. Aguardar CI e revisão independente do novo SHA do PR #14. Somente após aprovação e integração autorizada, considerar F0.1 concluída e colocar o painel central na main.
+1. Aguardar revisão independente da atualização documental de F0.1 e autorização específica para sua integração.
 2. Após integração, cada atividade concluída ou interrompida atualiza `IA_ESTADO.md` e seu checkpoint na respectiva branch, com persistência remota.
 3. Aguardar orientação do proprietário para revisão/sincronização do PR #12, homologação do PR #10 ou seleção de outra fatia. F2.0 é proposta, não atividade autorizada.
 
 ## 17. Links
 
-- Checkpoints: `docs/checkpoints/` (modelo: `MODELO.md`; desta atividade: `CP-CONTINUIDADE-CLAUDE-20261207.md`).
+- Checkpoints: `docs/checkpoints/` (modelo: `MODELO.md`; desta atividade: `CP-F0.1-CONCLUSAO-CODEX-20261207.md`; continuidade integrada: `CP-CONTINUIDADE-CLAUDE-20261207.md`).
 - Análise e CI: `docs/F1.3-falhas-vitest.md`, `docs/F1.3-proposta-ci.md`, `docs/F1.4-ci.md`.
 - Segurança: `docs/F0.2B-auditoria-complementar-sanitizada.md`, `docs/F2-plano-seguranca.md`, `docs/auditoria-supabase-reproducao-somente-leitura.md`. Relatório público da F0.2 e checkpoint CP-F0.2: branch `audit/f0-2-hosted-schema` (PR #12), até a integração.
 - Proposta F1.5B: branch `audit/f1-5b-log-noshows`, `docs/F1.5B-proposta-log-noshows.md`.
@@ -145,4 +145,4 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - Pendente para retomar: aguardar revisão; executar F2.0 só com orientação do proprietário. Checkpoints: `docs/checkpoints/CP-CONTINUIDADE-CLAUDE-20261207.md` e `CP-F0.2-CLAUDE-20261207.md` (na branch do PR #12).
 
 ### Codex
-- Responsável atual pela continuidade documental do PR #14 após transferência do Claude. PR #10 permanece em draft e aguarda revisão independente. Detalhes e validações desta atividade no checkpoint de continuidade.
+- Responsável atual pelo registro documental da conclusão F0.1 após integração do PR #14. PR #10 permanece em draft e aguarda revisão independente. Detalhes no checkpoint desta atividade.
