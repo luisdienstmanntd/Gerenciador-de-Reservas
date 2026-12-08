@@ -637,14 +637,37 @@ export async function cancelarMesa(id) {
  * @param {string} id - ID da reserva
  * @param {Object} dados - { obs, bloqueado, somenteHospedes }
  */
+// Snapshots limitados aos campos necessários à auditoria destas alterações.
+async function registrarAlteracaoPontual(acao, id, antes, depois) {
+    const snapshot = dados => ({
+        id, data: dados.data, horario: dados.horario, obs: dados.obs,
+        bloqueado: dados.bloqueado, somenteHospedes: dados.somenteHospedes,
+    });
+    let gravado = false;
+    try {
+        gravado = await registrarLog(acao, snapshot(antes), snapshot(depois));
+    } catch (erro) {
+        console.error('Falha ao registrar auditoria da alteração:', erro);
+    }
+    if (gravado === false) {
+        notificarAviso('Alteração salva. A auditoria não foi confirmada; informe a gerência antes de repetir a operação.', 0);
+    }
+}
+
 export async function atualizarBloqueio(id, dados) {
     if (!id) throw new Error('ID obrigatório');
     const client = await _getClient();
+    const antes = await db.getReservaPorId(id);
+    if (!antes) throw new Error("Reserva não encontrada");
     await _confirmarEscrita(client.from('reservas').update({
         obs: dados.obs ? dados.obs.toUpperCase() : '',
         bloqueado: dados.bloqueado || false,
         somente_hospedes: dados.somenteHospedes || false,
     }).eq('id', id));
+    await registrarAlteracaoPontual('EDITAR', id, antes, {
+        ...antes, obs: dados.obs ? dados.obs.toUpperCase() : '',
+        bloqueado: dados.bloqueado || false, somenteHospedes: dados.somenteHospedes || false,
+    });
     console.log('✅ Bloqueio atualizado (tipo + OBS):', id);
 }
 
@@ -652,10 +675,12 @@ export async function adicionarObservacao(id, novaObs) {
     if (!id || !novaObs?.trim()) return;
     const client = await _getClient();
     const atual = await db.getReservaPorId(id);
-    let obs = atual?.obs || '';
+    if (!atual) throw new Error('Reserva não encontrada');
+    let obs = atual.obs || '';
     if (obs) obs += ' | ';
     obs += novaObs.toUpperCase();
     await _confirmarEscrita(client.from('reservas').update({ obs }).eq('id', id));
+    await registrarAlteracaoPontual('OBSERVAR', id, atual, { ...atual, obs });
 }
 
 /**
