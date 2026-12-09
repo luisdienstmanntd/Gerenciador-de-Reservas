@@ -702,3 +702,44 @@ Os contratos de atualização em tempo real da Home voltam a ter regressão auto
 
 ### Riscos, limitações e pendências
 Testes usam mocks de Realtime e relógio simulado; não comprovam o comportamento em rede real. O PR #17 e o PR #10 alteram o mesmo manifesto.
+
+## PL-2026-12-09-002 — Home com dados desatualizados (F1.5C.3)
+
+- **Data:** 2026-12-09
+- **Status:** Pendente (regra aprovada; PR #18 draft aguardando revisão)
+- **Tipo:** Decisão, Correção, Teste
+- **Solicitado por:** proprietário
+- **Responsável:** Claude
+- **Arquivos afetados:** js/features/home.js, js/core/database.js, css/analytics.css, testes, scripts/ci/baseline-main.json
+- **Relacionados:** F13-003, PR #5, PL-2026-12-09-001 (PR #17 integrado em f6b967c)
+- **Substitui:** a pendência sobre F13-003 registrada em PL-2026-12-09-001
+
+### Pedido
+Em perda de conexão ou falha, preservar os últimos dados válidos do período, avisar que estão desatualizados e nunca usá-los como confirmação de disponibilidade.
+
+### Por que foi pedido
+Dar à equipe informação útil durante instabilidade sem que ela seja tomada como atual.
+
+### Problema observado
+O aviso não informava o horário; não reagia à perda de conexão; os dados sumiam ao voltar à tela sem rede; o dia anterior podia permanecer após a meia-noite; uma consulta sem resposta travava as seguintes; o aviso podia ficar sob os cartões.
+
+### Causa
+O estado da Home era descartado ao trocar de tela, a troca de dia dependia só do relógio periódico e a consulta não tinha limite de tempo.
+
+### Decisão
+Regra acima. Critérios comerciais dos indicadores inalterados.
+
+### O que foi feito
+Aviso com horário e ressalva, reação ao evento offline, última leitura válida em memória restrita ao dia, verificação de troca de dia, limite de 30 s na consulta e ajuste de layout.
+
+### Erros e tentativas que não funcionaram
+Os testes em jsdom não revelaram o aviso comprimido nem a data antiga no cabeçalho; só a homologação em navegador.
+
+### Validação
+377 testes, 348 aprovados, 29 falhas conhecidas; somente F13-003 reconciliada; CI 48408027843 com checks obrigatórios aprovados; navegador isolado com backend simulado.
+
+### Resultado
+A Home distingue dados atuais, desatualizados e indisponíveis.
+
+### Riscos, limitações e pendências
+Sem teste contra o banco hospedado ou rede real. A última leitura válida não sobrevive a recarregar a página. Detalhes no checkpoint da F1.5C.3.
