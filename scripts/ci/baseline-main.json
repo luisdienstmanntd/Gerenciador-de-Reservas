@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 407,
+  "expectedTotal": 437,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -1630,6 +1630,126 @@
     {
       "file": "js/features/home.virada.test.js",
       "name": "virada do dia na Home não consulta na virada depois de sair da Home"
+    },
+    {
+      "file": "js/core/disponibilidade.test.js",
+      "name": "módulo puro de disponibilidade não importa nada nem usa banco, tela ou relógio"
+    },
+    {
+      "file": "js/core/disponibilidade.test.js",
+      "name": "módulo puro de disponibilidade para uma reserva nova, sem identificador, conta todas as linhas ocupadas"
+    },
+    {
+      "file": "js/core/disponibilidade.test.js",
+      "name": "módulo puro de disponibilidade conta linhas por tipo de horário e extras do dia"
+    },
+    {
+      "file": "js/core/disponibilidade.test.js",
+      "name": "módulo puro de disponibilidade decide os bloqueios pendentes pela data de hoje informada"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário antes de a configuração carregar não simula bloqueios semanais"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário data vazia oferece os sete horários padrão, em ordem"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário duas linhas ocupadas deixam uma"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário três linhas lotam o horário padrão"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário linha extra reabre"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário linha removida reduz a capacidade"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário bloqueio e somente hóspedes ocupam"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário cancelada libera"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário bloqueio cancelado também libera aqui"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário room service não ocupa"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário linha vazia não ocupa"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário a própria reserva e seus bloqueios não contam"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário posição ausente vale zero"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário horário próprio fora do padrão entra na lista com uma linha"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário no próprio horário usa o bloco de origem da reserva editada"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário bloqueios semanais: data futura ainda não semeada"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário bloqueios semanais: data já semeada"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário bloqueios semanais: data passada"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário bloqueios semanais: sem regra para o horário"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário bloqueios semanais ocupam no máximo as três linhas base"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário bloqueios semanais nunca ocupam a linha extra, mesmo com as linhas base cheias"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário room service está sempre disponível"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário não muda o objeto de linhas ocupadas entre horários nem as entradas"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "disponibilidade por horário recusa data fora do formato"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "posição livre na gravação bloqueio cancelado ainda ocupa a posição na gravação, diferente da consulta"
+    },
+    {
+      "file": "js/features/reservas/service.disponibilidade.test.js",
+      "name": "posição livre na gravação room service não ocupa posição"
     }
   ],
   "failures": [
@@ -1867,14 +1987,12 @@
     }
   ],
   "reconciliation": {
-    "baseCommit": "f6b967cbb6c87f929fbffcf8e128f61d72428a12",
-    "resolved": [
-      "F13-003"
-    ],
-    "addedTests": 46,
+    "baseCommit": "8208a6e0cc4728a64acb30624958a77beb89dfa2",
+    "resolved": [],
+    "addedTests": 30,
     "removedTests": 0,
     "ignoredTests": 0,
     "newFailures": 0,
-    "evidence": "docs/checkpoints/CP-F1.5C3-CLAUDE-20261209.md"
+    "evidence": "docs/checkpoints/CP-F3.0A-CLAUDE-20261209.md"
   }
 }
