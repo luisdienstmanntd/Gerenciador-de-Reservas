@@ -321,8 +321,15 @@ class DatabaseService {
             if (!ativo) return;
             if (buscando) { pendente = true; return; }
             buscando = true; pendente = false;
+            // Sem limite, uma consulta que nunca responde impediria todas as próximas.
+            let limite;
             try {
-                const reservas = await this.getReservasPorPeriodo(inicio, fim);
+                const reservas = await Promise.race([
+                    this.getReservasPorPeriodo(inicio, fim),
+                    new Promise((_, rejeitar) => {
+                        limite = setTimeout(() => rejeitar(new Error('Tempo esgotado ao consultar reservas.')), 30000);
+                    }),
+                ]);
                 tentativas = 0;
                 if (ativo) callback(reservas);
             } catch (error) {
@@ -331,6 +338,7 @@ class DatabaseService {
                     onError(error);
                 }
             } finally {
+                clearTimeout(limite);
                 buscando = false;
                 if (ativo && pendente) agendar();
             }

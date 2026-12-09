@@ -59,7 +59,7 @@ it('falha no canal não invalida a leitura REST e falha de leitura é repetida a
     vi.spyOn(db,'escutarAlteracoesReservas').mockImplementation((_cb,err)=>{channelError=err;return vi.fn();});
     const get=vi.spyOn(db,'getReservasPorPeriodo').mockResolvedValueOnce([{id:'inicial'}]).mockRejectedValueOnce(new Error('offline')).mockResolvedValue([{id:'recuperado'}]);
     const stop=db.escutarReservasPorPeriodo('2026-10-20','2026-10-26',callback,error);
-    channelError(new Error('canal'));await Promise.resolve();
+    channelError(new Error('canal'));await vi.advanceTimersByTimeAsync(0);
     expect(callback).toHaveBeenCalledExactlyOnceWith([{id:'inicial'}]);expect(error).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(150);expect(error).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(4999);expect(get).toHaveBeenCalledTimes(2);

@@ -59,6 +59,10 @@ let _assinaturaHome = null;
 let _relogioHome = null;
 let _retryHome = null;
 let _falhasInicializacao = 0;
+let _atualizadoEm = null;
+// Sobrevive à troca de tela (mas não a recarregar a página): só é usada quando a
+// atualização falha e somente se for do mesmo dia.
+let _ultimaValida = null;
 
 export function suspenderHome() {
     ++geracaoHome;
@@ -90,6 +94,7 @@ export async function carregarHome() {
     suspenderHome();
     const geracao = geracaoHome;
     dataHome = _dataHoje(); _carregandoHome = true;
+    _atualizarDataCabecalho();
     _mostrarSkeleton(); _tickerInicializado = false;
     _destruirGraficos(); ultimosDadosGraficos = null;
     statusHome('Consultando reservas de hoje e dos próximos seis dias…', 'carregando');
@@ -98,17 +103,15 @@ export async function carregarHome() {
         if (geracao !== geracaoHome) return;
         const hoje = _dataHoje(); dataHome = hoje;
         _unsubscribeHome = db.escutarReservasPorPeriodo(hoje, _somarDias(hoje, 6), reservasSemana => {
-            if (geracao !== geracaoHome) return;
+            if (geracao !== geracaoHome || _recarregarSeDiaMudou()) return;
             _reservasHome = reservasSemana;
+            _atualizadoEm = new Date();
+            _ultimaValida = { data: dataHome, reservas: reservasSemana, em: _atualizadoEm };
             _atualizarHome();
             statusHome('', 'pronto');
         }, () => {
-            if (geracao !== geracaoHome) return;
-            if (!_reservasHome) {
-                _destruirGraficos(); ultimosDadosGraficos = null;
-                _mostrarErro();
-            }
-            statusHome(_reservasHome ? 'Não foi possível atualizar. Exibindo os últimos dados recebidos; nova tentativa automática em instantes.' : 'Dados indisponíveis. Tentando novamente automaticamente…', 'erro');
+            if (geracao !== geracaoHome || _recarregarSeDiaMudou()) return;
+            _sinalizarFalha('Dados indisponíveis. Tentando novamente automaticamente…');
         });
         _carregandoHome = false;
         _falhasInicializacao = 0;
@@ -120,11 +123,40 @@ export async function carregarHome() {
     } catch (error) {
         if (geracao !== geracaoHome) return;
         _carregandoHome = false;
-        _mostrarErro(); statusHome('Não foi possível carregar as reservas. Tentando novamente automaticamente…', 'erro');
+        _sinalizarFalha('Não foi possível carregar as reservas. Tentando novamente automaticamente…');
         _retryHome = setTimeout(() => {
             if (geracao === geracaoHome && _homeVisivel()) carregarHome();
         }, Math.min(5000 * 2 ** _falhasInicializacao++, 30000));
     }
+}
+
+// navigation.js só escreve a data ao abrir a tela; na virada do dia ela precisa acompanhar os dados.
+function _atualizarDataCabecalho() {
+    const el = document.getElementById('home-data-label');
+    if (el) el.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Sao_Paulo' });
+}
+
+// Dados de ontem nunca são exibidos como atuais: descarta a assinatura e recarrega.
+function _recarregarSeDiaMudou() {
+    if (dataHome === _dataHoje()) return false;
+    carregarHome();
+    return true;
+}
+
+function _sinalizarFalha(mensagemSemDados) {
+    if (!_reservasHome && _ultimaValida?.data === dataHome) {
+        _reservasHome = _ultimaValida.reservas;
+        _atualizadoEm = _ultimaValida.em;
+        _atualizarHome();
+    }
+    if (!_reservasHome) {
+        _destruirGraficos(); ultimosDadosGraficos = null;
+        _mostrarErro();
+        statusHome(mensagemSemDados, 'erro');
+        return;
+    }
+    const hora = _atualizadoEm.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+    statusHome(`Dados desatualizados. Exibindo os últimos dados recebidos (última atualização às ${hora}). Não use estes números para confirmar disponibilidade. Nova tentativa automática em instantes.`, 'erro');
 }
 
 function _homeVisivel() {
@@ -156,8 +188,13 @@ document.addEventListener('visibilitychange', () => {
     if (_homeVisivel()) carregarHome();
 });
 window.addEventListener('online', () => { if (_homeVisivel()) carregarHome(); });
+window.addEventListener('offline', () => {
+    if (!_unsubscribeHome && !_carregandoHome) return;
+    if (_recarregarSeDiaMudou()) return;
+    _sinalizarFalha('Dados indisponíveis. Tentando novamente automaticamente…');
+});
 document.addEventListener('osteria:configchange', () => {
-    if (_homeVisivel() && _reservasHome) _atualizarHome();
+    if (_homeVisivel() && _reservasHome && !_recarregarSeDiaMudou()) _atualizarHome();
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

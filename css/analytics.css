@@ -90,3 +90,5 @@
   .dashboard-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .home-refresh-btn { min-height: 44px; }
 }
+/* O aviso da Home não pode ser comprimido pelo layout flex e ficar sob os cartões. */
+#home-analise-status { flex-shrink: 0; }

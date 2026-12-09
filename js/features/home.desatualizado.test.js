@@ -20,7 +20,7 @@ beforeEach(() => {
     inicio = Date.UTC(2027, 0, 1 + 3 * teste++, 22, 0, 0);
     vi.setSystemTime(inicio);
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
-    document.body.innerHTML = '<section id="tela-home"><p id="home-analise-status" hidden></p><span id="home-kpi-pax"></span><span id="home-gauge-pct"></span><div id="home-giro"></div><div id="home-obs-lista"></div><canvas id="home-chart-gauge"></canvas></section>';
+    document.body.innerHTML = '<section id="tela-home"><p id="home-data-label"></p><p id="home-analise-status" hidden></p><span id="home-kpi-pax"></span><span id="home-gauge-pct"></span><div id="home-giro"></div><div id="home-obs-lista"></div><canvas id="home-chart-gauge"></canvas></section>';
     window.matchMedia = () => ({ matches: false });
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
     vi.stubGlobal('Chart', class { destroy() {} });
@@ -122,5 +122,15 @@ describe('Home com dados desatualizados', () => {
         expect(pax()).not.toBe('9');
         await avancar(0);
         expect(db.escutarReservasPorPeriodo).toHaveBeenCalledTimes(2);
+    });
+
+    it('atualiza a data do cabeçalho junto com os dados na virada do dia', async () => {
+        vi.setSystemTime(inicio + 5 * 3600000 - 5000);
+        await carregarHome(); receber([reserva()]);
+        const ontem = el('home-data-label').textContent;
+        await avancar(30000);
+        const esperado = new Date().toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Sao_Paulo' });
+        expect(el('home-data-label').textContent).toBe(esperado);
+        expect(esperado).not.toBe(ontem);
     });
 });
