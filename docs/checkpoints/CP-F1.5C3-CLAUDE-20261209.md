@@ -1,6 +1,6 @@
 # CP F1.5C.3 — Claude — 2026-12-09 (America/Sao_Paulo)
 
-Branch: `fix/f1-5c3-home-dados-desatualizados`. Base: `f6b967cbb6c87f929fbffcf8e128f61d72428a12`. PR #18 (draft). Estado: aguardando_aceite.
+Branch: `fix/f1-5c3-home-dados-desatualizados`. Base: `f6b967cbb6c87f929fbffcf8e128f61d72428a12`. PR #18 (draft). Estado: aguardando_aceite. Commit funcional atual: `56a6b44a3d412518a401baae3f9a821950dbff57`.
 Escopo autorizado pelo proprietário em 2026-12-09: integrar o PR #17 no SHA revisado; implementar e testar a regra aprovada para F13-003, reconciliando somente essa falha, em PR draft; comparar o PR #5 com a main somente em leitura. Proibidos: merge do PR #18, deploy, migration, escrita hospedada, alterações administrativas, PR #10, branch F2.1a, fechar ou alterar o PR #5.
 
 ## Regra aprovada
@@ -15,14 +15,35 @@ Em perda de conexão ou falha de atualização, preservar os últimos dados vál
 - Testes: `js/features/home.desatualizado.test.js` (15), um novo em `qa-analytics-read-audit.test.js`; A9 reescrito com o mesmo nome conforme a regra; em um teste existente, só a forma de aguardar a fila assíncrona mudou.
 - Manifesto: reconciliada somente F13-003; 361→377 testes, 331→348 aprovados, 30→29 falhas; 16 testes novos; nenhum removido, ignorado ou falha nova.
 
-## Evidências
-Commit funcional `b2b69af3ae3e2d10bb4e291cd67b11ec35d2f4db`:
-- CI 48408027843: `installation-windows`, `isolated-checks`, `regressions` aprovados; `vitest` falho (377/348/29).
-- Local: `node scripts/ci/run-vitest.mjs` 377/348/29; detector ok; `detector-checks` 29/29; `runtime-checks` 5/5; `run-synthetic` e `npm run test:sql` aprovados. Cobertura de linhas: total 55,89%; `home.js` 78,94%; `database.js` 49,39%.
-- Mutação manual: 12 de 12 remoções propositais de proteções detectadas, antes da correção da data do cabeçalho; essa correção teve teste que reprovou antes e passou depois.
-- Navegador (Chrome isolado, backend simulado, rede externa bloqueada): computador 1366×768, tablet 800×1280, celular 390×844 e virada do dia, sem falhas ao final. Encontrou e levou a corrigir o aviso comprimido e a data antiga no cabeçalho. Capturas e roteiro ficaram fora do repositório.
+## Ajustes após a revisão independente (SHA revisado `2d9407a`)
+Autorizados pelo proprietário em 2026-12-09 somente no PR #18 (P1 a P3), com análise do Heartbeat em leitura (P4) e PR #5 mantido aberto (P5).
 
-Não executado: teste contra o banco hospedado, rede real instável, aparelhos físicos. O artefato da CI não foi baixado (recusado pela rede do ambiente; não contornado).
+- **P1, cancelamento.** O cliente Supabase 2.110.2 repete leituras internamente; só descartar a resposta deixava a requisição viva (os testes novos reproduziram duas abertas ao mesmo tempo). Agora cada leitura por período tem `AbortController`, ligado a `abortSignal` em todas as páginas, abortado por tempo (30 s) ou ao suspender a assinatura. A corrida de tempo foi mantida para o caso de algo anterior ao HTTP não observar o sinal. Serialização e recuperação preservadas. O sinal é opcional: os demais consumidores não mudam.
+- **P2, sessão.** O botão de sair já recarrega a página. O encerramento sem recarga (expiração, saída em outra aba, troca de identidade) não limpava a Home: lacuna confirmada e corrigida com `definirSessaoHome`, chamada por `index.html` antes de qualquer recarga. Erro de permissão ou token recusado também descarta os dados, inclusive os guardados. Nada é gravado em armazenamento persistente; o service worker não guarda respostas de outra origem. A recuperação entre telas na mesma sessão foi preservada.
+- **P3, virada do dia.** Temporizador na meia-noite de São Paulo, verificação periódica mantida e revalidação em `visibilitychange`, `focus`, `pageshow` e `resume`; também cobre falha de inicialização.
+- Testes novos: `js/core/database.cancelamento.test.js` (7), `js/features/home.sessao.test.js` (11), `js/features/home.virada.test.js` (12). Em `qa-live-auth.test.js` mudou só a lista de dependências injetadas (o detector apontou a falha nova antes do ajuste); nome e expectativas iguais.
+- Manifesto: 377→407 testes, 348→378 aprovados, 29 falhas inalteradas; somente F13-003 reconciliada em relação à main.
+
+## Evidências
+### Confirmadas pela CI
+- `56a6b44`, execução 48414241678: `installation-windows`, `isolated-checks` e `regressions` aprovados; `vitest` falho como esperado (407/378/29).
+- Anteriores: `b2b69af` (48408027843) e `2d9407a` (48408820976), obrigatórios aprovados, 377/348/29.
+
+### Locais (não substituem a CI)
+- Em `56a6b44`: 407/378/29; detector ok; `detector-checks` 29/29; `runtime-checks` 5/5; `run-synthetic` e `npm run test:sql` aprovados. Cobertura de linhas: total 56,36%; `home.js` 80,71%; `database.js` 50,19%.
+- Antes da implementação, 20 dos 28 primeiros testes de P1 a P3 reprovavam.
+- Mutação manual dos ajustes: 16 proteções retiradas, todas detectadas (uma só após acrescentar o teste que faltava). Uma checagem redundante, que nenhum teste distinguia, foi removida. A primeira rodada da fatia detectou 12 de 12.
+- Navegador (Chrome isolado, rede externa bloqueada, sem banco hospedado), sem falhas: computador, tablet e celular; virada do dia com e sem conexão; relógio avançado sem disparar temporizadores; fim e troca de sessão; e cancelamento com o cliente Supabase real e rede interceptada (`net::ERR_ABORTED`). Roteiro e capturas ficaram fora do repositório.
+
+Não executado: banco hospedado a partir da aplicação, rede real instável, aparelhos físicos, suspensão real de aba pelo navegador. Artefatos da CI não baixados (recusados pela rede do ambiente; não contornado).
+
+## Heartbeat (P4, somente leitura; nada reativado, executado ou escrito)
+- Finalidade: evitar a pausa por inatividade do plano gratuito, com um registro às segundas e quintas e limpeza de registros antigos.
+- Histórico disponível: 21 execuções de 2026-07-10 a 2026-09-17, **todas com falha**. Até 08-17 o servidor respondeu com erro HTTP; de 08-20 em diante o endereço não foi resolvido. A causa desse segundo período não foi determinada.
+- Catálogo e agregados: a tabela de heartbeat está vazia; o papel usado pelo workflow não tem permissão sobre a sequência do identificador. Causa provável das falhas HTTP (inferência; nenhuma gravação foi testada). Reativar sem corrigir não funcionaria.
+- Situação do projeto: ativo e saudável; atividade registrada pelo sistema em 25 dos últimos 30 dias, inclusive hoje.
+- Segurança: o workflow grava e apaga usando a chave pública; rever essa permissão junto do plano F2.
+- Recomendação: não reativar a versão atual. O uso diário tende a manter o projeto ativo, sem garantia; o risco aparece em período parado de uma semana. Alternativas, cada uma exigindo autorização: monitor somente leitura que falhe de forma visível; plano pago (sem pausa por inatividade, segundo a documentação do Supabase); depois, remover o workflow e a tabela por PR e migration próprios.
 
 ## Parecer sobre o PR #5 (somente leitura, head `f3db419`)
 Todo o comportamento útil está na main ou foi substituído:
@@ -34,12 +55,14 @@ Todo o comportamento útil está na main ou foi substituído:
 Parecer: encerrar sem merge; integrar reintroduziria o filtro antigo e conflita com a main. Se a prioridade for não perder cobertura, encerrar depois da integração do PR #18. Nada foi alterado no PR #5.
 
 ## Pendências e riscos
-- Com a tela parada na virada do dia, o dia anterior pode permanecer visível até a próxima verificação do relógio (cerca de 30 s) ou evento.
-- A última leitura válida não sobrevive a recarregar a página (nesse caso aparecem traços).
-- O horário aparece só no aviso; com dados atualizados o status continua oculto.
-- A ressalva de disponibilidade é textual; não foi encontrado uso dos indicadores da Home para confirmar disponibilidade.
+- Com a aba suspensa ou o aparelho dormindo, o navegador não executa temporizadores: a tela antiga pode ser vista até o retorno, quando é revalidada.
+- Algo anterior ao HTTP que nunca termine (por exemplo, renovação de sessão presa) não é abortável; a fila é liberada, mas essas promessas podem ficar pendentes.
+- Perda de autorização que o banco responda como lista vazia, sem erro, aparece como zero.
+- Revisar, em fatia própria, a limpeza das demais telas quando a sessão termina sem recarga (fora do escopo desta).
+- A última leitura válida não sobrevive a recarregar a página. O horário aparece só no aviso.
 - PR #18 e PR #10 alteram o mesmo manifesto: quem integrar depois reconcilia.
-- O workflow `Supabase Heartbeat` consta como desativado por inatividade; não foi alterado. Webhooks do repositório não puderam ser consultados neste ambiente.
+- Webhooks do repositório não puderam ser consultados neste ambiente.
+- PR #5: manter aberto até a aprovação e integração do PR #18.
 
 ## Próxima ação exata
-Revisão independente do PR #18; merge e encerramento do PR #5 exigem autorizações específicas.
+Revisão independente do PR #18 no SHA final; merge e encerramento do PR #5 exigem autorizações específicas.

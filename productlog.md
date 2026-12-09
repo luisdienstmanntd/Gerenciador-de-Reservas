@@ -743,3 +743,44 @@ A Home distingue dados atuais, desatualizados e indisponíveis.
 
 ### Riscos, limitações e pendências
 Sem teste contra o banco hospedado ou rede real. A última leitura válida não sobrevive a recarregar a página. Detalhes no checkpoint da F1.5C.3.
+
+## PL-2026-12-09-003 — Ajustes da revisão independente do PR #18
+
+- **Data:** 2026-12-09
+- **Status:** Pendente (PR #18 draft aguardando nova revisão)
+- **Tipo:** Correção, Segurança, Teste
+- **Solicitado por:** proprietário, após revisão do ChatGPT
+- **Responsável:** Claude
+- **Arquivos afetados:** index.html, js/core/database.js, js/features/home.js, testes, scripts/ci/baseline-main.json
+- **Relacionados:** PL-2026-12-09-002, F13-003
+- **Substitui:** complementa PL-2026-12-09-002 (inclusive a janela de cerca de 30 s na virada do dia)
+
+### Pedido
+Cancelar de fato as consultas, garantir que dados de uma sessão não apareçam em outra e encurtar a virada do dia.
+
+### Por que foi pedido
+O limite de tempo só descartava a resposta, e os dados guardados em memória não tinham vínculo com a sessão.
+
+### Problema observado
+Requisições expiradas continuavam abertas; a sessão encerrada sem recarregar a página mantinha os dados da Home; o dia anterior podia ficar visível por cerca de 30 s.
+
+### Causa
+Ausência de sinal de cancelamento, de aviso de sessão à Home e de temporizador próprio para a meia-noite.
+
+### Decisão
+Dados da Home pertencem à sessão que os leu: são descartados em troca ou fim de sessão e em recusa de autorização, e nunca persistidos.
+
+### O que foi feito
+AbortController na leitura por período, `definirSessaoHome` em index.html e temporizador de meia-noite com revalidação no retorno.
+
+### Erros e tentativas que não funcionaram
+A nova dependência em index.html quebrou um teste que injeta as dependências do script; o detector apontou e a lista de injeção foi completada.
+
+### Validação
+Local e CI 48414241678: 407 testes, 378 aprovados, 29 falhas conhecidas, checks obrigatórios aprovados; 16 mutações detectadas; navegador isolado, inclusive cancelamento com o cliente Supabase real.
+
+### Resultado
+Consultas da Home não se acumulam e não há reaproveitamento de dados entre sessões na Home.
+
+### Riscos, limitações e pendências
+Navegadores suspendem temporizadores em segundo plano. As demais telas não foram revisadas quanto ao fim de sessão. Sem teste em rede real ou aparelhos físicos.
