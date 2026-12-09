@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 437,
+  "expectedTotal": 530,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -1750,6 +1750,378 @@
     {
       "file": "js/features/reservas/service.disponibilidade.test.js",
       "name": "posição livre na gravação room service não ocupa posição"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "dados do cliente normaliza e descarta o que não foi aprovado coletar"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "dados do cliente recusa nomeCompleto sem sobrenome"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "dados do cliente recusa nomeCompleto vazio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "dados do cliente recusa whatsapp vazio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "dados do cliente recusa whatsapp curto"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "dados do cliente recusa email sem domínio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "dados do cliente recusa email ausente"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "dados do cliente recusa observacoes longas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "dados do cliente recusa entrada ausente"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária cobra R$ 200 por reserva e vence 15 minutos após a criação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: reservas desativadas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: chave curta"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: sem chave"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: sem identificador"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: cinco pessoas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: sem adulto"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: sem linha"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: horário fora"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: data inválida"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária recusa: sem relógio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária expira no instante exato"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento só confirma aviso verificado no servidor e desta reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento trata notificação repetida sem efeito"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento pendente e recusado aguardam sem estender o prazo, permitindo nova tentativa"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento pagamento após o prazo vai para conciliação e não confirma"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento valor ou moeda divergente {\"valorCentavos\":100} não confirma"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento valor ou moeda divergente {\"moeda\":\"USD\"} não confirma"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento segundo pagamento aprovado vai para conciliação, mantendo a reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento estorno não cancela sozinho e aviso antigo não reativa o pagamento"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento aviso pendente atrasado não desfaz aprovação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento não altera a reserva recebida"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública reflete as regras aprovadas e nasce desativada"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa ativo = \"sim\" e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa horarios = [] e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa horarios = [\"25:00\"] e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa horarios = [\"20:00\",\"20:00\"] e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa antecedenciaMinimaMinutos = -1 e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa antecedenciaMaximaDias = 1.5 e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa maximoPessoas = 0 e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa sinalCentavos = 199.5 e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa sinalCentavos = 0 e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa prazoPagamentoMinutos = 0 e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa linhasExtrasLiberadas = null e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa linhasExtrasLiberadas = {\"2026-02-30\":{}} e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa linhasExtrasLiberadas = {\"2026-12-10\":{\"20:00\":-1}} e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa campoDesconhecido = 1 e não oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública recusa configuração ausente e datas impossíveis"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "configuração pública desativada não oferece nada"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "horários e antecedência oferece todos os horários aprovados, sem garantir reserva"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "horários e antecedência recusa horário fora da configuração"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "horários e antecedência aceita exatamente 120 minutos e recusa um milissegundo depois"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "horários e antecedência aceita o 30º dia e recusa o 31º e o passado"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "horários e antecedência vira o dia pelo relógio de São Paulo, não pelo UTC"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 1 adulto(s) e 0 criança(s) ocupam [0] (crianças não ocupam linha)"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 2 adulto(s) e 0 criança(s) ocupam [0] (crianças não ocupam linha)"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 3 adulto(s) e 0 criança(s) ocupam [0] (crianças não ocupam linha)"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 4 adulto(s) e 0 criança(s) ocupam [0,1] (crianças não ocupam linha)"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 2 adulto(s) e 2 criança(s) ocupam [0] (crianças não ocupam linha)"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 1 adulto(s) e 3 criança(s) ocupam [0] (crianças não ocupam linha)"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 3 adulto(s) e 1 criança(s) ocupam [0] (crianças não ocupam linha)"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 5 + 0 vai para atendimento manual"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 4 + 1 vai para atendimento manual"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 1 + 4 vai para atendimento manual"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária 20 + 0 vai para atendimento manual"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária quatro adultos exigem duas linhas seguidas livres"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária com o bloqueio automático desligado, segue a regra interna de uma linha"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária recusa dados inválidos: sem adulto"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária recusa dados inválidos: adultos fracionados"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária recusa dados inválidos: adultos como texto"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária recusa dados inválidos: crianças negativas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária recusa dados inválidos: crianças ausentes"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária recusa dados inválidos: data fora do formato"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes reservas internas ocupam as linhas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes bloqueios manuais ocupam as linhas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes somente hóspedes ocupam as linhas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes reserva cancelada e room service liberam; bloqueio marcado como cancelado continua ocupando"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes usa o bloco original da reserva, mesmo com horário editado"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes conta bloqueios semanais que ainda vão nascer"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes linhas extras ficam internas até serem liberadas, e só na quantidade liberada"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes linha removida pela recepção também some para o público"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes reserva temporária segura as linhas apenas enquanto pendente e no prazo"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: sem reservas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva nula"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: sem horários padrão"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: sem linhas extras"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: linha extra inválida"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: configuração não carregada"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: semeadura desconhecida"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: sem bloqueios semanais"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: sem temporárias"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária incompleta"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: relógio inválido"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não devolve dados de outras reservas nem altera a entrada"
     }
   ],
   "failures": [
@@ -1987,12 +2359,12 @@
     }
   ],
   "reconciliation": {
-    "baseCommit": "8208a6e0cc4728a64acb30624958a77beb89dfa2",
+    "baseCommit": "de9e168149c21e41580e948488697614ed57f852",
     "resolved": [],
-    "addedTests": 30,
+    "addedTests": 93,
     "removedTests": 0,
     "ignoredTests": 0,
     "newFailures": 0,
-    "evidence": "docs/checkpoints/CP-F3.0A-CLAUDE-20261209.md"
+    "evidence": "docs/checkpoints/CP-F3.0B-CLAUDE-20261209.md"
   }
 }

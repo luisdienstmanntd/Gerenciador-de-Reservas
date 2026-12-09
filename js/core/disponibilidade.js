@@ -56,6 +56,22 @@ export function bloqueiosSemanaisPendentes({ bloqueiosSemanais, data, hoje, seme
 }
 
 /**
+ * Posições ocupadas de um bloco, já contando os bloqueios semanais que vão nascer.
+ * A semeadura é a mesma da função do banco: apenas as três posições base livres.
+ * @param {Array<Object>} registros - registros ativos do bloco (quem chama filtra)
+ * @param {number} [bloqueiosPendentes]
+ * @returns {Set<number>}
+ */
+export function ocupacaoDoBloco(registros, bloqueiosPendentes = 0) {
+    const ocupadas = new Set(registros.filter(linhaPreenchida).map(r => r.posicao ?? 0));
+    let pendentes = Math.min(3, Math.max(0, Number(bloqueiosPendentes) || 0));
+    for (let pos = 0; pos < 3 && pendentes > 0; pos++) {
+        if (!ocupadas.has(pos)) { ocupadas.add(pos); pendentes--; }
+    }
+    return ocupadas;
+}
+
+/**
  * Diz, para cada horário, se há ao menos uma linha livre.
  *
  * @param {Object} entrada
@@ -73,13 +89,7 @@ export function disponibilidadePorHorario({ reservas, horariosPadrao, linhasExtr
     const horarios = [...new Set([...horariosPadrao, reserva.horario])].filter(Boolean).sort();
     return horarios.map(horario => {
         const base = horario === reserva.horario ? (reserva.originalBase || horario) : horario;
-        const ocupadas = new Set(ativas.filter(r => (r.originalBase || r.horario) === base && linhaPreenchida(r))
-            .map(r => r.posicao ?? 0));
-        // Mesma semeadura da função do banco: apenas as três posições base livres.
-        let pendentes = Math.min(3, Math.max(0, Number(bloqueiosPendentes[base]) || 0));
-        for (let pos = 0; pos < 3 && pendentes > 0; pos++) {
-            if (!ocupadas.has(pos)) { ocupadas.add(pos); pendentes--; }
-        }
+        const ocupadas = ocupacaoDoBloco(ativas.filter(r => (r.originalBase || r.horario) === base), bloqueiosPendentes[base]);
         const linhas = Math.max(0, linhasDoHorario(base, horariosPadrao, linhasExtras));
         const disponivel = reserva.tipo === 'roomservice'
             || Array.from({ length: linhas }, (_, pos) => pos).some(pos => !ocupadas.has(pos));

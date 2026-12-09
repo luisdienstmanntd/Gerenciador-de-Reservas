@@ -806,3 +806,34 @@ Local e CI 48417162683: 437 testes, 408 aprovados, 29 falhas conhecidas; checks 
 O limite de linhas por horário ainda não é garantido pelo banco. Heartbeat segue desativado (decisão na F6). Limpeza das demais telas ao fim da sessão segue pendente; não há declaração de segurança integral.
 
 PR #19 (draft), sem merge.
+
+## PL-2026-12-09-005 — Regras da reserva pública (RO-01 a RO-12) e contrato F3.0b
+
+### Contexto
+PR #19 integrado (main `de9e168`). O proprietário definiu as regras para reservas feitas pelo público.
+
+### Decisões comerciais aprovadas pelo proprietário
+- RO-01: horários 20:00, 20:30, 21:00, 21:30, 22:00, 22:30 e 23:00.
+- RO-02: antecedência mínima de 120 minutos.
+- RO-03: antecedência máxima de 30 dias.
+- RO-04: máximo de quatro pessoas por reserva online.
+- RO-05: grupos maiores vão para atendimento manual.
+- RO-06: linhas extras abertas pela recepção só vão ao público com liberação explícita.
+- RO-07: sinal de R$ 200 por reserva, independentemente da quantidade de pessoas.
+- RO-08: prazo de 15 minutos para pagamento.
+- RO-09: política de estorno pendente de definição.
+- RO-10: dados coletados: nome completo, WhatsApp e e-mail.
+- RO-11: quantidade de adultos e crianças.
+- RO-12: observações opcionais.
+
+### Propostas técnicas (sujeitas à revisão independente)
+Limite conta adultos e crianças; quatro pessoas só com todas as linhas necessárias; ocupação atual das linhas e prioridade dos hóspedes preservadas; extras internas por padrão; fuso America/Sao_Paulo; prazo desde a criação; pagamento tardio vai para conciliação; sem estorno automático, CPF ou dados de cartão.
+
+### O que foi feito
+Contratos puros e testes (`docs/F3.0b-contrato-reserva-publica.md`). Reservas públicas desativadas por padrão.
+
+### Validação
+Local: 530 testes, 501 aprovados, 29 falhas conhecidas; 38 mutações detectadas.
+
+### Riscos, limitações e pendências
+Crianças não ocupam linha (divergência registrada no contrato); telefone estrangeiro é recusado; o sistema interno ainda não enxergaria reservas temporárias; a vaga só será garantida por transação no banco. Estorno e LGPD pendentes.
