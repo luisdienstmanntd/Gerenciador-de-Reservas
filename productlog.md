@@ -661,3 +661,44 @@ A F0.1 foi concluída com o painel central na main. A presente entrada e a atual
 ### Riscos, limitações e pendências
 
 Checkpoints em branches ainda não integradas exigem consulta explícita ao remoto. PRs #5, #10 e #12 continuam independentes e exigem suas próprias revisões e autorizações. A política de segurança do repositório público exige manter evidências sensíveis fora do Git.
+
+## PL-2026-12-09-001 — Testes de atualização em tempo real da Home (F1.5C.2)
+
+- **Data:** 2026-12-09
+- **Status:** Pendente (PR #17 draft aguardando revisão)
+- **Tipo:** Teste, Documentação
+- **Solicitado por:** proprietário (continuidade autônoma)
+- **Responsável:** Claude
+- **Arquivos afetados:** qa-analytics-audit.test.js, qa-analytics-read-audit.test.js, js/features/home.test.js, scripts/ci/baseline-main.json, IA_ESTADO.md, checkpoint
+- **Relacionados:** F13-002, F13-004, PR #5, PL-2026-11-04-002
+- **Substitui:** não se aplica
+
+### Pedido
+Escolher e executar a próxima fatia segura do roadmap, sem regressões.
+
+### Por que foi pedido
+Avançar na estabilização sem depender de decisões pendentes nem interferir em trabalho de outra IA.
+
+### Problema observado
+Dois testes falhavam antes de chegar às verificações, deixando sem cobertura o descarte de respostas atrasadas e o cancelamento da atualização em tempo real.
+
+### Causa
+Os testes esperavam leituras paralelas e uma assinatura nova a cada carga. O código atual serializa as leituras e reutiliza a assinatura do dia. Esse código veio do PR #5 e entrou na main pela sincronização com a produção, sem os testes que o acompanhavam.
+
+### Decisão
+Nenhuma regra nova. Os testes passam a descrever o comportamento já publicado. O que a Home exibe quando a atualização falha (F13-003) continua sem decisão e não foi fixado.
+
+### O que foi feito
+Atualizados os dois testes, mantidos os nomes para rastreabilidade; recuperados os cenários do PR #5; manifesto reconciliado (353->361 testes, 32->30 falhas).
+
+### Erros e tentativas que não funcionaram
+O download dos artefatos da CI foi recusado pela rede do ambiente e não foi contornado.
+
+### Validação
+Suíte local 361/331/30; detector, scripts sintéticos e SQL PGlite aprovados; oito remoções propositais de proteções detectadas pelos testes; checks obrigatórios aprovados na execução 48401817088. Sem teste contra o banco hospedado e sem teste em navegador.
+
+### Resultado
+Os contratos de atualização em tempo real da Home voltam a ter regressão automatizada.
+
+### Riscos, limitações e pendências
+Testes usam mocks de Realtime e relógio simulado; não comprovam o comportamento em rede real. O PR #17 e o PR #10 alteram o mesmo manifesto.
