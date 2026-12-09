@@ -784,3 +784,25 @@ Consultas da Home não se acumulam e não há reaproveitamento de dados entre se
 
 ### Riscos, limitações e pendências
 Navegadores suspendem temporizadores em segundo plano. As demais telas não foram revisadas quanto ao fim de sessão. Sem teste em rede real ou aparelhos físicos.
+
+## PL-2026-12-09-004 — Regras de disponibilidade separadas para o motor de reservas (F3.0a)
+
+### Contexto
+PR #18 integrado (main `8208a6e`) e PR #5 encerrado sem merge. O proprietário priorizou o primeiro MVP de reservas públicas com Mercado Pago Sandbox.
+
+### Problema observado
+As regras de linhas e disponibilidade estavam misturadas a estado de tela, banco e notificações, sem possibilidade de reuso em um servidor.
+
+### Decisão
+Extrair somente as regras puras, sem mudar comportamento, e mapear contratos e dependências antes de qualquer API.
+
+### O que foi feito
+`js/core/disponibilidade.js`, 30 testes novos e `docs/F3.0-mapa-motor-reservas.md`.
+
+### Validação
+Local e CI 48417162683: 437 testes, 408 aprovados, 29 falhas conhecidas; checks obrigatórios aprovados.
+
+### Riscos, limitações e pendências
+O limite de linhas por horário ainda não é garantido pelo banco. Heartbeat segue desativado (decisão na F6). Limpeza das demais telas ao fim da sessão segue pendente; não há declaração de segurança integral.
+
+PR #19 (draft), sem merge.

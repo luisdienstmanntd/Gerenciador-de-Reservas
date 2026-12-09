@@ -33,10 +33,10 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 | F1.5B | Contratos de Log e no-show (proposta em 6 fatias) | Proposta publicada na branch `audit/f1-5b-log-noshows`; sem PR; aguarda decisões |
 | F1.5C.1 | Reconciliar testes de Cortesia e telefone (F13-001/034/035) | Concluída (PR #13) |
 | F1.5C.2 | Reconciliar testes de atualização em tempo real da Home (F13-002/004) | Concluída (PR #17) |
-| F1.5C.3 | Home com dados desatualizados (F13-003) | Em revisão (PR #18 draft, Claude) |
+| F1.5C.3 | Home com dados desatualizados (F13-003) | Concluída (PR #18) |
 | F1.5C.x | Reconciliar as demais falhas do baseline (grupos G1–G8 em `docs/F1.3-falhas-vitest.md`) | Pendente |
 | F2.0–F2.5 | Plano de segurança (Auth, migrations, privilégios, views/Power BI, perfis, separação de interfaces) | Proposta; `docs/F2-plano-seguranca.md`; nada implementado |
-| F3 | Refatoração e arquitetura modular | Planejado; implementação ainda não autorizada |
+| F3 | Refatoração e arquitetura modular | F3.0a em revisão (PR #19); restante não autorizado |
 | F4 | Motor central de disponibilidade e reservas | Planejado; implementação ainda não autorizada |
 | F5 | Integração das operações internas ao motor central | Planejado; implementação ainda não autorizada |
 | F6 | Ambientes e API segura | Planejado; implementação ainda não autorizada |
@@ -51,48 +51,47 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x) e segurança (F0.2/F2). Ciclos correntes: F1.5C.3 em revisão (PR #18) e F2.1a em WIP (Codex). A proposta F1.5A.1 foi integrada pelo PR #16, sem implementação. PR #10 com homologação parcial e merge não autorizado.
+Fortalecimento (F1.x), segurança (F0.2/F2) e início da preparação da F3.0. Prioridade do proprietário (2026-12-09): primeiro MVP integrado de reservas públicas com Mercado Pago Sandbox. Ciclos correntes: F3.0a em revisão (PR #19) e F2.1a em WIP (Codex).
 
 ## 5. Fatias concluídas
 
-F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13) e F1.5C.2 (PR #17), todas integradas à main. F0.2 e F0.2B concluídas em leitura (documentação: PR #12 e PR de continuidade).
+F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #17) e F1.5C.3 (PR #18), todas integradas à main. F0.2 e F0.1 têm registro documental integrado (PRs #12 e #15).
 
 ## 6. Fatias em andamento
 
 - F1.5A — PR #10 (draft), SHA revisado `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
 - F1.5A.1 — proposta documental integrada pelo PR #16; sem implementação; alternativas aguardam decisão.
-- F1.5C.3 — PR #18 (draft), Claude; Home com dados desatualizados.
+- F3.0a — PR #19 (draft), Claude; regras puras de disponibilidade. Mapa em `docs/F3.0-mapa-motor-reservas.md`.
 - F2.1a — WIP do Codex em `audit/f2-1a-migration-inventory` (`8c96a3f`, sem PR); inventário de migrations somente leitura. Não tocar sem confirmar exclusividade.
 - F0.2 — documentação integrada pelo PR #12; compatibilidade de catálogo não garante homologação funcional ou segurança integral.
 - F0.1 concluída; registro documental integrado pelo PR #15.
 
 ## 7. Fatias pendentes
 
-F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (30 falhas na main; 29 no PR #18 e, no PR #10, 30 em um conjunto diferente); destino do PR #5 (manter aberto até integrar o PR #18); limpeza das demais telas ao fim da sessão; destino do Heartbeat; destino do histórico de migrations (F2.1).
+F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (29 falhas na main; no PR #10, 30 em um conjunto diferente); restante da F3.0 (decisões comerciais em `docs/F3.0-mapa-motor-reservas.md`); limpeza das demais telas ao fim da sessão; Heartbeat (F6).
 
 ## 8. Último SHA confirmado da main
 
-`f6b967cbb6c87f929fbffcf8e128f61d72428a12` (merge do PR #17), confirmado por `git fetch` em 2026-12-09. Reconfirme antes de agir: a main pode ter avançado.
+`8208a6e0cc4728a64acb30624958a77beb89dfa2` (merge do PR #18), confirmado por `git fetch` em 2026-12-09. Reconfirme antes de agir.
 
 ## 9. PRs ativos (conferidos em 2026-12-09)
 
 | PR | Branch | Estado | Dono | Observação |
 |---|---|---|---|---|
-| #5 | `fix/home-atualizacao-automatica` | aberto, não draft, parado desde 2026-10-24 | preservado | Parecer favorável a encerrar sem merge; o proprietário pediu manter aberto até o PR #18 ser aprovado e integrado. |
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407` | Codex | Escopo revisado favoravelmente, homologação parcial; merge não autorizado. |
-| #18 | `fix/f1-5c3-home-dados-desatualizados` | draft | Claude | Home e manifesto; conflita no manifesto com o PR #10: quem integrar depois reconcilia. Merge não autorizado. |
+| #19 | `refactor/f3-0a-regras-disponibilidade` | draft | Claude | Extração sem mudança de regra; conflita com o PR #10 em `IA_ESTADO.md` e no manifesto. PR #5 foi encerrado sem merge (branch preservada). |
 
 ## 10. Responsáveis atuais e intercambialidade
 
-O proprietário decide autorizações e aprovações. Claude e Codex podem assumir qualquer fase mediante autorização do proprietário, sem responsabilidades técnicas permanentes por IA. Em 2026-12-09: Claude responde pela F1.5C.3 (PR #18) e Codex pelo WIP F2.1a; demais responsáveis no quadro de PRs.
+O proprietário decide autorizações e aprovações. Claude e Codex podem assumir qualquer fase mediante autorização do proprietário, sem responsabilidades técnicas permanentes por IA. Em 2026-12-09: Claude responde pela F3.0a (PR #19) e Codex pelo WIP F2.1a; demais responsáveis no quadro de PRs.
 
 Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch, PR ou arquivos reservados a outro agente ativo.
 
 ## 11. Estado dos testes
 
-- Main `f6b967c`: execução 48404100639, checks obrigatórios aprovados; local 361 testes, 331 aprovados, 30 falhas conhecidas.
+- Main `8208a6e`: execução 48415923713, checks obrigatórios aprovados; 407 testes, 378 aprovados, 29 falhas conhecidas.
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
-- PR #18 `56a6b44` (ajustes da revisão): execução 48414241678, checks obrigatórios aprovados; 407 testes, 378 aprovados, 29 falhas conhecidas. SHA revisado antes dos ajustes: `2d9407a` (execução 48408820976).
+- PR #19 `d6761aa`: execução 48417162683, checks obrigatórios aprovados; 437 testes, 408 aprovados e 29 falhas conhecidas.
 - PR #10 `b868e61`: execução 47957102266, checks obrigatórios aprovados; 379 testes, 349 aprovados e 30 falhas conhecidas. Browser em fixture simulada validou handler inline, não homologação integrada.
 - Checks obrigatórios para a main: `installation-windows`, `isolated-checks`, `regressions`. O `vitest` **não** é obrigatório enquanto houver falhas conhecidas e continua aparecendo como falho (esperado). Detalhes: `docs/F1.4-ci.md`.
 - Nenhum teste ponta a ponta contra o banco hospedado foi feito.
@@ -101,8 +100,9 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 
 - Configuração do Auth do Supabase não verificada (F2.0); crítica para o alcance de usuários externos ao sistema interno.
 - PR #10: homologação parcial, decisão sobre integridade e autorização específica pendentes; nenhum INSERT de teste hospedado nesta atividade.
-- Falhas de teste conhecidas (30 na main) aguardam decisões de produto (F1.3/F1.5B/F1.5C.x).
-- Workflow `Supabase Heartbeat` desativado por inatividade e com todas as 21 execuções disponíveis em falha: reativar a versão atual não funcionaria (análise no checkpoint da F1.5C.3). Projeto ativo em 2026-12-09.
+- Falhas de teste conhecidas (29 na main) aguardam decisões de produto (F1.3/F1.5B/F1.5C.x).
+- Workflow `Supabase Heartbeat` desativado e com as 21 execuções disponíveis em falha: manter desativado; decisão encaminhada à fase de infraestrutura e monitoramento (F6).
+- Pendência de segurança: revisar a limpeza de dados das demais telas no encerramento ou troca de sessão; limitações da F1.5C.3 continuam. Não há declaração de segurança integral.
 - Acesso HTTPS direto ao endpoint do Auth do projeto foi recusado pelo proxy do ambiente da sessão (não contornado).
 - A documentação F0.1 foi integrada pelo PR #15.
 
@@ -119,25 +119,25 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 
 ## 14. Decisões pendentes
 
-Política de retenção do log; retomada seletiva do Log v4 e granularidade do registro de no-show (F1.5B); autoridade e desenho de recriação de reservas; destino do PR #5; autoria/confiabilidade do conteúdo do log (eventos gerados no servidor); consumo do Power BI e decisão das views (F2.3); modelo de perfis (F2.4); local privado durável para evidências brutas; eventual integração do PR #10.
+Política de retenção do log; retomada seletiva do Log v4 e granularidade do registro de no-show (F1.5B); autoridade e desenho de recriação de reservas; autoria/confiabilidade do conteúdo do log (eventos gerados no servidor); consumo do Power BI e decisão das views (F2.3); modelo de perfis (F2.4); local privado durável para evidências brutas; eventual integração do PR #10. Para a reserva pública: horários e antecedência, tamanho máximo, regra de grupos, linhas extras, sinal, prazo, estorno e dados coletados.
 
 ## 15. Autorizações e propostas
 
 - Autorização atual: Codex pode preparar proposta documental F1.5A.1 e PR draft independente; nenhuma implementação funcional autorizada.
-- PR #10 permanece draft sem autorização de merge; PRs #5 e #10 não devem ser modificados.
-- F1.5C.3 e os ajustes P1 a P3 da revisão independente autorizados pelo proprietário em 2026-12-09, sem merge.
-- F1.5B, F1.5C.x, F2 e fases posteriores são propostas ou planejamento. Nenhuma execução funcional decorre deste painel.
+- PR #10 permanece draft sem autorização de merge e não deve ser modificado.
+- PR #18 integrado, PR #5 encerrado e F3.0a (fatia independente, em PR draft) autorizados pelo proprietário em 2026-12-09.
+- F1.5B, F1.5C.x, F2, o restante da F3 e fases posteriores são propostas ou planejamento. Nenhuma execução funcional decorre deste painel.
 - Nenhum merge, deploy, migration, alteração de permissões, escrita no banco ou alteração do ruleset está autorizado por este registro.
 
 ## 16. Próxima atividade exata
 
-1. Nova revisão independente do PR #18 (ajustes P1 a P3); merge exige autorização específica.
-2. Decisões do proprietário que destravam trabalho: integração do PR #10 (a direção técnica é corrigir antes a integridade transacional); encerramento do PR #5; retomada do Log v4; verificação da configuração do Auth (F2.0).
+1. Revisão independente do PR #19; merge exige autorização específica.
+2. Decisões do proprietário que destravam trabalho: integração do PR #10 (a direção técnica é corrigir antes a integridade transacional); respostas às decisões comerciais do mapa F3.0 (destravam o contrato da API pública); retomada do Log v4; verificação da configuração do Auth (F2.0).
 3. F2.1a permanece com o Codex. Cada atividade atualiza este painel e o seu checkpoint na própria branch.
 
 ## 17. Links
 
-- Checkpoints: `docs/checkpoints/` (modelo: `MODELO.md`; última atividade: `CP-F1.5C3-CLAUDE-20261209.md`; anterior: `CP-F1.5C2-CLAUDE-20261209.md`; F1.5A.1: `CP-F1.5A.1-CODEX-20261207.md`; F2.1a: na branch `audit/f2-1a-migration-inventory`, `CP-F2.1A-CODEX-20261207.md`; continuidade integrada: `CP-CONTINUIDADE-CLAUDE-20261207.md`).
+- Checkpoints: `docs/checkpoints/` (modelo: `MODELO.md`; última atividade: `CP-F3.0A-CLAUDE-20261209.md`; anteriores: `CP-F1.5C3-CLAUDE-20261209.md`, `CP-F1.5C2-CLAUDE-20261209.md`; F1.5A.1: `CP-F1.5A.1-CODEX-20261207.md`; F2.1a: na branch `audit/f2-1a-migration-inventory`, `CP-F2.1A-CODEX-20261207.md`; continuidade integrada: `CP-CONTINUIDADE-CLAUDE-20261207.md`).
 - Análise e CI: `docs/F1.3-falhas-vitest.md`, `docs/F1.3-proposta-ci.md`, `docs/F1.4-ci.md`.
 - Segurança: `docs/F0.2B-auditoria-complementar-sanitizada.md`, `docs/F2-plano-seguranca.md`, `docs/auditoria-supabase-reproducao-somente-leitura.md`. Relatório público da F0.2 e checkpoint CP-F0.2 integrados na main pelo PR #12.
 - Proposta F1.5B: branch `audit/f1-5b-log-noshows`, `docs/F1.5B-proposta-log-noshows.md`.
@@ -148,7 +148,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- Estado: F1.5C.3 com ajustes da revisão aplicados, aguardando nova revisão (PR #18, `fix/f1-5c3-home-dados-desatualizados`). Checkpoint: `docs/checkpoints/CP-F1.5C3-CLAUDE-20261209.md`.
+- Estado: F3.0a aguardando revisão independente (PR #19, `refactor/f3-0a-regras-disponibilidade`). Checkpoint: `docs/checkpoints/CP-F3.0A-CLAUDE-20261209.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 
