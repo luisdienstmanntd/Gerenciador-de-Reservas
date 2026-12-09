@@ -97,6 +97,13 @@ describe('disponibilidade por horário', () => {
         expect(await disponivel()).toBe(true);
     });
 
+    it('bloqueios semanais nunca ocupam a linha extra, mesmo com as linhas base cheias', async () => {
+        regrasSemanais(1);
+        reservas = [linha(0), linha(1), linha(2)];
+        extras = { '20:00': 1 };
+        expect(await disponivel()).toBe(true);
+    });
+
     it('room service está sempre disponível', async () => {
         regrasSemanais(3);
         reservas = [linha(0), linha(1), linha(2)];

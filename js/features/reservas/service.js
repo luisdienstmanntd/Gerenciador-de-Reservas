@@ -49,6 +49,17 @@ import { registrarLog } from './log.js';
 import { db } from '../../core/database.js';
 import { notificarErro, notificarAviso, notificarSucesso } from '../../core/notificacao.js';
 import { validarHorario } from './validators.js';
+import {
+    calcularPosicaoLivre as _calcularPosicaoLivre,
+    linhasExtrasNecessarias as _linhasExtrasNecessarias,
+    diaDaSemana as _diaSemanaDe,
+    linhasDoHorario,
+    bloqueiosSemanaisPendentes,
+    disponibilidadePorHorario,
+} from '../../core/disponibilidade.js';
+
+// Regras puras vivem em core/disponibilidade.js; os nomes antigos continuam exportados.
+export { _calcularPosicaoLivre, _linhasExtrasNecessarias, _diaSemanaDe };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPERS INTERNOS
@@ -75,30 +86,6 @@ async function _getClient() {
     return db.getClient();
 }
 
-/**
- * Calcula o menor índice de posição livre num bloco de reservas.
- * Ignora reservas vazias (sem nomes, bloqueado ou somenteHospedes) ao determinar
- * posições ocupadas.
- *
- * @param {Array<Object>} reservasBloco - Reservas do bloco (formato achatado de sempre)
- * @param {number} [posicaoDesejada=0] - Posição preferida (usada se livre)
- * @returns {number} Menor posição disponível
- */
-export function _calcularPosicaoLivre(reservasBloco, posicaoDesejada = 0) {
-    const ocupadas = [];
-    reservasBloco.forEach(r => {
-        if (r.tipo === 'roomservice') return; // pedidos não ocupam a grade do salão
-        // Reserva cancelada libera a posição pra uma reserva nova reaproveitar —
-        // ela continua existindo no banco (soft-delete), só não "trava" o slot.
-        if ((r.nomes && !r.canceladoEm) || r.bloqueado || r.somenteHospedes) {
-            ocupadas.push(r.posicao ?? 0);
-        }
-    });
-    let pos = ocupadas.includes(posicaoDesejada) ? 0 : posicaoDesejada;
-    while (ocupadas.includes(pos)) pos++;
-    return pos;
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // BLOQUEIO AUTOMÁTICO — reserva grande (4+ adultos) bloqueia a próxima linha
 // ─────────────────────────────────────────────────────────────────────────────
@@ -110,24 +97,12 @@ export const OBS_BLOQUEIO_AUTOMATICO = 'consultar cozinha';
 /** Total de linhas visíveis (base + extras) de um bloco — mesmo cálculo de removerLinhaDoBloco().
  *  Exportada para testes (mesmo padrão de _calcularPosicaoLivre). */
 export function _totalLinhasBloco(hr) {
-    const baseLinhas = new Set(getHorariosPadrao()).has(hr) ? 3 : 1;
-    const extras = getLinhasExtras()[hr] !== undefined ? getLinhasExtras()[hr] : 0;
-    return baseLinhas + extras;
+    return linhasDoHorario(hr, getHorariosPadrao(), getLinhasExtras());
 }
 
 async function _totalLinhasNaData(hr, data) {
     if (data === getDataAtual()) return _totalLinhasBloco(hr);
-    const extras = await db.getLinhasExtrasPorData(data);
-    return (getHorariosPadrao().includes(hr) ? 3 : 1) + (extras[hr] || 0);
-}
-
-/**
- * Quantas linhas extras uma reserva consome, além da própria — cada linha cobre 2
- * pessoas. 4-5 pessoas → 1 linha extra; 6-7 → 2; 8-9 → 3; e assim por diante.
- * Retorna 0 (nenhuma linha extra) pra reservas abaixo de 4 pessoas.
- */
-export function _linhasExtrasNecessarias(paxs) {
-    return Math.max(0, Math.floor(paxs / 2) - 1);
+    return linhasDoHorario(hr, getHorariosPadrao(), await db.getLinhasExtrasPorData(data));
 }
 
 /**
@@ -267,12 +242,6 @@ async function _reconciliarBloqueioAutomatico(reservaId, dadosAntes, reservaData
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const OBS_BLOQUEIO_SEMANAL = 'somente hóspedes';
-
-/** Dia da semana (getDay 0-6, 0=domingo) de uma data ISO. T12:00 evita rollover
- *  de fuso — mesmo padrão já usado em home.js/dashboard.js. Exportada pra teste. */
-export function _diaSemanaDe(dataStr) {
-    return new Date(dataStr + 'T12:00:00').getDay();
-}
 
 /**
  * Materializa os bloqueios antecipados de uma data, UMA única vez (flag em
@@ -726,25 +695,15 @@ export async function consultarHorariosTransferencia(reserva, data) {
         db.getReservasPorData(data), db.getLinhasExtrasPorData(data),
         db.getBloqueiosSemanaisAplicados(data),
     ]);
-    const ativas = reservas.filter(r => !r.canceladoEm && r.id !== reserva.id
-        && r.bloqueioOrigemId !== reserva.id && r.tipo !== 'roomservice');
-    const horarios = [...new Set([...getHorariosPadrao(), reserva.horario])].filter(Boolean).sort();
     const hoje = new Date().toLocaleDateString('en-CA');
-    const regras = !semeada && data >= hoje && isConfigSistemaCarregada()
-        ? (getConfig().bloqueiosSemanais?.[_diaSemanaDe(data)] || {}) : {};
-    return horarios.map(horario => {
-        const base = horario === reserva.horario ? (reserva.originalBase || horario) : horario;
-        const ocupadas = new Set(ativas.filter(r => (r.originalBase || r.horario) === base
-            && (r.nomes || r.bloqueado || r.somenteHospedes)).map(r => r.posicao ?? 0));
-        // Mesma semeadura da RPC: apenas as três posições base livres.
-        let antecipados = Math.min(3, Math.max(0, Number(regras[base]) || 0));
-        for (let pos = 0; pos < 3 && antecipados > 0; pos++) {
-            if (!ocupadas.has(pos)) { ocupadas.add(pos); antecipados--; }
-        }
-        const capacidade = (getHorariosPadrao().includes(base) ? 3 : 1) + (extras[base] || 0);
-        const disponivel = reserva.tipo === 'roomservice'
-            || Array.from({ length: Math.max(0, capacidade) }, (_, pos) => pos).some(pos => !ocupadas.has(pos));
-        return { horario, disponivel };
+    return disponibilidadePorHorario({
+        reservas, reserva,
+        horariosPadrao: getHorariosPadrao(),
+        linhasExtras: extras,
+        bloqueiosPendentes: bloqueiosSemanaisPendentes({
+            bloqueiosSemanais: getConfig().bloqueiosSemanais,
+            data, hoje, semeada, configCarregada: isConfigSistemaCarregada(),
+        }),
     });
 }
 
