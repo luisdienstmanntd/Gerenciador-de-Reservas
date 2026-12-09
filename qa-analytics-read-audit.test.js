@@ -82,3 +82,16 @@ it('OK: tradução do banco preserva data, tipo, PAX, crianças, cancelamento e 
     expect(db._paraReservaApp({id:'r',data:'2026-10-21',horario:'20:30:00',original_base:'20:00:00',paxs:2,chd:1,cancelado_em:'2026-10-21T15:00:00Z',hospedes:{nome:'FICTÍCIO',tipo:'externo'}}))
         .toMatchObject({data:'2026-10-21',horario:'20:30',originalBase:'20:00',paxs:2,chd:1,canceladoEm:'2026-10-21T15:00:00Z',tipo:'externo'});
 });
+
+it('consulta sem resposta expira, é repetida e a resposta tardia é descartada',async()=>{
+    vi.useFakeTimers();const releases=[];const callback=vi.fn(),error=vi.fn();
+    vi.spyOn(db,'escutarAlteracoesReservas').mockImplementation(()=>vi.fn());
+    vi.spyOn(db,'getReservasPorPeriodo').mockImplementation(()=>new Promise(resolve=>releases.push(resolve)));
+    const stop=db.escutarReservasPorPeriodo('2026-10-20','2026-10-26',callback,error);
+    await vi.advanceTimersByTimeAsync(29999);expect(error).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);expect(error).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(5000);expect(releases).toHaveLength(2);
+    releases[0]([{id:'tardia'}]);releases[1]([{id:'atual'}]);await vi.advanceTimersByTimeAsync(0);
+    expect(callback.mock.calls).toEqual([[[{id:'atual'}]]]);
+    stop();
+});
