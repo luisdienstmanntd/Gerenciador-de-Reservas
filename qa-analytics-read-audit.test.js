@@ -40,10 +40,31 @@ it('consulta do intervalo descarta resposta antiga e também resultados após un
     vi.spyOn(db,'getReservasPorPeriodo').mockImplementation(()=>new Promise(resolve=>releases.push(resolve)));
     vi.spyOn(db,'escutarAlteracoesReservas').mockImplementation(cb=>{changed=cb;return vi.fn();});
     const stop=db.escutarReservasPorPeriodo('2026-10-20','2026-10-26',callback);
-    changed();await vi.advanceTimersByTimeAsync(150);
-    releases[1]([{id:'novo'}]);await Promise.resolve();releases[0]([{id:'antigo'}]);await Promise.resolve();
-    expect(callback).toHaveBeenCalledExactlyOnceWith([{id:'novo'}]);
-    changed();await vi.advanceTimersByTimeAsync(150);stop();releases[2]([{id:'depois'}]);await Promise.resolve();expect(callback).toHaveBeenCalledTimes(1);
+    // F1.5C.2: leituras são serializadas, então uma resposta antiga não pode chegar depois
+    // da nova. Rajadas de eventos durante uma leitura viram uma única releitura.
+    changed();changed();await vi.advanceTimersByTimeAsync(150);
+    expect(releases).toHaveLength(1);
+    releases[0]([{id:'inicial'}]);await vi.advanceTimersByTimeAsync(150);
+    expect(releases).toHaveLength(2);
+    releases[1]([{id:'novo'}]);await vi.advanceTimersByTimeAsync(150);
+    expect(callback.mock.calls).toEqual([[[{id:'inicial'}]],[[{id:'novo'}]]]);
+    expect(releases).toHaveLength(2);
+    changed();await vi.advanceTimersByTimeAsync(150);expect(releases).toHaveLength(3);
+    stop();releases[2]([{id:'depois'}]);await vi.advanceTimersByTimeAsync(60000);
+    expect(callback).toHaveBeenCalledTimes(2);expect(releases).toHaveLength(3);
+});
+
+it('falha no canal não invalida a leitura REST e falha de leitura é repetida automaticamente',async()=>{
+    vi.useFakeTimers();let channelError;const callback=vi.fn(),error=vi.fn();
+    vi.spyOn(db,'escutarAlteracoesReservas').mockImplementation((_cb,err)=>{channelError=err;return vi.fn();});
+    const get=vi.spyOn(db,'getReservasPorPeriodo').mockResolvedValueOnce([{id:'inicial'}]).mockRejectedValueOnce(new Error('offline')).mockResolvedValue([{id:'recuperado'}]);
+    const stop=db.escutarReservasPorPeriodo('2026-10-20','2026-10-26',callback,error);
+    channelError(new Error('canal'));await Promise.resolve();
+    expect(callback).toHaveBeenCalledExactlyOnceWith([{id:'inicial'}]);expect(error).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(150);expect(error).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(4999);expect(get).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);expect(callback).toHaveBeenLastCalledWith([{id:'recuperado'}]);
+    stop();await vi.advanceTimersByTimeAsync(60000);expect(get).toHaveBeenCalledTimes(3);
 });
 
 it('grade atualiza origem quando outro dispositivo transfere reserva para fora do dia',async()=>{
