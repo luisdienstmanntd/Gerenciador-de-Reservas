@@ -63,6 +63,8 @@ let _atualizadoEm = null;
 // Sobrevive à troca de tela (mas não a recarregar a página): só é usada quando a
 // atualização falha e somente se for do mesmo dia.
 let _ultimaValida = null;
+let _donoSessao; // undefined: sessão ainda não informada; null: sem sessão
+let _viradaHome = null;
 
 export function suspenderHome() {
     ++geracaoHome;
@@ -71,10 +73,33 @@ export function suspenderHome() {
     _reservasHome = null; _assinaturaHome = null;
     clearInterval(_relogioHome); _relogioHome = null;
     clearTimeout(_retryHome); _retryHome = null;
+    clearTimeout(_viradaHome); _viradaHome = null;
     ++_kpiGen; ++_obsGen;
     if (_kpiRafId) cancelAnimationFrame(_kpiRafId);
     if (_obsRafId) cancelAnimationFrame(_obsRafId);
     _kpiRafId = null; _obsRafId = null;
+}
+
+// Apaga o que estiver na tela e em memória; nada é gravado de forma persistente.
+function _descartarDados() {
+    _reservasHome = null; _assinaturaHome = null;
+    _ultimaValida = null; _atualizadoEm = null;
+    _destruirGraficos(); ultimosDadosGraficos = null;
+    ++_kpiGen; ++_obsGen;
+    if (_kpiRafId) cancelAnimationFrame(_kpiRafId);
+    if (_obsRafId) cancelAnimationFrame(_obsRafId);
+    _kpiRafId = null; _obsRafId = null;
+    _mostrarErro();
+}
+
+/** Chamada por index.html a cada evento de autenticação, antes de qualquer recarga. */
+export function definirSessaoHome(usuarioId) {
+    const dono = usuarioId ?? null;
+    if (dono === _donoSessao) return;
+    _donoSessao = dono;
+    suspenderHome();
+    _descartarDados();
+    statusHome('', 'pronto');
 }
 
 function statusHome(mensagem, estado) {
@@ -87,6 +112,7 @@ function statusHome(mensagem, estado) {
 }
 
 export async function carregarHome() {
+    if (_donoSessao === null) return;
     if (dataHome === _dataHoje() && (_unsubscribeHome || _carregandoHome)) {
         _unsubscribeHome?.atualizar?.();
         return;
@@ -95,6 +121,7 @@ export async function carregarHome() {
     const geracao = geracaoHome;
     dataHome = _dataHoje(); _carregandoHome = true;
     _atualizarDataCabecalho();
+    _agendarViradaDoDia();
     _mostrarSkeleton(); _tickerInicializado = false;
     _destruirGraficos(); ultimosDadosGraficos = null;
     statusHome('Consultando reservas de hoje e dos próximos seis dias…', 'carregando');
@@ -109,8 +136,13 @@ export async function carregarHome() {
             _ultimaValida = { data: dataHome, reservas: reservasSemana, em: _atualizadoEm };
             _atualizarHome();
             statusHome('', 'pronto');
-        }, () => {
+        }, error => {
             if (geracao !== geracaoHome || _recarregarSeDiaMudou()) return;
+            if (_semAutorizacao(error)) {
+                _descartarDados();
+                statusHome('Não foi possível confirmar o acesso aos dados. Se o aviso continuar, saia e entre novamente.', 'erro');
+                return;
+            }
             _sinalizarFalha('Dados indisponíveis. Tentando novamente automaticamente…');
         });
         _carregandoHome = false;
@@ -123,6 +155,7 @@ export async function carregarHome() {
     } catch (error) {
         if (geracao !== geracaoHome) return;
         _carregandoHome = false;
+        if (_recarregarSeDiaMudou()) return;
         _sinalizarFalha('Não foi possível carregar as reservas. Tentando novamente automaticamente…');
         _retryHome = setTimeout(() => {
             if (geracao === geracaoHome && _homeVisivel()) carregarHome();
@@ -134,6 +167,25 @@ export async function carregarHome() {
 function _atualizarDataCabecalho() {
     const el = document.getElementById('home-data-label');
     if (el) el.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Sao_Paulo' });
+}
+
+// Permissão negada ou token recusado: os dados guardados deixam de valer.
+const _semAutorizacao = error => error?.code === '42501' || /^PGRST30\d$/.test(error?.code ?? '');
+
+function _msAteMeiaNoite() {
+    const agora = new Date();
+    const partes = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(agora);
+    const valor = tipo => Number(partes.find(p => p.type === tipo).value);
+    return 86400000 - ((valor('hour') * 60 + valor('minute')) * 60 + valor('second')) * 1000 - agora.getMilliseconds();
+}
+
+// Pontual na virada; a verificação periódica e os eventos de retorno cobrem
+// temporizadores atrasados ou suspensos pelo navegador.
+function _agendarViradaDoDia() {
+    clearTimeout(_viradaHome);
+    _viradaHome = setTimeout(() => {
+        if (!_recarregarSeDiaMudou()) _agendarViradaDoDia();
+    }, _msAteMeiaNoite() + 50);
 }
 
 // Dados de ontem nunca são exibidos como atuais: descarta a assinatura e recarrega.
@@ -187,6 +239,10 @@ function _atualizarHome() {
 document.addEventListener('visibilitychange', () => {
     if (_homeVisivel()) carregarHome();
 });
+// _viradaHome só existe com a Home ativa.
+for (const [alvo, evento] of [[window, 'focus'], [window, 'pageshow'], [document, 'resume']]) {
+    alvo.addEventListener(evento, () => { if (_viradaHome && _homeVisivel()) _recarregarSeDiaMudou(); });
+}
 window.addEventListener('online', () => { if (_homeVisivel()) carregarHome(); });
 window.addEventListener('offline', () => {
     if (!_unsubscribeHome && !_carregandoHome) return;

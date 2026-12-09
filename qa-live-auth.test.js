@@ -8,7 +8,7 @@ beforeEach(()=>{
  const parsed=new DOMParser().parseFromString(html,'text/html');document.body.innerHTML=parsed.body.innerHTML;
  auth={resetPasswordForEmail:vi.fn().mockResolvedValue({}),updateUser:vi.fn().mockResolvedValue({}),signOut:vi.fn(),onAuthStateChange:vi.fn(cb=>{onState=cb;})};
  const source=parsed.querySelector('script[type="module"]:not([src])').textContent.replace(/^\s*import .*;$/gm,'');
- new Function('supabase','recarregarReservas','recarregarNotificacoes','recarregarConfigSistema','carregarHome',source)({auth},vi.fn(),vi.fn(),vi.fn(),vi.fn());
+ new Function('supabase','recarregarReservas','recarregarNotificacoes','recarregarConfigSistema','carregarHome','definirSessaoHome',source)({auth},vi.fn(),vi.fn(),vi.fn(),vi.fn(),vi.fn());
 });
 afterEach(()=>vi.useRealTimers());
 it('preserves password recovery form and valid profile request',async()=>{

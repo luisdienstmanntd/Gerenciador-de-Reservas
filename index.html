@@ -119,7 +119,7 @@
         // ✅ Fase 5: login passa a validar contra o Supabase Auth (antes: Firebase Auth).
         import { supabase } from './js/core/supabaseClient.js';
         import { recarregarReservas, recarregarNotificacoes, recarregarConfigSistema } from './js/features/reservas/listener.js';
-        import { carregarHome } from './js/features/home.js';
+        import { carregarHome, definirSessaoHome } from './js/features/home.js';
 
         // ✅ Tradução nome curto → e-mail fictício cadastrado no Supabase Auth.
         // Não é segredo: a senha real fica só no Supabase, nunca aparece aqui.
@@ -237,6 +237,8 @@
         document.getElementById('formNovaSenha')?.addEventListener('submit', salvarNovaSenha);
 
         supabase.auth.onAuthStateChange((event, session) => {
+            // Antes de tudo: troca ou fim de sessão descarta os dados da Home.
+            definirSessaoHome(session?.user?.id);
             if (event === 'PASSWORD_RECOVERY') {
                 mostrarNovaSenha();
                 return;

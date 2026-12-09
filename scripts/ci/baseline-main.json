@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 377,
+  "expectedTotal": 407,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -1510,6 +1510,126 @@
     {
       "file": "js/features/home.desatualizado.test.js",
       "name": "Home com dados desatualizados atualiza a data do cabeçalho junto com os dados na virada do dia"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período aborta a requisição HTTP ao expirar, ignora a resposta tardia e se recupera"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período aborta a requisição em andamento ao suspender a assinatura"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período aborta a página em andamento e não pede a seguinte: suspensão"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período aborta a página em andamento e não pede a seguinte: tempo esgotado"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período não acumula requisições abertas quando o servidor nunca responde"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período interrompe também as repetições internas do cliente ao suspender"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período não altera as consultas de outros consumidores"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão ao encerrar a sessão sem recarregar, apaga os dados exibidos e cancela a assinatura"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão dados de uma sessão não aparecem para outra: encerramento ou expiração e novo acesso"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão dados de uma sessão não aparecem para outra: troca de identidade sem encerramento"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão dados de uma sessão não aparecem para outra: recuperação de senha de outra identidade"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão após encerrar a sessão, retorno de rede ou de aba não consulta reservas"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão eventos da mesma identidade preservam os dados e a recuperação entre telas"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão perda de autorização (42501) descarta os dados, inclusive os guardados"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão perda de autorização (PGRST301) descarta os dados, inclusive os guardados"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão perda de autorização (PGRST303) descarta os dados, inclusive os guardados"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão não grava dados da Home em armazenamento persistente"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão o botão de sair encerra a sessão e recarrega a página"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home troca de dia logo à meia-noite, sem esperar a verificação periódica"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home com a aba em segundo plano não conserva os números de ontem"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home revalida imediatamente com temporizadores suspensos: aba volta a ficar visível"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home revalida imediatamente com temporizadores suspensos: janela recebe foco"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home revalida imediatamente com temporizadores suspensos: página restaurada"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home revalida imediatamente com temporizadores suspensos: execução retomada pelo navegador"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home inicialização que falha depois da virada não restaura o dia anterior"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home com temporizadores suspensos, falha de inicialização após a virada recarrega o novo dia"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home resposta de ontem que chega depois da virada é descartada"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home continua agendando as viradas seguintes"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home se o temporizador disparar antes da hora (relógio ajustado), reagenda para a virada"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home não consulta na virada depois de sair da Home"
     }
   ],
   "failures": [
@@ -1751,7 +1871,7 @@
     "resolved": [
       "F13-003"
     ],
-    "addedTests": 16,
+    "addedTests": 46,
     "removedTests": 0,
     "ignoredTests": 0,
     "newFailures": 0,
