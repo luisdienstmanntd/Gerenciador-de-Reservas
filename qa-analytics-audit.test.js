@@ -144,7 +144,10 @@ it('A7: horário personalizado aparece na curva e nos totais',()=>{
 it('A8: callbacks da assinatura anterior da Home são descartados',async()=>{
     const hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
     const callbacks=[];db.escutarReservasPorPeriodo.mockImplementation((_inicio,_fim,cb)=>{callbacks.push(cb);return vi.fn();});
-    await home.carregarHome();await home.carregarHome();callbacks[1]([row('NOVO',hoje,8)]);callbacks[0]([row('ANTIGO',hoje,2)]);
+    // F1.5C.2: no mesmo dia a assinatura ativa é reutilizada; uma nova só nasce após suspender.
+    await home.carregarHome();await home.carregarHome();expect(callbacks).toHaveLength(1);
+    home.suspenderHome();await home.carregarHome();expect(callbacks).toHaveLength(2);
+    callbacks[1]([row('NOVO',hoje,8)]);callbacks[0]([row('ANTIGO',hoje,2)]);
     expect(document.getElementById('home-kpi-pax').textContent).toBe('8');expect(charts.at(-3).config.data.datasets[0].data[0]).toBe(8);
 });
 

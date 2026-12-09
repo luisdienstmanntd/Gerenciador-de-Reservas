@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 353,
+  "expectedTotal": 361,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -150,6 +150,10 @@
     {
       "file": "qa-analytics-read-audit.test.js",
       "name": "OK: tradução do banco preserva data, tipo, PAX, crianças, cancelamento e horário curto"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "falha no canal não invalida a leitura REST e falha de leitura é repetida automaticamente"
     },
     {
       "file": "qa-audit.test.js",
@@ -1414,17 +1418,37 @@
     {
       "file": "qa-analytics-audit.test.js",
       "name": "Cortesia cancelada não entra no total nem na composição"
+    },
+    {
+      "file": "js/features/home.test.js",
+      "name": "Home em atualização automática repete inicialização que falhou e cancela a tentativa ao sair da tela"
+    },
+    {
+      "file": "js/features/home.test.js",
+      "name": "Home em atualização automática atualiza KPIs por evento, mantém status oculto e evita recriar gráficos idênticos"
+    },
+    {
+      "file": "js/features/home.test.js",
+      "name": "Home em atualização automática retorno à aba e rede restaurada solicitam atualização sem limpar dados ou abrir outro canal"
+    },
+    {
+      "file": "js/features/home.test.js",
+      "name": "Home em atualização automática sinaliza falha de atualização e remove o aviso após recuperação"
+    },
+    {
+      "file": "js/features/home.test.js",
+      "name": "Home em atualização automática navegação suspende assinatura e impede respostas atrasadas"
+    },
+    {
+      "file": "js/features/home.test.js",
+      "name": "Home em atualização automática atualiza previsões de mesa pelo relógio sem nova consulta"
+    },
+    {
+      "file": "js/features/home.test.js",
+      "name": "Home em atualização automática troca período automaticamente à meia-noite de São Paulo"
     }
   ],
   "failures": [
-    {
-      "file": "qa-analytics-audit.test.js",
-      "name": "A8: callbacks da assinatura anterior da Home são descartados",
-      "f13": "F13-002",
-      "classification": "Teste desatualizado",
-      "errorContains": "callbacks[1] is not a function",
-      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-002)"
-    },
     {
       "file": "qa-analytics-audit.test.js",
       "name": "A9: erro da semana apresenta indisponibilidade em vez de série de zeros",
@@ -1432,14 +1456,6 @@
       "classification": "Requisito indefinido",
       "errorContains": "AssertionError: expected '8' to be '—' // Object.is equality",
       "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-003)"
-    },
-    {
-      "file": "qa-analytics-read-audit.test.js",
-      "name": "consulta do intervalo descarta resposta antiga e também resultados após unsubscribe",
-      "f13": "F13-004",
-      "classification": "Teste desatualizado",
-      "errorContains": "releases[1] is not a function",
-      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-004)"
     },
     {
       "file": "qa-db.test.js",
@@ -1675,16 +1691,15 @@
     }
   ],
   "reconciliation": {
-    "baseCommit": "a70222c7f4f87474673d4ff6c80082e7f0987783",
+    "baseCommit": "040c4cb19ceb25e9c711ba2194231d4ea443926c",
     "resolved": [
-      "F13-001",
-      "F13-034",
-      "F13-035"
+      "F13-002",
+      "F13-004"
     ],
-    "addedTests": 5,
+    "addedTests": 8,
     "removedTests": 0,
     "ignoredTests": 0,
     "newFailures": 0,
-    "evidence": "docs/checkpoints/CP-F1.5C1-CODEX-20261207.md"
+    "evidence": "docs/checkpoints/CP-F1.5C2-CLAUDE-20261209.md"
   }
 }
