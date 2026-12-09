@@ -70,14 +70,14 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 
 - F1.5A — PR #10 (draft), SHA revisado `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
 - F1.5A.1 — proposta documental integrada pelo PR #16; sem implementação; alternativas aguardam decisão.
-- F3.0b — Claude; contratos puros de reserva pública (`docs/F3.0b-contrato-reserva-publica.md`).
+- F3.0b — PR #20 (draft), Claude; ajustes P1 a P6 aplicados, aguardando nova revisão (`docs/F3.0b-contrato-reserva-publica.md`).
 - F2.1a — WIP do Codex em `audit/f2-1a-migration-inventory` (`8c96a3f`, sem PR); inventário de migrations somente leitura. Não tocar sem confirmar exclusividade.
 - F0.2 — documentação integrada pelo PR #12; compatibilidade de catálogo não garante homologação funcional ou segurança integral.
 - F0.1 concluída; registro documental integrado pelo PR #15.
 
 ## 7. Fatias pendentes
 
-F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (29 falhas na main; no PR #10, 30 em um conjunto diferente); política de estorno, LGPD e telefone estrangeiro na reserva pública; limpeza das demais telas ao fim da sessão; Heartbeat (F6).
+F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (29 falhas na main; no PR #10, 30 em um conjunto diferente); estorno, privacidade e retenção na reserva pública; telefone estrangeiro na tela interna; F3.0c (protótipo isolado, proposta); limpeza das demais telas ao fim da sessão; Heartbeat (F6).
 
 ## 8. Último SHA confirmado da main
 
@@ -100,7 +100,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 
 - Main `de9e168`: execução 48419423064, checks obrigatórios aprovados; 437 testes, 408 aprovados, 29 falhas conhecidas.
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
-- F3.0b (local): 530 testes, 501 aprovados e 29 falhas conhecidas; CI no PR #20.
+- PR #20 (ajustes): local 646 testes, 617 aprovados e 29 falhas conhecidas; CI no PR.
 - PR #10 `b868e61`: execução 47957102266, checks obrigatórios aprovados; 379 testes, 349 aprovados e 30 falhas conhecidas. Browser em fixture simulada validou handler inline, não homologação integrada.
 - Checks obrigatórios para a main: `installation-windows`, `isolated-checks`, `regressions`. O `vitest` **não** é obrigatório enquanto houver falhas conhecidas e continua aparecendo como falho (esperado). Detalhes: `docs/F1.4-ci.md`.
 - Nenhum teste ponta a ponta contra o banco hospedado foi feito.
@@ -126,23 +126,24 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 - Correções do plano F2 não serão implementadas sem aprovação por fatia.
 - Home sem conexão ou com falha (2026-12-09): manter os últimos dados válidos do dia com aviso de desatualização; nunca usá-los como confirmação de disponibilidade (PL-2026-12-09-002).
 - Reserva pública (2026-12-09): regras RO-01 a RO-12 (PL-2026-12-09-005); estorno (RO-09) pendente.
+- Complementares (PL-2026-12-09-006): crianças contam no limite e não ocupam linha; 4 adultos exigem 2 linhas seguidas; telefones internacionais em E.164; só dados sintéticos no Sandbox.
 
 ## 14. Decisões pendentes
 
-Política de retenção do log; retomada seletiva do Log v4 e granularidade do registro de no-show (F1.5B); autoridade e desenho de recriação de reservas; autoria/confiabilidade do conteúdo do log (eventos gerados no servidor); consumo do Power BI e decisão das views (F2.3); modelo de perfis (F2.4); local privado durável para evidências brutas; eventual integração do PR #10. Para a reserva pública: política de estorno, consentimento e retenção (LGPD), telefone estrangeiro, liberação de linhas extras e ativação.
+Política de retenção do log; retomada seletiva do Log v4 e granularidade do registro de no-show (F1.5B); autoridade e desenho de recriação de reservas; autoria/confiabilidade do conteúdo do log (eventos gerados no servidor); consumo do Power BI e decisão das views (F2.3); modelo de perfis (F2.4); local privado durável para evidências brutas; eventual integração do PR #10. Para a reserva pública: estorno, privacidade e retenção, liberação de linhas extras e ativação; autorização da F3.0c.
 
 ## 15. Autorizações e propostas
 
 - Autorização atual: Codex pode preparar proposta documental F1.5A.1 e PR draft independente; nenhuma implementação funcional autorizada.
 - PR #10 permanece draft sem autorização de merge e não deve ser modificado.
-- PR #19 integrado e F3.0b (puro, em PR draft, sem merge) autorizados pelo proprietário em 2026-12-09.
+- PR #19 integrado, F3.0b e seus ajustes P1 a P6 autorizados pelo proprietário em 2026-12-09; PR #20 sem autorização de merge.
 - F1.5B, F1.5C.x, F2, o restante da F3 e fases posteriores são propostas ou planejamento. Nenhuma execução funcional decorre deste painel.
 - Nenhum merge, deploy, migration, alteração de permissões, escrita no banco ou alteração do ruleset está autorizado por este registro.
 
 ## 16. Próxima atividade exata
 
-1. Revisão independente do PR #20; merge exige autorização específica.
-2. Decisões do proprietário que destravam trabalho: integração do PR #10 (a direção técnica é corrigir antes a integridade transacional); pendências da reserva pública (estorno, LGPD, telefone estrangeiro); retomada do Log v4; verificação da configuração do Auth (F2.0).
+1. Nova revisão independente do PR #20 (ajustes P1 a P6); merge exige autorização específica. F3.0c só depois e com autorização.
+2. Decisões do proprietário que destravam trabalho: integração do PR #10 (a direção técnica é corrigir antes a integridade transacional); pendências da reserva pública (estorno, privacidade, retenção); retomada do Log v4; verificação da configuração do Auth (F2.0).
 3. F2.1a permanece com o Codex. Cada atividade atualiza este painel e o seu checkpoint na própria branch.
 
 ## 17. Links
@@ -158,7 +159,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- Estado: F3.0b aguardando revisão independente (PR #20, `feat/f3-0b-disponibilidade-publica`). Checkpoint: `docs/checkpoints/CP-F3.0B-CLAUDE-20261209.md`.
+- Estado: PR #20 com ajustes P1 a P6, aguardando nova revisão. Checkpoint: `docs/checkpoints/CP-F3.0B-CLAUDE-20261209.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 

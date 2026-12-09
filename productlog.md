@@ -837,3 +837,23 @@ Local: 530 testes, 501 aprovados, 29 falhas conhecidas; 38 mutações detectadas
 
 ### Riscos, limitações e pendências
 Crianças não ocupam linha (divergência registrada no contrato); telefone estrangeiro é recusado; o sistema interno ainda não enxergaria reservas temporárias; a vaga só será garantida por transação no banco. Estorno e LGPD pendentes.
+
+## PL-2026-12-09-006 — Ajustes da revisão independente do contrato público (P1 a P6)
+
+### Contexto
+Revisão do PR #20 no SHA `0d00e27`: favorável à direção, com ajustes antes do merge.
+
+### Decisões comerciais aprovadas pelo proprietário
+Adultos e crianças contam no limite de quatro; linhas seguem os adultos; quatro adultos exigem duas linhas consecutivas nas reservas públicas, independentemente do bloqueio automático interno; grupos maiores vão para atendimento manual; telefones internacionais aceitos e normalizados em E.164; somente dados sintéticos no Sandbox. Estorno, privacidade e retenção seguem pendentes.
+
+### Problema observado
+Registros malformados podiam passar como vaga; o bloqueio interno desligado reduzia as linhas online; a reserva temporária confiava nas posições recebidas; a deduplicação por pagamento e estado impedia correções do provedor.
+
+### O que foi feito
+Validação completa das fontes, posições calculadas pelo contrato, estados separados com histórico e ordem pela data do provedor, e telefone E.164 restrito ao contrato público.
+
+### Validação
+Local: 646 testes, 617 aprovados, 29 falhas conhecidas; 68 mutações detectadas.
+
+### Riscos, limitações e pendências
+Unicidade e concorrência dependem do banco; a tela interna recusa telefone estrangeiro; sem teste com provedor.

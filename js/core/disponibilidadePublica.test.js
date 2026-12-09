@@ -8,10 +8,13 @@ const SP = iso => new Date(iso + '-03:00');
 const DATA = '2026-12-10'; // quinta-feira
 const entrada = (mudancas = {}) => ({
     config: ativa(), data: DATA, adultos: 2, criancas: 0, agora: SP('2026-12-09T12:00:00'),
-    reservas: [], horariosPadrao: HORARIOS, linhasExtras: {}, bloqueioAutomatico: true,
+    reservas: [], horariosPadrao: HORARIOS, linhasExtras: {},
     bloqueiosSemanais: {}, semeada: false, configCarregada: true, reservasTemporarias: [], ...mudancas
 });
-const linha = (posicao, mudancas = {}) => ({ id: 'r' + posicao, originalBase: '20:00', horario: '20:00', posicao, nomes: 'Pessoa', tipo: 'externo', ...mudancas });
+const linha = (posicao, mudancas = {}) => ({
+    id: 'r' + posicao, data: DATA, originalBase: '20:00', horario: '20:00', posicao, nomes: 'Pessoa', tipo: 'externo',
+    paxs: 2, chd: 0, bloqueado: false, somenteHospedes: false, canceladoEm: null, ...mudancas
+});
 const livre = (e, horario = '20:00') => consultar(e).horarios.find(h => h.horario === horario).disponivel;
 
 describe('configuração pública', () => {
@@ -102,8 +105,9 @@ describe('pessoas e ocupação necessária', () => {
         expect(livre(entrada({ reservas: [linha(0), linha(1)] }))).toBe(true);
     });
 
-    it('com o bloqueio automático desligado, segue a regra interna de uma linha', () => {
-        expect(planejar(entrada({ adultos: 4, bloqueioAutomatico: false }), '20:00').posicoes).toEqual([0]);
+    it.each([false, true, undefined])('bloqueio automático interno %s não muda as linhas exigidas', bloqueioAutomatico => {
+        expect(planejar(entrada({ adultos: 4, bloqueioAutomatico }), '20:00').posicoes).toEqual([0, 1]);
+        expect(livre(entrada({ adultos: 4, bloqueioAutomatico, reservas: [linha(1)] }))).toBe(false);
     });
 
     it.each([
@@ -126,9 +130,9 @@ describe('ocupação existente e prioridade dos hóspedes', () => {
     });
 
     it('reserva cancelada e room service liberam; bloqueio marcado como cancelado continua ocupando', () => {
-        expect(livre(entrada({ reservas: tres({ canceladoEm: '2026-12-01T00:00:00Z' }) }))).toBe(true);
+        expect(livre(entrada({ reservas: tres({ canceladoEm: '2026-12-01T00:00:00+00:00' }) }))).toBe(true);
         expect(livre(entrada({ reservas: tres({ tipo: 'roomservice' }) }))).toBe(true);
-        expect(livre(entrada({ reservas: tres({ canceladoEm: 'x', bloqueado: true }) }))).toBe(false);
+        expect(livre(entrada({ reservas: tres({ canceladoEm: '2026-12-01T00:00:00Z', bloqueado: true }) }))).toBe(false);
     });
 
     it('usa o bloco original da reserva, mesmo com horário editado', () => {
@@ -166,20 +170,82 @@ describe('ocupação existente e prioridade dos hóspedes', () => {
         expect(com(temp())).toBe(false);
         expect(com(temp(), SP('2026-12-09T12:15:00'))).toBe(true);
         for (const estado of ['expirada', 'cancelada', 'confirmada']) expect(com(temp({ estado }))).toBe(true);
-        expect(com(temp({ data: '2026-12-11' }))).toBe(true);
         expect(com(temp({ horario: '21:00' }))).toBe(true);
     });
 });
 
 describe('falha fechada e privacidade', () => {
+    const TEMP = { data: DATA, horario: '20:00', posicoes: [0], estado: 'aguardando_pagamento', expiraEm: '2026-12-09T15:15:00Z' };
+
     it.each([
-        ['sem reservas', { reservas: undefined }], ['reserva nula', { reservas: [null] }], ['sem horários padrão', { horariosPadrao: [] }],
-        ['sem linhas extras', { linhasExtras: undefined }], ['linha extra inválida', { linhasExtras: { '20:00': '1' } }],
-        ['configuração não carregada', { configCarregada: false }], ['semeadura desconhecida', { semeada: undefined }],
-        ['sem bloqueios semanais', { bloqueiosSemanais: undefined }], ['sem temporárias', { reservasTemporarias: undefined }],
-        ['temporária incompleta', { reservasTemporarias: [{ estado: 'aguardando_pagamento' }] }], ['relógio inválido', { agora: new Date('x') }]
+        ['sem reservas', { reservas: undefined }],
+        ['reserva nula', { reservas: [null] }],
+        ['reserva vazia', { reservas: [{}] }],
+        ['sem horários padrão', { horariosPadrao: [] }],
+        ['horário interno inválido', { horariosPadrao: [...HORARIOS, '25:00'] }],
+        ['horário interno repetido', { horariosPadrao: [...HORARIOS, '20:00'] }],
+        ['horário público fora da grade', { horariosPadrao: HORARIOS.slice(1) }],
+        ['sem linhas extras', { linhasExtras: undefined }],
+        ['linha extra como texto', { linhasExtras: { '20:00': '1' } }],
+        ['linha extra fracionada', { linhasExtras: { '20:00': 0.5 } }],
+        ['linha extra fora do limite', { linhasExtras: { '20:00': -4 } }],
+        ['linha extra em horário inválido', { linhasExtras: { 'x': 1 } }],
+        ['configuração não carregada', { configCarregada: false }],
+        ['semeadura desconhecida', { semeada: undefined }],
+        ['sem bloqueios semanais', { bloqueiosSemanais: undefined }],
+        ['dia da semana inválido', { bloqueiosSemanais: { 7: {} } }],
+        ['bloqueio semanal sem horários', { bloqueiosSemanais: { 4: 3 } }],
+        ['bloqueio semanal como texto', { bloqueiosSemanais: { 4: { '20:00': '2' } } }],
+        ['bloqueio semanal negativo', { bloqueiosSemanais: { 4: { '20:00': -1 } } }],
+        ['bloqueio semanal em horário inválido', { bloqueiosSemanais: { 4: { '8h': 1 } } }],
+        ['sem temporárias', { reservasTemporarias: undefined }],
+        ['relógio inválido', { agora: new Date('x') }],
+        ['reserva sem identificador', { reservas: [linha(0, { id: '' })] }],
+        ['reserva de outra data', { reservas: [linha(0, { data: '2026-12-11' })] }],
+        ['reserva sem data', { reservas: [linha(0, { data: undefined })] }],
+        ['reserva horário inválido', { reservas: [linha(0, { horario: '' })] }],
+        ['reserva sem bloco original', { reservas: [linha(0, { originalBase: undefined })] }],
+        ['reserva posição negativa', { reservas: [linha(0, { posicao: -1 })] }],
+        ['reserva posição acima do limite', { reservas: [linha(0, { posicao: 50 })] }],
+        ['reserva posição fracionada', { reservas: [linha(0, { posicao: 1.5 })] }],
+        ['reserva adultos fracionados', { reservas: [linha(0, { paxs: 1.5 })] }],
+        ['reserva crianças negativas', { reservas: [linha(0, { chd: -1 })] }],
+        ['reserva sem nome (campo ausente)', { reservas: [linha(0, { nomes: undefined })] }],
+        ['reserva bloqueio como texto', { reservas: [linha(0, { bloqueado: 'true' })] }],
+        ['reserva somente hóspedes ausente', { reservas: [linha(0, { somenteHospedes: undefined })] }],
+        ['reserva tipo desconhecido', { reservas: [linha(0, { tipo: 'vip' })] }],
+        ['reserva cancelamento ausente', { reservas: [linha(0, { canceladoEm: undefined })] }],
+        ['reserva cancelamento inválido', { reservas: [linha(0, { canceladoEm: 'ontem' })] }],
+        ['duas donas na mesma linha', { reservas: [linha(0), linha(0, { id: 'outra' })] }],
+        ['temporária de outra data', { reservasTemporarias: [{ ...TEMP, data: '2026-12-11' }] }],
+        ['temporária sem horário', { reservasTemporarias: [{ ...TEMP, horario: undefined }] }],
+        ['temporária sem posições', { reservasTemporarias: [{ ...TEMP, posicoes: [] }] }],
+        ['temporária com posições repetidas', { reservasTemporarias: [{ ...TEMP, posicoes: [0, 0] }] }],
+        ['temporária com posições separadas', { reservasTemporarias: [{ ...TEMP, posicoes: [0, 2] }] }],
+        ['temporária com posição acima do limite', { reservasTemporarias: [{ ...TEMP, posicoes: [50] }] }],
+        ['temporária com estado desconhecido', { reservasTemporarias: [{ ...TEMP, estado: 'paga' }] }],
+        ['temporária sem expiração', { reservasTemporarias: [{ ...TEMP, expiraEm: undefined }] }],
+        ['temporária com expiração sem fuso', { reservasTemporarias: [{ ...TEMP, expiraEm: '2026-12-09T15:15:00' }] }]
     ])('não vira vaga: %s', (_, mudanca) => {
         expect(consultar(entrada(mudanca))).toMatchObject({ situacao: 'indisponivel', horarios: [] });
+    });
+
+    it('os registros bem formados de referência são aceitos', () => {
+        expect(consultar(entrada({ reservas: [linha(0)], reservasTemporarias: [TEMP] })).situacao).toBe('ok');
+        expect(consultar(entrada({ semeada: true, bloqueiosSemanais: undefined })).situacao).toBe('ok');
+    });
+
+    it.each([['ausente', undefined], ['nula', null], ['texto', 'x']])('entrada %s não quebra nem oferece vaga', (_, e) => {
+        expect(consultar(e)).toEqual({ situacao: 'indisponivel', data: null, horarios: [], garantida: false });
+        expect(planejar(e, '20:00').posicoes).toBeNull();
+    });
+
+    it('linha sem nome e sem bloqueio fica livre só se não tiver pessoas', () => {
+        const residuo = mudancas => [0, 1, 2].map(p => linha(p, { nomes: '', paxs: 0, ...mudancas }));
+        expect(livre(entrada({ reservas: residuo() }))).toBe(true);        // bloqueio desfeito
+        expect(livre(entrada({ reservas: residuo({ paxs: 2 }) }))).toBe(false);
+        expect(livre(entrada({ reservas: residuo({ chd: 1 }) }))).toBe(false);
+        expect(livre(entrada({ reservas: residuo({ paxs: 2, canceladoEm: '2026-12-01T00:00:00Z' }) }))).toBe(true);
     });
 
     it('não devolve dados de outras reservas nem altera a entrada', () => {

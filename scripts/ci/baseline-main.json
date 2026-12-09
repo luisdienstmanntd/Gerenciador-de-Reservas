@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 530,
+  "expectedTotal": 646,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -1753,7 +1753,7 @@
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "dados do cliente normaliza e descarta o que não foi aprovado coletar"
+      "name": "dados do cliente normaliza, usa E.164 e descarta o que não foi aprovado coletar"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
@@ -1789,91 +1789,271 @@
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária cobra R$ 200 por reserva e vence 15 minutos após a criação"
+      "name": "reserva temporária calcula as linhas, cobra R$ 200 por reserva e vence 15 minutos após a criação"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: reservas desativadas"
+      "name": "reserva temporária ignora posições informadas por quem chama"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: chave curta"
+      "name": "reserva temporária passa a segurar as linhas na consulta seguinte"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: sem chave"
+      "name": "reserva temporária recusa com identificacao_invalida: sem chave"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: sem identificador"
+      "name": "reserva temporária recusa com identificacao_invalida: chave curta"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: cinco pessoas"
+      "name": "reserva temporária recusa com identificacao_invalida: identificador vazio"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: sem adulto"
+      "name": "reserva temporária recusa com identificacao_invalida: identificador com espaço"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: sem linha"
+      "name": "reserva temporária recusa com desativado: reservas desativadas"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: horário fora"
+      "name": "reserva temporária recusa com indisponivel: configuração inválida"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: data inválida"
+      "name": "reserva temporária recusa com atendimento_manual: cinco pessoas"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa: sem relógio"
+      "name": "reserva temporária recusa com dados_invalidos: sem adulto"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária expira no instante exato"
+      "name": "reserva temporária recusa com fora_do_periodo: 31 dias"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento só confirma aviso verificado no servidor e desta reserva"
+      "name": "reserva temporária recusa com indisponivel: menos de 120 minutos"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento trata notificação repetida sem efeito"
+      "name": "reserva temporária recusa com fora_da_configuracao: horário fora"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento pendente e recusado aguardam sem estender o prazo, permitindo nova tentativa"
+      "name": "reserva temporária recusa com indisponivel: sem linhas seguidas"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento pagamento após o prazo vai para conciliação e não confirma"
+      "name": "reserva temporária recusa com indisponivel: sem entrada"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento valor ou moeda divergente {\"valorCentavos\":100} não confirma"
+      "name": "reserva temporária recusa chamada sem argumentos"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento valor ou moeda divergente {\"moeda\":\"USD\"} não confirma"
+      "name": "reserva temporária não age sobre reserva com posições repetidas"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento segundo pagamento aprovado vai para conciliação, mantendo a reserva"
+      "name": "reserva temporária não age sobre reserva com posições separadas"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento estorno não cancela sozinho e aviso antigo não reativa o pagamento"
+      "name": "reserva temporária não age sobre reserva com linhas a menos"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento aviso pendente atrasado não desfaz aprovação"
+      "name": "reserva temporária não age sobre reserva com linhas a mais"
     },
     {
       "file": "js/core/contratoReservaPublica.test.js",
-      "name": "pagamento não altera a reserva recebida"
+      "name": "reserva temporária não age sobre reserva com valor zero"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com valor fracionado"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com moeda"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com expira antes de criar"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com expiração inválida"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com estado desconhecido"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com data inválida"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com sem histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com confirmada sem pagamento"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com principal inexistente"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com sem chave"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com principal sem confirmação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com pagamento em estado desconhecido"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com pagamento sem valor"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com pagamento sem data"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com histórico corrompido"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária não age sobre reserva com conciliação corrompida"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "reserva temporária expira no instante exato; cancelar só vale antes do pagamento"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento confirma o aviso verificado e guarda o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso sem verificação sem registrar, permitindo reenvio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso verificação como texto sem registrar, permitindo reenvio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso de outra reserva sem registrar, permitindo reenvio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso sem pagamento sem registrar, permitindo reenvio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso estado do provedor sem tradução sem registrar, permitindo reenvio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso valor como texto sem registrar, permitindo reenvio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso valor negativo sem registrar, permitindo reenvio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso moeda inválida sem registrar, permitindo reenvio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso sem data de atualização sem registrar, permitindo reenvio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento rejeita aviso ausente e relógio inválido"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento trata a notificação repetida sem efeito"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento pendente e recusado aguardam sem estender o prazo"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento correção posterior do mesmo pagamento recusado é aceita"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento valor divergente não confirma, e a correção do provedor confirma"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento aviso divergente depois do prazo também expira a reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento aprovado após expiração ou cancelamento vai para conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento aprovado seguido de estorno mantém a reserva e o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento novo pagamento após estorno não reconfirma nem substitui o principal"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento segundo pagamento e o estorno dele não afetam o principal"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento reversão para pendente depois de aprovado só abre conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento reversão para recusado depois de aprovado só abre conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento valor alterado no pagamento principal abre conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento aviso fora de ordem é registrado sem mudar a situação financeira"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento reaprovação depois de estorno não confirma sozinha"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento não repete a mesma conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento nenhuma combinação posterior tira a confirmação nem apaga histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "transições de pagamento não altera a reserva recebida"
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
@@ -2013,7 +2193,15 @@
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
-      "name": "pessoas e ocupação necessária com o bloqueio automático desligado, segue a regra interna de uma linha"
+      "name": "pessoas e ocupação necessária bloqueio automático interno false não muda as linhas exigidas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária bloqueio automático interno true não muda as linhas exigidas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "pessoas e ocupação necessária bloqueio automático interno undefined não muda as linhas exigidas"
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
@@ -2085,7 +2273,23 @@
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva vazia"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
       "name": "falha fechada e privacidade não vira vaga: sem horários padrão"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: horário interno inválido"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: horário interno repetido"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: horário público fora da grade"
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
@@ -2093,7 +2297,19 @@
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: linha extra inválida"
+      "name": "falha fechada e privacidade não vira vaga: linha extra como texto"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: linha extra fracionada"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: linha extra fora do limite"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: linha extra em horário inválido"
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
@@ -2109,11 +2325,27 @@
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: sem temporárias"
+      "name": "falha fechada e privacidade não vira vaga: dia da semana inválido"
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária incompleta"
+      "name": "falha fechada e privacidade não vira vaga: bloqueio semanal sem horários"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: bloqueio semanal como texto"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: bloqueio semanal negativo"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: bloqueio semanal em horário inválido"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: sem temporárias"
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
@@ -2121,7 +2353,239 @@
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva sem identificador"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva de outra data"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva sem data"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva horário inválido"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva sem bloco original"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva posição negativa"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva posição acima do limite"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva posição fracionada"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva adultos fracionados"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva crianças negativas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva sem nome (campo ausente)"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva bloqueio como texto"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva somente hóspedes ausente"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva tipo desconhecido"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva cancelamento ausente"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: reserva cancelamento inválido"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: duas donas na mesma linha"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária de outra data"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária sem horário"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária sem posições"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária com posições repetidas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária com posições separadas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária com posição acima do limite"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária com estado desconhecido"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária sem expiração"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade não vira vaga: temporária com expiração sem fuso"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade os registros bem formados de referência são aceitos"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade entrada ausente não quebra nem oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade entrada nula não quebra nem oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade entrada texto não quebra nem oferece vaga"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "falha fechada e privacidade linha sem nome e sem bloqueio fica livre só se não tiver pessoas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
       "name": "falha fechada e privacidade não devolve dados de outras reservas nem altera a entrada"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 (54) 99999-1234 → +5554999991234"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 54 99999 1234 → +5554999991234"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 +55 (54) 99999-1234 → +5554999991234"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 0055 54 99999-1234 → +5554999991234"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 5554999991234 → +5554999991234"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 054 99999-1234 → +5554999991234"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 (54) 3222-1234 → +555432221234"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 (55) 99999-1234 → +5555999991234"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 +1 (415) 555-2671 → +14155552671"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 +54 9 11 2345-6789 → +5491123456789"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 00 351 912 345 678 → +351912345678"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 +598 99 123 456 → +59899123456"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"123\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"99999-1234\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"(00) 99999-1234\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"+55 54 999\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"+55 5554 99999-1234\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"+0 123 456 789\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"+1234567\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"+1234567890123456\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"++14155552671\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"+1 415 555 2671 ramal 2\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa \"54999991234a\""
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 recusa o que não é texto"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 volta à máscara interna para números brasileiros"
+    },
+    {
+      "file": "js/core/telefonePublico.test.js",
+      "name": "telefone público em E.164 marca o estrangeiro como incompatível com a tela interna, que continua inalterada"
     }
   ],
   "failures": [
@@ -2361,7 +2825,7 @@
   "reconciliation": {
     "baseCommit": "de9e168149c21e41580e948488697614ed57f852",
     "resolved": [],
-    "addedTests": 93,
+    "addedTests": 209,
     "removedTests": 0,
     "ignoredTests": 0,
     "newFailures": 0,
