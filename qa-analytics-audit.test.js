@@ -152,10 +152,15 @@ it('A8: callbacks da assinatura anterior da Home são descartados',async()=>{
 });
 
 it('A9: erro da semana apresenta indisponibilidade em vez de série de zeros',async()=>{
+    // Regra aprovada pelo proprietário em 2026-12-09 (F13-003): sem dados válidos, traços;
+    // com dados válidos do período, eles são preservados com aviso de desatualização.
     let callback,error;db.escutarReservasPorPeriodo.mockImplementation((_inicio,_fim,cb,err)=>{callback=cb;error=err;return vi.fn();});await home.carregarHome();
+    const status=document.getElementById('home-analise-status'),pax=document.getElementById('home-kpi-pax');
+    error(new Error('offline'));
+    expect(pax.textContent).toBe('—');expect(status.dataset.estado).toBe('erro');expect(charts).toHaveLength(0);
     callback([row('HOJE',new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}),8)]);error(new Error('offline'));
-    expect(document.getElementById('home-kpi-pax').textContent).toBe('—');expect(document.getElementById('home-analise-status').dataset.estado).toBe('erro');
-    expect(charts.every(c=>c.destroy.mock.calls.length===1)).toBe(true);
+    expect(pax.textContent).toBe('8');expect(status.dataset.estado).toBe('erro');
+    expect(charts.length).toBeGreaterThan(0);expect(charts.every(c=>c.destroy.mock.calls.length===0)).toBe(true);
 });
 
 it('A10: canceladas e no-show não entram no giro de mesas',async()=>{

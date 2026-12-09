@@ -266,16 +266,20 @@ class DatabaseService {
         return this._lerReservasCompletas(query => query.eq('data', data));
     }
 
-    async getReservasPorPeriodo(dataInicio, dataFim) {
-        return this._lerReservasCompletas(query => query.gte('data', dataInicio).lte('data', dataFim));
+    /** @param {{ signal?: AbortSignal }} [opcoes] sinal opcional para cancelar a leitura */
+    async getReservasPorPeriodo(dataInicio, dataFim, { signal } = {}) {
+        return this._lerReservasCompletas(query => query.gte('data', dataInicio).lte('data', dataFim), signal);
     }
 
-    async _lerReservasCompletas(filtrar) {
+    async _lerReservasCompletas(filtrar, signal) {
         const linhas = [], ids = new Set();
         let total = null;
         do {
-            const { data: pagina, count, error } = await filtrar(this.client.from('reservas')
+            let consulta = filtrar(this.client.from('reservas')
                 .select('*, hospedes(*)', { count: 'exact' })).order('id').range(linhas.length, linhas.length + 499);
+            // Aborta o HTTP em andamento e as repetições internas do cliente.
+            if (signal) consulta = consulta.abortSignal(signal);
+            const { data: pagina, count, error } = await consulta;
             if (error) throw error;
             if (!Number.isInteger(count) || count < 0 || (total !== null && count !== total)) {
                 throw new Error('Os dados mudaram durante a consulta. Atualize a análise.');
@@ -311,7 +315,7 @@ class DatabaseService {
     }
 
     escutarReservasPorPeriodo(inicio, fim, callback, onError = () => {}) {
-        let ativo = true, buscando = false, pendente = false, timer, tentativas = 0;
+        let ativo = true, buscando = false, pendente = false, timer, tentativas = 0, emAndamento = null;
         const agendar = (atraso = 150) => {
             if (!ativo) return;
             clearTimeout(timer);
@@ -321,8 +325,18 @@ class DatabaseService {
             if (!ativo) return;
             if (buscando) { pendente = true; return; }
             buscando = true; pendente = false;
+            // Sem limite, uma consulta que nunca responde impediria todas as próximas.
+            const controle = emAndamento = new AbortController();
+            const limite = setTimeout(() => controle.abort(new Error('Tempo esgotado ao consultar reservas.')), 30000);
             try {
-                const reservas = await this.getReservasPorPeriodo(inicio, fim);
+                // A corrida libera a fila mesmo se algo anterior ao HTTP (ex.: renovação
+                // da sessão) não observar o sinal.
+                const reservas = await Promise.race([
+                    this.getReservasPorPeriodo(inicio, fim, { signal: controle.signal }),
+                    new Promise((_, rejeitar) => {
+                        controle.signal.addEventListener('abort', () => rejeitar(controle.signal.reason), { once: true });
+                    }),
+                ]);
                 tentativas = 0;
                 if (ativo) callback(reservas);
             } catch (error) {
@@ -331,6 +345,7 @@ class DatabaseService {
                     onError(error);
                 }
             } finally {
+                clearTimeout(limite);
                 buscando = false;
                 if (ativo && pendente) agendar();
             }
@@ -339,7 +354,7 @@ class DatabaseService {
         // quando o canal confirma SUBSCRIBED. REST continua útil se Realtime falhar.
         const parar = this.escutarAlteracoesReservas(() => agendar(), () => agendar());
         buscar();
-        const cancelar = () => { ativo = false; clearTimeout(timer); parar(); };
+        const cancelar = () => { ativo = false; clearTimeout(timer); emAndamento?.abort(); parar(); };
         cancelar.atualizar = () => agendar(0);
         return cancelar;
     }

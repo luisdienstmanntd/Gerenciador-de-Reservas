@@ -702,3 +702,85 @@ Os contratos de atualização em tempo real da Home voltam a ter regressão auto
 
 ### Riscos, limitações e pendências
 Testes usam mocks de Realtime e relógio simulado; não comprovam o comportamento em rede real. O PR #17 e o PR #10 alteram o mesmo manifesto.
+
+## PL-2026-12-09-002 — Home com dados desatualizados (F1.5C.3)
+
+- **Data:** 2026-12-09
+- **Status:** Pendente (regra aprovada; PR #18 draft aguardando revisão)
+- **Tipo:** Decisão, Correção, Teste
+- **Solicitado por:** proprietário
+- **Responsável:** Claude
+- **Arquivos afetados:** js/features/home.js, js/core/database.js, css/analytics.css, testes, scripts/ci/baseline-main.json
+- **Relacionados:** F13-003, PR #5, PL-2026-12-09-001 (PR #17 integrado em f6b967c)
+- **Substitui:** a pendência sobre F13-003 registrada em PL-2026-12-09-001
+
+### Pedido
+Em perda de conexão ou falha, preservar os últimos dados válidos do período, avisar que estão desatualizados e nunca usá-los como confirmação de disponibilidade.
+
+### Por que foi pedido
+Dar à equipe informação útil durante instabilidade sem que ela seja tomada como atual.
+
+### Problema observado
+O aviso não informava o horário; não reagia à perda de conexão; os dados sumiam ao voltar à tela sem rede; o dia anterior podia permanecer após a meia-noite; uma consulta sem resposta travava as seguintes; o aviso podia ficar sob os cartões.
+
+### Causa
+O estado da Home era descartado ao trocar de tela, a troca de dia dependia só do relógio periódico e a consulta não tinha limite de tempo.
+
+### Decisão
+Regra acima. Critérios comerciais dos indicadores inalterados.
+
+### O que foi feito
+Aviso com horário e ressalva, reação ao evento offline, última leitura válida em memória restrita ao dia, verificação de troca de dia, limite de 30 s na consulta e ajuste de layout.
+
+### Erros e tentativas que não funcionaram
+Os testes em jsdom não revelaram o aviso comprimido nem a data antiga no cabeçalho; só a homologação em navegador.
+
+### Validação
+377 testes, 348 aprovados, 29 falhas conhecidas; somente F13-003 reconciliada; CI 48408027843 com checks obrigatórios aprovados; navegador isolado com backend simulado.
+
+### Resultado
+A Home distingue dados atuais, desatualizados e indisponíveis.
+
+### Riscos, limitações e pendências
+Sem teste contra o banco hospedado ou rede real. A última leitura válida não sobrevive a recarregar a página. Detalhes no checkpoint da F1.5C.3.
+
+## PL-2026-12-09-003 — Ajustes da revisão independente do PR #18
+
+- **Data:** 2026-12-09
+- **Status:** Pendente (PR #18 draft aguardando nova revisão)
+- **Tipo:** Correção, Segurança, Teste
+- **Solicitado por:** proprietário, após revisão do ChatGPT
+- **Responsável:** Claude
+- **Arquivos afetados:** index.html, js/core/database.js, js/features/home.js, testes, scripts/ci/baseline-main.json
+- **Relacionados:** PL-2026-12-09-002, F13-003
+- **Substitui:** complementa PL-2026-12-09-002 (inclusive a janela de cerca de 30 s na virada do dia)
+
+### Pedido
+Cancelar de fato as consultas, garantir que dados de uma sessão não apareçam em outra e encurtar a virada do dia.
+
+### Por que foi pedido
+O limite de tempo só descartava a resposta, e os dados guardados em memória não tinham vínculo com a sessão.
+
+### Problema observado
+Requisições expiradas continuavam abertas; a sessão encerrada sem recarregar a página mantinha os dados da Home; o dia anterior podia ficar visível por cerca de 30 s.
+
+### Causa
+Ausência de sinal de cancelamento, de aviso de sessão à Home e de temporizador próprio para a meia-noite.
+
+### Decisão
+Dados da Home pertencem à sessão que os leu: são descartados em troca ou fim de sessão e em recusa de autorização, e nunca persistidos.
+
+### O que foi feito
+AbortController na leitura por período, `definirSessaoHome` em index.html e temporizador de meia-noite com revalidação no retorno.
+
+### Erros e tentativas que não funcionaram
+A nova dependência em index.html quebrou um teste que injeta as dependências do script; o detector apontou e a lista de injeção foi completada.
+
+### Validação
+Local e CI 48414241678: 407 testes, 378 aprovados, 29 falhas conhecidas, checks obrigatórios aprovados; 16 mutações detectadas; navegador isolado, inclusive cancelamento com o cliente Supabase real.
+
+### Resultado
+Consultas da Home não se acumulam e não há reaproveitamento de dados entre sessões na Home.
+
+### Riscos, limitações e pendências
+Navegadores suspendem temporizadores em segundo plano. As demais telas não foram revisadas quanto ao fim de sessão. Sem teste em rede real ou aparelhos físicos.

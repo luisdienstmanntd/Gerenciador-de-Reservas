@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 361,
+  "expectedTotal": 407,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -1446,17 +1446,193 @@
     {
       "file": "js/features/home.test.js",
       "name": "Home em atualização automática troca período automaticamente à meia-noite de São Paulo"
+    },
+    {
+      "file": "qa-analytics-read-audit.test.js",
+      "name": "consulta sem resposta expira, é repetida e a resposta tardia é descartada"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados preserva os últimos dados e mostra aviso visível"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados informa o horário da última atualização bem-sucedida, mesmo sem mudança nos dados"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados avisa que os números desatualizados não confirmam disponibilidade"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados sem dados válidos mostra traços em vez de zeros"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados só remove o aviso após uma atualização válida"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados avisa assim que o navegador perde a conexão"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados perda de conexão antes da primeira resposta mostra traços"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados ao voltar à Home sem conexão recupera os últimos dados do mesmo dia"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados recupera os últimos dados do dia também quando a inicialização falha"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados não recupera dados guardados de um dia anterior"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados após a meia-noite, resposta atrasada não mantém o dia anterior como atual"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados após a meia-noite, falha de atualização não mantém o dia anterior como atual"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados após a meia-noite, perda de conexão não mantém o dia anterior como atual"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados após a meia-noite, mudança de configuração não mantém o dia anterior como atual"
+    },
+    {
+      "file": "js/features/home.desatualizado.test.js",
+      "name": "Home com dados desatualizados atualiza a data do cabeçalho junto com os dados na virada do dia"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período aborta a requisição HTTP ao expirar, ignora a resposta tardia e se recupera"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período aborta a requisição em andamento ao suspender a assinatura"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período aborta a página em andamento e não pede a seguinte: suspensão"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período aborta a página em andamento e não pede a seguinte: tempo esgotado"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período não acumula requisições abertas quando o servidor nunca responde"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período interrompe também as repetições internas do cliente ao suspender"
+    },
+    {
+      "file": "js/core/database.cancelamento.test.js",
+      "name": "cancelamento das consultas por período não altera as consultas de outros consumidores"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão ao encerrar a sessão sem recarregar, apaga os dados exibidos e cancela a assinatura"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão dados de uma sessão não aparecem para outra: encerramento ou expiração e novo acesso"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão dados de uma sessão não aparecem para outra: troca de identidade sem encerramento"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão dados de uma sessão não aparecem para outra: recuperação de senha de outra identidade"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão após encerrar a sessão, retorno de rede ou de aba não consulta reservas"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão eventos da mesma identidade preservam os dados e a recuperação entre telas"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão perda de autorização (42501) descarta os dados, inclusive os guardados"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão perda de autorização (PGRST301) descarta os dados, inclusive os guardados"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão perda de autorização (PGRST303) descarta os dados, inclusive os guardados"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão não grava dados da Home em armazenamento persistente"
+    },
+    {
+      "file": "js/features/home.sessao.test.js",
+      "name": "Home e sessão o botão de sair encerra a sessão e recarrega a página"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home troca de dia logo à meia-noite, sem esperar a verificação periódica"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home com a aba em segundo plano não conserva os números de ontem"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home revalida imediatamente com temporizadores suspensos: aba volta a ficar visível"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home revalida imediatamente com temporizadores suspensos: janela recebe foco"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home revalida imediatamente com temporizadores suspensos: página restaurada"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home revalida imediatamente com temporizadores suspensos: execução retomada pelo navegador"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home inicialização que falha depois da virada não restaura o dia anterior"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home com temporizadores suspensos, falha de inicialização após a virada recarrega o novo dia"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home resposta de ontem que chega depois da virada é descartada"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home continua agendando as viradas seguintes"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home se o temporizador disparar antes da hora (relógio ajustado), reagenda para a virada"
+    },
+    {
+      "file": "js/features/home.virada.test.js",
+      "name": "virada do dia na Home não consulta na virada depois de sair da Home"
     }
   ],
   "failures": [
-    {
-      "file": "qa-analytics-audit.test.js",
-      "name": "A9: erro da semana apresenta indisponibilidade em vez de série de zeros",
-      "f13": "F13-003",
-      "classification": "Requisito indefinido",
-      "errorContains": "AssertionError: expected '8' to be '—' // Object.is equality",
-      "diagnostic": "docs/F1.3-falhas-vitest.md (seção F13-003)"
-    },
     {
       "file": "qa-db.test.js",
       "name": "criarReserva com idFixo grava o id; sem idFixo o banco gera",
@@ -1691,15 +1867,14 @@
     }
   ],
   "reconciliation": {
-    "baseCommit": "040c4cb19ceb25e9c711ba2194231d4ea443926c",
+    "baseCommit": "f6b967cbb6c87f929fbffcf8e128f61d72428a12",
     "resolved": [
-      "F13-002",
-      "F13-004"
+      "F13-003"
     ],
-    "addedTests": 8,
+    "addedTests": 46,
     "removedTests": 0,
     "ignoredTests": 0,
     "newFailures": 0,
-    "evidence": "docs/checkpoints/CP-F1.5C2-CLAUDE-20261209.md"
+    "evidence": "docs/checkpoints/CP-F1.5C3-CLAUDE-20261209.md"
   }
 }

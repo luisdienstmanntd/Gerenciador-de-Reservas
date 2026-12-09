@@ -59,7 +59,7 @@ it('falha no canal não invalida a leitura REST e falha de leitura é repetida a
     vi.spyOn(db,'escutarAlteracoesReservas').mockImplementation((_cb,err)=>{channelError=err;return vi.fn();});
     const get=vi.spyOn(db,'getReservasPorPeriodo').mockResolvedValueOnce([{id:'inicial'}]).mockRejectedValueOnce(new Error('offline')).mockResolvedValue([{id:'recuperado'}]);
     const stop=db.escutarReservasPorPeriodo('2026-10-20','2026-10-26',callback,error);
-    channelError(new Error('canal'));await Promise.resolve();
+    channelError(new Error('canal'));await vi.advanceTimersByTimeAsync(0);
     expect(callback).toHaveBeenCalledExactlyOnceWith([{id:'inicial'}]);expect(error).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(150);expect(error).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(4999);expect(get).toHaveBeenCalledTimes(2);
@@ -81,4 +81,17 @@ it('grade atualiza origem quando outro dispositivo transfere reserva para fora d
 it('OK: tradução do banco preserva data, tipo, PAX, crianças, cancelamento e horário curto', () => {
     expect(db._paraReservaApp({id:'r',data:'2026-10-21',horario:'20:30:00',original_base:'20:00:00',paxs:2,chd:1,cancelado_em:'2026-10-21T15:00:00Z',hospedes:{nome:'FICTÍCIO',tipo:'externo'}}))
         .toMatchObject({data:'2026-10-21',horario:'20:30',originalBase:'20:00',paxs:2,chd:1,canceladoEm:'2026-10-21T15:00:00Z',tipo:'externo'});
+});
+
+it('consulta sem resposta expira, é repetida e a resposta tardia é descartada',async()=>{
+    vi.useFakeTimers();const releases=[];const callback=vi.fn(),error=vi.fn();
+    vi.spyOn(db,'escutarAlteracoesReservas').mockImplementation(()=>vi.fn());
+    vi.spyOn(db,'getReservasPorPeriodo').mockImplementation(()=>new Promise(resolve=>releases.push(resolve)));
+    const stop=db.escutarReservasPorPeriodo('2026-10-20','2026-10-26',callback,error);
+    await vi.advanceTimersByTimeAsync(29999);expect(error).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);expect(error).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(5000);expect(releases).toHaveLength(2);
+    releases[0]([{id:'tardia'}]);releases[1]([{id:'atual'}]);await vi.advanceTimersByTimeAsync(0);
+    expect(callback.mock.calls).toEqual([[[{id:'atual'}]]]);
+    stop();
 });
