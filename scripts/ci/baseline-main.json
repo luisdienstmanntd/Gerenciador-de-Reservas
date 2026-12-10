@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 664,
+  "expectedTotal": 693,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -2597,10 +2597,6 @@
     },
     {
       "file": "work/osteria-publica/landing.test.js",
-      "name": "isolamento: sem dados, serviços ou rede não há formulário nem campo de dados"
-    },
-    {
-      "file": "work/osteria-publica/landing.test.js",
       "name": "isolamento: sem dados, serviços ou rede não chama banco, pagamento nem endereços externos ao carregar"
     },
     {
@@ -2658,6 +2654,126 @@
     {
       "file": "work/osteria-publica/landing.test.js",
       "name": "animação de abertura toda animação depende de não haver pedido de movimento reduzido"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "isolamento: sem dados, serviços ou rede a página inicial não tem formulário nem campo de dados"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos regras públicas vêm da configuração aprovada, sem ligar a real"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos devolve só horário e disponibilidade, sem registros internos"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos recusa data passada e além de 30 dias, aceita os limites"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos recusa data inexistente"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos aplica a antecedência de 120 minutos"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos encaminha mais de quatro pessoas, contando crianças"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos casa lotada não tem horário"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos bloqueios internos e linhas de hóspedes tiram o horário do público"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos bloqueio semanal antecipado ocupa a última linha na quinta"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos quatro adultos exigem duas linhas seguidas"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "adaptador simulado sobre os contratos linha extra só vale quando foi liberada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "estado e validação do formulário trocar data, adultos ou crianças invalida o horário"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "estado e validação do formulário resposta de consulta antiga é ignorada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "estado e validação do formulário só aceita horário disponível e só avança com horário e dados válidos"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "estado e validação do formulário aceita telefone internacional e brasileiro e recusa dados incompletos"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva percorre as três etapas e mostra um resumo coerente"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva voltar e corrigir preserva o que foi digitado"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva trocar a data remove o horário escolhido e os horários antigos"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva falha de consulta avisa e permite tentar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva consulta sem resposta expira e a resposta atrasada é ignorada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva resposta de uma data anterior não aparece depois da troca"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva cliques repetidos consultam uma vez e concluem uma vez"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva horário que deixou de existir volta à primeira etapa sem concluir"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva grupo grande vê o atendimento manual e não continua"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva sem data não consulta e dados inválidos marcam os campos"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "tela de reserva texto digitado não é interpretado como HTML"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "isolamento da demonstração não usa rede, armazenamento nem HTML montado por texto"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "isolamento da demonstração campos sem name e política de segurança impedem qualquer envio"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "isolamento da demonstração a interface não conhece o simulador nem os registros internos"
     }
   ],
   "failures": [
@@ -2895,12 +3011,12 @@
     }
   ],
   "reconciliation": {
-    "baseCommit": "e9e63aa7c1c58b37158726053b39cb6725037e93",
+    "baseCommit": "999f7319a19618919fce6e8644e469f3e85cfc00",
     "resolved": [],
-    "addedTests": 18,
-    "removedTests": 0,
+    "addedTests": 30,
+    "removedTests": 1,
     "ignoredTests": 0,
     "newFailures": 0,
-    "evidence": "docs/checkpoints/CP-F3.0C1-CLAUDE-20261209.md"
+    "evidence": "docs/checkpoints/CP-F3.0C2-CLAUDE-20261209.md"
   }
 }

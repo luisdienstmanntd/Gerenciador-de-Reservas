@@ -35,8 +35,8 @@ describe('protótipo não é publicado', () => {
 describe('isolamento: sem dados, serviços ou rede', () => {
     const fontes = [...paginas, 'pagina.js', 'estilo.css'];
 
-    it('não há formulário nem campo de dados', () => {
-        for (const p of paginas) expect(doc(p).querySelectorAll('form, input, textarea, select')).toHaveLength(0);
+    it('a página inicial não tem formulário nem campo de dados', () => {
+        expect(doc('index.html').querySelectorAll('form, input, textarea, select')).toHaveLength(0);
     });
 
     it('não chama banco, pagamento nem endereços externos ao carregar', () => {

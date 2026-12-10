@@ -1,0 +1,45 @@
+/* Fluxo de reserva: mesma paleta e tipografia da página inicial. */
+.reserva { width: min(100% - 2.5rem, 34rem); margin: 0 auto; padding: 1rem 0 4rem; }
+.reserva [hidden] { display: none; }
+.reserva h1 { text-align: center; font-size: clamp(2.2rem, 8vw, 3rem); margin-bottom: .5rem; }
+.reserva h2 { font-size: 1.9rem; margin: 0 0 1.25rem; }
+.reserva h2:focus { outline: none; }
+.reserva .demonstracao-selo { text-align: center; font-style: italic; font-size: 1.1rem; color: var(--dourado); margin: 0 0 2rem; }
+.etapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; list-style: none; margin: 0 0 2.25rem; padding: 0; }
+.etapas li { border-top: 1px solid rgb(242 232 216 / .25); padding-top: .5rem; text-align: center; font-size: 1.1rem; color: rgb(242 232 216 / .7); }
+.etapas li[aria-current] { border-top: 2px solid var(--dourado); color: var(--marfim); font-weight: 600; }
+.campo { display: grid; gap: .25rem; margin: 0 0 1.25rem; }
+.campo label, #horarios legend { font-weight: 600; }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.reserva input:not([type="radio"]), .reserva select, .reserva textarea { width: 100%; box-sizing: border-box; min-height: 48px; padding: .5rem .75rem; background: transparent; color: var(--marfim); border: 1px solid rgb(184 154 96 / .65); border-radius: 2px; font: inherit; color-scheme: dark; }
+.reserva select option { background: var(--cafe); }
+.reserva input::placeholder { color: rgb(242 232 216 / .55); }
+.reserva [aria-invalid="true"] { border-color: #f0a48a !important; }
+.dica, .erro { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+.dica { color: rgb(242 232 216 / .75); font-style: italic; }
+.erro { color: #f0a48a; }
+.erro:empty, .mensagem:empty { display: none; }
+.mensagem { margin: 1.25rem 0 .5rem; }
+.mensagem[data-tipo="aviso"] { color: #f0a48a; }
+#horarios { border: 0; margin: 1rem 0 0; padding: 0; }
+.horarios-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .6rem; margin-top: .75rem; }
+.horarios-lista label { position: relative; display: grid; place-content: center; text-align: center; min-height: 60px; border: 1px solid rgb(184 154 96 / .65); border-radius: 2px; cursor: pointer; line-height: 1.15; }
+.horarios-lista input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: inherit; }
+.horarios-lista label:has(input:checked) { background: var(--dourado); color: var(--cafe); font-weight: 600; }
+.horarios-lista label:has(input:focus-visible) { outline: 2px solid var(--marfim); outline-offset: 3px; }
+.horarios-lista label:has(input:disabled) { border-style: dashed; border-color: rgb(242 232 216 / .25); color: rgb(242 232 216 / .6); cursor: default; }
+.horarios-lista small { font-size: .85rem; font-style: italic; }
+.acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.reserva button { cursor: pointer; font-family: inherit; }
+.reserva .botao-linha { background: transparent; color: var(--marfim); }
+.reserva .botao-linha:hover:not(:disabled) { background: var(--dourado); color: var(--cafe); }
+.reserva .botao-cheio { color: var(--cafe); }
+.reserva button:disabled { opacity: .55; cursor: default; }
+.resumo { margin: 0 0 .25rem; }
+.resumo div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: .75rem; padding: .55rem 0; border-bottom: 1px solid rgb(242 232 216 / .18); }
+.resumo dt { color: var(--dourado); }
+.resumo dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+#resumo-data::first-letter { text-transform: uppercase; }
+.corrigir { background: none; border: 0; min-height: 44px; padding: 0; margin-bottom: 1.5rem; color: var(--marfim); font-size: 1.15rem; text-decoration: underline; text-underline-offset: .25em; }
+.sinal { font-size: 1.5rem; margin-bottom: .25rem; }
+.voltar-inicio { text-align: center; margin-top: 2.5rem; }
