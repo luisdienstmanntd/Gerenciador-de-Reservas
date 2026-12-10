@@ -25,6 +25,7 @@
     "@vitest/coverage-v8": "4.1.9",
     "firebase": "^12.16.0",
     "jsdom": "^29.1.1",
+    "pg": "8.23.1",
     "vitest": "^4.1.9"
   },
   "dependencies": {
