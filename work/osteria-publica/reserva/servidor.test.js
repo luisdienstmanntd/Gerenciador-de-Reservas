@@ -8,6 +8,9 @@ const DIA = somarDias(HOJE, 5); // segunda-feira: às 20h30 resta uma única lin
 const CLIENTE = { nomeCompleto: 'Pessoa Fictícia', whatsapp: '+55 54 99999-0000', email: 'ficticia@exemplo.com', observacoes: '' };
 const CHAVE = 'chave-de-teste-0001';
 const OUTRA = 'chave-de-teste-0002';
+const T1 = 'tentativa-de-teste-0001';
+const T2 = 'tentativa-de-teste-0002';
+const T3 = 'tentativa-de-teste-0003';
 
 const novo = () => criarServidorSimulado({ agora: () => new Date(`${HOJE}T12:00:00-03:00`), atrasoMs: 0 });
 const pedir = (s, chave = CHAVE, pedido = {}, cliente = CLIENTE) => s.pagamento.iniciar({
@@ -19,7 +22,7 @@ const ver = async (s, chave = CHAVE) => (await s.pagamento.consultar(chave)).res
 async function comCobranca() {
     const s = novo();
     await pedir(s);
-    await s.pagamento.pagar(CHAVE);
+    await s.pagamento.pagar(CHAVE, T1);
     return s;
 }
 
@@ -89,7 +92,7 @@ describe('reserva temporária no servidor simulado', () => {
         await pedir(s);
         s.controles.adiantar(15);
         expect([(await ver(s)).estado, await livre(s)]).toEqual(['expirada', true]);
-        expect((await s.pagamento.pagar(CHAVE)).reserva.pagamento.situacao).toBe('nenhum');
+        expect((await s.pagamento.pagar(CHAVE, T1)).reserva.pagamento.situacao).toBe('nenhum');
     });
 });
 
@@ -100,7 +103,7 @@ describe('respostas perdidas', () => {
         await expect(pedir(s)).rejects.toThrow();
         expect((await ver(s)).estado).toBe('aguardando_pagamento');
         s.controles.perderProximaResposta('pagar');
-        await expect(s.pagamento.pagar(CHAVE)).rejects.toThrow();
+        await expect(s.pagamento.pagar(CHAVE, T1)).rejects.toThrow();
         expect((await ver(s)).pagamento).toEqual({ situacao: 'pendente', quantidade: 1 });
     });
 });
@@ -113,7 +116,7 @@ describe('pagamento no servidor simulado', () => {
 
     it('pedir o pagamento duas vezes mantém uma única cobrança', async () => {
         const s = await comCobranca();
-        await Promise.all([s.pagamento.pagar(CHAVE), s.pagamento.pagar(CHAVE)]);
+        await Promise.all([s.pagamento.pagar(CHAVE, T1), s.pagamento.pagar(CHAVE, T1)]);
         expect((await ver(s)).pagamento.quantidade).toBe(1);
     });
 
@@ -137,7 +140,7 @@ describe('pagamento no servidor simulado', () => {
         const { expiraEm } = await ver(s);
         s.controles.recusar(CHAVE);
         expect((await ver(s)).pagamento.situacao).toBe('recusado');
-        const { reserva } = await s.pagamento.pagar(CHAVE);
+        const { reserva } = await s.pagamento.pagar(CHAVE, T2);
         expect([reserva.pagamento.situacao, reserva.pagamento.quantidade, reserva.expiraEm]).toEqual(['pendente', 2, expiraEm]);
     });
 
@@ -200,5 +203,97 @@ describe('pagamento no servidor simulado', () => {
         await pedir(s);
         expect(s.controles.aprovar(CHAVE)).toBe('sem_cobranca');
         expect(await s.pagamento.consultar(OUTRA)).toEqual({ situacao: 'inexistente' });
+    });
+});
+
+describe('identidade de cada tentativa de pagamento (revisão do PR #23, P1)', () => {
+    const cobrancas = async s => (await ver(s)).pagamento.quantidade;
+
+    it('o pedido de pagamento sem identidade de tentativa é recusado e não cobra', async () => {
+        const s = novo();
+        await pedir(s);
+        for (const invalida of [undefined, '', 'curta', 42, {}]) {
+            expect((await s.pagamento.pagar(CHAVE, invalida)).situacao).toBe('tentativa_invalida');
+        }
+        expect(await cobrancas(s)).toBe(0);
+    });
+
+    it('repetir a mesma tentativa depois de recusada não cria outra cobrança', async () => {
+        const s = await comCobranca();
+        s.controles.recusar(CHAVE);
+        await s.pagamento.pagar(CHAVE, T2);
+        s.controles.recusar(CHAVE);
+        expect(await cobrancas(s)).toBe(2);
+        // Pedido repetido por timeout ou resposta perdida: não é uma nova ação do visitante.
+        const repetida = await s.pagamento.pagar(CHAVE, T2);
+        expect([repetida.situacao, repetida.reserva.pagamento]).toEqual(['ok', { situacao: 'recusado', quantidade: 2 }]);
+        expect(await cobrancas(s)).toBe(2);
+    });
+
+    it('a repetição de uma tentativa antiga também não cobra de novo', async () => {
+        const s = await comCobranca();
+        s.controles.recusar(CHAVE);
+        await s.pagamento.pagar(CHAVE, T2);
+        s.controles.recusar(CHAVE);
+        await s.pagamento.pagar(CHAVE, T1);
+        expect(await cobrancas(s)).toBe(2);
+    });
+
+    it('nova tentativa após a recusa é uma ação explícita, com identidade própria', async () => {
+        const s = await comCobranca();
+        s.controles.recusar(CHAVE);
+        const { reserva } = await s.pagamento.pagar(CHAVE, T2);
+        expect([reserva.pagamento.situacao, reserva.pagamento.quantidade]).toEqual(['pendente', 2]);
+    });
+
+    it('tentativa nova não cobra enquanto houver cobrança pendente', async () => {
+        const s = await comCobranca();
+        await s.pagamento.pagar(CHAVE, T2);
+        expect(await cobrancas(s)).toBe(1);
+    });
+
+    it('aprovação tardia de tentativa recusada, com a linha já tomada, bloqueia qualquer nova cobrança', async () => {
+        const s = await comCobranca();
+        s.controles.recusar(CHAVE);              // cobrança 1 recusada
+        await s.pagamento.pagar(CHAVE, T2);      // cobrança 2 pendente
+        s.controles.ocuparPelaRecepcao(DIA, '20:30');
+        expect(s.controles.avisarCobranca(CHAVE, 0, 'aprovado')).toBe('conciliar'); // aprovação tardia da 1
+        s.controles.recusar(CHAVE);              // a 2 é recusada: a última cobrança está recusada
+        const reserva = await ver(s);
+        expect([reserva.estado, reserva.pagamento.situacao, reserva.ocorrencias]).toEqual(['aguardando_pagamento', 'aprovado', ['sem_linha_na_confirmacao']]);
+        const resposta = await s.pagamento.pagar(CHAVE, T3);
+        expect(resposta.situacao).toBe('nao_permitido');
+        expect(await cobrancas(s)).toBe(2);
+    });
+
+    it('aprovação tardia de tentativa recusada confirma uma só vez e a segunda aprovação vira duplicidade', async () => {
+        const s = await comCobranca();
+        s.controles.recusar(CHAVE);
+        await s.pagamento.pagar(CHAVE, T2);
+        expect(s.controles.avisarCobranca(CHAVE, 0, 'aprovado')).toBe('confirmar');
+        expect(s.controles.aprovar(CHAVE)).toBe('conciliar');
+        const reserva = await ver(s);
+        expect([reserva.estado, reserva.pagamento.quantidade, reserva.ocorrencias]).toEqual(['confirmada', 2, ['pagamento_duplicado']]);
+    });
+
+    it('pagamento aprovado sem mesa não permite nova cobrança nem desistência', async () => {
+        const s = await comCobranca();
+        s.controles.ocuparPelaRecepcao(DIA, '20:30');
+        s.controles.aprovar(CHAVE);
+        expect((await s.pagamento.pagar(CHAVE, T2)).situacao).toBe('nao_permitido');
+        expect(await cobrancas(s)).toBe(1);
+        const desistencia = await s.pagamento.desistir(CHAVE);
+        expect([desistencia.situacao, desistencia.reserva.estado]).toEqual(['nao_permitido', 'aguardando_pagamento']);
+    });
+
+    it('depois do prazo, uma tentativa antiga não cobra e a aprovação tardia vira ocorrência', async () => {
+        const s = await comCobranca();
+        s.controles.recusar(CHAVE);
+        s.controles.adiantar(16);
+        expect((await s.pagamento.pagar(CHAVE, T2)).reserva.pagamento.quantidade).toBe(1);
+        s.controles.avisarCobranca(CHAVE, 0, 'aprovado');
+        const reserva = await ver(s);
+        expect([reserva.estado, reserva.pagamento.situacao]).toEqual(['expirada', 'aprovado']);
+        expect(reserva.ocorrencias).toEqual(['pago_apos_expiracao']);
     });
 });

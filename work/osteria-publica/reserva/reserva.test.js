@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as Estado from './estado.js';
-import { errosDoCliente } from './validacao.js';
+import { errosDoCliente, visaoValida, transicaoValida } from './validacao.js';
+import { telaDaReserva } from './acompanhamento.js';
 import { criarAdaptadorSimulado, fontesSinteticas, somarDias } from './adaptador-disponibilidade-simulado.js';
 import { criarServidorSimulado } from './servidor-simulado.js';
 import { iniciarReserva } from './interface.js';
@@ -148,7 +149,7 @@ async function montar({ disponibilidade, tempoLimiteMs, pagamento = {}, aguardar
     await preparar?.(servidor);
     // Uma função recebe o servidor, para o teste envolver as operações reais dele.
     const provedor = { ...servidor.pagamento, ...(typeof pagamento === 'function' ? pagamento(servidor) : pagamento) };
-    const chamadas = { consultas: 0, pagamentos: 0, cobrancas: 0, desistencias: [], chaves: [] };
+    const chamadas = { consultas: 0, pagamentos: 0, cobrancas: 0, desistencias: [], chaves: [], tentativas: [] };
     const inicio = iniciarReserva(d, {
         tempoLimiteMs, passoMs: 2, intervaloMs: 1e9, agora: () => meioDia().getTime(), ...tela,
         disponibilidade: {
@@ -158,7 +159,7 @@ async function montar({ disponibilidade, tempoLimiteMs, pagamento = {}, aguardar
         pagamento: {
             iniciar: pedido => { chamadas.pagamentos++; chamadas.chaves.push(pedido.chaveIdempotencia); return provedor.iniciar(pedido); },
             consultar: chave => provedor.consultar(chave),
-            pagar: chave => { chamadas.cobrancas++; return provedor.pagar(chave); },
+            pagar: (chave, tentativa) => { chamadas.cobrancas++; chamadas.tentativas.push(tentativa); return provedor.pagar(chave, tentativa); },
             desistir: chave => { chamadas.desistencias.push(chave); return provedor.desistir(chave); }
         }
     });
@@ -517,7 +518,7 @@ describe('reserva temporária na tela', () => {
             await servidor.pagamento.iniciar({
                 chaveIdempotencia: chaveFixa, cliente: CLIENTE, pedido: { data: dia(2), horario: '21:30', adultos: 2, criancas: 0 }
             });
-            await servidor.pagamento.pagar(chaveFixa);
+            await servidor.pagamento.pagar(chaveFixa, 'tentativa-' + chaveFixa);
             servidor.controles.aprovar(chaveFixa);
         }
     }
@@ -639,7 +640,7 @@ describe('reserva temporária na tela', () => {
 
     it('sem resposta ao pagar, avisa que pode não ter falhado e consulta', async () => {
         let t;
-        t = await separada({ pagamento: { pagar: async c => { await t.servidor.pagamento.pagar(c); throw new Error('x'); } } });
+        t = await separada({ pagamento: { pagar: async (c, tentativa) => { await t.servidor.pagamento.pagar(c, tentativa); throw new Error('x'); } } });
         await clicar(t, 'pagar');
         expect([titulo(t), t.$('pagar').disabled]).toEqual(['Pagamento pendente', true]);
         expect(t.$('aviso-operacao').textContent).toContain('não significa que o pagamento falhou');
@@ -760,7 +761,7 @@ describe('reserva temporária na tela', () => {
         segurar = true;
         await clicar(t, 'atualizar-situacao');
         segurar = false;
-        await t.servidor.pagamento.pagar(chave(t));
+        await t.servidor.pagamento.pagar(chave(t), 'tentativa-de-teste-0001');
         t.servidor.controles.aprovar(chave(t));
         await clicar(t, 'atualizar-situacao');
         pendentes[0]();
@@ -788,5 +789,279 @@ describe('reserva temporária na tela', () => {
         await t.ateRevisao();
         await clicar(t, 'concluir');
         expect([titulo(t), chave(t) === primeira]).toEqual(['Mesa separada', false]);
+    });
+
+    /* ---- Revisão independente do PR #23 ---- */
+
+    const cobrancasNoServidor = async t => (await t.servidor.pagamento.consultar(chave(t))).reserva.pagamento.quantidade;
+    const IDENTIDADE = /^[0-9a-f]{32}$/;
+
+    it('P1: cada pagamento pedido pelo visitante tem identidade própria; repetir sem resposta usa a mesma', async () => {
+        let perder = true;
+        let caiu = true;
+        const t = await separada({ pagamento: s => ({
+            pagar: async (c, tentativa) => { const r = await s.pagamento.pagar(c, tentativa); if (perder) throw new Error('x'); return r; },
+            consultar: c => (caiu ? perdida() : s.pagamento.consultar(c))
+        }) });
+        await clicar(t, 'pagar');
+        await clicar(t, 'pagar'); // sem saber o resultado do primeiro, repete o mesmo pedido
+        const [primeira, repetida] = t.chamadas.tentativas;
+        expect(primeira).toMatch(IDENTIDADE);
+        expect(repetida).toBe(primeira);
+        perder = false;
+        caiu = false;
+        expect(await cobrancasNoServidor(t)).toBe(1);
+        t.servidor.controles.recusar(chave(t));
+        await clicar(t, 'atualizar-situacao');
+        expect(titulo(t)).toBe('Pagamento recusado');
+        await clicar(t, 'pagar'); // ação explícita depois da recusa: identidade nova
+        const nova = t.chamadas.tentativas.at(-1);
+        expect(nova).toMatch(IDENTIDADE);
+        expect(nova).not.toBe(primeira);
+        expect(await cobrancasNoServidor(t)).toBe(2);
+    });
+
+    it('P2: desistência não confirmada impede um novo pedido até ser confirmada', async () => {
+        let falhar = true;
+        let desistenciaCai = true;
+        const t = await separada({ pagamento: s => ({
+            iniciar: async pedido => { const r = await s.pagamento.iniciar(pedido); if (falhar) throw new Error('x'); return r; },
+            consultar: c => (falhar ? perdida() : s.pagamento.consultar(c)),
+            desistir: c => (desistenciaCai ? perdida() : s.pagamento.desistir(c))
+        }) });
+        const primeira = chave(t);
+        await clicar(t, 'corrigir-dados');
+        expect(t.$('aviso-pedido').textContent).toContain('Ainda não foi possível cancelar');
+        falhar = false;
+        t.disparar('etapa-dados', 'submit');
+        await clicar(t, 'concluir');
+        expect(t.chamadas.pagamentos).toBe(1); // nenhuma segunda reserva temporária enquanto a primeira não foi liberada
+        expect(t.$('acompanhamento').hidden).toBe(true);
+        expect(t.$('aviso-pedido').textContent).toContain('Ainda não foi possível cancelar');
+        desistenciaCai = false;
+        await clicar(t, 'concluir');
+        expect([titulo(t), chave(t) === primeira, t.chamadas.pagamentos]).toEqual(['Mesa separada', false, 2]);
+        expect(t.$('aviso-pedido').textContent).toBe('');
+    });
+
+    it('P2: liberações simultâneas da mesma chave viram uma chamada, e pedir não é cancelar', async () => {
+        const pendentes = [];
+        let falhar = true;
+        const t = await separada({ pagamento: s => ({
+            iniciar: async pedido => { const r = await s.pagamento.iniciar(pedido); if (falhar) throw new Error('x'); return r; },
+            consultar: c => (falhar ? perdida() : s.pagamento.consultar(c)),
+            desistir: c => new Promise(ok => pendentes.push(() => ok(s.pagamento.desistir(c))))
+        }) });
+        const primeira = chave(t);
+        await clicar(t, 'corrigir-dados');           // pede a desistência
+        expect(t.$('aviso-pedido').textContent).not.toContain('foi cancelado');
+        expect(t.$('aviso-pedido').textContent).toContain('Cancelando');
+        await clicar(t, 'voltar-mesa');
+        t.disparar('etapa-mesa', 'submit');          // consulta de horários enquanto a desistência está em curso
+        await passar();
+        expect(t.chamadas.desistencias).toEqual([primeira]);
+        pendentes.splice(0).forEach(resolver => resolver());
+        await passar();
+        expect(t.chamadas.desistencias).toEqual([primeira]);
+        expect(t.$('aviso-pedido').textContent).toContain('foi cancelado');
+    });
+
+    describe('P3: sessões de acompanhamento isoladas', () => {
+        /** A reserva A é encerrada na página, com uma operação dela ainda sem resposta; depois abre-se a B. */
+        async function aposTrocaDeReserva({ retidas }) {
+            const pendentes = [];
+            let dela = null;
+            const retida = nome => (retidas.includes(nome) && dela !== null);
+            const t = await separada({ pagamento: s => ({
+                consultar: c => (retida('consultar') && c === dela ? new Promise((ok, recusar) => pendentes.push({ ok, recusar, nome: 'consultar' })) : s.pagamento.consultar(c)),
+                pagar: (c, tentativa) => (retida('pagar') && c === dela ? new Promise((ok, recusar) => pendentes.push({ ok, recusar, nome: 'pagar' })) : s.pagamento.pagar(c, tentativa))
+            }) });
+            dela = chave(t);
+            return { t, pendentes, reter: () => { dela = chave(t); }, A: dela };
+        }
+
+        it('consulta antiga que falha depois da abertura da nova reserva não altera a nova tela', async () => {
+            const { t, pendentes } = await aposTrocaDeReserva({ retidas: ['consultar'] });
+            await clicar(t, 'desistir');
+            await clicar(t, 'desistir-sim');
+            t.$('atualizar-situacao').click();           // consulta da reserva A fica sem resposta
+            await passar();
+            await clicar(t, 'nova-reserva');
+            await t.ateRevisao();
+            await clicar(t, 'concluir');
+            expect(titulo(t)).toBe('Mesa separada');
+            pendentes[0].recusar(new Error('x'));
+            await passar();
+            expect(t.$('aviso-operacao').textContent).toBe('');
+            expect(titulo(t)).toBe('Mesa separada');
+        });
+
+        it('operação antiga que termina depois não libera nem avisa a operação da nova reserva', async () => {
+            const { t, pendentes } = await aposTrocaDeReserva({ retidas: ['pagar'] });
+            t.$('pagar').click();                         // pagamento da reserva A sem resposta
+            await passar();
+            t.servidor.controles.adiantar(16);
+            await clicar(t, 'atualizar-situacao');        // A passa a encerrada, com a operação ainda pendente
+            expect(titulo(t)).toBe('Prazo encerrado');
+            await clicar(t, 'nova-reserva');
+            await t.ateRevisao();
+            await clicar(t, 'concluir');
+            expect(titulo(t)).toBe('Mesa separada');
+            t.$('pagar').click();                         // operação da reserva B em andamento
+            await passar();
+            const antes = t.chamadas.cobrancas;
+            pendentes[0].recusar(new Error('x'));         // a de A falha agora
+            await passar();
+            expect(t.$('aviso-operacao').textContent).toBe('');
+            expect(t.$('pagar').disabled).toBe(true);     // B continua ocupada
+            t.$('pagar').dispatchEvent(new t.janela.Event('click'));
+            await passar();
+            expect(t.chamadas.cobrancas).toBe(antes);
+            pendentes.splice(0).forEach(p => p.ok({ situacao: 'abandonada' }));
+        });
+    });
+
+    describe('P4: acompanhamento financeiro depois do encerramento', () => {
+        const ritmo = () => { let tique = 0; return { intervaloMs: 1, agora: () => meioDia().getTime() + (tique += 10) }; };
+
+        it('reserva encerrada com cobrança recusada continua sendo conferida e mostra a aprovação tardia', async () => {
+            const t = await separada(ritmo());
+            await clicar(t, 'pagar');
+            t.servidor.controles.recusar(chave(t));
+            await clicar(t, 'atualizar-situacao');
+            await clicar(t, 'desistir');
+            await clicar(t, 'desistir-sim');
+            expect(titulo(t)).toBe('Reserva cancelada');
+            t.servidor.controles.avisarCobranca(chave(t), 0, 'aprovado'); // o provedor aprova a cobrança recusada
+            for (let i = 0; i < 6; i++) await passar();
+            expect(t.$('ocorrencias').textContent).toContain('após a desistência');
+            expect(t.$('res-pagamento').textContent).toBe('Aprovado');
+        });
+
+        it('reserva encerrada com pagamento aprovado explica que a conciliação é do servidor', async () => {
+            const t = await separada();
+            await clicar(t, 'pagar');
+            t.servidor.controles.adiantar(16);
+            t.servidor.controles.aprovar(chave(t));
+            await clicar(t, 'atualizar-situacao');
+            expect(titulo(t)).toBe('Prazo encerrado');
+            expect(t.$('ocorrencias').textContent).toContain('após o prazo');
+            expect(t.$('situacao-texto').textContent).toContain('mesmo com esta página fechada');
+            expect(t.$('situacao-texto').textContent).not.toMatch(/estorno automático|reembols/i);
+        });
+
+        it('estorno posterior aparece sem desfazer a confirmação', async () => {
+            const t = await separada();
+            await clicar(t, 'pagar');
+            t.servidor.controles.aprovar(chave(t));
+            await clicar(t, 'atualizar-situacao');
+            t.servidor.controles.avisarCobranca(chave(t), 0, 'estornado');
+            await clicar(t, 'atualizar-situacao');
+            expect(titulo(t)).toBe('Reserva confirmada');
+            expect(t.$('ocorrencias').textContent).toContain('estornado ou contestado');
+            expect(t.$('situacao-texto').textContent).toContain('mesmo com esta página fechada');
+        });
+
+        it('todo motivo de conciliação conhecido tem texto próprio, nunca o genérico', () => {
+            const motivos = ['estorno_ou_contestacao', 'pagamento_revertido', 'reaprovado_apos_estorno', 'pagamento_principal_alterado',
+                'pagamento_apos_estorno', 'pagamento_duplicado', 'valor_divergente', 'pago_reserva_cancelada', 'pago_apos_expiracao',
+                'sem_linha_na_confirmacao'];
+            for (const motivo of motivos) {
+                const { ocorrencias } = telaDaReserva({ estado: 'confirmada', pagamento: { situacao: 'aprovado' }, ocorrencias: [motivo] });
+                expect(ocorrencias[0], motivo).not.toContain('Há uma ocorrência financeira');
+            }
+        });
+    });
+
+    describe('P5: respostas do servidor conferidas contra a reserva esperada', () => {
+        const VISAO = {
+            id: 'DEMO-0000ABCD', estado: 'aguardando_pagamento', data: dia(2), horario: '21:30', adultos: 2, criancas: 0, valorCentavos: 20000,
+            expiraEm: '2026-12-09T15:15:00.000Z', agoraServidor: '2026-12-09T15:00:00.000Z',
+            pagamento: { situacao: 'nenhum', quantidade: 0 }, ocorrencias: []
+        };
+        const ESPERADO = { data: dia(2), horario: '21:30', adultos: 2, criancas: 0, valorCentavos: 20000 };
+        const com = alteracoes => ({ ...VISAO, ...alteracoes });
+
+        it('aceita uma resposta coerente com o pedido', () => {
+            expect(visaoValida(VISAO, ESPERADO)).toBe(true);
+            expect(visaoValida(VISAO, { ...ESPERADO, id: VISAO.id })).toBe(true);
+        });
+
+        it('recusa reserva de outra identidade, data, horário, grupo ou valor', () => {
+            for (const outra of [com({ id: 'DEMO-OUTRA' }), com({ data: dia(3) }), com({ horario: '21:00' }),
+                com({ adultos: 3 }), com({ criancas: 1 }), com({ valorCentavos: 10000 })]) {
+                expect(visaoValida(outra, { ...ESPERADO, id: VISAO.id })).toBe(false);
+            }
+        });
+
+        it('recusa campos ausentes, fora de formato ou incoerentes', () => {
+            const ruins = [
+                com({ adultos: undefined }), com({ criancas: -1 }), com({ adultos: 2.5 }), com({ valorCentavos: 0 }),
+                com({ data: '9/12' }), com({ horario: '25:00' }), com({ id: '' }),
+                com({ pagamento: { situacao: 'nenhum' } }), com({ pagamento: { situacao: 'nenhum', quantidade: -1 } }),
+                com({ pagamento: { situacao: 'nenhum', quantidade: 1 } }), com({ pagamento: { situacao: 'pendente', quantidade: 0 } }),
+                com({ ocorrencias: ['inventada'] }), com({ ocorrencias: [1] }), com({ ocorrencias: ['pagamento_duplicado'] }),
+                com({ estado: 'confirmada' }), com({ estado: 'confirmada', pagamento: { situacao: 'pendente', quantidade: 1 } }),
+                com({ pagamento: { situacao: 'aprovado', quantidade: 1 } }), // aprovado sem mesa exige a ocorrência que explica
+                com({ expiraEm: 'amanhã' })
+            ];
+            for (const ruim of ruins) expect(visaoValida(ruim, ESPERADO), JSON.stringify(ruim)).toBe(false);
+        });
+
+        it('aceita as combinações legítimas, inclusive ocorrência financeira depois da confirmação', () => {
+            const boas = [
+                com({ estado: 'confirmada', pagamento: { situacao: 'aprovado', quantidade: 1 } }),
+                com({ estado: 'confirmada', pagamento: { situacao: 'estornado', quantidade: 1 }, ocorrencias: ['estorno_ou_contestacao'] }),
+                com({ estado: 'confirmada', pagamento: { situacao: 'aprovado', quantidade: 2 }, ocorrencias: ['pagamento_duplicado'] }),
+                com({ pagamento: { situacao: 'aprovado', quantidade: 1 }, ocorrencias: ['sem_linha_na_confirmacao'] }),
+                com({ estado: 'expirada', pagamento: { situacao: 'aprovado', quantidade: 1 }, ocorrencias: ['pago_apos_expiracao'] }),
+                com({ estado: 'cancelada', pagamento: { situacao: 'recusado', quantidade: 1 } })
+            ];
+            for (const boa of boas) expect(visaoValida(boa, ESPERADO), JSON.stringify(boa)).toBe(true);
+        });
+
+        it('a evolução entre duas respostas nunca volta atrás', () => {
+            const confirmada = com({ estado: 'confirmada', pagamento: { situacao: 'aprovado', quantidade: 1 } });
+            expect(transicaoValida(VISAO, confirmada)).toBe(true);
+            expect(transicaoValida(confirmada, com({ ...confirmada, ocorrencias: ['pagamento_duplicado'], pagamento: { situacao: 'aprovado', quantidade: 2 } }))).toBe(true);
+            expect(transicaoValida(confirmada, VISAO)).toBe(false);                       // confirmada não volta a aguardar
+            expect(transicaoValida(confirmada, com({ estado: 'cancelada', pagamento: confirmada.pagamento }))).toBe(false);
+            expect(transicaoValida(com({ pagamento: { situacao: 'pendente', quantidade: 2 } }), com({ pagamento: { situacao: 'pendente', quantidade: 1 } }))).toBe(false);
+            expect(transicaoValida(com({ estado: 'expirada', pagamento: { situacao: 'aprovado', quantidade: 1 }, ocorrencias: ['pago_apos_expiracao'] }),
+                com({ estado: 'expirada', pagamento: { situacao: 'aprovado', quantidade: 1 }, ocorrencias: [] }))).toBe(false); // ocorrência não some
+            expect(transicaoValida(VISAO, com({ id: 'DEMO-OUTRA' }))).toBe(false);
+        });
+
+        it('o pedido que devolve outra reserva não abre o acompanhamento', async () => {
+            const t = await montar({ pagamento: s => ({
+                iniciar: async pedido => { const r = await s.pagamento.iniciar(pedido); return { ...r, reserva: { ...r.reserva, horario: '22:00' } }; }
+            }) });
+            await t.ateRevisao();
+            await clicar(t, 'concluir');
+            expect([t.$('acompanhamento').hidden, t.$('resultado').textContent]).toEqual([true, expect.stringContaining('Não foi possível concluir')]);
+        });
+
+        it('consulta que confirma outra reserva é ignorada, sem mudar a tela', async () => {
+            let outra = false;
+            const t = await separada({ pagamento: s => ({
+                consultar: async c => { const r = await s.pagamento.consultar(c); return outra ? { ...r, reserva: { ...r.reserva, id: 'DEMO-OUTRA', estado: 'confirmada', pagamento: { situacao: 'aprovado', quantidade: 1 } } } : r; }
+            }) });
+            outra = true;
+            await clicar(t, 'atualizar-situacao');
+            expect([titulo(t), t.$('res-id').textContent === 'DEMO-OUTRA']).toEqual(['Mesa separada', false]);
+            expect(t.$('aviso-operacao').textContent).toContain('Não foi possível conferir');
+        });
+
+        it('resposta que desfaz uma confirmação já recebida é ignorada', async () => {
+            let antiga = null;
+            const t = await separada({ pagamento: s => ({ consultar: async c => (antiga ?? s.pagamento.consultar(c)) }) });
+            await clicar(t, 'pagar');
+            t.servidor.controles.aprovar(chave(t));
+            await clicar(t, 'atualizar-situacao');
+            expect(titulo(t)).toBe('Reserva confirmada');
+            antiga = { situacao: 'ok', reserva: { ...(await t.servidor.pagamento.consultar(chave(t))).reserva, estado: 'aguardando_pagamento', pagamento: { situacao: 'nenhum', quantidade: 0 } } };
+            await clicar(t, 'atualizar-situacao');
+            expect(titulo(t)).toBe('Reserva confirmada');
+        });
     });
 });

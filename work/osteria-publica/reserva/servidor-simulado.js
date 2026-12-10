@@ -167,6 +167,9 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
         avisoAtrasado: chave => comCobranca(chave, (r, id) =>
             avisar(r, id, 'pendente', new Date(relogio().getTime() - 3600000).toISOString())),
         pagarEmDuplicidade: chave => comCobranca(chave, r => cobrar(r, 'aprovado')),
+        /** Aviso do provedor sobre uma cobrança específica (0 = a primeira), não só sobre a última. */
+        avisarCobranca: (chave, indice, estado) => comCobranca(chave, r => (r.cobrancas[indice]
+            ? avisar(r, r.cobrancas[indice], estado) : 'sem_cobranca')),
         adiantar: minutos => { adiantado += minutos * 60000; },
         /** A recepção ocupa o que o sistema interno ainda vê como livre (ele não vê as temporárias). */
         ocuparPelaRecepcao(data, horario) {
