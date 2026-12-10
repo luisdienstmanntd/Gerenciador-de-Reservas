@@ -1,6 +1,6 @@
 # CP F3.0c — Estabilização de teste intermitente — Codex — 2026-12-10 (America/Sao_Paulo)
 
-Branch: `fix/f3-0c-testes-intermitentes`. Base: `074082a755bd023f284cc25b81f2d20b2083a417`. Estado: aguardando_aceite (WIP; CI remota pendente).
+Branch: `fix/f3-0c-testes-intermitentes`. Base: `074082a755bd023f284cc25b81f2d20b2083a417`. Estado: aguardando_aceite (PR draft #27; execução 48675339646 concluída; sem autorização de merge).
 Escopo autorizado: estabilizar o teste intermitente da F3.0c em branch independente, somente teste e documentação. Proibido: alterar PR #25, PR #26, PR #10 ou branches do Claude; alterar código funcional, detector, baseline ou CI; merge, deploy, Supabase, migrations ou agendamento.
 
 ## Feito
@@ -25,6 +25,13 @@ Escopo autorizado: estabilizar o teste intermitente da F3.0c em branch independe
 - Os dois avisos tardios vistos na execução local completa podem ser sensíveis ao ambiente; precisam ser confrontados com o job Vitest da CI. Não há evidência de mudança funcional na aplicação nesta correção de fixture.
 - PR #25 segue draft e sem merge; PR #26 e PR #10, bem como branches do Claude, permanecem intocados.
 
+## CI remota
+
+- PR #27, head `0b9ed45500221d4cb66f5a48683e3f1a456727fe`; execução 48675339646.
+- Imagem de teste da CI: Node `24.23.0`, npm `11.21.3`; Vitest retornou 794 testes, 765 aprovados e 29 falhas. Detector: `added: []`, `resolved: []`, `removed: []`, `changedErrors: []`; as 29 falhas coincidem com o baseline.
+- Checks obrigatórios `installation-windows`, `isolated-checks` e `regressions`: sucesso. `vitest`: falha esperada pelo baseline de 29 testes.
+- Sem alteração no detector, manifesto ou baseline. O SHA de teste informado no relatório do job é um merge ref temporário do PR; o head do código permanece `0b9ed45500221d4cb66f5a48683e3f1a456727fe`.
+
 ## Próxima ação exata
 
-Obter e revisar a CI do PR draft desta branch; depois atualizar este checkpoint, `IA_ESTADO.md` e `productlog.md` com SHA e execução reais. A integração desta correção não está autorizada por este checkpoint.
+Aguardar revisão independente do PR #27. Não fazer merge nesta atividade. Após revisão e integração autorizada, retomar a revisão/integração condicionada do PR #25.
