@@ -1,6 +1,6 @@
 # CP F2.1a — Codex — 2026-12-10 (America/Sao_Paulo)
 
-**Concluída documentalmente; baseline hospedado pendente para F2.1b.** Branch `audit/f2-1a-migration-inventory`. Retomada no head remoto `8c96a3f60d5afc3aa429c680074cc271f24e3f4e`; main atualizada durante a atividade para `074082a755bd023f284cc25b81f2d20b2083a417` (merge PR #24). A publicação final preserva a árvore da main e o conteúdo da branch, sem force push. PR #10 não alterado; PR #24 já integrado pelo proprietário, branch de Claude não alterada.
+**Concluída documentalmente; baseline hospedado pendente para F2.1b.** Branch `audit/f2-1a-migration-inventory`. Branch histórica `audit/f2-1a-migration-inventory` permaneceu intacta no head `8c96a3f60d5afc3aa429c680074cc271f24e3f4e`, baseada em `040c4cb19ceb25e9c711ba2194231d4ea443926c`; o checkpoint histórico `CP-F2.1A-CODEX-20261207.md` registra o início. A atualização da ref falhou no conector. O commit deste PR foi criado sobre a árvore da main observada `074082a755bd023f284cc25b81f2d20b2083a417` e publicado em nova branch `docs/f2-1a-inventory-draft` (`ffe72f36d1ff6d7313fe0a89fdd4ef648fe9e46`), sem reescrever a branch histórica. PR #10 não alterado; PR #24 já integrado pelo proprietário, branch de Claude não alterada.
 
 ## Feito
 
@@ -20,4 +20,4 @@ Não há fotografia atual do histórico remoto nem relatório privado completo d
 
 ## Próxima fatia exata
 
-Revisar este PR draft. Depois, com autorização específica, F2.1b: confirmar identidade do projeto, coletar somente metadados/histórico, parear versões e testar replay/restore em PostgreSQL descartável. F2.1c é atividade separada e requer aprovação explícita; sem migration/db push/repair hospedado nesta etapa.
+Revisar este PR draft. Depois, com autorização específica, F2.1b.1: confirmar identidade do projeto e coletar metadados/histórico somente leitura após autorização específica. F2.1b.2: parear versões, gerar manifesto SHA-256 e comparar baseline em ambiente descartável, reutilizando componentes aprovados da F4.0 quando disponíveis. F2.1b.3: planejar e ensaiar recuperação conforme política; manter dados sintéticos separados de backup real com dados pessoais, nunca usado em desenvolvimento. F2.1c é atividade separada e requer aprovação explícita; sem migration/db push/repair hospedado nesta etapa.
