@@ -70,7 +70,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 
 - F1.5A — PR #10 (draft), SHA revisado `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
 - F1.5A.1 — proposta documental integrada pelo PR #16; sem implementação; alternativas aguardam decisão.
-- F3.0c.1 — Claude, branch `feat/f3-0c1-landing-osteria`, PR draft; protótipo em `work/osteria-publica/`, fora da publicação.
+- F3.0c.1 — Claude, branch `feat/f3-0c1-landing-osteria`, PR #21 (draft); protótipo em `work/osteria-publica/`, fora da publicação.
 - F2.1a — WIP do Codex em `audit/f2-1a-migration-inventory` (`8c96a3f`, sem PR); inventário de migrations somente leitura. Não tocar sem confirmar exclusividade.
 - F0.2 — documentação integrada pelo PR #12; compatibilidade de catálogo não garante homologação funcional ou segurança integral.
 - F0.1 concluída; registro documental integrado pelo PR #15.
@@ -88,7 +88,7 @@ F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (29 falhas na main
 | PR | Branch | Estado | Dono | Observação |
 |---|---|---|---|---|
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407` | Codex | Escopo revisado favoravelmente, homologação parcial; merge não autorizado. |
-| (ver GitHub) | `feat/f3-0c1-landing-osteria` | draft | Claude | Página pública em protótipo; conflita com o PR #10 em `IA_ESTADO.md` e no manifesto. |
+| #21 | `feat/f3-0c1-landing-osteria` | draft | Claude | Página pública em protótipo; conflita com o PR #10 em `IA_ESTADO.md` e no manifesto. |
 
 ## 10. Responsáveis atuais e intercambialidade
 
@@ -160,7 +160,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- Estado: F3.0c.1 em PR draft, aguardando avaliação; PR #20 integrado. Checkpoint: `docs/checkpoints/CP-F3.0C1-CLAUDE-20261209.md`.
+- Estado: F3.0c.1 no PR #21 (draft), aguardando avaliação; PR #20 integrado. Checkpoint: `docs/checkpoints/CP-F3.0C1-CLAUDE-20261209.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 
