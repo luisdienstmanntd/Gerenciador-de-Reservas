@@ -908,3 +908,40 @@ Local: 709 testes, 680 aprovados, 29 falhas conhecidas; homologação em Chrome.
 
 ### Próximo passo
 Revisão final do PR #22; depois, com autorização, F3.0c.3 (reserva temporária e pagamento simulados).
+
+## PL-2026-12-09-010 — Reserva temporária e pagamento simulados (F3.0c.3)
+
+### Contexto
+PR #22 integrado após revisão independente; autorizada a fatia seguinte, só com dados sintéticos.
+
+### O que foi feito
+Mesa separada por 15 minutos, sinal de R$ 200, pagamento pendente, aprovado e recusado, desistência, expiração, pagamento tardio ou duplicado como pendência de conciliação e confirmação fictícia. Um servidor simulado em memória decide a situação; a página só a exibe.
+
+### Validação
+Local: 756 testes, 727 aprovados, 29 falhas conhecidas; mutações; homologação em Chrome. Sem deploy.
+
+### Riscos, limitações e pendências
+Nada é persistido; concorrência real, transação, webhook e recuperação após recarregar dependem da futura API. Estorno, privacidade e retenção pendentes.
+
+### Próximo passo
+Revisão do PR; depois, com autorização, API e banco descartável para o Mercado Pago Sandbox.
+
+## PL-2026-12-10-001 — Ajustes da revisão independente da reserva temporária (F3.0c.3, PR #23)
+
+### Contexto
+Revisão independente do SHA `7db1464`: favorável à arquitetura, com cinco ajustes antes de qualquer merge.
+
+### Problema observado
+Repetir o pedido de pagamento depois de uma recusa podia gerar outra cobrança; uma falha na desistência não impedia pedir outra reserva; operações de uma reserva anterior podiam alterar a tela da atual; reservas encerradas deixavam de ser conferidas e alguns motivos de conciliação ficavam sem texto; a página aceitava respostas sem conferir a reserva.
+
+### O que foi feito
+Cada clique em pagar tem identidade própria e o servidor simulado só cobra quando toda cobrança anterior foi recusada; nenhuma reserva nova antes de a desistência ser confirmada; cada reserva aberta é uma sessão isolada; reservas encerradas com cobrança continuam sendo conferidas e todo motivo de conciliação tem texto; respostas são conferidas contra a reserva esperada e contra a evolução já conhecida. Contrato de idempotência documentado em `docs/F3.0c3-contrato-idempotencia.md`.
+
+### Validação
+Local: 794 testes, 765 aprovados, 29 falhas conhecidas idênticas; testes escritos antes das correções; mutações; homologação em Chrome. Sem deploy.
+
+### Riscos, limitações e pendências
+Tudo em memória; retenção das chaves, transação, webhook e conciliação real dependem da futura API. Estorno, privacidade e retenção pendentes.
+
+### Próximo passo
+Revisão final do PR #23; merge só com autorização.

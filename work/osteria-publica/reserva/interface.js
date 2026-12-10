@@ -4,7 +4,8 @@
  * Só escreve texto (textContent): nada digitado é interpretado como HTML.
  */
 import * as Estado from './estado.js';
-import { errosDoCliente, mensagemDaConsulta, regrasValidas, respostaValida } from './validacao.js';
+import { errosDoCliente, mensagemDaConsulta, regrasValidas, respostaValida, visaoValida } from './validacao.js';
+import { criarTelaDaReserva, identidadeAleatoria } from './tela-reserva.js';
 import { normalizarDadosCliente } from '../../../js/core/contratoReservaPublica.js';
 import { ehData } from '../../../js/core/configuracaoPublica.js';
 
@@ -17,8 +18,8 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 export const textoPessoas = ({ adultos, criancas }) =>
     plural(adultos, 'adulto', 'adultos') + (criancas ? ` e ${plural(criancas, 'criança', 'crianças')}` : '');
 
-/** Chave aleatória da tentativa; getRandomValues funciona também fora de HTTPS. */
-const chaveAleatoria = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+/** Chave aleatória da tentativa de reserva (a identidade do pedido, não a do pagamento). */
+const chaveAleatoria = identidadeAleatoria;
 
 /** Insiste, a pedido do visitante, até receber regras utilizáveis. */
 async function carregarRegras($, obter) {
@@ -40,12 +41,18 @@ async function carregarRegras($, obter) {
     }
 }
 
-export async function iniciarReserva(documento, { disponibilidade, pagamento, tempoLimiteMs = 8000, gerarChave = chaveAleatoria }) {
+export async function iniciarReserva(documento, {
+    disponibilidade, pagamento, tempoLimiteMs = 8000, gerarChave = chaveAleatoria,
+    agora = () => Date.now(), passoMs = 500, intervaloMs = 3000, aoMudarReserva = () => {}
+}) {
     const $ = id => documento.getElementById(id);
     let estado = Estado.estadoInicial();
     let erros = {};
     let horariosNaTela = null;
     let regras;
+    let enviada = null;             // chave de um pedido enviado e ainda sem resultado conhecido
+    const abandonadas = new Set();  // chaves cuja desistência ainda não foi confirmada
+    let tela;
 
     /** Executa a chamada com prazo; erro lançado na hora também vira rejeição. */
     const comLimite = chamar => {
@@ -122,18 +129,55 @@ export async function iniciarReserva(documento, { disponibilidade, pagamento, te
 
         if (estado.etapa === 'revisao') desenharRevisao();
         $('concluir').disabled = estado.envio !== 'parado';
-        $('resultado').textContent = {
-            conferindo: 'Conferindo a disponibilidade…',
-            processando: 'Concluindo a demonstração…',
-            concluido: 'Demonstração concluída. Nenhuma mesa foi reservada, nada foi cobrado e nenhum dado foi enviado.'
-        }[estado.envio] || (estado.aviso === 'falha_conferencia' ? 'Não foi possível concluir. Tente novamente.' : '');
+        const falha = enviada
+            ? 'Não foi possível concluir. Ao tentar de novo, primeiro conferimos o que já foi feito.'
+            : 'Não foi possível concluir. Tente novamente.';
+        $('resultado').textContent = { conferindo: 'Conferindo a disponibilidade…', processando: 'Separando a mesa…' }[estado.envio]
+            || (estado.aviso === 'falha_conferencia' ? falha : '');
+    }
+
+    /**
+     * Desiste dos pedidos abandonados, um de cada vez e uma chamada por chave: quem pede enquanto outra
+     * liberação corre recebe a mesma promessa. Só é "cancelado" o que o servidor confirmou; devolve se não
+     * restou nenhum. Enquanto restar, nenhuma reserva nova pode ser pedida.
+     */
+    let liberacao = null;
+    function liberarAbandonadas() {
+        liberacao ??= (async () => {
+            if (abandonadas.size) $('aviso-pedido').textContent = 'Cancelando o pedido anterior…';
+            let liberou = false;
+            try {
+                while (abandonadas.size) {
+                    const chave = abandonadas.values().next().value;
+                    const resposta = await comLimite(() => pagamento.desistir(chave));
+                    if (!['ok', 'abandonada'].includes(resposta?.situacao)) throw new Error('Desistência não aceita');
+                    abandonadas.delete(chave);
+                    liberou = true;
+                }
+            } catch {
+                // O que falhou fica na lista; a próxima operação tenta de novo.
+            }
+            if (abandonadas.size) $('aviso-pedido').textContent = 'Ainda não foi possível cancelar o pedido anterior. Vamos tentar de novo.';
+            else if (liberou) $('aviso-pedido').textContent = 'O pedido anterior foi cancelado; se havia mesa separada, ela foi liberada.';
+            return abandonadas.size === 0;
+        })().finally(() => { liberacao = null; });
+        return liberacao;
     }
 
     function atualizar(novo) {
+        // Alterar ou deixar um pedido já enviado exige desistir dele de forma explícita.
+        const abandonou = enviada !== null && (novo.tentativa.chave !== enviada
+            || (estado.etapa === 'revisao' && novo.etapa !== 'revisao'));
+        if (abandonou) {
+            abandonadas.add(enviada);
+            enviada = null;
+            novo = Estado.descartarPedido(novo);
+        }
         const mudouDeEtapa = novo.etapa !== estado.etapa;
         estado = novo;
         desenhar();
         if (mudouDeEtapa) $('titulo-' + estado.etapa).focus();
+        if (abandonou) liberarAbandonadas();
     }
 
     async function consultar() {
@@ -147,6 +191,8 @@ export async function iniciarReserva(documento, { disponibilidade, pagamento, te
         atualizar(Estado.iniciarConsulta(estado));
         const { numero } = estado.consulta;
         try {
+            // Só consulta horários: se o pedido anterior ainda não foi liberado, a mesa dele aparece ocupada.
+            if (abandonadas.size) await liberarAbandonadas();
             const resposta = await consultarAdaptador();
             atualizar(Estado.receberConsulta(estado, numero, resposta));
         } catch {
@@ -160,17 +206,66 @@ export async function iniciarReserva(documento, { disponibilidade, pagamento, te
         if (estado === antes) return;
         // Tudo daqui em diante pertence a esta tentativa, não ao estado do momento.
         const { numero, chave } = estado.tentativa;
+        const vigente = () => Estado.tentativaVigente(estado, numero);
+        const consultarPedido = () => comLimite(() => pagamento.consultar(chave));
         try {
+            // Já houve envio sem resposta: pergunta pelo resultado antes de criar outro.
+            if (enviada === chave) {
+                const anterior = await consultarPedido();
+                if (!vigente()) return;
+                if (anterior?.situacao === 'ok') return acompanhar(chave, anterior.reserva, esperadoDoPedido());
+                if (anterior?.situacao !== 'inexistente') throw new Error('Resultado desconhecido');
+            }
+            // Nenhuma reserva temporária nova enquanto a anterior não foi confirmadamente liberada.
+            if (abandonadas.size && !(await liberarAbandonadas())) throw new Error('Pedido anterior ainda não liberado');
             const resposta = await consultarAdaptador();
             atualizar(Estado.concluirConferencia(estado, numero, resposta));
-            if (!Estado.tentativaVigente(estado, numero)) return;
-            const resultado = await comLimite(() => pagamento.iniciar({ chaveIdempotencia: chave }));
-            if (resultado?.situacao !== 'nao_disponivel') throw new Error('Resultado inesperado do pagamento');
-            atualizar(Estado.concluirDemonstracao(estado, numero));
+            if (!vigente()) return;
+            const dados = { chaveIdempotencia: chave, pedido: { ...estado.mesa, horario: estado.horario }, cliente: { ...estado.cliente } };
+            enviada = chave;
+            let resultado;
+            try {
+                resultado = await comLimite(() => pagamento.iniciar(dados));
+            } catch {
+                resultado = await consultarPedido(); // sem resposta não quer dizer que falhou
+            }
+            if (!vigente()) return;
+            if (resultado?.situacao === 'ok') return acompanhar(chave, resultado.reserva, esperadoDoPedido(dados.pedido));
+            if (resultado?.situacao === 'indisponivel') {
+                enviada = null;
+                return atualizar(Estado.perderHorario(estado, numero));
+            }
+            throw new Error('Resultado inesperado');
         } catch {
             atualizar(Estado.falharConferencia(estado, numero));
         }
     }
+
+    /** O que a reserva devolvida tem de ser: o que foi pedido, pelo sinal vigente. */
+    const esperadoDoPedido = (pedido = { ...estado.mesa, horario: estado.horario }) => ({
+        data: pedido.data, horario: pedido.horario, adultos: pedido.adultos, criancas: pedido.criancas, valorCentavos: regras.sinalCentavos
+    });
+
+    function acompanhar(chave, reserva, esperado) {
+        // Uma resposta de outra reserva, ou fora do contrato, não abre o acompanhamento: o pedido segue sem resultado conhecido.
+        if (!visaoValida(reserva, esperado)) throw new Error('Resposta inválida');
+        enviada = null;
+        estado = { ...estado, envio: 'parado', aviso: null };
+        $('aviso-pedido').textContent = '';
+        $('fluxo').hidden = true;
+        tela.abrir(chave, reserva);
+    }
+
+    tela = criarTelaDaReserva(documento, {
+        pagamento, comLimite, agora, passoMs, intervaloMs,
+        aoMudar: aoMudarReserva,
+        formatar: r => ({ data: dataPorExtenso(r.data), horario: r.horario, pessoas: textoPessoas(r), sinal: moeda(r.valorCentavos) }),
+        aoReiniciar: () => {
+            $('fluxo').hidden = false;
+            atualizar(Estado.novaReserva(estado));
+            $('titulo-mesa').focus();
+        }
+    });
 
     let repetiu;
     ({ regras, repetiu } = await carregarRegras($, () => comLimite(() => disponibilidade.obterRegras())));
@@ -217,4 +312,5 @@ export async function iniciarReserva(documento, { disponibilidade, pagamento, te
     desenhar();
     $('fluxo').hidden = false;
     if (repetiu) $('titulo-mesa').focus();
+    return tela;
 }

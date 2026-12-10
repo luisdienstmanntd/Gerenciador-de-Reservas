@@ -14,10 +14,10 @@ export const estadoInicial = () => ({
     consulta: consultaParada(0),
     horario: null,
     cliente: { nomeCompleto: '', whatsapp: '', email: '', observacoes: '' },
-    envio: 'parado',   // parado | conferindo | processando | concluido
+    envio: 'parado',   // parado | conferindo | processando
     // Identidade da tentativa. `numero` distingue cada execução (respostas de uma anterior
     // são ignoradas). `chave` identifica o pedido: repetir o mesmo pedido mantém a chave,
-    // mudar mesa, horário ou dados descarta (base da idempotência na F3.0c.3).
+    // mudar mesa, horário ou dados descarta (idempotência no servidor).
     tentativa: { numero: 0, chave: null },
     aviso: null        // horario_perdido | falha_conferencia
 });
@@ -102,8 +102,23 @@ export function concluirConferencia(e, numero, resposta) {
     };
 }
 
-export function concluirDemonstracao(e, numero) {
-    return tentativaVigente(e, numero) && e.envio === 'processando' ? { ...e, envio: 'concluido' } : e;
+/** O servidor não tinha mais a linha ao separar: nada foi criado; é preciso consultar de novo. */
+export function perderHorario(e, numero) {
+    if (!tentativaVigente(e, numero)) return e;
+    return {
+        ...e, etapa: 'mesa', envio: 'parado', horario: null, aviso: 'horario_perdido', tentativa: novoPedido(e),
+        consulta: consultaParada(e.consulta.numero + 1)
+    };
+}
+
+export const descartarPedido = e => ({ ...e, tentativa: novoPedido(e) });
+
+/** Depois de uma reserva encerrada: mantém mesa e dados, esquece horário e chave. */
+export function novaReserva(e) {
+    return {
+        ...e, etapa: 'mesa', envio: 'parado', aviso: null, horario: null,
+        consulta: consultaParada(e.consulta.numero + 1), tentativa: novoPedido(e)
+    };
 }
 
 export function falharConferencia(e, numero) {

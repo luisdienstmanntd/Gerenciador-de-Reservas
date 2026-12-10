@@ -90,13 +90,14 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
 
     // reserva: as três etapas
     for (const [nome, width, height] of [['desktop', 1440, 900], ['tablet', 834, 1112], ['celular', 390, 844], ['celular-pequeno', 320, 640]]) {
-        const { contexto, pagina } = await abrir({ viewport: { width, height }, hasTouch: width < 900 }, BASE + 'reserva.html');
+        // Sem transições: o verificador de contraste não deve medir uma cor no meio do caminho.
+        const { contexto, pagina } = await abrir({ viewport: { width, height }, hasTouch: width < 900, reducedMotion: 'reduce' }, BASE + 'reserva.html');
         const capturar = async etapa => {
             await pagina.waitForTimeout(350);
             await pagina.evaluate(axe);
             (await pagina.evaluate(() => window.axe.run(document))).violations.forEach(v => falhas.push(`${nome} ${etapa}: axe ${v.id} ${v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ')}`));
             confere(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nome} ${etapa}: rolagem horizontal`);
-            if (nome === 'desktop' || nome === 'celular') {
+            if (nome === 'desktop' || nome === 'celular' || (nome === 'tablet' && etapa === '4-contagem')) {
                 await pagina.screenshot({ path: `${SAIDA}/reserva-${etapa}-${nome}.jpg`, type: 'jpeg', quality: 75, fullPage: true });
             }
         };
@@ -123,10 +124,66 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
         await pagina.press('#email', 'Enter');
         await pagina.waitForSelector('#etapa-revisao', { state: 'visible' });
         await capturar('3-revisao');
-        await pagina.click('#concluir');
-        await pagina.waitForFunction(() => document.getElementById('resultado').textContent.includes('concluída'));
-        confere(await pagina.evaluate(() => localStorage.length === 0 && sessionStorage.getItem('nomeCompleto') === null && !location.search && !document.cookie), nome + ': algo foi guardado');
+        const titulo = texto => pagina.waitForFunction(t => document.getElementById('titulo-acompanhamento').textContent === t, texto);
+        const controle = c => pagina.click(`[data-controle="${c}"]`);
+        const separar = async () => {
+            await pagina.click('#concluir');
+            await titulo('Mesa separada');
+        };
+        /** Depois de uma reserva encerrada, refaz o caminho com os mesmos dados. */
+        const outra = async () => {
+            await pagina.click('#nova-reserva');
+            await pagina.click('#consultar');
+            await pagina.waitForSelector('#horarios', { state: 'visible' });
+            await pagina.locator('#horarios-lista label', { hasText: '22:00' }).click();
+            await pagina.click('#continuar');
+            await pagina.click('#etapa-dados [type="submit"]');
+            await separar();
+        };
+        await separar();
+        const inicial = await pagina.textContent('#contagem');
+        confere(/^(15:00|14:5\d)$/.test(inicial), `${nome}: contagem inicial ${inicial}`);
+        await pagina.waitForTimeout(1600);
+        confere((await pagina.textContent('#contagem')) < inicial, nome + ': contagem parada');
+        await capturar('4-contagem');
+        await pagina.click('#pagar');
+        await titulo('Pagamento pendente');
+        await capturar('5-pagamento-pendente');
+        await controle('recusar');
+        await titulo('Pagamento recusado');
+        await capturar('6-pagamento-recusado');
+        await pagina.click('#pagar');
+        await titulo('Pagamento pendente');
+        await controle('aprovar');
+        await titulo('Reserva confirmada');
+        await capturar('7-confirmada');
+        await controle('pagarEmDuplicidade');
+        await pagina.waitForFunction(() => document.getElementById('ocorrencias').textContent.includes('duplicidade'));
+        await outra();
+        await pagina.click('#desistir');
+        await pagina.waitForSelector('#confirmar-desistencia', { state: 'visible' });
+        await capturar('8-desistencia');
+        await pagina.click('#desistir-sim');
+        await titulo('Reserva cancelada');
+        await outra();
+        await pagina.click('[data-minutos="15"]');
+        await titulo('Prazo encerrado');
+        await capturar('9-expirada');
+        await outra();
+        await pagina.click('#pagar');
+        await titulo('Pagamento pendente');
+        await pagina.click('[data-minutos="15"]');
+        await titulo('Prazo encerrado');
+        await controle('aprovar');
+        await pagina.waitForFunction(() => document.getElementById('ocorrencias').textContent.includes('após o prazo'));
+        await capturar('10-pago-apos-prazo');
+        await outra();
+        confere(await pagina.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && !location.search && !document.cookie), nome + ': algo foi guardado');
+        // Com a mesa separada, recarregar pede confirmação; aceitando, a demonstração recomeça vazia.
+        let perguntou = false;
+        pagina.once('dialog', d => { perguntou = d.type() === 'beforeunload'; d.accept(); });
         await pagina.reload({ waitUntil: 'load' });
+        confere(perguntou, nome + ': recarregar não pediu confirmação');
         await pagina.waitForSelector('#fluxo', { state: 'visible' });
         confere((await pagina.inputValue('#email')) === '', nome + ': dados sobreviveram ao recarregar');
         await contexto.close();
@@ -150,7 +207,27 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
         confere(await pagina.evaluate(() => document.activeElement.id === 'titulo-mesa'), 'foco perdido após tentar de novo');
         await contexto.close();
     }
-    console.log('reserva: três etapas percorridas em quatro telas; recarregamento das regras ok');
+    {
+        const { contexto, pagina } = await abrir({ viewport: { width: 390, height: 844 } }, BASE + 'reserva.html?simular=sem-resposta');
+        await pagina.waitForSelector('#fluxo', { state: 'visible' });
+        await pagina.fill('#data', await pagina.getAttribute('#data', 'max'));
+        await pagina.click('#consultar');
+        await pagina.waitForSelector('#horarios', { state: 'visible' });
+        await pagina.locator('#horarios-lista label', { hasText: '22:00' }).click();
+        await pagina.click('#continuar');
+        await pagina.fill('#nomeCompleto', 'Pessoa Fictícia');
+        await pagina.fill('#whatsapp', '+55 54 99999-0000');
+        await pagina.fill('#email', 'ficticia@exemplo.com');
+        await pagina.click('#etapa-dados [type="submit"]');
+        await pagina.click('#concluir');
+        await pagina.waitForSelector('#acompanhamento', { state: 'visible' });
+        await pagina.click('#pagar');
+        await pagina.waitForFunction(() => document.getElementById('aviso-operacao').textContent.includes('não significa'));
+        // O aviso vem primeiro; a situação chega com a consulta seguinte.
+        await pagina.waitForFunction(() => document.getElementById('titulo-acompanhamento').textContent === 'Pagamento pendente', null, { timeout: 5000 });
+        await contexto.close();
+    }
+    console.log('reserva: etapas, contagem, pagamento, desistência, expiração e conciliação em quatro telas');
 
     // animação
     {

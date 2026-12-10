@@ -44,3 +44,16 @@
 .corrigir { background: none; border: 0; min-height: 44px; padding: 0; margin-bottom: 1.5rem; color: var(--marfim); font-size: 1.15rem; text-decoration: underline; text-underline-offset: .25em; }
 .sinal { font-size: 1.5rem; margin-bottom: .25rem; }
 .voltar-inicio { text-align: center; margin-top: 2.5rem; }
+/* Reserva temporária: a contagem é o único elemento grande da tela. */
+#acompanhamento h2, .situacao, #prazo-bloco { text-align: center; }
+.situacao { margin: 0 0 1.25rem; }
+#prazo-bloco { margin: 0 0 1.5rem; }
+.reserva .contagem { margin: 0; font-size: clamp(3.5rem, 18vw, 5.5rem); line-height: 1; font-variant-numeric: tabular-nums lining-nums; color: var(--dourado); }
+.ocorrencias { list-style: none; margin: 0 0 1.5rem; padding: 0; color: #f0a48a; }
+.ocorrencias:empty { display: none; }
+.ocorrencias li { border: 1px solid currentColor; border-radius: 2px; padding: .6rem .75rem; margin-top: .5rem; }
+#acompanhamento .corrigir { margin: 1rem 0 0; }
+#controles-demo { margin-top: 3rem; border: 1px dashed rgb(242 232 216 / .35); border-radius: 2px; padding: 1rem; }
+#controles-demo h2 { font-size: 1.4rem; margin: 0 0 .5rem; }
+.controles-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .5rem; margin-top: 1rem; }
+.controles-lista button { min-height: 44px; background: transparent; color: var(--marfim); border: 1px solid rgb(184 154 96 / .65); border-radius: 2px; font-size: 1.05rem; }

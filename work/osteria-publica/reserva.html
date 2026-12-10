@@ -27,6 +27,7 @@
             <button class="botao botao-linha" id="tentar-carregar" type="button" hidden>Tentar novamente</button>
         </div>
 
+        <p class="mensagem" id="aviso-pedido" role="status"></p>
         <div id="fluxo" hidden>
         <ol class="etapas">
             <li id="marcador-mesa">Sua mesa</li>
@@ -99,11 +100,60 @@
             </dl>
             <button class="corrigir" id="corrigir-dados" type="button">Corrigir dados</button>
             <p class="sinal">Sinal de <strong id="sinal"></strong> por reserva.</p>
-            <p>Na reserva real, o pagamento deverá ser feito em até <strong id="prazo"></strong>.</p>
-            <div class="acoes"><button class="botao botao-cheio" id="concluir" type="button">Concluir demonstração</button></div>
+            <p>A mesa fica separada por <strong id="prazo"></strong> para o pagamento.</p>
+            <div class="acoes"><button class="botao botao-cheio" id="concluir" type="button">Separar mesa e ir ao pagamento</button></div>
             <p class="mensagem" id="resultado" role="status"></p>
         </section>
         </div>
+
+        <section id="acompanhamento" aria-labelledby="titulo-acompanhamento" hidden>
+            <h2 id="titulo-acompanhamento" tabindex="-1"></h2>
+            <p class="situacao" id="situacao-texto" role="status"></p>
+            <div id="prazo-bloco">
+                <p class="contagem" id="contagem" role="timer"></p>
+                <p class="dica">tempo para pagar o sinal</p>
+            </div>
+            <ul class="ocorrencias" id="ocorrencias"></ul>
+            <dl class="resumo">
+                <div><dt>Reserva</dt><dd id="res-id"></dd></div>
+                <div><dt>Data</dt><dd id="res-data"></dd></div>
+                <div><dt>Horário</dt><dd id="res-horario"></dd></div>
+                <div><dt>Pessoas</dt><dd id="res-pessoas"></dd></div>
+                <div><dt>Sinal</dt><dd id="res-sinal"></dd></div>
+                <div><dt>Pagamento</dt><dd id="res-pagamento"></dd></div>
+            </dl>
+            <p class="dica">Pagamento simulado: nenhum dado de cartão é pedido.</p>
+            <p class="mensagem" id="aviso-operacao" role="status"></p>
+            <div class="acoes">
+                <button class="botao botao-linha" id="atualizar-situacao" type="button">Atualizar situação</button>
+                <button class="botao botao-cheio" id="pagar" type="button">Pagar o sinal</button>
+            </div>
+            <button class="corrigir" id="desistir" type="button">Desistir da reserva</button>
+            <div id="confirmar-desistencia" hidden>
+                <p>Desistir e liberar a mesa?</p>
+                <div class="acoes">
+                    <button class="botao botao-linha" id="manter" type="button">Manter a reserva</button>
+                    <button class="botao botao-cheio" id="desistir-sim" type="button">Sim, desistir</button>
+                </div>
+            </div>
+            <div class="acoes"><button class="botao botao-linha" id="nova-reserva" type="button" hidden>Fazer outra reserva</button></div>
+        </section>
+
+        <aside id="controles-demo" aria-labelledby="titulo-controles" hidden>
+            <h2 id="titulo-controles">Controles da demonstração</h2>
+            <p class="dica">Fazem o papel do provedor de pagamento, do relógio e da recepção. Não existirão no site real.</p>
+            <div class="controles-lista">
+                <button type="button" data-controle="aprovar">Aprovar pagamento</button>
+                <button type="button" data-controle="recusar">Recusar pagamento</button>
+                <button type="button" data-controle="pagarEmDuplicidade">Pagar em duplicidade</button>
+                <button type="button" data-controle="repetirAviso">Repetir o último aviso</button>
+                <button type="button" data-controle="avisoAtrasado">Enviar aviso antigo</button>
+                <button type="button" data-controle="adiantar" data-minutos="5">Adiantar 5 minutos</button>
+                <button type="button" data-controle="adiantar" data-minutos="15">Adiantar 15 minutos</button>
+                <button type="button" data-controle="ocuparPelaRecepcao">Recepção ocupa o horário</button>
+            </div>
+            <p class="mensagem" id="controle-resultado" role="status"></p>
+        </aside>
 
         <p class="voltar-inicio"><a href="index.html">Voltar ao início</a></p>
     </main>

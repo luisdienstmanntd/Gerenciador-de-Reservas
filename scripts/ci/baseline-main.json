@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 709,
+  "expectedTotal": 794,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -2838,6 +2838,346 @@
     {
       "file": "work/osteria-publica/reserva/reserva.test.js",
       "name": "isolamento da demonstração a interface não conhece o simulador nem os registros internos"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela separa a mesa e mostra contagem, sinal e identificador"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela a contagem vem do instante de expiração, mesmo após a aba ficar parada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela o relógio da página não decreta a expiração: pergunta ao servidor"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela ao voltar à página consulta o servidor e mostra o prazo encerrado"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela pagar deixa pendente, sem confirmar pela resposta do pedido"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela clique duplicado em pagar pede uma única cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela enquanto uma operação roda, outra não começa"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela a confirmação só aparece quando o servidor confirma"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela recusado permite pagar de novo no mesmo prazo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela consulta sozinha enquanto aguarda o provedor"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela sem resposta ao separar, consulta antes e não cria outra"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela sem resposta nem consulta, repetir consulta primeiro e não separa duas vezes"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela sem resposta ao pagar, avisa que pode não ter falhado e consulta"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela alterar um pedido de resultado desconhecido cancela o anterior e usa outra chave"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela se o servidor não tiver mais a linha, volta à escolha do horário"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela desistir pede confirmação e libera a mesa"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela pagamento depois do prazo aparece como pendência, sem confirmar"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela pagamento em duplicidade fica visível na reserva confirmada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela horário tomado pela recepção: pagamento fica em conferência, sem pagar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela o aviso de falha na consulta some quando a consulta volta"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela os controles da demonstração fazem o papel do provedor e do relógio"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela resposta atrasada não desfaz uma situação mais nova"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela avisa antes de recarregar só enquanto a mesa está separada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela fazer outra reserva volta ao começo e usa uma chave nova"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "reserva temporária no servidor simulado cria com sinal de R$ 200 e prazo de 15 minutos, sem expor posições nem dados"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "reserva temporária no servidor simulado a mesma chave devolve a mesma reserva, sem separar outra linha"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "reserva temporária no servidor simulado a mesma chave com conteúdo diferente é rejeitada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "reserva temporária no servidor simulado protege a linha: depois de separada, ninguém mais a recebe"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "reserva temporária no servidor simulado dois pedidos simultâneos pela última linha: só um a separa"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "reserva temporária no servidor simulado dados do cliente inválidos não separam mesa"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "reserva temporária no servidor simulado desistir libera a linha"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "reserva temporária no servidor simulado desistência que chega antes do pedido impede a reserva atrasada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "reserva temporária no servidor simulado expira no instante exato, libera a linha e não aceita nova cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "respostas perdidas a operação acontece mesmo sem resposta, e a consulta a revela"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado pedir o pagamento não confirma: fica pendente até o aviso do provedor"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado pedir o pagamento duas vezes mantém uma única cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado aprovação confirma a reserva e ocupa a linha de forma definitiva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado confirmada não é desfeita por desistência"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado recusa mantém o prazo e permite uma nova cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado aviso repetido é reconhecido e não muda nada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado aviso antigo, fora de ordem, não desfaz a confirmação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado expiração durante pagamento pendente libera a linha e mantém a cobrança visível"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado pagamento depois do prazo não confirma e abre conciliação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado pagamento depois da desistência abre conciliação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado um segundo pagamento aprovado aparece como duplicidade"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado se a linha foi tomada por fora, a aprovação não confirma e abre conciliação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento no servidor simulado sem cobrança não há aviso, e chave desconhecida não existe"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P1: cada pagamento pedido pelo visitante tem identidade própria; repetir sem resposta usa a mesma"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P1: a identidade só é renovada por recusa dessa tentativa, não pela recusa de uma anterior"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela indisponível encerra a chave: a nova tentativa depois usa outra chave"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P2: desistência não confirmada impede um novo pedido até ser confirmada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P2: liberações simultâneas da mesma chave viram uma chamada, e pedir não é cancelar"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P3: sessões de acompanhamento isoladas consulta antiga que falha depois da abertura da nova reserva não altera a nova tela"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P3: sessões de acompanhamento isoladas operação antiga que termina depois não libera nem avisa a operação da nova reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P3 (continuação): o que a sessão antiga não pode tocar resposta antiga bem-sucedida não é repassada como a reserva atual"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P3 (continuação): o que a sessão antiga não pode tocar operação antiga que termina depois de a página voltar ao início não deixa erro nem mensagem"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P4: acompanhamento financeiro depois do encerramento reserva encerrada com cobrança recusada continua sendo conferida e mostra a aprovação tardia"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P4: acompanhamento financeiro depois do encerramento reserva encerrada com pagamento aprovado explica que a conciliação é do servidor"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P4: acompanhamento financeiro depois do encerramento estorno posterior aparece sem desfazer a confirmação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P4: acompanhamento financeiro depois do encerramento todo motivo de conciliação conhecido tem texto próprio, nunca o genérico"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada aceita uma resposta coerente com o pedido"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada recusa reserva de outra identidade, data, horário, grupo ou valor"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada recusa campos ausentes, fora de formato ou incoerentes"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada aceita as combinações legítimas, inclusive ocorrência financeira depois da confirmação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada a evolução entre duas respostas nunca volta atrás"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada o pedido que devolve outra reserva não abre o acompanhamento"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada o pedido que devolve outro valor de sinal não abre o acompanhamento"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada consulta que confirma outra reserva é ignorada, sem mudar a tela"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada resposta que desfaz uma confirmação já recebida é ignorada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) o pedido de pagamento sem identidade de tentativa é recusado e não cobra"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) repetir a mesma tentativa depois de recusada não cria outra cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) a repetição de uma tentativa antiga também não cobra de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) nova tentativa após a recusa é uma ação explícita, com identidade própria"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) tentativa nova não cobra enquanto houver cobrança pendente"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) aprovação tardia de tentativa recusada, com a linha já tomada, bloqueia qualquer nova cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) aprovação tardia de tentativa recusada confirma uma só vez e a segunda aprovação vira duplicidade"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) pagamento aprovado sem mesa não permite nova cobrança nem desistência"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) depois do prazo, uma tentativa antiga não cobra e a aprovação tardia vira ocorrência"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) pagamento estornado continua visível como estornado, com a ocorrência, sem desfazer a confirmação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) com mais de uma cobrança, o estorno continua visível mesmo que a última tenha sido recusada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "contrato de idempotência: o que a chave guarda indisponível fica registrado sob a chave: repetir devolve o mesmo, mesmo com a linha liberada depois"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "contrato de idempotência: o que a chave guarda a mesma chave com outro conteúdo, depois de indisponível, é divergente; e a chave não vira reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "contrato de idempotência: o que a chave guarda recusa por dados inválidos não prende a chave"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "contrato de idempotência: o que a chave guarda desistir de uma chave que só recebeu indisponível a marca como abandonada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "contrato de idempotência: o que a chave guarda a mesma chave nunca cria duas reservas, nem em pedidos simultâneos"
     }
   ],
   "failures": [
@@ -3075,12 +3415,12 @@
     }
   ],
   "reconciliation": {
-    "baseCommit": "999f7319a19618919fce6e8644e469f3e85cfc00",
+    "baseCommit": "d9b4dc1e82c61356bf16d5bc52bdc4a870d92cdb",
     "resolved": [],
-    "addedTests": 46,
-    "removedTests": 1,
+    "addedTests": 85,
+    "removedTests": 0,
     "ignoredTests": 0,
     "newFailures": 0,
-    "evidence": "docs/checkpoints/CP-F3.0C2-CLAUDE-20261209.md"
+    "evidence": "docs/checkpoints/CP-F3.0C3-CLAUDE-20261209.md"
   }
 }
