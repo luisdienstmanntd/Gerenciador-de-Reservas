@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 646,
+  "expectedTotal": 664,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -2586,6 +2586,78 @@
     {
       "file": "js/core/telefonePublico.test.js",
       "name": "telefone público em E.164 marca o estrangeiro como incompatível com a tela interna, que continua inalterada"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "protótipo não é publicado o Hosting publica a raiz, mas ignora a pasta work inteira"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "protótipo não é publicado nenhum redirecionamento ou arquivo de produção aponta para o protótipo"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "isolamento: sem dados, serviços ou rede não há formulário nem campo de dados"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "isolamento: sem dados, serviços ou rede não chama banco, pagamento nem endereços externos ao carregar"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "links e navegação index.html: arquivos e âncoras locais existem"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "links e navegação reserva.html: arquivos e âncoras locais existem"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "links e navegação links externos são só os informados pelo proprietário, em nova aba e sem contatos não confirmados"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "links e navegação menu na ordem pedida e três botões de reserva para a demonstração"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "links e navegação conteúdo aprovado, sem seções extras"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "acessibilidade básica index.html: idioma, título, um h1, imagens com alt, zoom livre e fora de buscadores"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "acessibilidade básica reserva.html: idioma, título, um h1, imagens com alt, zoom livre e fora de buscadores"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "acessibilidade básica usa a fotografia aprovada, com a assinatura desenhada sobre a placa"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "acessibilidade básica tem atalho para o conteúdo e marca nomeada"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "menu no celular abre, fecha pelo botão, por um link e por Esc"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "menu no celular sem JavaScript o botão fica oculto e o menu continua na página"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "animação de abertura acontece só na primeira abertura da sessão"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "animação de abertura desenha a assinatura com traços vetoriais em sequência, dentro de 1,8 a 2,5 s"
+    },
+    {
+      "file": "work/osteria-publica/landing.test.js",
+      "name": "animação de abertura toda animação depende de não haver pedido de movimento reduzido"
     }
   ],
   "failures": [
@@ -2823,12 +2895,12 @@
     }
   ],
   "reconciliation": {
-    "baseCommit": "de9e168149c21e41580e948488697614ed57f852",
+    "baseCommit": "e9e63aa7c1c58b37158726053b39cb6725037e93",
     "resolved": [],
-    "addedTests": 209,
+    "addedTests": 18,
     "removedTests": 0,
     "ignoredTests": 0,
     "newFailures": 0,
-    "evidence": "docs/checkpoints/CP-F3.0B-CLAUDE-20261209.md"
+    "evidence": "docs/checkpoints/CP-F3.0C1-CLAUDE-20261209.md"
   }
 }
