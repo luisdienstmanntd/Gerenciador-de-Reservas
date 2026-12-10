@@ -41,7 +41,7 @@ export async function executarLista(lista, {banco, observador}) {
         await observador.query(`drop schema if exists ${schema} cascade; create schema ${schema}`);
         const ctx = criarContexto(banco, observador, exp, schema, estado);
         try { await H.comTimeout(exp.executar(ctx), H.LIMITES.testeMs, exp.id); }
-        catch (e) { resultado = 'reprovado'; erro = String(e && e.message || e).split('\n')[0]; }
+        catch (e) { resultado = 'reprovado'; erro = String(e && e.message || e).split('\n').slice(0, 8).join(' | ').slice(0, 600); }
         finally { await ctx.encerrar(); try { await observador.query(`drop schema if exists ${schema} cascade`); } catch {} }
         const linha = {id: exp.id, titulo: exp.titulo, requisito: exp.requisito, resultado, duracaoMs: Date.now() - inicio, ...(erro ? {erro} : {}), eventos: estado.eventos, negativos: estado.negativos};
         resultados.push(linha);
@@ -61,7 +61,7 @@ export function metadados(banco, versao) {
 
 async function principal() {
     const filtro = (process.argv.find(a => a.startsWith('--so=')) || '').slice(5).split(',').filter(Boolean);
-    const arquivos = readdirSync(new URL('./experimentos/', import.meta.url)).filter(f => f.endsWith('.mjs')).sort();
+    const arquivos = readdirSync(new URL('./experimentos/', import.meta.url)).filter(f => f.endsWith('.mjs') && !f.startsWith('_')).sort();
     let lista = [];
     for (const a of arquivos) lista = lista.concat((await import(`./experimentos/${a}`)).experimentos);
     if (filtro.length) lista = lista.filter(e => filtro.includes(e.id));

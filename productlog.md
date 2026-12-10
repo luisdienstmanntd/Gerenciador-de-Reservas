@@ -979,3 +979,20 @@ D6, D8, D9 pendentes; F2.1a/F2.1b bloqueiam a F4.1; versão atual do PostgreSQL 
 
 ### Próximo passo
 Revisão final; depois, com autorização, F4.0.
+
+## PL-2026-12-10-004 — F4.0: harness PostgreSQL 17 descartável
+
+### Contexto
+PR #24 integrado (proposta F4-F7). O proprietario autorizou a F4.0 em branch independente, sem F4.1/F4.2/API/migrations.
+
+### O que foi feito
+Harness em `scripts/pg-harness/` (PostgreSQL 17.12 por digest, rede interna, barreiras por condicao, timeouts, limpeza garantida, relatorio JSON) com 20 experimentos e cenarios negativos: janela por exclusao, reuso e historico, locks por data, ordem e deadlock, visibilidade apos espera, now() x clock_timestamp(), expiracao durante a espera, ultima posicao, restauracao x insercao, conversao sem bypass e rollback integral; tres experimentos mostram que o gatilho por posicao nao basta. Replay historico separado e informativo. Job de CI independente e nao obrigatorio. Dependencia `pg@8.23.1` somente de desenvolvimento.
+
+### Validacao
+20/20 experimentos em 3 execucoes; replay 20/20 em banco vazio com stubs; PGlite e detector intactos. Vitest local intermitente em `reserva.test.js`, tambem na main pura; CI decide.
+
+### Riscos, limitacoes e pendencias
+Estruturas experimentais, nao o esquema; imagem via espelho AWS; versao do hospedado a confirmar; F4.1 bloqueada por F2.1a/F2.1b; teste intermitente a estabilizar em fatia propria.
+
+### Proximo passo
+Revisao independente do PR draft da F4.0.

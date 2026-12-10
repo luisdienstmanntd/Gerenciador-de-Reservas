@@ -7,7 +7,10 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:sql": "node scripts/test-integridade-sql.mjs"
+    "test:sql": "node scripts/test-integridade-sql.mjs",
+    "test:pg": "node scripts/pg-harness/executar.mjs",
+    "test:pg:replay": "node scripts/pg-harness/replay-historico.mjs",
+    "test:pg:limpar": "node scripts/pg-harness/limpar.mjs"
   },
   "repository": {
     "type": "git",

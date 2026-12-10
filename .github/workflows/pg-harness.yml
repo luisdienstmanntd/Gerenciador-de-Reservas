@@ -1,0 +1,56 @@
+name: PostgreSQL harness
+# F4.0: testes transacionais em PostgreSQL 17 descartável. Job independente e NÃO obrigatório.
+# Não usa segredos, não acessa serviços hospedados e roda só com dados sintéticos.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/pg-harness/**'
+      - 'supabase/migrations/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/pg-harness.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/pg-harness/**'
+      - 'supabase/migrations/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/pg-harness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pg-harness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pg-harness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.23.0
+      - name: Install without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Experiments (concurrency, locks, clock, rollback) with negative scenarios
+        run: npm run test:pg
+      - name: Historical migration replay (informational, never fixes anything)
+        if: always()
+        run: npm run test:pg:replay
+      - name: Remove any leftover containers and networks
+        if: always()
+        run: npm run test:pg:limpar
+      - name: Publish evidence reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pg-harness-evidence
+          path: scripts/pg-harness/saida/
+          if-no-files-found: warn
+          retention-days: 14
