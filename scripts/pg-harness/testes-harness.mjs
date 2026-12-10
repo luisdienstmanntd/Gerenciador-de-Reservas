@@ -4,13 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
 import {chmodSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {hostname as os_hostname, tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import pg from 'pg';
 import * as H from './harness.mjs';
 import {ErroCatalogo, executarLista, validarCatalogo} from './executar.mjs';
-import {classificar, temTransacaoPropria} from './replay-historico.mjs';
+import {classificar, decidirSaida, SAIDAS, statusFinal, temTransacaoPropria} from './replay-historico.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const NODE = process.execPath;
@@ -87,6 +87,14 @@ test('replay: classificação e detecção de transação própria', () => {
     assert.equal(classificar([m('aplicada'), m('falhou')]), 'parcial');
     assert.equal(classificar([m('falhou'), m('falhou')]), 'reprovado');
     assert.equal(classificar([]), 'reprovado');
+    // aprovação integral × com ressalvas; o modo estrito as distingue pelo código de saída
+    assert.equal(statusFinal([m('aplicada')], []), 'aprovado_integral');
+    assert.equal(statusFinal([m('aplicada')], ['x.sql']), 'aprovado_com_ressalvas');
+    assert.equal(statusFinal([m('aplicada'), m('falhou')], ['x.sql']), 'parcial');
+    assert.equal(decidirSaida('aprovado_integral', true), 0);
+    assert.equal(decidirSaida('aprovado_com_ressalvas', false), 0);
+    assert.equal(decidirSaida('aprovado_com_ressalvas', true), SAIDAS.ressalva_estrita);
+    assert.equal(decidirSaida('interrompido', false), 12);
     assert.equal(temTransacaoPropria('BEGIN;\nselect 1;\nCOMMIT;'), true);
     assert.equal(temTransacaoPropria('create function f() returns void as $$ begin\n perform 1; end; $$ language plpgsql;'), false);
     assert.equal(temTransacaoPropria('-- begin;\nselect 1;'), false);
@@ -187,7 +195,111 @@ test('replay interrompido por sinal registra status "interrompido" e remove o ba
     await pausa(300);
     p.kill('SIGTERM');
     const r = await fim;
-    assert.ok(r.c === 130 || r.c === 12 || r.s === 'SIGTERM', JSON.stringify(r));
+    assert.equal(r.c, 12, JSON.stringify(r));                      // contrato: interrompido = 12
     assert.equal(relatorio('replay-historico.json').status, 'interrompido');
     assert.deepEqual(idsNoDocker().filter(x => !antes.has(x)), []);
+});
+
+// ---------- P4.1: contrato de saída em sinais e tempo máximo ----------
+const aparecerContenedor = async (antes) => { for (let i = 0; i < 300 && idsNoDocker().every(x => antes.has(x)); i++) await pausa(50); await pausa(300); };
+
+test('experimentos interrompidos por sinal: relatório "interrompida", saída 4, banco removido', async () => {
+    const antes = new Set(idsNoDocker());
+    const p = spawn(NODE, [path.join(DIR, 'executar.mjs')], {env: {...process.env, OSTERIA_PG_SAIDA: saida}});
+    const fim = new Promise(r => p.on('exit', (c, s) => r({c, s})));
+    await aparecerContenedor(antes);
+    p.kill('SIGTERM');
+    const r = await fim;
+    assert.equal(r.c, 4, JSON.stringify(r));
+    assert.equal(relatorio('relatorio.json').status, 'interrompida');
+    assert.deepEqual(idsNoDocker().filter(x => !antes.has(x)), []);
+});
+
+test('tempo máximo da execução: replay sai com 12 e experimentos com 4, ambos registrando e removendo o banco', () => {
+    const antes = new Set(idsNoDocker());
+    const rp = rodar('replay-historico.mjs', [], {OSTERIA_PG_EXECUCAO_MS: '1000'});
+    assert.equal(rp.status, 12, rp.stdout + rp.stderr);
+    assert.equal(relatorio('replay-historico.json').status, 'interrompido');
+    assert.equal(relatorio('replay-historico.json').motivo, 'tempo-maximo');
+    const re = rodar('executar.mjs', [], {OSTERIA_PG_EXECUCAO_MS: '1000'});
+    assert.equal(re.status, 4, re.stdout + re.stderr);
+    assert.equal(relatorio('relatorio.json').status, 'interrompida');
+    assert.deepEqual(idsNoDocker().filter(x => !antes.has(x)), []);
+});
+
+// ---------- P2.1: falha de inicialização seguida de indisponibilidade do Docker ----------
+test('falha na inicialização + Docker indisponível: limpeza NÃO é dada como comprovada e a evidência fica no relatório', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'pgh-fake-'));
+    const real = spawnSync('which', ['docker'], {encoding: 'utf8'}).stdout.trim();
+    const flag = path.join(dir, 'morreu');
+    const fake = path.join(dir, 'docker-instavel');
+    // Após o `docker run` o "daemon" passa a falhar em tudo (inspect do IP, rm, ps, network rm).
+    writeFileSync(fake, `#!/bin/sh
+if [ -f "${flag}" ]; then echo "Cannot connect to the Docker daemon" >&2; exit 1; fi
+if [ "$1" = run ]; then "${real}" "$@"; rc=$?; touch "${flag}"; exit $rc; fi
+exec "${real}" "$@"
+`); chmodSync(fake, 0o755);
+    const antes = new Set(idsNoDocker());
+    const r = rodar('executar.mjs', ['--so=H0-1-versao-e-isolamento'], {OSTERIA_PG_DOCKER_BIN: fake});
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    const rel = relatorio('relatorio.json');
+    assert.equal(rel.status, 'falha_de_infraestrutura');
+    assert.equal(rel.limpeza.ok, false); assert.equal(rel.limpeza.comprovada, false);
+    assert.match(rel.execucaoId, /^[0-9a-f]{10}$/);
+    assert.match(r.stderr, /LIMPEZA NÃO COMPROVADA — execute: node scripts\/pg-harness\/limpar.mjs --execucao=/);
+    const rp = rodar('replay-historico.mjs', [], {OSTERIA_PG_DOCKER_BIN: fake});
+    assert.equal(rp.status, 13);
+    const sobrou = idsNoDocker().filter(x => !antes.has(x));
+    assert.ok(sobrou.length >= 1, 'o recurso realmente ficou (por isso a limpeza não podia ser dada como comprovada)');
+    for (const id of sobrou) assert.deepEqual(H.limparRecursos({execucao: id}).falhas, []);   // limpeza explícita com o Docker de volta
+    assert.deepEqual(idsNoDocker().filter(x => !antes.has(x)), []);
+});
+
+// ---------- P1.1: órfãos só com morte comprovada ----------
+test('decidirOrfao: preserva quando a propriedade não é verificável', () => {
+    const base = {pid: 4242, host: 'h1', pidns: 'pid:[1]', criado: 1000};
+    const o = {agora: 10 * 60000, idadeMinMs: 60000, hostLocal: 'h1', pidnsLocal: 'pid:[1]', existe: () => false};
+    assert.deepEqual(H.decidirOrfao(base, o), {remover: true, motivo: 'orfa-comprovada'});
+    assert.equal(H.decidirOrfao({...base, host: 'outro'}, o).motivo, 'host-diferente');
+    assert.equal(H.decidirOrfao({...base, pidns: 'pid:[2]'}, o).motivo, 'namespace-pid-diferente-ou-desconhecido');
+    assert.equal(H.decidirOrfao(base, {...o, pidnsLocal: 'desconhecido'}).motivo, 'namespace-pid-diferente-ou-desconhecido');
+    for (const campo of ['pid', 'host', 'pidns', 'criado']) assert.equal(H.decidirOrfao({...base, [campo]: null}, o).motivo, 'metadados-incompletos');
+    assert.equal(H.decidirOrfao(null, o).motivo, 'metadados-incompletos');
+    assert.equal(H.decidirOrfao({...base, criado: 10 * 60000 - 1000}, o).motivo, 'recente');
+    assert.equal(H.decidirOrfao(base, {...o, existe: () => true}).motivo, 'dono-ativo');
+    assert.equal(H.decidirOrfao(base, {...o, existe: () => null}).motivo, 'morte-nao-comprovada');
+});
+
+test('limparRecursos --orfaos com recursos reais (redes sem contêiner e contêiner): só a morte comprovada é removida', () => {
+    const morto = spawnSync('true', []).pid;                       // processo que já terminou
+    const hex = () => 'teste' + Math.random().toString(16).slice(2, 7);
+    const mk = (id, rotulos, comContenedor = false) => {
+        const lab = Object.entries({'osteria.f4': 'harness', 'osteria.run': id, ...rotulos}).flatMap(([k, v]) => ['--label', `${k}=${v}`]);
+        if (comContenedor) assert.equal(H.comando('docker', ['run', '-d', '--rm', '--name', `osteria-pg-${id}`, ...lab, '--entrypoint', 'sleep', H.IMAGEM.imagem, '300'], {timeoutMs: 60000}).ok, true);
+        else assert.equal(H.comando('docker', ['network', 'create', '--internal', ...lab, `osteria-pgnet-${id}`], {timeoutMs: 30000}).ok, true);
+    };
+    const ok = {'osteria.host': os_hostname(), 'osteria.pidns': H.pidNamespace(), 'osteria.criado': String(Date.now() - 3600000)};
+    const casos = {
+        hostDiferente: [{...ok, 'osteria.pid': String(morto), 'osteria.host': 'outro-host'}, 'host-diferente'],
+        pidInvalido: [{...ok, 'osteria.pid': 'abc'}, 'metadados-incompletos'],
+        semMetadados: [{}, 'metadados-incompletos'],
+        pidnsDiferente: [{...ok, 'osteria.pid': String(morto), 'osteria.pidns': 'pid:[999999]'}, 'namespace-pid-diferente-ou-desconhecido'],
+        donoVivo: [{...ok, 'osteria.pid': String(process.pid)}, 'dono-ativo'],
+        orfaComprovada: [{...ok, 'osteria.pid': String(morto)}, 'orfa-comprovada']
+    };
+    const ids = {};
+    try {
+        for (const [nome, [rot]] of Object.entries(casos)) { ids[nome] = hex(); mk(ids[nome], rot); }
+        ids.contenedorHostDiferente = hex(); mk(ids.contenedorHostDiferente, {...ok, 'osteria.pid': String(morto), 'osteria.host': 'outro-host'}, true);
+        const r = H.limparRecursos({orfaos: true, idadeMinMs: 60000});
+        const motivo = id => r.mantidas.find(m => m.id === id)?.motivo;
+        for (const [nome, [, esperado]] of Object.entries(casos)) {
+            if (nome === 'orfaComprovada') assert.ok(r.removidas.some(x => x.id === ids[nome]), 'órfã comprovada deve ser removida');
+            else assert.equal(motivo(ids[nome]), esperado, nome);
+        }
+        assert.equal(motivo(ids.contenedorHostDiferente), 'host-diferente');
+        assert.equal(r.removidas.filter(x => Object.values(ids).includes(x.id)).length, 1);
+        assert.deepEqual(r.falhas, []);
+    } finally { for (const id of Object.values(ids)) H.removerExecucao(id); }
+    assert.deepEqual(idsNoDocker().filter(x => Object.values(ids).includes(x)), []);
 });

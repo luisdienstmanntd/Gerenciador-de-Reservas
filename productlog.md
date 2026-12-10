@@ -1013,3 +1013,20 @@ Docker Desktop nao homologado; F4.1 bloqueada por F2.1a/F2.1b; teste intermitent
 
 ### Proximo passo
 Nova revisao independente do PR #26.
+
+## PL-2026-12-10-006 — F4.0: ajustes finais da revisao (P1.1, P2.1, P4.1)
+
+### Contexto
+A revisao final do PR #26 aprovou a arquitetura e pediu tres ajustes pontuais, sem autorizar merge.
+
+### O que foi feito
+Orfaos so removidos com metadados completos e morte do dono comprovada no mesmo host e namespace de PID (redes sem conteiner usam seus proprios rotulos); falha de inicializacao do banco preserva a evidencia real da limpeza e nunca a presume; sinais, tempo maximo e excecoes seguem o contrato de saida (replay 12, experimentos 4) com relatorio gravado; novo status aprovado_com_ressalvas e modo estrito (14) distinguem a aprovacao integral. Migrations intactas.
+
+### Validacao
+Harness 16/16 com mutacoes detectadas; experimentos 20/20; replay aprovado com ressalvas; test:sql OK; Vitest local intermitente (F3.0d, Codex); CI decide.
+
+### Riscos, limitacoes e pendencias
+Docker Desktop nao homologado; F4.1 bloqueada por F2.1a/F2.1b; teste intermitente fora do escopo.
+
+### Proximo passo
+Aceite final do PR #26.

@@ -37,7 +37,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 | F1.5C.x | Reconciliar as demais falhas do baseline (grupos G1–G8 em `docs/F1.3-falhas-vitest.md`) | Pendente |
 | F2.0–F2.5 | Plano de segurança (Auth, migrations, privilégios, views/Power BI, perfis, separação de interfaces) | Proposta; `docs/F2-plano-seguranca.md`; nada implementado |
 | F3 | Refatoração e arquitetura modular | F3.0a, F3.0b e F3.0c (c.1 a c.3, PRs #19 a #23) concluídas; **F3.0c encerrada**: protótipo completo de reserva pública e pagamento simulado, isolado, não apropriado para produção; restante da F3 não autorizado |
-| F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 **integrada** (PR #24; decisões D1–D10 e ajustes T1–T8). **F4.0** (harness PostgreSQL 17 descartável) implementada no PR draft #26 (`claude/f4-0-harness-postgres`; ajustes P1–P6 da revisão aplicados, aguardando nova revisão); F4.1 bloqueada até F2.1a/F2.1b e autorização específica |
+| F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 **integrada** (PR #24; decisões D1–D10 e ajustes T1–T8). **F4.0** (harness PostgreSQL 17 descartável) implementada no PR draft #26 (`claude/f4-0-harness-postgres`; ajustes P1–P6 e P1.1/P2.1/P4.1 aplicados, aguardando aceite final); F4.1 bloqueada até F2.1a/F2.1b e autorização específica |
 | F5 | Integração das operações internas ao motor central | Na proposta F4–F7; implementação não autorizada |
 | F6 | Ambientes e API segura | Na proposta F4–F7; implementação não autorizada |
 | F7 | Reservas temporárias durante pagamento | Na proposta F4–F7; implementação não autorizada |
@@ -165,7 +165,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 implementada no PR draft #26, ajustes P1–P6 aplicados, aguardando nova revisão. Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. Pendência registrada: teste intermitente em `work/osteria-publica/reserva/reserva.test.js` (também na main pura). Checkpoint: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
+- Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 implementada no PR draft #26, ajustes P1–P6 e P1.1/P2.1/P4.1 aplicados, aguardando aceite final. Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. Pendência registrada: teste intermitente em `work/osteria-publica/reserva/reserva.test.js` (também na main pura). Checkpoint: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 

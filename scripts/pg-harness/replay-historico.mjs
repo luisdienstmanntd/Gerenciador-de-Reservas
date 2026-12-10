@@ -4,8 +4,9 @@
 // código de saída distinguem os resultados.
 //
 // Uso: node scripts/pg-harness/replay-historico.mjs [--estrito]
-// Status / saída:  aprovado_integral 0 · parcial 10 · reprovado 11 · interrompido 12 · falha_de_infraestrutura 13
-//                  --estrito: aprovado com ressalva de atomicidade (arquivo com BEGIN/COMMIT próprio) → 14
+// Status / saída:  aprovado_integral 0 · aprovado_com_ressalvas 0 (estrito: 14) · parcial 10 · reprovado 11
+//                  interrompido 12 (sinal, tempo máximo ou exceção não tratada) · falha_de_infraestrutura 13
+// Ressalva: arquivo com BEGIN/COMMIT próprio (atomicidade por arquivo não garantida pelo replay).
 import {createHash} from 'node:crypto';
 import {appendFileSync, readdirSync, readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -41,7 +42,10 @@ export function classificar(migrations) {
     if (ok === migrations.length) return 'aprovado_integral';
     return ok === 0 ? 'reprovado' : 'parcial';
 }
-export const SAIDAS = {aprovado_integral: 0, parcial: 10, reprovado: 11, interrompido: 12, falha_de_infraestrutura: 13, ressalva_estrita: 14};
+export const SAIDAS = {aprovado_integral: 0, aprovado_com_ressalvas: 0, parcial: 10, reprovado: 11, interrompido: 12, falha_de_infraestrutura: 13, ressalva_estrita: 14};
+// Aprovação integral e aprovação com ressalvas só se distinguem pelo status (e, no modo estrito, pelo código 14).
+export const statusFinal = (migrations, ressalvas) => { const s = classificar(migrations); return s === 'aprovado_integral' && ressalvas.length ? 'aprovado_com_ressalvas' : s; };
+export const decidirSaida = (status, estrito) => status === 'aprovado_com_ressalvas' && estrito ? SAIDAS.ressalva_estrita : SAIDAS[status];
 
 async function principal() {
     const estrito = process.argv.includes('--estrito');
@@ -53,7 +57,7 @@ async function principal() {
     const grava = (status, extra = {}) => gravarRelatorio('replay-historico.json', {...base, status, migrations,
         sha256Conjunto: sha(migrations.map(m => `${m.sha256}  ${m.arquivo}`).join('\n')), ...extra, fim: new Date().toISOString()});
     // Interrupção (sinal/tempo máximo): registra o que houve antes de limpar.
-    H.ganchosInterrupcao.push(motivo => { grava('interrompido', {motivo, previstas: arquivos.length}); });
+    H.ganchosInterrupcao.push(motivo => { grava('interrompido', {motivo, previstas: arquivos.length}); return SAIDAS.interrompido; });
     let banco, c;
     try {
         banco = await H.iniciarBanco();
@@ -81,8 +85,8 @@ async function principal() {
         const tabelas = (await c.query(`select count(*)::int n from information_schema.tables where table_schema = 'public'`)).rows[0].n;
         try { await c.end(); } catch {}
         const limpeza = H.encerrarBanco(banco);
-        let status = classificar(migrations);
         const ressalvas = migrations.filter(m => m.transacao === 'propria_no_arquivo').map(m => m.arquivo);
+        let status = statusFinal(migrations, ressalvas);
         if (!limpeza.ok) status = 'falha_de_infraestrutura';
         grava(status, {tabelasPublicasAoFinal: tabelas, ressalvasDeAtomicidade: ressalvas, limpeza});
         const aplicadas = migrations.filter(m => m.resultado === 'aplicada').length;
@@ -90,11 +94,12 @@ async function principal() {
         console.log('\n' + msg);
         if (ressalvas.length) console.log('Ressalva: arquivos com BEGIN/COMMIT próprio (atomicidade por arquivo não garantida): ' + ressalvas.join(', '));
         if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Replay histórico (informativo)\n**${status}** — ${aplicadas}/${migrations.length} migrations aplicadas. Não equivale ao banco hospedado.\n${ressalvas.length ? `\nRessalva de atomicidade: ${ressalvas.join(', ')}\n` : ''}`);
-        process.exit(status === 'aprovado_integral' && estrito && ressalvas.length ? SAIDAS.ressalva_estrita : SAIDAS[status]);
+        process.exit(decidirSaida(status, estrito));
     } catch (e) {
         try { await c?.end(); } catch {}
-        const limpeza = banco ? H.encerrarBanco(banco) : null;
-        grava('falha_de_infraestrutura', {erro: String(e.message).slice(0, 500), limpeza});
+        const limpeza = banco ? H.encerrarBanco(banco) : (e.limpeza ?? {ok: false, comprovada: false, restantes: null, erros: ['sem evidência de limpeza']});
+        grava('falha_de_infraestrutura', {erro: String(e.message).slice(0, 500), ...(e.execucaoId ? {execucaoId: e.execucaoId} : {}), limpeza});
+        if (!limpeza.ok) console.error(`LIMPEZA NÃO COMPROVADA${e.execucaoId ? ` — execute: node scripts/pg-harness/limpar.mjs --execucao=${e.execucaoId}` : ''}`);
         console.error('FALHA DE INFRAESTRUTURA: ' + e.message);
         process.exit(SAIDAS.falha_de_infraestrutura);
     }

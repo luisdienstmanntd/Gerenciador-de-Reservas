@@ -1,7 +1,8 @@
 // Executa os experimentos F4.0 num único PostgreSQL descartável e grava o relatório de evidências.
 // Uso: node scripts/pg-harness/executar.mjs [--so=<id>[,<id>]]
 // Códigos de saída: 0 aprovado · 1 experimento reprovado ou limpeza não comprovada · 2 falha de infraestrutura
-//                   3 uso/catálogo inválido (antes de iniciar o Docker) · 4 execução interrompida (isolamento não garantido)
+//                   3 uso/catálogo inválido (antes de iniciar o Docker)
+//                   4 execução interrompida: isolamento não garantido, sinal (SIGINT/SIGTERM/SIGHUP), tempo máximo ou exceção não tratada
 import assert from 'node:assert/strict';
 import {mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -140,6 +141,8 @@ async function principal() {
 
     const base = {tipo: 'experimentos', ...metadados(null), selecao: selecao ?? 'completa', catalogoCompleto: !selecao};
     let banco, observador, saida = 1;
+    // Sinal, tempo máximo ou exceção não tratada: registra a interrupção e usa o código do contrato (4).
+    H.ganchosInterrupcao.push(motivo => { try { gravarRelatorio('relatorio.json', {...base, status: 'interrompida', motivo, fim: new Date().toISOString()}); } catch {} return 4; });
     try {
         banco = await H.iniciarBanco();
         observador = await H.conectar(banco, 'observador');
@@ -158,9 +161,11 @@ async function principal() {
         saida = resumo.reprovados === 0 && limpeza.ok ? 0 : 1;
     } catch (e) {
         try { await observador?.end(); } catch {}
-        const limpeza = banco ? H.encerrarBanco(banco) : {ok: true, comprovada: true, restantes: 0, erros: []};
+        // Nunca presumir limpeza: sem `banco`, vale o resultado anexado ao erro por iniciarBanco().
+        const limpeza = banco ? H.encerrarBanco(banco) : (e.limpeza ?? {ok: false, comprovada: false, restantes: null, erros: ['sem evidência de limpeza']});
         const interrompida = e instanceof H.ExecucaoInterrompida;
-        gravarRelatorio('relatorio.json', {...base, status: interrompida ? 'interrompida' : 'falha_de_infraestrutura', erro: String(e.message).slice(0, 500), ...(e.resultados ? {resultados: e.resultados} : {}), fim: new Date().toISOString(), limpeza});
+        gravarRelatorio('relatorio.json', {...base, status: interrompida ? 'interrompida' : 'falha_de_infraestrutura', erro: String(e.message).slice(0, 500), ...(e.execucaoId ? {execucaoId: e.execucaoId} : {}), ...(e.resultados ? {resultados: e.resultados} : {}), fim: new Date().toISOString(), limpeza});
+        if (!limpeza.ok) console.error(`LIMPEZA NÃO COMPROVADA${e.execucaoId ? ` — execute: node scripts/pg-harness/limpar.mjs --execucao=${e.execucaoId}` : ''}`);
         console.error((interrompida ? 'EXECUÇÃO INTERROMPIDA: ' : 'FALHA DE INFRAESTRUTURA: ') + e.message);
         saida = interrompida ? 4 : 2;
     }

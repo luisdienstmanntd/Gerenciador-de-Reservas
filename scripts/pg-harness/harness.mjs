@@ -3,7 +3,7 @@
 // Plataformas homologadas: ver README (Linux e GitHub Actions ubuntu-24.04). Não expõe portas.
 import {spawnSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readlinkSync} from 'node:fs';
 import os from 'node:os';
 import pg from 'pg';
 
@@ -52,6 +52,9 @@ const ativos = new Map();            // id -> {contenedor, rede}  (somente desta
 export const ganchosInterrupcao = [];
 let ganchos = false;
 
+// Identifica o namespace de PID deste processo; sem isso, a morte de um dono nunca pode ser comprovada.
+export const pidNamespace = () => { try { return readlinkSync('/proc/self/ns/pid'); } catch { return 'desconhecido'; } };
+
 const nomes = id => ({contenedor: `osteria-pg-${id}`, rede: `osteria-pgnet-${id}`});
 
 // Remove SOMENTE os recursos do `id` informado. Retorna se a remoção foi comprovada.
@@ -82,26 +85,28 @@ function limparTodosDesteProcesso() {
 function instalarGanchos() {
     if (ganchos) return;
     ganchos = true;
+    // Cada gancho pode devolver o código de saída do seu contrato (ex.: replay → 12, experimentos → 4).
     const interromper = (codigo, motivo) => {
-        for (const g of ganchosInterrupcao) { try { g(motivo); } catch {} }
-        limparTodosDesteProcesso(); process.exit(codigo);
+        let saida = codigo;
+        for (const g of ganchosInterrupcao) { try { const r = g(motivo); if (Number.isInteger(r)) saida = r; } catch {} }
+        limparTodosDesteProcesso(); process.exit(saida);
     };
     process.on('exit', limparTodosDesteProcesso);
     for (const sinal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sinal, () => interromper(130, sinal));
     process.on('uncaughtException', e => { console.error(e); interromper(1, 'excecao'); });
     process.on('unhandledRejection', e => { console.error(e); interromper(1, 'rejeicao'); });
-    setTimeout(() => { console.error('Tempo máximo da execução excedido'); interromper(124, 'tempo-maximo'); }, LIMITES.execucaoMs).unref();
+    setTimeout(() => { console.error('Tempo máximo da execução excedido'); interromper(124, 'tempo-maximo'); }, Number(process.env.OSTERIA_PG_EXECUCAO_MS) > 0 ? Number(process.env.OSTERIA_PG_EXECUCAO_MS) : LIMITES.execucaoMs).unref();
 }
 
 export async function iniciarBanco() {
     instalarGanchos();
-    verificarAmbiente();
-    garantirImagem();
+    try { verificarAmbiente(); garantirImagem(); }
+    catch (e) { e.limpeza = {ok: true, comprovada: true, restantes: 0, nenhumRecursoCriado: true}; throw e; }
     const id = randomBytes(5).toString('hex');
     const {contenedor, rede} = nomes(id);
     const senha = randomBytes(18).toString('hex');
     const rotulos = ['--label', 'osteria.f4=harness', '--label', `osteria.run=${id}`, '--label', `osteria.pid=${process.pid}`,
-        '--label', `osteria.host=${os.hostname()}`, '--label', `osteria.criado=${Date.now()}`];
+        '--label', `osteria.host=${os.hostname()}`, '--label', `osteria.pidns=${pidNamespace()}`, '--label', `osteria.criado=${Date.now()}`];
     ativos.set(id, {contenedor, rede});
     try {
         let r = docker(['network', 'create', '--internal', ...rotulos, rede], 'criar');
@@ -126,7 +131,13 @@ export async function iniciarBanco() {
             catch (e) { try { await c.end(); } catch {} if (Date.now() > prazo) throw new ErroInfraestrutura('PostgreSQL não ficou pronto: ' + e.message); await pausa(250); }
         }
         return banco;
-    } catch (e) { removerExecucao(id); ativos.delete(id); throw e; }
+    } catch (e) {
+        // A evidência da tentativa de limpeza acompanha o erro: o chamador não pode presumir limpeza.
+        e.execucaoId = id;
+        e.limpeza = removerExecucao(id);
+        ativos.delete(id);
+        throw e;
+    }
 }
 
 // Encerra e comprova a remoção. Sem argumento: todas as execuções deste processo.
@@ -136,29 +147,57 @@ export function encerrarBanco(banco) {
     return {ok: res.every(r => r.ok), comprovada: res.every(r => r.comprovada), restantes: res.reduce((s, r) => s + (r.restantes ?? 0), 0), erros: res.flatMap(r => r.erros)};
 }
 
-// Limpeza explícita e segura de recursos que sobraram (ex.: kill -9). Nunca toca execução ativa:
-// execução específica por id; órfãos só com idade mínima e processo dono ausente neste host; "tudo" exige ambiente exclusivo.
+// Limpeza explícita e segura de recursos que sobraram (ex.: kill -9). Nunca toca execução ativa ou não verificável:
+//  - execução específica: por id;
+//  - órfãos: só quando TODOS os metadados de propriedade existem e a morte do dono é COMPROVADA neste host e neste
+//    namespace de PID (ESRCH). Host diferente, namespace diferente/desconhecido, PID inválido, metadados ausentes
+//    ou impossibilidade de provar a morte => preservar;
+//  - tudo: só em ambiente comprovadamente exclusivo (a VM da CI).
+function metadadosDe(rotulos) {
+    return {pid: /^\d+$/.test(rotulos?.['osteria.pid'] ?? '') ? Number(rotulos['osteria.pid']) : null,
+        host: rotulos?.['osteria.host'] || null, pidns: rotulos?.['osteria.pidns'] || null,
+        criado: /^\d+$/.test(rotulos?.['osteria.criado'] ?? '') ? Number(rotulos['osteria.criado']) : null};
+}
+const rotulosJson = r => { try { return JSON.parse(r.stdout.trim()) ?? {}; } catch { return null; } };
+
+export function decidirOrfao(m, {agora = Date.now(), idadeMinMs, hostLocal = os.hostname(), pidnsLocal = pidNamespace(), existe = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'ESRCH' ? false : null; } }} = {}) {
+    if (!m || m.pid === null || m.host === null || m.pidns === null || m.criado === null) return {remover: false, motivo: 'metadados-incompletos'};
+    if (m.host !== hostLocal) return {remover: false, motivo: 'host-diferente'};
+    if (m.pidns !== pidnsLocal || pidnsLocal === 'desconhecido') return {remover: false, motivo: 'namespace-pid-diferente-ou-desconhecido'};
+    if (agora - m.criado < idadeMinMs) return {remover: false, motivo: 'recente'};
+    const vivo = existe(m.pid);
+    if (vivo === true) return {remover: false, motivo: 'dono-ativo'};
+    if (vivo === null) return {remover: false, motivo: 'morte-nao-comprovada'};
+    return {remover: true, motivo: 'orfa-comprovada'};
+}
+
 export function limparRecursos({execucao = null, orfaos = false, idadeMinMs = 30 * 60000, tudo = false} = {}) {
-    const lista = docker(['ps', '-a', '--filter', 'label=osteria.f4=harness', '--format', '{{.Label "osteria.run"}}|{{.Label "osteria.pid"}}|{{.Label "osteria.host"}}|{{.Label "osteria.criado"}}'], 'listar');
-    const redes = docker(['network', 'ls', '--filter', 'label=osteria.f4=harness', '--format', '{{.Name}}'], 'listar');
-    if (!lista.ok || !redes.ok) throw new ErroInfraestrutura('Não foi possível listar recursos do harness: ' + descreve(lista.ok ? redes : lista));
-    const porId = new Map();
-    for (const l of lista.stdout.split('\n').filter(Boolean)) { const [id, pid, host, criado] = l.split('|'); porId.set(id, {pid: Number(pid), host, criado: Number(criado)}); }
-    for (const n of redes.stdout.split('\n').filter(Boolean)) { const id = n.replace('osteria-pgnet-', ''); if (!porId.has(id)) porId.set(id, {pid: NaN, host: null, criado: NaN}); }
+    const cs = docker(['ps', '-aq', '--filter', 'label=osteria.f4=harness'], 'listar');
+    const ns = docker(['network', 'ls', '-q', '--filter', 'label=osteria.f4=harness'], 'listar');
+    if (!cs.ok || !ns.ok) throw new ErroInfraestrutura('Não foi possível listar recursos do harness: ' + descreve(cs.ok ? ns : cs));
+    const porRun = new Map();   // run -> {rotulos de contêiner e/ou de rede}
+    const marca = (rotulos, tipo, ref) => {
+        const run = rotulos?.['osteria.run'];
+        if (!run) { porRun.set('?' + ref, {run: null, ref, [tipo]: rotulos ?? {}}); return; }
+        const e = porRun.get(run) ?? {run}; e[tipo] = rotulos; porRun.set(run, e);
+    };
+    for (const id of cs.stdout.split('\n').filter(Boolean)) marca(rotulosJson(docker(['inspect', '--format', '{{json .Config.Labels}}', id], 'inspecionar')), 'contenedor', id);
+    for (const id of ns.stdout.split('\n').filter(Boolean)) marca(rotulosJson(docker(['network', 'inspect', '--format', '{{json .Labels}}', id], 'inspecionar')), 'rede', id);
     const out = {removidas: [], mantidas: [], falhas: []};
-    for (const [id, m] of porId) {
-        let remover = false, motivo;
-        if (execucao) { remover = id === execucao; motivo = 'execucao-especifica'; }
-        else if (tudo) { remover = true; motivo = 'tudo-do-harness'; }
+    for (const [chave, e] of porRun) {
+        if (!e.run) { out.mantidas.push({id: chave, motivo: 'sem-identificacao-de-execucao'}); continue; }
+        let d;
+        if (execucao) d = {remover: e.run === execucao, motivo: 'execucao-especifica'};
+        else if (tudo) d = {remover: true, motivo: 'tudo-do-harness'};
         else if (orfaos) {
-            const idade = Number.isFinite(m.criado) ? Date.now() - m.criado : Infinity;
-            let vivo = false;
-            if (m.host === os.hostname() && Number.isFinite(m.pid)) { try { process.kill(m.pid, 0); vivo = true; } catch (e) { vivo = e.code === 'EPERM'; } }
-            remover = idade >= idadeMinMs && !vivo; motivo = remover ? 'orfa' : (vivo ? 'dono-ativo' : 'recente');
-        }
-        if (!remover) { out.mantidas.push({id, motivo: motivo ?? 'nao-selecionada'}); continue; }
-        const r = removerExecucao(id);
-        (r.ok ? out.removidas : out.falhas).push({id, motivo, ...(r.ok ? {} : {erros: r.erros, comprovada: r.comprovada})});
+            // contêiner e rede devem concordar; se um existir sozinho, usa os rótulos dele; se divergirem, preserva
+            const a = e.contenedor ? metadadosDe(e.contenedor) : null, b = e.rede ? metadadosDe(e.rede) : null;
+            if (a && b && JSON.stringify(a) !== JSON.stringify(b)) d = {remover: false, motivo: 'metadados-divergentes'};
+            else d = decidirOrfao(a ?? b, {idadeMinMs});
+        } else d = {remover: false, motivo: 'nao-selecionada'};
+        if (!d.remover) { out.mantidas.push({id: e.run, motivo: d.motivo}); continue; }
+        const r = removerExecucao(e.run);
+        (r.ok ? out.removidas : out.falhas).push({id: e.run, motivo: d.motivo, ...(r.ok ? {} : {erros: r.erros, comprovada: r.comprovada})});
     }
     return out;
 }
