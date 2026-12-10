@@ -68,10 +68,6 @@ h1, h2 { font-weight: 400; line-height: 1.08; margin: 0 0 1.25rem; text-wrap: ba
 
 /* tela de demonstração */
 .pagina-reserva .topo { position: static; justify-content: center; }
-.demonstracao { max-width: 34rem; margin: 0 auto; padding: 3rem var(--margem) 5rem; text-align: center; }
-.demonstracao h1 { font-size: clamp(2rem, 5vw, 3rem); }
-.demonstracao-selo { display: inline-block; margin: 0 0 1.5rem; padding: .15rem .9rem; border: 1px dashed var(--dourado); color: var(--dourado); font-style: italic; }
-.demonstracao .botao { margin-top: 1.5rem; }
 
 /* tablet e celular */
 @media (max-width: 899px) {

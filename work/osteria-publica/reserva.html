@@ -5,20 +5,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#19150F">
+    <!-- A demonstração não pode se conectar a lugar nenhum nem enviar formulário. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'">
     <title>Reservar mesa (demonstração), Osteria Di Lucca</title>
     <link rel="icon" href="img/icone.svg" type="image/svg+xml">
     <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="reserva/reserva.css">
+    <script type="module" src="reserva/principal.js"></script>
 </head>
 <body class="pagina-reserva">
     <header class="topo">
         <a class="topo-marca" href="index.html"><img src="img/marca.svg" alt="Osteria Di Lucca, início" width="202" height="80"></a>
     </header>
-    <main class="demonstracao">
-        <p class="demonstracao-selo">Demonstração</p>
-        <h1>As reservas online ainda não estão disponíveis.</h1>
-        <p>Esta tela é provisória: nenhuma mesa é reservada, nenhum pagamento é feito e nenhum dado é coletado.</p>
-        <p>Para falar com a casa agora, use o <a href="https://www.hotelvalledincanto.com/" target="_blank" rel="noopener">site do Hotel Valle D'Incanto<span class="so-leitor"> (abre em nova aba)</span></a>.</p>
-        <a class="botao botao-linha" href="index.html">Voltar ao início</a>
+    <main class="reserva">
+        <h1>Reservar mesa</h1>
+        <p class="demonstracao-selo">Demonstração: use dados fictícios. Nada é enviado, salvo ou cobrado.</p>
+        <noscript><p>Esta demonstração precisa de JavaScript.</p></noscript>
+
+        <div id="carregamento">
+            <p class="mensagem" id="carregamento-texto" role="status">Carregando a reserva…</p>
+            <button class="botao botao-linha" id="tentar-carregar" type="button" hidden>Tentar novamente</button>
+        </div>
+
+        <div id="fluxo" hidden>
+        <ol class="etapas">
+            <li id="marcador-mesa">Sua mesa</li>
+            <li id="marcador-dados">Seus dados</li>
+            <li id="marcador-revisao">Revisão</li>
+        </ol>
+
+        <form id="etapa-mesa" novalidate autocomplete="off">
+            <h2 id="titulo-mesa" tabindex="-1">Sua mesa</h2>
+            <div class="campo">
+                <label for="data">Data</label>
+                <input id="data" type="date">
+            </div>
+            <div class="par">
+                <div class="campo"><label for="adultos">Adultos</label><select id="adultos"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
+                <div class="campo"><label for="criancas">Crianças</label><select id="criancas"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+            </div>
+            <button class="botao botao-linha" id="consultar" type="submit">Ver horários</button>
+            <p class="mensagem" id="mensagem" role="status"></p>
+            <p id="manual" hidden><a href="https://www.hotelvalledincanto.com/" target="_blank" rel="noopener">Falar com a casa pelo site do Hotel Valle D'Incanto<span class="so-leitor"> (abre em nova aba)</span></a></p>
+            <fieldset id="horarios" hidden>
+                <legend>Horários</legend>
+                <div class="horarios-lista" id="horarios-lista"></div>
+            </fieldset>
+            <div class="acoes"><button class="botao botao-cheio" id="continuar" type="button" disabled>Continuar</button></div>
+        </form>
+
+        <form id="etapa-dados" novalidate autocomplete="off" hidden>
+            <h2 id="titulo-dados" tabindex="-1">Seus dados</h2>
+            <div class="campo">
+                <label for="nomeCompleto">Nome completo</label>
+                <input id="nomeCompleto" type="text" maxlength="120" aria-describedby="erro-nomeCompleto">
+                <p class="erro" id="erro-nomeCompleto"></p>
+            </div>
+            <div class="campo">
+                <label for="whatsapp">WhatsApp, com código do país</label>
+                <input id="whatsapp" type="tel" inputmode="tel" placeholder="+55 54 99999-0000" aria-describedby="dica-whatsapp erro-whatsapp">
+                <p class="dica" id="dica-whatsapp">Sem o código do país, o número é considerado do Brasil.</p>
+                <p class="erro" id="erro-whatsapp"></p>
+            </div>
+            <div class="campo">
+                <label for="email">E-mail</label>
+                <input id="email" type="email" aria-describedby="erro-email">
+                <p class="erro" id="erro-email"></p>
+            </div>
+            <div class="campo">
+                <label for="observacoes">Observações (opcional)</label>
+                <textarea id="observacoes" rows="3" maxlength="500" aria-describedby="erro-observacoes"></textarea>
+                <p class="erro" id="erro-observacoes"></p>
+            </div>
+            <div class="acoes">
+                <button class="botao botao-linha" id="voltar-mesa" type="button">Voltar</button>
+                <button class="botao botao-cheio" type="submit">Revisar</button>
+            </div>
+        </form>
+
+        <section id="etapa-revisao" aria-labelledby="titulo-revisao" hidden>
+            <h2 id="titulo-revisao" tabindex="-1">Revisão</h2>
+            <dl class="resumo">
+                <div><dt>Data</dt><dd id="resumo-data"></dd></div>
+                <div><dt>Horário</dt><dd id="resumo-horario"></dd></div>
+                <div><dt>Pessoas</dt><dd id="resumo-pessoas"></dd></div>
+            </dl>
+            <button class="corrigir" id="corrigir-mesa" type="button">Corrigir mesa</button>
+            <dl class="resumo">
+                <div><dt>Nome</dt><dd id="resumo-nomeCompleto"></dd></div>
+                <div><dt>WhatsApp</dt><dd id="resumo-whatsapp"></dd></div>
+                <div><dt>E-mail</dt><dd id="resumo-email"></dd></div>
+                <div><dt>Observações</dt><dd id="resumo-observacoes"></dd></div>
+            </dl>
+            <button class="corrigir" id="corrigir-dados" type="button">Corrigir dados</button>
+            <p class="sinal">Sinal de <strong id="sinal"></strong> por reserva.</p>
+            <p>Na reserva real, o pagamento deverá ser feito em até <strong id="prazo"></strong>.</p>
+            <div class="acoes"><button class="botao botao-cheio" id="concluir" type="button">Concluir demonstração</button></div>
+            <p class="mensagem" id="resultado" role="status"></p>
+        </section>
+        </div>
+
+        <p class="voltar-inicio"><a href="index.html">Voltar ao início</a></p>
     </main>
 </body>
 </html>

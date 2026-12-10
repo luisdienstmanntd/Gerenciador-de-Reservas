@@ -874,3 +874,37 @@ Local: 664 testes, 635 aprovados, 29 falhas conhecidas; homologação em Chrome 
 
 ### Riscos, limitações e pendências
 Fotografia da abertura em baixa resolução e de origem a confirmar; fotos dos pratos, logotipo vetorial, horário (20h às 23h informado; TripAdvisor mostra até 23h30), cardápio e contatos pendentes; sem teste em aparelhos reais.
+
+## PL-2026-12-09-008 — Experiência de reserva simulada (F3.0c.2)
+
+### Contexto
+Autorizada após a integração do PR #21: substituir a tela provisória por um fluxo navegável, só com dados sintéticos.
+
+### Decisões do proprietário
+A imagem da abertura é uma composição conceitual gerada pelo ChatGPT a partir de fotografias de referência da Osteria, não uma fotografia documental. Identidade visual e animação de 3,3 s mantidas; fotografias definitivas e logotipo oficial virão depois. Horários online seguem os aprovados (20h às 23h), sem ajuste por sites de terceiros.
+
+### O que foi feito
+Fluxo em três etapas (mesa, dados, revisão) usando os contratos da F3.0b, com disponibilidade calculada sobre registros sintéticos. A ação final apenas encerra a demonstração: nada é reservado, cobrado, enviado ou guardado.
+
+### Validação
+Local: 693 testes, 664 aprovados, 29 falhas conhecidas; homologação em Chrome (computador, tablet e celular). Sem deploy.
+
+### Riscos, limitações e pendências
+Consulta não garante vaga; estorno, privacidade e retenção pendentes; sem teste com API, banco ou aparelhos reais.
+
+## PL-2026-12-09-009 — Ajustes da revisão da reserva simulada (P1 a P3)
+
+### Contexto
+Revisão do PR #22 no SHA `09f0a49`: favorável à arquitetura, com ajustes antes do merge.
+
+### Problema observado
+Era possível avançar durante uma nova consulta; uma conferência antiga podia chamar o pagamento outra vez; falha ao carregar as regras deixava a tela sem explicação.
+
+### O que foi feito
+Avanço só com horário da consulta atual; identidade por tentativa (número e chave de idempotência); respostas inválidas tratadas como falha; mensagem com "Tentar novamente" no carregamento.
+
+### Validação
+Local: 709 testes, 680 aprovados, 29 falhas conhecidas; homologação em Chrome. Sem deploy.
+
+### Próximo passo
+Revisão final do PR #22; depois, com autorização, F3.0c.3 (reserva temporária e pagamento simulados).
