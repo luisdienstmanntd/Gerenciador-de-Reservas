@@ -979,3 +979,26 @@ D6, D8, D9 pendentes; F2.1a/F2.1b bloqueiam a F4.1; versão atual do PostgreSQL 
 
 ### Próximo passo
 Revisão final; depois, com autorização, F4.0.
+
+## PL-2026-12-10-004 — Inventário documental F2.1a
+
+- Data: 2026-12-10 (America/Sao_Paulo)
+- Status: Concluída documentalmente; reconciliação hospedada pendente
+- Tipo: Auditoria, documentação, migrations
+- Solicitado por: proprietário
+- Responsável: Codex
+- Relacionados: F0.2, F0.2B, PR #24, F2.1b
+
+### Decisão e resultado
+
+Concluído o inventário dos 20 arquivos versionados e a comparação com as evidências públicas existentes, o esquema esperado pela aplicação e dependências lógicas. F0.2 documenta divergências entre versões/arquivos/registros, conteúdo equivalente sob números distintos e aplicações sem documentação completa, sem expor o pareamento por arquivo. O productlog documenta aplicações históricas de Cortesia e da view de BI; não se trata de confirmação do estado atual. Nenhuma conclusão de equivalência, ausência ou aplicação atual foi inferida por nome/número.
+
+O relatório sanitizado é `docs/F2.1a-inventario-migrations.md`. A proposta F2.1b especifica coleta de metadados, baseline, backup e restore, replay PostgreSQL descartável, validação semântica, hashes, interrupção/rollback e autorizações. D-081 do Cozzigo foi usado só como referência metodológica; o banco daquele projeto não foi acessado.
+
+### Validação e limites
+
+Retomada na branch `audit/f2-1a-migration-inventory` em `8c96a3f60d5afc3aa429c680074cc271f24e3f4e`; main observada após merge do PR #24: `074082a755bd023f284cc25b81f2d20b2083a417`. Sem consultas hospedadas, SQL executado, dados pessoais, migrations, db push, repair, DDL, escritas, permissões, Auth, RLS, deploy ou merge. Nenhum teste local/descartável executado.
+
+### Pendências
+
+A F0.2 pública é insuficiente para classificar individualmente as 20 migrations quanto ao estado remoto presente. F2.1b precisa de confirmação de identidade do projeto e autorização para leitura mínima do histórico/catálogo; replay e restauração devem ocorrer somente em PostgreSQL descartável. F4.1 permanece bloqueada até baseline reconciliado e replay reproduzível.
