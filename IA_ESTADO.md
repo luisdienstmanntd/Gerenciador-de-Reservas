@@ -37,7 +37,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 | F1.5C.x | Reconciliar as demais falhas do baseline (grupos G1–G8 em `docs/F1.3-falhas-vitest.md`) | Pendente |
 | F2.0–F2.5 | Plano de segurança (Auth, migrations, privilégios, views/Power BI, perfis, separação de interfaces) | Proposta; `docs/F2-plano-seguranca.md`; nada implementado |
 | F3 | Refatoração e arquitetura modular | F3.0a, F3.0b e F3.0c (c.1 a c.3, PRs #19 a #23) concluídas; **F3.0c encerrada**: protótipo completo de reserva pública e pagamento simulado, isolado, não apropriado para produção; restante da F3 não autorizado |
-| F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 publicada (`docs/F4-F7-proposta-motor-transacional.md`, PR draft); implementação não autorizada |
+| F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 revisada (decisões D1–D10 e ajustes T1–T8 incorporados; PR draft); **F4.0** (harness PostgreSQL descartável) detalhada, sem autorização de implementação; F4.1 só após F2.1a/F2.1b e autorização específica |
 | F5 | Integração das operações internas ao motor central | Na proposta F4–F7; implementação não autorizada |
 | F6 | Ambientes e API segura | Na proposta F4–F7; implementação não autorizada |
 | F7 | Reservas temporárias durante pagamento | Na proposta F4–F7; implementação não autorizada |
@@ -135,7 +135,7 @@ O servidor simulado **não** é apropriado para produção. A API real deve ter:
 
 ## 14. Decisões pendentes
 
-Política de retenção do log; retomada seletiva do Log v4 e granularidade do registro de no-show (F1.5B); autoridade e desenho de recriação de reservas; autoria/confiabilidade do conteúdo do log (eventos gerados no servidor); consumo do Power BI e decisão das views (F2.3); modelo de perfis (F2.4); local privado durável para evidências brutas; eventual integração do PR #10. Para a reserva pública: estorno, privacidade e retenção, liberação de linhas extras e ativação; recuperação da reserva após recarregar a página; decisões D1 a D10 da proposta F4–F7.
+Política de retenção do log; retomada seletiva do Log v4 e granularidade do registro de no-show (F1.5B); autoridade e desenho de recriação de reservas; autoria/confiabilidade do conteúdo do log (eventos gerados no servidor); consumo do Power BI e decisão das views (F2.3); modelo de perfis (F2.4); local privado durável para evidências brutas; eventual integração do PR #10. Para a reserva pública: estorno, privacidade e retenção, liberação de linhas extras e ativação; recuperação da reserva após recarregar a página. Proposta F4–F7: D1–D5, D7 e D10 decididas pelo proprietário em 2026-12-10 (registradas na §2 da proposta); **pendentes**: D6 (política definitiva de retenção; só dados sintéticos até lá), D8 (política comercial e legal de estorno antes de operação real) e D9 (hospedagem da API; Supabase de homologação já decidido como independente). Versão do PostgreSQL (histórico: 17, relatório privado da F0.2) e extensões (histórico: sem `pg_cron`/`pg_net`, F0.2B) são evidência histórica, não configuração atual verificada.
 
 ## 15. Autorizações e propostas
 
@@ -147,7 +147,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-1. Revisão da proposta `docs/F4-F7-proposta-motor-transacional.md` e respostas do proprietário às decisões D1 a D10 (bloqueante para a primeira fatia: D2). Depois, com autorização, F4.0: ambiente PostgreSQL descartável e vetores de conformidade, sem migrations nem acesso hospedado.
+1. Revisão final da proposta revisada `docs/F4-F7-proposta-motor-transacional.md` (PR #24; merge só com autorização). Depois, com autorização específica, F4.0 conforme a §7 da proposta: harness PostgreSQL 17 descartável (imagem por digest, rede interna, barreiras por condição, PGlite preservado), sem migrations, sem F4.1, sem acesso hospedado. F4.1 depende de F2.1a/F2.1b (Codex) e de nova autorização.
 2. Decisões do proprietário que destravam trabalho: integração do PR #10 (a direção técnica é corrigir antes a integridade transacional); pendências da reserva pública (estorno, privacidade, retenção); retomada do Log v4; verificação da configuração do Auth (F2.0).
 3. F2.1a permanece com o Codex. Cada atividade atualiza este painel e o seu checkpoint na própria branch.
 
@@ -165,7 +165,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- Estado: F3.0c concluída (PR #23 integrado); proposta técnica F4–F7 em PR draft, aguardando revisão. Checkpoint: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
+- Estado: F3.0c concluída (PR #23 integrado); proposta técnica F4–F7 revisada (T1–T8, D1–D10) em PR draft, aguardando revisão final. Checkpoint: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 

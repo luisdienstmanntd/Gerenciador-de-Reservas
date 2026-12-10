@@ -962,3 +962,20 @@ Decisões D1 a D10 do proprietário; F2.1a do Codex bloqueia migrations e aplica
 
 ### Próximo passo
 Revisão da proposta; depois, com autorização, F4.0 (harness PostgreSQL descartável).
+
+## PL-2026-12-10-003 — Revisão da proposta F4–F7 e preparação da F4.0
+
+### Contexto
+O proprietário respondeu D1–D10 e exigiu ajustes T1–T8 na proposta do PR #24, sem autorizar merge.
+
+### O que foi feito
+Proposta revisada: decisões registradas; Realtime, unicidade com expiração, protocolo de locks, conversão da retenção, relógio autoritativo, inventário das operações internas, integridade financeira e segurança; harness F4.0 detalhado (PostgreSQL 17 por digest, efêmero, barreiras determinísticas, replay histórico separado, PGlite preservado). Evidência histórica separada da configuração atual.
+
+### Validação
+Documentação; nada executado no banco, sem migrations, sem Mercado Pago, sem acesso hospedado.
+
+### Riscos, limitações e pendências
+D6, D8, D9 pendentes; F2.1a/F2.1b bloqueiam a F4.1; versão atual do PostgreSQL e extensões a confirmar.
+
+### Próximo passo
+Revisão final; depois, com autorização, F4.0.

@@ -10,6 +10,13 @@ Escopo autorizado (proprietário, 2026-12-10): merge do PR #23 no SHA aprovado e
 - Proposta técnica `docs/F4-F7-proposta-motor-transacional.md`: arquitetura (API executando os módulos puros em transação PostgreSQL), lock por data + gatilho em `reservas` contra concorrência site × recepção, retenções em tabela própria, expiração lógica, idempotência persistente, separação reservas/pagamentos/tentativas/avisos, recuperação, testes de concorrência, Mercado Pago, regressões, sequência mínima e dependências, decisões D1–D10.
 - F2.1a lida só em leitura: a branch (`8c96a3f`) tem apenas o checkpoint inicial; não foi alterada.
 
+## Revisão 2026-12-10 (parecer do proprietário sobre o SHA `e9dfc11`)
+
+- Registradas as decisões D1–D10 (D6, D8 e D9 com pendências) e incorporados os ajustes T1–T8: Realtime sem view como tabela (Broadcast privado + reconsulta); unicidade por restrição de exclusão com janela, sem `now()` em índice; protocolo de locks por data em ordem crescente; conversão da retenção sem bypass (janela encerrada antes do INSERT, mesma transação); relógio autoritativo após o lock; inventário de caminhos internos (T6) com tratamento; integridade financeira (tentativa persistida antes da rede, unicidade global, avisos idempotentes); segurança sem detalhes exploráveis.
+- F4.0 detalhada (§7 da proposta): PostgreSQL 17, imagem por digest, rede interna, barreiras por condição, replay histórico separado do harness mínimo, PGlite preservado.
+- Evidência histórica × atual: PG17 vem do relatório privado da F0.2 (resumo público não traz); ausência de `pg_cron`/`pg_net` é da F0.2B (2026-12-07). Nenhuma verificação nova; o hospedado não foi acessado.
+- Documentação apenas; PR #10 e F2.1a do Codex intocados; sem merge.
+
 ## Evidências
 
 - Documentação apenas; nenhum código, teste, migration ou CI alterado. Fatos do banco vêm dos arquivos do repositório; o Supabase hospedado não foi acessado.
@@ -18,9 +25,9 @@ Escopo autorizado (proprietário, 2026-12-10): merge do PR #23 no SHA aprovado e
 
 ## Pendências e riscos
 
-- Decisões D1–D10 (bloqueante para a primeira fatia: D2). Versão do PostgreSQL e `pg_cron` do hospedado, mapeamento de reserva externa para `reservas`/`hospedes` e permissão do varredor de expiração são hipóteses a confirmar.
+- Pendentes do proprietário: D6, D8, D9. A confirmar: versão atual do PostgreSQL e extensões, `btree_gist`, Broadcast privado, mapeamento de reserva externa para `reservas`/`hospedes`, idempotência por endpoint do Mercado Pago (F8), digest da imagem (F4.0).
 - F2.1a/F2.1b bloqueiam migrations e qualquer aplicação hospedada; F2.0/F2.2 bloqueiam exposição pública.
 
 ## Próxima ação exata
 
-Revisão da proposta e respostas do proprietário; depois, com autorização, F4.0 (PostgreSQL descartável na CI e vetores de conformidade extraídos dos testes), sem migrations nem acesso hospedado.
+Revisão final da proposta revisada; depois, com autorização específica, F4.0 (§7), sem migrations, sem F4.1 e sem acesso hospedado.
