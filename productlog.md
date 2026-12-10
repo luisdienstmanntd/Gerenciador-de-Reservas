@@ -945,4 +945,3 @@ Tudo em memória; retenção das chaves, transação, webhook e conciliação re
 
 ### Próximo passo
 Revisão final do PR #23; merge só com autorização.
-
