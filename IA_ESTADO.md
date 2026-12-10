@@ -36,11 +36,11 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 | F1.5C.3 | Home com dados desatualizados (F13-003) | Concluída (PR #18) |
 | F1.5C.x | Reconciliar as demais falhas do baseline (grupos G1–G8 em `docs/F1.3-falhas-vitest.md`) | Pendente |
 | F2.0–F2.5 | Plano de segurança (Auth, migrations, privilégios, views/Power BI, perfis, separação de interfaces) | Proposta; `docs/F2-plano-seguranca.md`; nada implementado |
-| F3 | Refatoração e arquitetura modular | F3.0a, F3.0b, F3.0c.1 e F3.0c.2 (PRs #19 a #22) concluídas; F3.0c.3 em revisão (PR #23; ajustes da revisão independente publicados); restante não autorizado |
-| F4 | Motor central de disponibilidade e reservas | Planejado; implementação ainda não autorizada |
-| F5 | Integração das operações internas ao motor central | Planejado; implementação ainda não autorizada |
-| F6 | Ambientes e API segura | Planejado; implementação ainda não autorizada |
-| F7 | Reservas temporárias durante pagamento | Planejado; implementação ainda não autorizada |
+| F3 | Refatoração e arquitetura modular | F3.0a, F3.0b e F3.0c (c.1 a c.3, PRs #19 a #23) concluídas; **F3.0c encerrada**: protótipo completo de reserva pública e pagamento simulado, isolado, não apropriado para produção; restante da F3 não autorizado |
+| F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 revisada (decisões D1–D10 e ajustes T1–T8 incorporados; PR draft); **F4.0** (harness PostgreSQL descartável) detalhada, sem autorização de implementação; F4.1 só após F2.1a/F2.1b e autorização específica |
+| F5 | Integração das operações internas ao motor central | Na proposta F4–F7; implementação não autorizada |
+| F6 | Ambientes e API segura | Na proposta F4–F7; implementação não autorizada |
+| F7 | Reservas temporárias durante pagamento | Na proposta F4–F7; implementação não autorizada |
 | F8 | Mercado Pago em sandbox | Planejado; implementação ainda não autorizada |
 | F9 | Webhooks, estornos e conciliação | Planejado; implementação ainda não autorizada |
 | F10 | Dashboard financeiro | Planejado; implementação ainda não autorizada |
@@ -51,11 +51,11 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas (F3.0). Prioridade do proprietário (2026-12-09): primeiro MVP integrado de reservas públicas com Mercado Pago Sandbox. Ciclos correntes: F3.0c.3 em revisão e F2.1a em WIP (Codex).
+Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas (F3.0). Prioridade do proprietário (2026-12-09): primeiro MVP integrado de reservas públicas com Mercado Pago Sandbox. Ciclos correntes: planejamento técnico F4–F7 (proposta em PR draft) e F2.1a em WIP (Codex).
 
 ### Caminho prioritário até o MVP Sandbox
 
-1. F3.0a, F3.0b, F3.0c.1 e F3.0c.2 (concluídas); F3.0c.3 (reserva temporária e pagamento simulados, em revisão).
+1. F3.0a, F3.0b e F3.0c (concluídas; protótipo isolado, não apropriado para produção).
 2. F2.1a (Codex) e integridade transacional (F1.5A.1); F2.0 (Auth) e privilégios mínimos.
 3. F4: função transacional de disponibilidade e reserva, em PostgreSQL descartável, com a reserva temporária visível ao sistema interno (F7).
 4. F6: API em ambiente separado.
@@ -64,13 +64,13 @@ Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas 
 
 ## 5. Fatias concluídas
 
-F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #17), F1.5C.3 (PR #18), F3.0a (PR #19), F3.0b (PR #20), F3.0c.1 (PR #21) e F3.0c.2 (PR #22), todas integradas à main. F0.2 e F0.1 têm registro documental integrado (PRs #12 e #15).
+F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #17), F1.5C.3 (PR #18), F3.0a (PR #19), F3.0b (PR #20), F3.0c.1 (PR #21), F3.0c.2 (PR #22) e F3.0c.3 (PR #23, merge commit `c8a06f1`), todas integradas à main. F0.2 e F0.1 têm registro documental integrado (PRs #12 e #15).
 
 ## 6. Fatias em andamento
 
 - F1.5A — PR #10 (draft), SHA revisado `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
 - F1.5A.1 — proposta documental integrada pelo PR #16; sem implementação; alternativas aguardam decisão.
-- F3.0c.3 — Claude, branch `feat/f3-0c3-pagamento-simulado`, PR #23 (draft); reserva temporária e pagamento simulados em `work/osteria-publica/`. A revisão independente do SHA `7db1464` pediu ajustes P1–P5 (idempotência financeira, desistência, sessões, acompanhamento, validação); aplicados e aguardando revisão final. Contrato: `docs/F3.0c3-contrato-idempotencia.md`.
+- Planejamento F4–F7 — Claude, branch `docs/f4-f7-proposta-motor-transacional`, PR draft: proposta técnica do motor transacional; sem implementação.
 - F2.1a — WIP do Codex em `audit/f2-1a-migration-inventory` (`8c96a3f`, sem PR); inventário de migrations somente leitura. Não tocar sem confirmar exclusividade.
 - F0.2 — documentação integrada pelo PR #12; compatibilidade de catálogo não garante homologação funcional ou segurança integral.
 - F0.1 concluída; registro documental integrado pelo PR #15.
@@ -81,26 +81,26 @@ F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (29 falhas na main
 
 ## 8. Último SHA confirmado da main
 
-`d9b4dc1e82c61356bf16d5bc52bdc4a870d92cdb` (merge do PR #22), confirmado por `git fetch` em 2026-12-10. Reconfirme antes de agir.
+`c8a06f17a009bcbb641b434053ed4fb9a8dd96a3` (merge do PR #23), confirmado por `git fetch` em 2026-12-10. Reconfirme antes de agir.
 
 ## 9. PRs ativos (conferidos em 2026-12-10)
 
 | PR | Branch | Estado | Dono | Observação |
 |---|---|---|---|---|
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407` | Codex | Escopo revisado favoravelmente, homologação parcial; merge não autorizado. |
-| #23 | `feat/f3-0c3-pagamento-simulado` | draft | Claude | F3.0c.3, reserva e pagamento simulados, com os ajustes da revisão independente; merge não autorizado; conflita com o PR #10 em `IA_ESTADO.md` e no manifesto. O PR #5 foi encerrado sem merge. |
+| (PR da proposta F4–F7) | `docs/f4-f7-proposta-motor-transacional` | draft | Claude | Proposta técnica; sem autorização de merge. O PR #23 foi integrado e o PR #5 encerrado sem merge. |
 
 ## 10. Responsáveis atuais e intercambialidade
 
-O proprietário decide autorizações e aprovações. Claude e Codex podem assumir qualquer fase mediante autorização do proprietário, sem responsabilidades técnicas permanentes por IA. Em 2026-12-09: Claude responde pela F3.0c.3 e Codex pelo WIP F2.1a; demais responsáveis no quadro de PRs.
+O proprietário decide autorizações e aprovações. Claude e Codex podem assumir qualquer fase mediante autorização do proprietário, sem responsabilidades técnicas permanentes por IA. Em 2026-12-10: Claude responde pela proposta F4–F7 e Codex pelo WIP F2.1a; demais responsáveis no quadro de PRs.
 
 Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch, PR ou arquivos reservados a outro agente ativo.
 
 ## 11. Estado dos testes
 
-- Main `d9b4dc1`: checks obrigatórios aprovados; manifesto de 709 testes, 680 aprovados e 29 falhas conhecidas.
+- Main `d9b4dc1` (anterior): checks obrigatórios aprovados; manifesto de 709 testes, 680 aprovados e 29 falhas conhecidas.
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
-- F3.0c.3 (após os ajustes): local 794 testes, 765 aprovados e 29 falhas conhecidas idênticas; detector `ok`; CI no PR #23.
+- Main `c8a06f1` (PR #23): manifesto de 794 testes, 765 aprovados e 29 falhas conhecidas idênticas; CI do head aprovada nos três checks obrigatórios (execução 48529993889); CI da main: ver GitHub.
 - PR #10 `b868e61`: execução 47957102266, checks obrigatórios aprovados; 379 testes, 349 aprovados e 30 falhas conhecidas. Browser em fixture simulada validou handler inline, não homologação integrada.
 - Checks obrigatórios para a main: `installation-windows`, `isolated-checks`, `regressions`. O `vitest` **não** é obrigatório enquanto houver falhas conhecidas e continua aparecendo como falho (esperado). Detalhes: `docs/F1.4-ci.md`.
 - Nenhum teste ponta a ponta contra o banco hospedado foi feito.
@@ -129,27 +129,32 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 - Página pública (2026-12-09): abertura com a imagem do conceito e animação minimalista da assinatura (PL-2026-12-09-007).
 - Complementares (PL-2026-12-09-006): crianças contam no limite e não ocupam linha; 4 adultos exigem 2 linhas seguidas; telefones internacionais em E.164; só dados sintéticos no Sandbox.
 
+## 13b. Requisitos obrigatórios da futura API (F3.0c encerrada em 2026-12-10)
+
+O servidor simulado **não** é apropriado para produção. A API real deve ter: (1) identificação individual e persistente das tentativas financeiras; (2) versão autoritativa dos estados gerada pelo servidor; (3) prazo original da reserva imutável; (4) conciliação de ocorrências financeiras posteriores à confirmação; (5) idempotência persistente; (6) atomicidade transacional; (7) recuperação após recarregamento e falhas de comunicação; (8) proteção contra abuso e acúmulo de reservas temporárias. Mapeamento em `docs/F4-F7-proposta-motor-transacional.md`.
+
 ## 14. Decisões pendentes
 
-Política de retenção do log; retomada seletiva do Log v4 e granularidade do registro de no-show (F1.5B); autoridade e desenho de recriação de reservas; autoria/confiabilidade do conteúdo do log (eventos gerados no servidor); consumo do Power BI e decisão das views (F2.3); modelo de perfis (F2.4); local privado durável para evidências brutas; eventual integração do PR #10. Para a reserva pública: estorno, privacidade e retenção, liberação de linhas extras e ativação; recuperação da reserva após recarregar a página.
+Política de retenção do log; retomada seletiva do Log v4 e granularidade do registro de no-show (F1.5B); autoridade e desenho de recriação de reservas; autoria/confiabilidade do conteúdo do log (eventos gerados no servidor); consumo do Power BI e decisão das views (F2.3); modelo de perfis (F2.4); local privado durável para evidências brutas; eventual integração do PR #10. Para a reserva pública: estorno, privacidade e retenção, liberação de linhas extras e ativação; recuperação da reserva após recarregar a página. Proposta F4–F7: D1–D5, D7 e D10 decididas pelo proprietário em 2026-12-10 (registradas na §2 da proposta); **pendentes**: D6 (política definitiva de retenção; só dados sintéticos até lá), D8 (política comercial e legal de estorno antes de operação real) e D9 (hospedagem da API; Supabase de homologação já decidido como independente). Versão do PostgreSQL (histórico: 17, relatório privado da F0.2) e extensões (histórico: sem `pg_cron`/`pg_net`, F0.2B) são evidência histórica, não configuração atual verificada.
 
 ## 15. Autorizações e propostas
 
 - Autorização atual: Codex pode preparar proposta documental F1.5A.1 e PR draft independente; nenhuma implementação funcional autorizada.
 - PR #10 permanece draft sem autorização de merge e não deve ser modificado.
-- PR #22 integrado e F3.0c.3 autorizada pelo proprietário em 2026-12-09. Em 2026-12-10 o proprietário autorizou apenas ajustes no PR #23 (P1–P5); sem merge, deploy, migration, Mercado Pago, escrita no Supabase hospedado, API ou motor transacional.
+- PR #23 integrado em 2026-12-10, por autorização específica, com merge commit e sem bypass. Autorizado agora: apenas o planejamento técnico F4–F7 em branch independente, em PR draft. Não autorizados: API, motor transacional, migrations executáveis, acesso ao Supabase hospedado, Mercado Pago, credenciais, deploy, hospedagem.
 - F1.5B, F1.5C.x, F2, o restante da F3 e fases posteriores são propostas ou planejamento. Nenhuma execução funcional decorre deste painel.
 - Nenhum merge, deploy, migration, alteração de permissões, escrita no banco ou alteração do ruleset está autorizado por este registro.
 
 ## 16. Próxima atividade exata
 
-1. Revisão final do PR #23 (novo SHA e CI no PR); merge exige autorização específica. Próxima fatia sugerida (não autorizada): API de reservas e banco descartável para o Mercado Pago Sandbox.
+1. Revisão final da proposta revisada `docs/F4-F7-proposta-motor-transacional.md` (PR #24; merge só com autorização). Depois, com autorização específica, F4.0 conforme a §7 da proposta: harness PostgreSQL 17 descartável (imagem por digest, rede interna, barreiras por condição, PGlite preservado), sem migrations, sem F4.1, sem acesso hospedado. F4.1 depende de F2.1a/F2.1b (Codex) e de nova autorização.
 2. Decisões do proprietário que destravam trabalho: integração do PR #10 (a direção técnica é corrigir antes a integridade transacional); pendências da reserva pública (estorno, privacidade, retenção); retomada do Log v4; verificação da configuração do Auth (F2.0).
 3. F2.1a permanece com o Codex. Cada atividade atualiza este painel e o seu checkpoint na própria branch.
 
 ## 17. Links
 
-- Checkpoints: `docs/checkpoints/` (modelo: `MODELO.md`; última atividade: `CP-F3.0C3-CLAUDE-20261209.md`; anteriores: `CP-F3.0C2-CLAUDE-20261209.md`, `CP-F3.0C1-CLAUDE-20261209.md`, `CP-F3.0B-CLAUDE-20261209.md`, `CP-F3.0A-CLAUDE-20261209.md`, `CP-F1.5C3-CLAUDE-20261209.md`, `CP-F1.5C2-CLAUDE-20261209.md`; F1.5A.1: `CP-F1.5A.1-CODEX-20261207.md`; F2.1a: na branch `audit/f2-1a-migration-inventory`, `CP-F2.1A-CODEX-20261207.md`; continuidade integrada: `CP-CONTINUIDADE-CLAUDE-20261207.md`).
+- Checkpoints: `docs/checkpoints/` (modelo: `MODELO.md`; última atividade: `CP-F4F7-PROPOSTA-CLAUDE-20261210.md`; F3.0c.3: `CP-F3.0C3-CLAUDE-20261209.md`; anteriores: `CP-F3.0C2-CLAUDE-20261209.md`, `CP-F3.0C1-CLAUDE-20261209.md`, `CP-F3.0B-CLAUDE-20261209.md`, `CP-F3.0A-CLAUDE-20261209.md`, `CP-F1.5C3-CLAUDE-20261209.md`, `CP-F1.5C2-CLAUDE-20261209.md`; F1.5A.1: `CP-F1.5A.1-CODEX-20261207.md`; F2.1a: na branch `audit/f2-1a-migration-inventory`, `CP-F2.1A-CODEX-20261207.md`; continuidade integrada: `CP-CONTINUIDADE-CLAUDE-20261207.md`).
+- Reserva pública: `docs/F3.0b-contrato-reserva-publica.md`, `docs/F3.0c3-contrato-idempotencia.md`; proposta do motor: `docs/F4-F7-proposta-motor-transacional.md`; execução local do protótipo: `work/osteria-publica/README.md` ("Como executar em qualquer computador").
 - Análise e CI: `docs/F1.3-falhas-vitest.md`, `docs/F1.3-proposta-ci.md`, `docs/F1.4-ci.md`.
 - Segurança: `docs/F0.2B-auditoria-complementar-sanitizada.md`, `docs/F2-plano-seguranca.md`, `docs/auditoria-supabase-reproducao-somente-leitura.md`. Relatório público da F0.2 e checkpoint CP-F0.2 integrados na main pelo PR #12.
 - Proposta F1.5B: branch `audit/f1-5b-log-noshows`, `docs/F1.5B-proposta-log-noshows.md`.
@@ -160,7 +165,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- Estado: F3.0c.3 (PR #23, draft) com os ajustes da revisão independente publicados, aguardando revisão final; PR #22 integrado. Checkpoint: `docs/checkpoints/CP-F3.0C3-CLAUDE-20261209.md`.
+- Estado: F3.0c concluída (PR #23 integrado); proposta técnica F4–F7 revisada (T1–T8, D1–D10) em PR draft, aguardando revisão final. Checkpoint: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 
