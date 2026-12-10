@@ -55,29 +55,35 @@ export function fontesSinteticas(data, hoje) {
 
 const esperar = ms => new Promise(ok => setTimeout(ok, ms));
 
-export function criarAdaptadorSimulado({ agora = () => new Date(), atrasoMs = 400, falhar = false, falhasAoCarregar = 0 } = {}) {
-    let falhasRestantes = falhasAoCarregar;
-    const hoje = () => diaEmSaoPaulo.format(agora());
-    // `ativo` só é ligado nesta simulação local; a configuração real continua desativada.
-    const configuracao = () => ({
-        ...CONFIGURACAO_PUBLICA_PADRAO,
-        ativo: true,
-        linhasExtrasLiberadas: { [somarDias(hoje(), CENARIOS.linhas)]: { '23:00': 1 } }
-    });
+const hojeEm = instante => diaEmSaoPaulo.format(instante);
 
+// `ativo` só é ligado nesta simulação local; a configuração real continua desativada.
+const configuracaoEm = hoje => ({
+    ...CONFIGURACAO_PUBLICA_PADRAO,
+    ativo: true,
+    linhasExtrasLiberadas: { [somarDias(hoje, CENARIOS.linhas)]: { '23:00': 1 } }
+});
+
+/** Entrada completa dos contratos para um pedido, no instante informado. */
+export function entradaSintetica({ data, adultos, criancas }, agora) {
+    const hoje = hojeEm(agora);
+    return { ...fontesSinteticas(data, hoje), config: configuracaoEm(hoje), data, adultos, criancas, agora };
+}
+
+/** `ajustar` permite ao servidor simulado somar o que ele próprio já ocupou. */
+export function criarAdaptadorSimulado({ agora = () => new Date(), atrasoMs = 400, falhar = false, falhasAoCarregar = 0, ajustar = entrada => entrada } = {}) {
+    let falhasRestantes = falhasAoCarregar;
     return Object.freeze({
         async obterRegras() {
             if (falhasRestantes-- > 0) throw new Error('Falha simulada');
-            const { maximoPessoas, sinalCentavos, prazoPagamentoMinutos, antecedenciaMaximaDias } = configuracao();
-            return { maximoPessoas, sinalCentavos, prazoPagamentoMinutos, dataMinima: hoje(), dataMaxima: somarDias(hoje(), antecedenciaMaximaDias) };
+            const hoje = hojeEm(agora());
+            const { maximoPessoas, sinalCentavos, prazoPagamentoMinutos, antecedenciaMaximaDias } = configuracaoEm(hoje);
+            return { maximoPessoas, sinalCentavos, prazoPagamentoMinutos, dataMinima: hoje, dataMaxima: somarDias(hoje, antecedenciaMaximaDias) };
         },
-        async consultarDisponibilidade({ data, adultos, criancas }) {
+        async consultarDisponibilidade(pedido) {
             await esperar(atrasoMs);
             if (falhar) throw new Error('Falha simulada');
-            return consultarDisponibilidadePublica({
-                ...fontesSinteticas(data, hoje()),
-                config: configuracao(), data, adultos, criancas, agora: agora()
-            });
+            return consultarDisponibilidadePublica(ajustar(entradaSintetica(pedido, agora())));
         }
     });
 }

@@ -908,3 +908,20 @@ Local: 709 testes, 680 aprovados, 29 falhas conhecidas; homologação em Chrome.
 
 ### Próximo passo
 Revisão final do PR #22; depois, com autorização, F3.0c.3 (reserva temporária e pagamento simulados).
+
+## PL-2026-12-09-010 — Reserva temporária e pagamento simulados (F3.0c.3)
+
+### Contexto
+PR #22 integrado após revisão independente; autorizada a fatia seguinte, só com dados sintéticos.
+
+### O que foi feito
+Mesa separada por 15 minutos, sinal de R$ 200, pagamento pendente, aprovado e recusado, desistência, expiração, pagamento tardio ou duplicado como pendência de conciliação e confirmação fictícia. Um servidor simulado em memória decide a situação; a página só a exibe.
+
+### Validação
+Local: 756 testes, 727 aprovados, 29 falhas conhecidas; mutações; homologação em Chrome. Sem deploy.
+
+### Riscos, limitações e pendências
+Nada é persistido; concorrência real, transação, webhook e recuperação após recarregar dependem da futura API. Estorno, privacidade e retenção pendentes.
+
+### Próximo passo
+Revisão do PR; depois, com autorização, API e banco descartável para o Mercado Pago Sandbox.

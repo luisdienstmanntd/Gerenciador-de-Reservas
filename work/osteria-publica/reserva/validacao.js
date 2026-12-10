@@ -44,3 +44,11 @@ export function mensagemDaConsulta({ status, situacao, horarios }, regras) {
         ? { tipo: 'ok', texto: 'Escolha um horário.' }
         : { tipo: 'aviso', texto: 'Não há mesa disponível nesta data para esse grupo. Tente outra data.' };
 }
+
+/** Situação de reserva que a tela sabe desenhar; qualquer outra coisa é tratada como falha. */
+export const visaoValida = r => Boolean(r) && typeof r.id === 'string'
+    && ['aguardando_pagamento', 'confirmada', 'expirada', 'cancelada'].includes(r.estado)
+    && !Number.isNaN(Date.parse(r.expiraEm)) && !Number.isNaN(Date.parse(r.agoraServidor))
+    && Number.isInteger(r.valorCentavos) && typeof r.data === 'string' && typeof r.horario === 'string'
+    && ['nenhum', 'pendente', 'aprovado', 'recusado', 'estornado'].includes(r.pagamento?.situacao)
+    && Array.isArray(r.ocorrencias);
