@@ -945,3 +945,20 @@ Tudo em memória; retenção das chaves, transação, webhook e conciliação re
 
 ### Próximo passo
 Revisão final do PR #23; merge só com autorização.
+
+## PL-2026-12-10-002 — Integração da reserva simulada e proposta do motor transacional
+
+### Contexto
+Revisão independente aprovou o PR #23 como protótipo isolado; o proprietário autorizou o merge e o planejamento técnico de F4 a F7.
+
+### O que foi feito
+PR #23 integrado (merge commit, sem bypass, sem deploy), encerrando a F3.0c. Registrados os requisitos obrigatórios da futura API. Proposta técnica do motor transacional: retenções de linha com lock por data e gatilho contra concorrência com a recepção, expiração lógica, idempotência persistente, tabelas separadas para reservas, tentativas, pagamentos e avisos, testes de concorrência em PostgreSQL real e sequência mínima de implementação.
+
+### Validação
+Documentação; nada executado no banco, sem migrations, sem Mercado Pago.
+
+### Riscos, limitações e pendências
+Decisões D1 a D10 do proprietário; F2.1a do Codex bloqueia migrations e aplicação hospedada; versão do PostgreSQL e agendador a confirmar.
+
+### Próximo passo
+Revisão da proposta; depois, com autorização, F4.0 (harness PostgreSQL descartável).
