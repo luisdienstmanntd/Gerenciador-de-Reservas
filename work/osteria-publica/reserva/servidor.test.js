@@ -296,4 +296,67 @@ describe('identidade de cada tentativa de pagamento (revisão do PR #23, P1)', (
         expect([reserva.estado, reserva.pagamento.situacao]).toEqual(['expirada', 'aprovado']);
         expect(reserva.ocorrencias).toEqual(['pago_apos_expiracao']);
     });
+
+    it('pagamento estornado continua visível como estornado, com a ocorrência, sem desfazer a confirmação', async () => {
+        const s = await comCobranca();
+        s.controles.aprovar(CHAVE);
+        s.controles.avisarCobranca(CHAVE, 0, 'estornado');
+        const reserva = await ver(s);
+        expect([reserva.estado, reserva.pagamento, reserva.ocorrencias])
+            .toEqual(['confirmada', { situacao: 'estornado', quantidade: 1 }, ['estorno_ou_contestacao']]);
+    });
+
+    it('com mais de uma cobrança, o estorno continua visível mesmo que a última tenha sido recusada', async () => {
+        const s = await comCobranca();
+        s.controles.aprovar(CHAVE);
+        s.controles.pagarEmDuplicidade(CHAVE);
+        s.controles.avisarCobranca(CHAVE, 0, 'estornado');
+        s.controles.avisarCobranca(CHAVE, 1, 'recusado');
+        const reserva = await ver(s);
+        expect([reserva.estado, reserva.pagamento]).toEqual(['confirmada', { situacao: 'estornado', quantidade: 2 }]);
+    });
+});
+
+describe('contrato de idempotência: o que a chave guarda', () => {
+    const TERCEIRA = 'chave-de-teste-0003';
+
+    it('indisponível fica registrado sob a chave: repetir devolve o mesmo, mesmo com a linha liberada depois', async () => {
+        const s = novo();
+        await pedir(s);
+        expect(await pedir(s, OUTRA)).toEqual({ situacao: 'indisponivel' });
+        await s.pagamento.desistir(CHAVE); // a linha volta a ficar livre
+        expect(await livre(s)).toBe(true);
+        expect(await pedir(s, OUTRA)).toEqual({ situacao: 'indisponivel' });
+        expect((await pedir(s, TERCEIRA)).situacao).toBe('ok'); // uma nova tentativa exige nova chave
+    });
+
+    it('a mesma chave com outro conteúdo, depois de indisponível, é divergente; e a chave não vira reserva', async () => {
+        const s = novo();
+        await pedir(s);
+        await pedir(s, OUTRA);
+        expect(await pedir(s, OUTRA, { horario: '21:00' })).toEqual({ situacao: 'chave_divergente' });
+        expect(await s.pagamento.consultar(OUTRA)).toEqual({ situacao: 'inexistente' });
+        expect(await s.pagamento.pagar(OUTRA, T1)).toEqual({ situacao: 'inexistente' });
+    });
+
+    it('recusa por dados inválidos não prende a chave', async () => {
+        const s = novo();
+        expect(await pedir(s, CHAVE, {}, { ...CLIENTE, email: 'x' })).toEqual({ situacao: 'dados_invalidos' });
+        expect((await pedir(s, CHAVE)).situacao).toBe('ok');
+    });
+
+    it('desistir de uma chave que só recebeu indisponível a marca como abandonada', async () => {
+        const s = novo();
+        await pedir(s);
+        await pedir(s, OUTRA);
+        expect((await s.pagamento.desistir(OUTRA)).situacao).toBe('abandonada');
+        expect(await pedir(s, OUTRA)).toEqual({ situacao: 'abandonada' });
+    });
+
+    it('a mesma chave nunca cria duas reservas, nem em pedidos simultâneos', async () => {
+        const s = novo();
+        const [a, b] = await Promise.all([pedir(s, CHAVE, { horario: '21:00' }), pedir(s, CHAVE, { horario: '21:00' })]);
+        expect(b.reserva.id).toBe(a.reserva.id);
+        expect(await livre(s, '21:00')).toBe(true); // das duas linhas livres, só uma foi usada
+    });
 });

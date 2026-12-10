@@ -32,12 +32,12 @@ Sua mesa → Seus dados → Revisão → mesa separada por 15 minutos → pagame
 **Contrato com a futura API** (o que a página usa; trocar em `reserva/principal.js`):
 
 - `disponibilidade.obterRegras()` e `consultarDisponibilidade({ data, adultos, criancas })`
-- `pagamento.iniciar({ chaveIdempotencia, pedido, cliente })`, `consultar(chave)`, `pagar(chave)`, `desistir(chave)`
+- `pagamento.iniciar({ chaveIdempotencia, pedido, cliente })`, `consultar(chave)`, `pagar(chave, tentativa)`, `desistir(chave)` (a `tentativa` identifica cada ação de pagar; ver `docs/F3.0c3-contrato-idempotencia.md`)
 - respostas com `situacao` e, quando houver, `reserva` { id, estado, expiraEm, agoraServidor, pagamento, ocorrencias, … }, sem linhas, chave ou dados pessoais
 
 A política `connect-src 'none'` de `reserva.html` terá de liberar apenas o endereço da API.
 
-**Regras que valem na simulação:** a mesma chave devolve a mesma reserva; com conteúdo diferente é rejeitada; desistir de uma chave desconhecida impede que um pedido atrasado a crie; há no máximo uma cobrança em aberto; a confirmação só vem do estado do servidor, depois de revalidar as linhas; sem resposta, a página consulta antes de repetir; alterar um pedido já enviado desiste dele; pagamento tardio, duplicado ou sem linha vira pendência de conciliação, sem estorno automático. A contagem vem de `expiraEm`, corrigida pelo relógio do servidor; chegar a zero na tela só dispara uma consulta.
+**Regras que valem na simulação:** a mesma chave devolve a mesma reserva; com conteúdo diferente é rejeitada; desistir de uma chave desconhecida impede que um pedido atrasado a crie; há no máximo uma cobrança em aberto e repetir a mesma tentativa de pagamento não cobra de novo; a confirmação só vem do estado do servidor, depois de revalidar as linhas; sem resposta, a página consulta antes de repetir; alterar um pedido já enviado desiste dele, e nenhuma reserva nova é pedida antes de a desistência ser confirmada; pagamento tardio, duplicado, estornado ou sem linha vira pendência de conciliação, sem estorno automático, e a página confere cada resposta contra a reserva esperada. A contagem vem de `expiraEm`, corrigida pelo relógio do servidor; chegar a zero na tela só dispara uma consulta.
 
 **Cenários sintéticos** (dias a partir de hoje): +3 casa lotada; +4 bloqueios internos e linhas só para hóspedes; +6 quatro adultos não cabem às 21h30 e há linha extra liberada às 23h. Na URL: `?simular=falha`, `lenta`, `sem-regras` e `sem-resposta` (perde a primeira resposta ao separar e ao pagar).
 

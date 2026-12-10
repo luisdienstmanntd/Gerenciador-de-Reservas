@@ -45,10 +45,51 @@ export function mensagemDaConsulta({ status, situacao, horarios }, regras) {
         : { tipo: 'aviso', texto: 'Não há mesa disponível nesta data para esse grupo. Tente outra data.' };
 }
 
-/** Situação de reserva que a tela sabe desenhar; qualquer outra coisa é tratada como falha. */
-export const visaoValida = r => Boolean(r) && typeof r.id === 'string'
-    && ['aguardando_pagamento', 'confirmada', 'expirada', 'cancelada'].includes(r.estado)
-    && !Number.isNaN(Date.parse(r.expiraEm)) && !Number.isNaN(Date.parse(r.agoraServidor))
-    && Number.isInteger(r.valorCentavos) && typeof r.data === 'string' && typeof r.horario === 'string'
-    && ['nenhum', 'pendente', 'aprovado', 'recusado', 'estornado'].includes(r.pagamento?.situacao)
-    && Array.isArray(r.ocorrencias);
+/* ---- Resposta do servidor sobre uma reserva ---- */
+const ESTADOS = ['aguardando_pagamento', 'confirmada', 'expirada', 'cancelada'];
+const SITUACOES = ['nenhum', 'pendente', 'aprovado', 'recusado', 'estornado'];
+/** Motivos de conciliação que a tela sabe nomear (os mesmos que o contrato pode produzir). */
+export const MOTIVOS_CONHECIDOS = Object.freeze([
+    'estorno_ou_contestacao', 'pagamento_revertido', 'reaprovado_apos_estorno', 'pagamento_principal_alterado',
+    'pagamento_apos_estorno', 'pagamento_duplicado', 'valor_divergente', 'pago_reserva_cancelada',
+    'pago_apos_expiracao', 'sem_linha_na_confirmacao'
+]);
+const instanteValido = v => typeof v === 'string' && !Number.isNaN(Date.parse(v));
+
+/**
+ * Confere a resposta do servidor sobre uma reserva. Sem `esperado`, só o formato e a coerência interna;
+ * com ele, também que seja a reserva que a página pediu (identidade, data, horário, grupo e sinal).
+ * Uma reserva confirmada pode trazer ocorrência financeira depois: isso não a desfaz.
+ */
+export function visaoValida(r, esperado = {}) {
+    if (!ehObjeto(r) || typeof r.id !== 'string' || r.id === '') return false;
+    if (!ESTADOS.includes(r.estado)) return false;
+    if (!instanteValido(r.expiraEm) || !instanteValido(r.agoraServidor)) return false;
+    if (!ehData(r.data) || !ehHorario(r.horario)) return false;
+    if (!Number.isInteger(r.adultos) || r.adultos < 1 || !Number.isInteger(r.criancas) || r.criancas < 0) return false;
+    if (!inteiroPositivo(r.valorCentavos)) return false;
+    const { situacao, quantidade } = r.pagamento ?? {};
+    if (!SITUACOES.includes(situacao) || !Number.isInteger(quantidade) || quantidade < 0) return false;
+    if ((situacao === 'nenhum') !== (quantidade === 0)) return false;
+    if (!Array.isArray(r.ocorrencias) || !r.ocorrencias.every(m => MOTIVOS_CONHECIDOS.includes(m))) return false;
+    if (quantidade === 0 && r.ocorrencias.length > 0) return false;
+    // Confirmada teve um pagamento aprovado; se hoje ele não aparece como tal, a ocorrência que o reverteu aparece.
+    if (r.estado === 'confirmada' && (situacao === 'nenhum' || (situacao !== 'aprovado' && r.ocorrencias.length === 0))) return false;
+    // Pagamento aprovado sem mesa confirmada só existe quando a linha foi tomada: a ocorrência o explica.
+    if (r.estado === 'aguardando_pagamento' && ['aprovado', 'estornado'].includes(situacao)
+        && !r.ocorrencias.includes('sem_linha_na_confirmacao')) return false;
+    return ['id', 'data', 'horario', 'adultos', 'criancas', 'valorCentavos'].every(c => esperado[c] === undefined || esperado[c] === r[c]);
+}
+
+/** O que a página deve ter como esperado de uma reserva: o que foi pedido e o que o servidor devolveu. */
+export const esperadoDe = r => ({ id: r.id, data: r.data, horario: r.horario, adultos: r.adultos, criancas: r.criancas, valorCentavos: r.valorCentavos });
+
+/**
+ * A reserva só avança: estados finais não voltam a aguardar nem trocam entre si, o número de cobranças
+ * e de ocorrências não diminui. Uma resposta que contraria isso é antiga ou de outra origem.
+ */
+export function transicaoValida(anterior, nova) {
+    if (!visaoValida(anterior) || !visaoValida(nova, esperadoDe(anterior))) return false;
+    if (anterior.estado !== 'aguardando_pagamento' && nova.estado !== anterior.estado) return false;
+    return nova.pagamento.quantidade >= anterior.pagamento.quantidade && nova.ocorrencias.length >= anterior.ocorrencias.length;
+}

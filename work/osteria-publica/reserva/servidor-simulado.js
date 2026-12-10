@@ -44,8 +44,8 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
     function visao(registro) {
         const { reserva, cobrancas } = expirar(registro);
         const { id, estado, data, horario, adultos, criancas, valorCentavos, expiraEm, pagamentos } = reserva;
-        const situacao = Object.values(pagamentos).some(p => p.estado === 'aprovado')
-            ? 'aprovado' : pagamentos[cobrancas.at(-1)]?.estado ?? 'nenhum';
+        const estados = Object.values(pagamentos).map(p => p.estado);
+        const situacao = ['aprovado', 'estornado'].find(e => estados.includes(e)) ?? pagamentos[cobrancas.at(-1)]?.estado ?? 'nenhum';
         return {
             id, estado, data, horario, adultos, criancas, valorCentavos, expiraEm,
             agoraServidor: relogio().toISOString(),
@@ -63,7 +63,7 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
     }
     function existente(chave, usar) {
         const registro = pedidos.get(chave);
-        if (!registro) return { situacao: 'inexistente' };
+        if (!registro || registro.rejeicao) return { situacao: 'inexistente' }; // pedido rejeitado não gerou reserva
         return registro.reserva ? usar(registro) : { situacao: 'abandonada' };
     }
 
@@ -74,9 +74,9 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
         const assinatura = JSON.stringify([data, horario, adultos, criancas, normalizado.dados]);
         const anterior = pedidos.get(chaveIdempotencia);
         if (anterior) {
-            if (!anterior.reserva) return { situacao: 'abandonada' };
+            if (anterior.abandonada) return { situacao: 'abandonada' };
             if (anterior.assinatura !== assinatura) return { situacao: 'chave_divergente' };
-            return { situacao: 'ok', reserva: visao(anterior) };
+            return anterior.rejeicao ? { situacao: anterior.rejeicao } : { situacao: 'ok', reserva: visao(anterior) };
         }
         if (!normalizado.valido) return { situacao: 'dados_invalidos' };
         let reserva;
@@ -87,9 +87,12 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
             });
         } catch (erro) {
             if (!erro.situacao) throw erro;
+            // Falta de linha é o resultado da conferência sob esta chave: repetir devolve o mesmo, sem reavaliar.
+            // As demais recusas só dependem do pedido e do relógio e não prendem a chave.
+            if (erro.situacao === 'indisponivel') pedidos.set(chaveIdempotencia, { assinatura, reserva: null, rejeicao: 'indisponivel' });
             return { situacao: erro.situacao };
         }
-        const registro = { assinatura, reserva, cobrancas: [], avisos: [] };
+        const registro = { assinatura, reserva, cobrancas: [], avisos: [], tentativas: new Map() };
         pedidos.set(chaveIdempotencia, registro);
         return { situacao: 'ok', reserva: visao(registro) };
     }
@@ -129,30 +132,44 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
         return avisar(registro, idExterno, estado);
     }
 
-    function pagar(registro) {
+    const TENTATIVA = /^[A-Za-z0-9_-]{16,64}$/;
+    const estadoDe = (reserva, id) => reserva.pagamentos[id]?.estado;
+
+    /**
+     * Pedido de pagamento. `tentativa` é a identidade de UMA ação do visitante (um clique):
+     * repetir o mesmo pedido, por timeout ou resposta perdida, devolve a situação sem cobrar de novo.
+     * Só uma tentativa nova, depois de toda cobrança anterior recusada, cria outra cobrança.
+     * Pagamento aprovado (mesmo sem mesa confirmada) ou pendente bloqueia qualquer cobrança nova.
+     */
+    function pagar(registro, tentativa) {
+        if (typeof tentativa !== 'string' || !TENTATIVA.test(tentativa)) return { situacao: 'tentativa_invalida' };
+        if (registro.tentativas.has(tentativa)) return { situacao: 'ok', reserva: visao(registro) };
         const { reserva, cobrancas } = expirar(registro);
-        if (reserva.estado !== 'aguardando_pagamento') return { situacao: 'nao_permitido', reserva: visao(registro) };
-        const atual = reserva.pagamentos[cobrancas.at(-1)]?.estado;
-        // Só há nova cobrança se nunca houve uma ou se a última foi recusada.
-        if (atual === undefined || atual === 'recusado') cobrar(registro, 'pendente');
+        const livre = cobrancas.every(id => estadoDe(reserva, id) === 'recusado');
+        if (reserva.estado !== 'aguardando_pagamento' || !livre) return { situacao: 'nao_permitido', reserva: visao(registro) };
+        cobrar(registro, 'pendente');
+        registro.tentativas.set(tentativa, registro.cobrancas.at(-1));
         return { situacao: 'ok', reserva: visao(registro) };
     }
 
     function desistir(chave) {
         const registro = pedidos.get(chave);
         if (!registro?.reserva) {
-            pedidos.set(chave, { reserva: null }); // um pedido atrasado com esta chave não cria reserva
+            pedidos.set(chave, { reserva: null, abandonada: true }); // um pedido atrasado com esta chave não cria reserva
             return { situacao: 'abandonada' };
         }
-        const permitido = expirar(registro).reserva.estado !== 'confirmada';
-        registro.reserva = cancelarAntesDoPagamento(registro.reserva);
+        const { reserva } = expirar(registro);
+        // Confirmada não se desfaz aqui; com pagamento já aprovado e sem mesa, quem decide é a conciliação.
+        const aprovado = Object.values(reserva.pagamentos).some(p => p.estado === 'aprovado');
+        const permitido = reserva.estado !== 'confirmada' && !aprovado;
+        if (permitido) registro.reserva = cancelarAntesDoPagamento(registro.reserva);
         return { situacao: permitido ? 'ok' : 'nao_permitido', reserva: visao(registro) };
     }
 
     const pagamento = Object.freeze({
         iniciar: dados => operar('iniciar', () => iniciar(dados)),
         consultar: chave => operar('consultar', () => existente(chave, r => ({ situacao: 'ok', reserva: visao(r) }))),
-        pagar: chave => operar('pagar', () => existente(chave, pagar)),
+        pagar: (chave, tentativa) => operar('pagar', () => existente(chave, registro => pagar(registro, tentativa))),
         desistir: chave => operar('desistir', () => desistir(chave))
     });
 

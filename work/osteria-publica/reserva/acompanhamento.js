@@ -14,8 +14,16 @@ const OCORRENCIAS = {
     pago_apos_expiracao: 'Pagamento recebido após o prazo.',
     pago_reserva_cancelada: 'Pagamento recebido após a desistência.',
     pagamento_duplicado: 'Há um pagamento em duplicidade.',
-    sem_linha_na_confirmacao: 'O horário foi ocupado antes da confirmação.'
+    sem_linha_na_confirmacao: 'O horário foi ocupado antes da confirmação.',
+    estorno_ou_contestacao: 'Pagamento estornado ou contestado.',
+    pagamento_revertido: 'Um pagamento já aprovado voltou a outra situação.',
+    reaprovado_apos_estorno: 'Um pagamento estornado voltou a ser aprovado.',
+    pagamento_principal_alterado: 'O pagamento que confirmou a reserva foi alterado.',
+    pagamento_apos_estorno: 'Há um novo pagamento depois de um estorno.',
+    valor_divergente: 'O valor do pagamento é diferente do sinal.'
 };
+/** Quem concilia é o servidor, não esta página: a tela só mostra o que ele informa. */
+const CONCILIACAO = ' Na versão real, a conferência dos pagamentos continua no servidor da casa, mesmo com esta página fechada.';
 export const NOME_PAGAMENTO = Object.freeze({
     nenhum: 'Ainda não iniciado', pendente: 'Pendente', aprovado: 'Aprovado', recusado: 'Recusado', estornado: 'Estornado'
 });
@@ -25,12 +33,14 @@ export function telaDaReserva({ estado, pagamento: { situacao }, ocorrencias }) 
         podePagar: false, podeDesistir: false, aguardando: false,
         ocorrencias: ocorrencias.map(m => `${OCORRENCIAS[m] ?? 'Há uma ocorrência financeira.'} Pendente de conciliação; não há estorno automático.`)
     };
+    const conciliar = ocorrencias.length > 0 ? CONCILIACAO : '';
     if (estado === 'confirmada') {
-        return { ...base, titulo: 'Reserva confirmada', texto: 'Confirmação fictícia: nenhuma mesa foi reservada de verdade e nada foi cobrado.' };
+        return { ...base, titulo: 'Reserva confirmada', texto: 'Confirmação fictícia: nenhuma mesa foi reservada de verdade e nada foi cobrado.' + conciliar };
     }
     if (estado !== 'aguardando_pagamento') {
         const [titulo, texto] = ENCERRADA[estado];
-        return { ...base, titulo, texto: texto + (SOBRE_O_PAGAMENTO[situacao] ?? '') };
+        const sobre = SOBRE_O_PAGAMENTO[situacao] ?? '';
+        return { ...base, titulo, texto: texto + sobre + (sobre || conciliar ? CONCILIACAO : '') };
     }
     const aberta = { ...base, podeDesistir: true, aguardando: true };
     if (situacao === 'pendente') {
@@ -42,7 +52,7 @@ export function telaDaReserva({ estado, pagamento: { situacao }, ocorrencias }) 
     if (situacao === 'nenhum') {
         return { ...aberta, podePagar: true, titulo: 'Mesa separada', texto: 'Pague o sinal dentro do prazo para confirmar.' };
     }
-    return { ...aberta, podeDesistir: false, titulo: 'Pagamento em conferência', texto: 'Recebemos o pagamento, mas ainda não é possível confirmar a mesa. Não pague de novo.' };
+    return { ...aberta, podeDesistir: false, titulo: 'Pagamento em conferência', texto: 'Recebemos o pagamento, mas ainda não é possível confirmar a mesa. Não pague de novo.' + CONCILIACAO };
 }
 
 /** Sempre a partir do instante de expiração; `desvio` corrige o relógio local pelo do servidor. */

@@ -821,6 +821,48 @@ describe('reserva temporária na tela', () => {
         expect(await cobrancasNoServidor(t)).toBe(2);
     });
 
+    it('P1: a identidade só é renovada por recusa dessa tentativa, não pela recusa de uma anterior', async () => {
+        let alcanca = false;
+        const t = await separada({ pagamento: s => ({
+            pagar: (c, tentativa) => (alcanca ? s.pagamento.pagar(c, tentativa) : perdida())
+        }) });
+        alcanca = true;
+        await clicar(t, 'pagar');
+        t.servidor.controles.recusar(chave(t));
+        await clicar(t, 'atualizar-situacao');         // a primeira cobrança foi recusada
+        alcanca = false;
+        await clicar(t, 'pagar');                       // nova tentativa do visitante, que não chega ao servidor
+        await clicar(t, 'pagar');                       // repetida: ainda é a mesma ação, não uma nova
+        alcanca = true;
+        await clicar(t, 'pagar');
+        const [, segunda, repetida, terceira] = t.chamadas.tentativas;
+        expect([repetida, terceira]).toEqual([segunda, segunda]);
+        expect(await cobrancasNoServidor(t)).toBe(2);
+    });
+
+    it('indisponível encerra a chave: a nova tentativa depois usa outra chave', async () => {
+        let atropela = true;
+        const t = await montar({ pagamento: s => ({
+            iniciar: async pedido => {
+                if (atropela) { // outra pessoa leva a última linha entre a conferência e o pedido
+                    await lotarMenosUma(s);
+                    await s.pagamento.iniciar({ chaveIdempotencia: 'chave-ocupacao-0003', cliente: CLIENTE, pedido: { data: dia(2), horario: '21:30', adultos: 2, criancas: 0 } });
+                }
+                return s.pagamento.iniciar(pedido);
+            }
+        }) });
+        await t.ateRevisao();
+        await clicar(t, 'concluir');
+        expect(t.etapa()).toBe('mesa');
+        atropela = false;
+        await t.servidor.pagamento.desistir('chave-ocupacao-0003');
+        await t.ateRevisao();
+        await clicar(t, 'concluir');
+        expect(t.chamadas.chaves).toHaveLength(2);
+        expect(t.chamadas.chaves[1]).not.toBe(t.chamadas.chaves[0]);
+        expect(titulo(t)).toBe('Mesa separada');
+    });
+
     it('P2: desistência não confirmada impede um novo pedido até ser confirmada', async () => {
         let falhar = true;
         let desistenciaCai = true;
@@ -921,6 +963,50 @@ describe('reserva temporária na tela', () => {
         });
     });
 
+    describe('P3 (continuação): o que a sessão antiga não pode tocar', () => {
+        it('resposta antiga bem-sucedida não é repassada como a reserva atual', async () => {
+            const mudancas = [];
+            const pendentes = [];
+            let reter = null;
+            const t = await separada({
+                aoMudarReserva: reserva => mudancas.push(reserva?.id ?? null),
+                pagamento: s => ({ consultar: c => (c === reter ? new Promise(ok => pendentes.push(ok)) : s.pagamento.consultar(c)) })
+            });
+            await clicar(t, 'desistir');
+            await clicar(t, 'desistir-sim');
+            const antiga = chave(t);
+            const idAntiga = t.$('res-id').textContent;
+            reter = antiga;
+            await clicar(t, 'atualizar-situacao');
+            await clicar(t, 'nova-reserva');
+            await t.ateRevisao();
+            await clicar(t, 'concluir');
+            const idNova = t.$('res-id').textContent;
+            expect(idNova).not.toBe(idAntiga);
+            pendentes[0](await t.servidor.pagamento.consultar(antiga));
+            await passar();
+            expect(mudancas.at(-1)).toBe(idNova);
+            expect(t.$('res-id').textContent).toBe(idNova);
+        });
+
+        it('operação antiga que termina depois de a página voltar ao início não deixa erro nem mensagem', async () => {
+            const pendentes = [];
+            let reter = false;
+            const t = await separada({ pagamento: s => ({
+                pagar: (c, tentativa) => (reter ? new Promise((ok, recusar) => pendentes.push({ ok, recusar })) : s.pagamento.pagar(c, tentativa))
+            }) });
+            reter = true;
+            t.$('pagar').click();
+            await passar();
+            t.servidor.controles.adiantar(16);
+            await clicar(t, 'atualizar-situacao');
+            await clicar(t, 'nova-reserva');
+            pendentes[0].recusar(new Error('x'));
+            await passar();
+            expect([t.$('aviso-operacao').textContent, t.$('acompanhamento').hidden, t.$('fluxo').hidden]).toEqual(['', true, false]);
+        });
+    });
+
     describe('P4: acompanhamento financeiro depois do encerramento', () => {
         const ritmo = () => { let tique = 0; return { intervaloMs: 1, agora: () => meioDia().getTime() + (tique += 10) }; };
 
@@ -936,6 +1022,7 @@ describe('reserva temporária na tela', () => {
             for (let i = 0; i < 6; i++) await passar();
             expect(t.$('ocorrencias').textContent).toContain('após a desistência');
             expect(t.$('res-pagamento').textContent).toBe('Aprovado');
+            await clicar(t, 'nova-reserva'); // encerra a sessão e o acompanhamento, antes de a página ser descartada
         });
 
         it('reserva encerrada com pagamento aprovado explica que a conciliação é do servidor', async () => {
@@ -1039,6 +1126,15 @@ describe('reserva temporária na tela', () => {
             await t.ateRevisao();
             await clicar(t, 'concluir');
             expect([t.$('acompanhamento').hidden, t.$('resultado').textContent]).toEqual([true, expect.stringContaining('Não foi possível concluir')]);
+        });
+
+        it('o pedido que devolve outro valor de sinal não abre o acompanhamento', async () => {
+            const t = await montar({ pagamento: s => ({
+                iniciar: async pedido => { const r = await s.pagamento.iniciar(pedido); return { ...r, reserva: { ...r.reserva, valorCentavos: 10000 } }; }
+            }) });
+            await t.ateRevisao();
+            await clicar(t, 'concluir');
+            expect(t.$('acompanhamento').hidden).toBe(true);
         });
 
         it('consulta que confirma outra reserva é ignorada, sem mudar a tela', async () => {
