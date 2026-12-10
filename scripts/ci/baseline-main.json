@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 693,
+  "expectedTotal": 709,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -2765,6 +2765,70 @@
     },
     {
       "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída nenhuma etapa avança durante uma nova consulta, mesmo com horário já escolhido"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída nova consulta que falha, atrasa ou muda a disponibilidade não libera o horário antigo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída com a tela na primeira etapa, a consulta repetida bloqueia o botão continuar"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída conferência antiga respondida depois da nova não chama o pagamento de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída conferência abandonada não chama o pagamento nem mostra sucesso"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída falha antiga não atrapalha a conferência nova"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída pagamento que rejeita não mostra sucesso e permite tentar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída pagamento que lança erro na hora não mostra sucesso e permite tentar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída pagamento que não responde não mostra sucesso e permite tentar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída pagamento que responde vazio não mostra sucesso e permite tentar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída pagamento que responde algo inesperado não mostra sucesso e permite tentar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída resposta de disponibilidade malformada é tratada como falha"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "consulta em andamento e conferência substituída a chave da tentativa se mantém ao repetir e muda quando o pedido muda"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "carregamento das regras quando o carregamento falha, avisa e permite tentar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "carregamento das regras quando o carregamento não responde, avisa e permite tentar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "carregamento das regras quando o carregamento vem incompleto, avisa e permite tentar de novo"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
       "name": "isolamento da demonstração não usa rede, armazenamento nem HTML montado por texto"
     },
     {
@@ -3013,7 +3077,7 @@
   "reconciliation": {
     "baseCommit": "999f7319a19618919fce6e8644e469f3e85cfc00",
     "resolved": [],
-    "addedTests": 30,
+    "addedTests": 46,
     "removedTests": 1,
     "ignoredTests": 0,
     "newFailures": 0,

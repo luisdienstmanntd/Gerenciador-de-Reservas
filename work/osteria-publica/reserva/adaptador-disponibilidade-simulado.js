@@ -55,7 +55,8 @@ export function fontesSinteticas(data, hoje) {
 
 const esperar = ms => new Promise(ok => setTimeout(ok, ms));
 
-export function criarAdaptadorSimulado({ agora = () => new Date(), atrasoMs = 400, falhar = false } = {}) {
+export function criarAdaptadorSimulado({ agora = () => new Date(), atrasoMs = 400, falhar = false, falhasAoCarregar = 0 } = {}) {
+    let falhasRestantes = falhasAoCarregar;
     const hoje = () => diaEmSaoPaulo.format(agora());
     // `ativo` só é ligado nesta simulação local; a configuração real continua desativada.
     const configuracao = () => ({
@@ -66,6 +67,7 @@ export function criarAdaptadorSimulado({ agora = () => new Date(), atrasoMs = 40
 
     return Object.freeze({
         async obterRegras() {
+            if (falhasRestantes-- > 0) throw new Error('Falha simulada');
             const { maximoPessoas, sinalCentavos, prazoPagamentoMinutos, antecedenciaMaximaDias } = configuracao();
             return { maximoPessoas, sinalCentavos, prazoPagamentoMinutos, dataMinima: hoje(), dataMaxima: somarDias(hoje(), antecedenciaMaximaDias) };
         },

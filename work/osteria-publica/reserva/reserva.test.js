@@ -134,18 +134,19 @@ describe('estado e validação do formulário', () => {
 
 const passar = () => new Promise(ok => setTimeout(ok, 5));
 
-async function montar({ disponibilidade = simulado(), tempoLimiteMs } = {}) {
+async function montar({ disponibilidade = simulado(), tempoLimiteMs, pagamento = pagamentoIndisponivel, aguardar = true } = {}) {
     const janela = new JSDOM(pagina, { url: 'http://localhost/' }).window;
     const d = janela.document;
     const chamadas = { consultas: 0, pagamentos: 0 };
-    await iniciarReserva(d, {
+    const inicio = iniciarReserva(d, {
         tempoLimiteMs,
         disponibilidade: {
             obterRegras: () => disponibilidade.obterRegras(),
             consultarDisponibilidade: pedido => { chamadas.consultas++; return disponibilidade.consultarDisponibilidade(pedido); }
         },
-        pagamento: { iniciar: () => { chamadas.pagamentos++; return pagamentoIndisponivel.iniciar(); } }
+        pagamento: { iniciar: pedido => { chamadas.pagamentos++; return pagamento.iniciar(pedido); } }
     });
+    if (aguardar) await inicio;
     const $ = id => d.getElementById(id);
     const disparar = (id, tipo) => $(id).dispatchEvent(new janela.Event(tipo, { bubbles: true, cancelable: true }));
     const preencher = (id, valor) => { $(id).value = valor; disparar(id, 'input'); disparar(id, 'change'); };
@@ -310,6 +311,162 @@ describe('tela de reserva', () => {
         expect(t.$('resumo-observacoes').textContent).toBe('<img src=x onerror=alert(1)>');
         expect(t.$('resumo-observacoes').children).toHaveLength(0);
     });
+});
+
+describe('consulta em andamento e conferência substituída', () => {
+    const dadosPreenchidos = e => Object.entries(CLIENTE).reduce((s, [c, v]) => Estado.alterarCliente(s, c, v), e);
+
+    it('nenhuma etapa avança durante uma nova consulta, mesmo com horário já escolhido', () => {
+        const e = Estado.iniciarConsulta(dadosPreenchidos(comHorarioEscolhido()));
+        expect([Estado.podeIr(e, 'dados'), Estado.podeIr(e, 'revisao')]).toEqual([false, false]);
+        expect(Estado.irPara(e, 'dados').etapa).toBe('mesa');
+    });
+
+    it('nova consulta que falha, atrasa ou muda a disponibilidade não libera o horário antigo', () => {
+        const e = Estado.iniciarConsulta(comHorarioEscolhido());
+        const { numero } = e.consulta;
+        const falhou = Estado.falharConsulta(e, numero);
+        expect(Estado.podeIr(falhou, 'dados')).toBe(false);
+        expect(Estado.podeIr(Estado.receberConsulta(falhou, numero, comHorarios('21:00')), 'dados')).toBe(false);
+        const mudou = Estado.receberConsulta(e, numero, comHorarios('22:00'));
+        expect([mudou.horario, Estado.podeIr(mudou, 'dados')]).toEqual([null, false]);
+        const mantido = Estado.receberConsulta(e, numero, comHorarios('21:00'));
+        expect([mantido.horario, Estado.podeIr(mantido, 'dados')]).toEqual(['21:00', true]);
+    });
+
+    /** Leva a tela à revisão com respostas entregues pelo teste. */
+    async function naRevisao(opcoes = {}) {
+        const fonte = controlado();
+        const t = await montar({ disponibilidade: fonte, ...opcoes });
+        await t.buscar();
+        fonte.pendentes[0].ok(comHorarios('21:30'));
+        await passar();
+        t.radio('21:30').click();
+        t.$('continuar').click();
+        for (const [campo, valor] of Object.entries(CLIENTE)) t.preencher(campo, valor);
+        t.disparar('etapa-dados', 'submit');
+        return { t, fonte };
+    }
+
+    it('com a tela na primeira etapa, a consulta repetida bloqueia o botão continuar', async () => {
+        const { t, fonte } = await naRevisao();
+        t.$('corrigir-mesa').click();
+        t.disparar('etapa-mesa', 'submit');
+        t.$('continuar').click();
+        expect([t.etapa(), t.$('continuar').disabled]).toEqual(['mesa', true]);
+        fonte.pendentes[1].recusar(new Error('rede'));
+        await passar();
+        expect(t.$('continuar').disabled).toBe(true);
+    });
+
+    it('conferência antiga respondida depois da nova não chama o pagamento de novo', async () => {
+        const { t, fonte } = await naRevisao();
+        t.$('concluir').click();
+        t.$('corrigir-dados').click();
+        t.disparar('etapa-dados', 'submit');
+        t.$('concluir').click();
+        fonte.pendentes[2].ok(comHorarios('21:30'));
+        await passar();
+        expect(t.chamadas.pagamentos).toBe(1);
+        fonte.pendentes[1].ok(comHorarios('21:30'));
+        await passar();
+        expect(t.chamadas.pagamentos).toBe(1);
+        expect(t.$('resultado').textContent).toContain('Demonstração concluída');
+    });
+
+    it('conferência abandonada não chama o pagamento nem mostra sucesso', async () => {
+        const { t, fonte } = await naRevisao();
+        t.$('concluir').click();
+        t.$('corrigir-dados').click();
+        t.preencher('observacoes', 'mudou');
+        fonte.pendentes[1].ok(comHorarios('21:30'));
+        await passar();
+        expect([t.chamadas.pagamentos, t.etapa(), t.$('resultado').textContent]).toEqual([0, 'dados', '']);
+    });
+
+    it('falha antiga não atrapalha a conferência nova', async () => {
+        const { t, fonte } = await naRevisao();
+        t.$('concluir').click();
+        t.$('corrigir-dados').click();
+        t.disparar('etapa-dados', 'submit');
+        t.$('concluir').click();
+        fonte.pendentes[1].recusar(new Error('rede'));
+        await passar();
+        expect([t.$('concluir').disabled, t.$('resultado').textContent]).toEqual([true, 'Conferindo a disponibilidade…']);
+    });
+
+    for (const [caso, iniciar] of [
+        ['rejeita', () => Promise.reject(new Error('x'))],
+        ['lança erro na hora', () => { throw new Error('x'); }],
+        ['não responde', () => new Promise(() => {})],
+        ['responde vazio', async () => undefined],
+        ['responde algo inesperado', async () => ({ situacao: 'aprovado' })]
+    ]) {
+        it(`pagamento que ${caso} não mostra sucesso e permite tentar de novo`, async () => {
+            const { t, fonte } = await naRevisao({ pagamento: { iniciar }, tempoLimiteMs: 20 });
+            t.$('concluir').click();
+            fonte.pendentes[1].ok(comHorarios('21:30'));
+            await new Promise(ok => setTimeout(ok, 60));
+            expect(t.$('resultado').textContent).toContain('Não foi possível concluir');
+            expect(t.$('concluir').disabled).toBe(false);
+        });
+    }
+
+    it('resposta de disponibilidade malformada é tratada como falha', async () => {
+        const { t, fonte } = await naRevisao();
+        t.$('concluir').click();
+        fonte.pendentes[1].ok({ situacao: 'ok' });
+        await passar();
+        expect([t.etapa(), t.chamadas.pagamentos]).toEqual(['revisao', 0]);
+        expect(t.$('resultado').textContent).toContain('Não foi possível concluir');
+        t.$('corrigir-mesa').click();
+        t.disparar('etapa-mesa', 'submit');
+        fonte.pendentes[2].ok({ situacao: 'ok', horarios: [{ horario: '21:30', disponivel: 'sim' }] });
+        await passar();
+        expect([t.$('continuar').disabled, t.$('horarios').hidden]).toEqual([true, true]);
+    });
+
+    it('a chave da tentativa se mantém ao repetir e muda quando o pedido muda', async () => {
+        const chaves = [];
+        let falhar = true;
+        const { t, fonte } = await naRevisao({
+            pagamento: { iniciar: async ({ chaveIdempotencia }) => { chaves.push(chaveIdempotencia); if (falhar) throw new Error('x'); return { situacao: 'nao_disponivel' }; } }
+        });
+        const tentar = async () => { t.$('concluir').click(); fonte.pendentes.at(-1).ok(comHorarios('21:30')); await passar(); };
+        await tentar();
+        falhar = false;
+        await tentar();
+        t.$('corrigir-dados').click();
+        t.preencher('observacoes', 'outra');
+        t.disparar('etapa-dados', 'submit');
+        await tentar();
+        expect(chaves[0]).toMatch(/^[0-9a-f]{32}$/);
+        expect([chaves[1] === chaves[0], chaves[2] === chaves[0]]).toEqual([true, false]);
+    });
+});
+
+describe('carregamento das regras', () => {
+    const regrasBoas = () => simulado().obterRegras();
+
+    for (const [caso, primeira] of [
+        ['falha', () => Promise.reject(new Error('rede'))],
+        ['não responde', () => new Promise(() => {})],
+        ['vem incompleto', async () => ({ maximoPessoas: 4 })]
+    ]) {
+        it(`quando o carregamento ${caso}, avisa e permite tentar de novo`, async () => {
+            let chamadas = 0;
+            const disponibilidade = { obterRegras: () => (chamadas++ ? regrasBoas() : primeira()), consultarDisponibilidade: async () => comHorarios('21:30') };
+            const t = await montar({ disponibilidade, tempoLimiteMs: 20, aguardar: false });
+            await new Promise(ok => setTimeout(ok, 60));
+            expect([t.$('fluxo').hidden, t.$('carregamento').hidden, t.$('tentar-carregar').hidden]).toEqual([true, false, false]);
+            expect(t.$('carregamento-texto').textContent).toContain('Não foi possível carregar');
+            expect(t.$('carregamento-texto').getAttribute('role')).toBe('status');
+            t.$('tentar-carregar').click();
+            t.$('tentar-carregar').click();
+            await passar();
+            expect([chamadas, t.$('fluxo').hidden, t.$('carregamento').hidden]).toEqual([2, false, true]);
+        });
+    }
 });
 
 describe('isolamento da demonstração', () => {

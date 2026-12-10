@@ -3,6 +3,17 @@
  * (dados do cliente) e a resposta da consulta de disponibilidade.
  */
 import { normalizarDadosCliente } from '../../../js/core/contratoReservaPublica.js';
+import { ehData, ehHorario, ehObjeto } from '../../../js/core/configuracaoPublica.js';
+
+/* Formato do que chega do adaptador (no futuro, de uma API). Fora dele, é falha. */
+const inteiroPositivo = v => Number.isInteger(v) && v > 0;
+
+export const regrasValidas = r => ehObjeto(r) && inteiroPositivo(r.maximoPessoas)
+    && inteiroPositivo(r.sinalCentavos) && inteiroPositivo(r.prazoPagamentoMinutos)
+    && ehData(r.dataMinima) && ehData(r.dataMaxima) && r.dataMinima <= r.dataMaxima;
+
+export const respostaValida = r => ehObjeto(r) && typeof r.situacao === 'string' && Array.isArray(r.horarios)
+    && r.horarios.every(h => ehObjeto(h) && ehHorario(h.horario) && typeof h.disponivel === 'boolean');
 
 export const MENSAGENS_CAMPO = Object.freeze({
     nomeCompleto: 'Informe nome e sobrenome.',

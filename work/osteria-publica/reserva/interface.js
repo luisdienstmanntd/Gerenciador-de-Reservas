@@ -4,7 +4,7 @@
  * Só escreve texto (textContent): nada digitado é interpretado como HTML.
  */
 import * as Estado from './estado.js';
-import { errosDoCliente, mensagemDaConsulta } from './validacao.js';
+import { errosDoCliente, mensagemDaConsulta, regrasValidas, respostaValida } from './validacao.js';
 import { normalizarDadosCliente } from '../../../js/core/contratoReservaPublica.js';
 import { ehData } from '../../../js/core/configuracaoPublica.js';
 
@@ -17,17 +17,48 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 export const textoPessoas = ({ adultos, criancas }) =>
     plural(adultos, 'adulto', 'adultos') + (criancas ? ` e ${plural(criancas, 'criança', 'crianças')}` : '');
 
-export async function iniciarReserva(documento, { disponibilidade, pagamento, tempoLimiteMs = 8000 }) {
+/** Chave aleatória da tentativa; getRandomValues funciona também fora de HTTPS. */
+const chaveAleatoria = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+
+/** Insiste, a pedido do visitante, até receber regras utilizáveis. */
+async function carregarRegras($, obter) {
+    for (let tentativas = 1; ; tentativas++) {
+        $('carregamento-texto').textContent = 'Carregando a reserva…';
+        $('tentar-carregar').hidden = true;
+        try {
+            const regras = await obter();
+            if (!regrasValidas(regras)) throw new Error('Regras inválidas');
+            $('carregamento').hidden = true;
+            return { regras, repetiu: tentativas > 1 };
+        } catch {
+            $('carregamento-texto').textContent = 'Não foi possível carregar a reserva. Tente novamente em instantes.';
+            $('tentar-carregar').hidden = false;
+            const clique = new Promise(ok => $('tentar-carregar').addEventListener('click', ok, { once: true }));
+            if (tentativas > 1) $('tentar-carregar').focus();
+            await clique;
+        }
+    }
+}
+
+export async function iniciarReserva(documento, { disponibilidade, pagamento, tempoLimiteMs = 8000, gerarChave = chaveAleatoria }) {
     const $ = id => documento.getElementById(id);
-    const regras = await disponibilidade.obterRegras();
     let estado = Estado.estadoInicial();
     let erros = {};
     let horariosNaTela = null;
+    let regras;
 
-    const comLimite = promessa => {
+    /** Executa a chamada com prazo; erro lançado na hora também vira rejeição. */
+    const comLimite = chamar => {
         let relogio;
+        const promessa = new Promise(ok => ok(chamar()));
         const limite = new Promise((_, recusar) => { relogio = setTimeout(() => recusar(new Error('Tempo esgotado')), tempoLimiteMs); });
         return Promise.race([promessa, limite]).finally(() => clearTimeout(relogio));
+    };
+
+    const consultarAdaptador = async () => {
+        const resposta = await comLimite(() => disponibilidade.consultarDisponibilidade({ ...estado.mesa }));
+        if (!respostaValida(resposta)) throw new Error('Resposta inválida');
+        return resposta;
     };
 
     function desenharHorarios() {
@@ -93,8 +124,9 @@ export async function iniciarReserva(documento, { disponibilidade, pagamento, te
         $('concluir').disabled = estado.envio !== 'parado';
         $('resultado').textContent = {
             conferindo: 'Conferindo a disponibilidade…',
+            processando: 'Concluindo a demonstração…',
             concluido: 'Demonstração concluída. Nenhuma mesa foi reservada, nada foi cobrado e nenhum dado foi enviado.'
-        }[estado.envio] || (estado.aviso === 'falha_conferencia' ? 'Não foi possível conferir a disponibilidade. Tente novamente.' : '');
+        }[estado.envio] || (estado.aviso === 'falha_conferencia' ? 'Não foi possível concluir. Tente novamente.' : '');
     }
 
     function atualizar(novo) {
@@ -103,8 +135,6 @@ export async function iniciarReserva(documento, { disponibilidade, pagamento, te
         desenhar();
         if (mudouDeEtapa) $('titulo-' + estado.etapa).focus();
     }
-
-    const pedido = () => ({ ...estado.mesa });
 
     async function consultar() {
         if (estado.consulta.status === 'carregando') return;
@@ -117,7 +147,7 @@ export async function iniciarReserva(documento, { disponibilidade, pagamento, te
         atualizar(Estado.iniciarConsulta(estado));
         const { numero } = estado.consulta;
         try {
-            const resposta = await comLimite(disponibilidade.consultarDisponibilidade(pedido()));
+            const resposta = await consultarAdaptador();
             atualizar(Estado.receberConsulta(estado, numero, resposta));
         } catch {
             atualizar(Estado.falharConsulta(estado, numero));
@@ -126,17 +156,24 @@ export async function iniciarReserva(documento, { disponibilidade, pagamento, te
 
     async function concluir() {
         const antes = estado;
-        atualizar(Estado.iniciarConferencia(estado));
+        atualizar(Estado.iniciarConferencia(estado, gerarChave));
         if (estado === antes) return;
-        const { numero } = estado.consulta;
+        // Tudo daqui em diante pertence a esta tentativa, não ao estado do momento.
+        const { numero, chave } = estado.tentativa;
         try {
-            const resposta = await comLimite(disponibilidade.consultarDisponibilidade(pedido()));
+            const resposta = await consultarAdaptador();
             atualizar(Estado.concluirConferencia(estado, numero, resposta));
-            if (estado.envio === 'concluido') await pagamento.iniciar();
+            if (!Estado.tentativaVigente(estado, numero)) return;
+            const resultado = await comLimite(() => pagamento.iniciar({ chaveIdempotencia: chave }));
+            if (resultado?.situacao !== 'nao_disponivel') throw new Error('Resultado inesperado do pagamento');
+            atualizar(Estado.concluirDemonstracao(estado, numero));
         } catch {
             atualizar(Estado.falharConferencia(estado, numero));
         }
     }
+
+    let repetiu;
+    ({ regras, repetiu } = await carregarRegras($, () => comLimite(() => disponibilidade.obterRegras())));
 
     $('data').min = regras.dataMinima;
     $('data').max = regras.dataMaxima;
@@ -179,4 +216,5 @@ export async function iniciarReserva(documento, { disponibilidade, pagamento, te
     for (const campo of CAMPOS) $(campo).value = '';
     desenhar();
     $('fluxo').hidden = false;
+    if (repetiu) $('titulo-mesa').focus();
 }

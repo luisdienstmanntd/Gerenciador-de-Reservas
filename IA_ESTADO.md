@@ -100,7 +100,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 
 - Main `999f731`: checks obrigatórios aprovados; 664 testes, 635 aprovados, 29 falhas conhecidas.
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
-- F3.0c.2: local 693 testes, 664 aprovados e 29 falhas conhecidas; CI no PR.
+- F3.0c.2 (com ajustes P1 a P3): local 709 testes, 680 aprovados e 29 falhas conhecidas; CI no PR.
 - PR #10 `b868e61`: execução 47957102266, checks obrigatórios aprovados; 379 testes, 349 aprovados e 30 falhas conhecidas. Browser em fixture simulada validou handler inline, não homologação integrada.
 - Checks obrigatórios para a main: `installation-windows`, `isolated-checks`, `regressions`. O `vitest` **não** é obrigatório enquanto houver falhas conhecidas e continua aparecendo como falho (esperado). Detalhes: `docs/F1.4-ci.md`.
 - Nenhum teste ponta a ponta contra o banco hospedado foi feito.
@@ -143,7 +143,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-1. Revisão independente do PR da F3.0c.2; merge exige autorização específica. F3.0c.3 só depois e com autorização.
+1. Revisão final do PR #22 (ajustes P1 a P3 aplicados); merge exige autorização específica. A F3.0c.3 (escopo registrado em `docs/checkpoints/CP-F3.0C2-CLAUDE-20261209.md`) não começa antes dessa revisão e depende de autorização.
 2. Decisões do proprietário que destravam trabalho: integração do PR #10 (a direção técnica é corrigir antes a integridade transacional); pendências da reserva pública (estorno, privacidade, retenção); retomada do Log v4; verificação da configuração do Auth (F2.0).
 3. F2.1a permanece com o Codex. Cada atividade atualiza este painel e o seu checkpoint na própria branch.
 
@@ -160,7 +160,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- Estado: F3.0c.2 no PR #22 (draft), aguardando revisão; PR #21 integrado. Checkpoint: `docs/checkpoints/CP-F3.0C2-CLAUDE-20261209.md`.
+- Estado: F3.0c.2 no PR #22 (draft), ajustes P1 a P3 aplicados, aguardando revisão final; PR #21 integrado. Checkpoint: `docs/checkpoints/CP-F3.0C2-CLAUDE-20261209.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 

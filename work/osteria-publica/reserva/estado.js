@@ -14,22 +14,28 @@ export const estadoInicial = () => ({
     consulta: consultaParada(0),
     horario: null,
     cliente: { nomeCompleto: '', whatsapp: '', email: '', observacoes: '' },
-    envio: 'parado',   // parado | conferindo | concluido
+    envio: 'parado',   // parado | conferindo | processando | concluido
+    // Identidade da tentativa. `numero` distingue cada execução (respostas de uma anterior
+    // são ignoradas). `chave` identifica o pedido: repetir o mesmo pedido mantém a chave,
+    // mudar mesa, horário ou dados descarta (base da idempotência na F3.0c.3).
+    tentativa: { numero: 0, chave: null },
     aviso: null        // horario_perdido | falha_conferencia
 });
 
 const livre = (horarios, horario) => horarios.some(h => h.horario === horario && h.disponivel);
 
+const novoPedido = e => ({ ...e.tentativa, chave: null });
+
 /** Mudar data ou pessoas descarta a consulta e o horário escolhido. */
 export function alterarMesa(e, campo, valor) {
     if (e.mesa[campo] === valor) return e;
-    return { ...e, mesa: { ...e.mesa, [campo]: valor }, consulta: consultaParada(e.consulta.numero + 1), horario: null, envio: 'parado', aviso: null };
+    return { ...e, mesa: { ...e.mesa, [campo]: valor }, consulta: consultaParada(e.consulta.numero + 1), horario: null, envio: 'parado', aviso: null, tentativa: novoPedido(e) };
 }
 
 /** O número identifica o pedido: resposta de pedido antigo é ignorada. */
 export function iniciarConsulta(e) {
     if (e.consulta.status === 'carregando') return e;
-    return { ...e, consulta: { ...consultaParada(e.consulta.numero + 1), status: 'carregando' }, aviso: null };
+    return { ...e, consulta: { ...consultaParada(e.consulta.numero + 1), status: 'carregando' }, envio: 'parado', aviso: null };
 }
 
 const pendente = (e, numero) => e.consulta.numero === numero && e.consulta.status === 'carregando';
@@ -37,10 +43,12 @@ const pendente = (e, numero) => e.consulta.numero === numero && e.consulta.statu
 export function receberConsulta(e, numero, resposta) {
     if (!pendente(e, numero)) return e;
     const { situacao, horarios } = resposta;
+    const mantido = situacao === 'ok' && livre(horarios, e.horario);
     return {
         ...e,
         consulta: { numero, status: 'pronta', situacao, horarios },
-        horario: situacao === 'ok' && livre(horarios, e.horario) ? e.horario : null
+        horario: mantido ? e.horario : null,
+        tentativa: mantido ? e.tentativa : novoPedido(e)
     };
 }
 
@@ -50,16 +58,22 @@ export function falharConsulta(e, numero) {
 
 export function escolherHorario(e, horario) {
     const { status, situacao, horarios } = e.consulta;
-    return status === 'pronta' && situacao === 'ok' && livre(horarios, horario) ? { ...e, horario } : e;
+    if (status !== 'pronta' || situacao !== 'ok' || !livre(horarios, horario)) return e;
+    return { ...e, horario, tentativa: horario === e.horario ? e.tentativa : novoPedido(e) };
 }
 
 export function alterarCliente(e, campo, valor) {
-    return { ...e, cliente: { ...e.cliente, [campo]: valor }, envio: 'parado' };
+    if (e.cliente[campo] === valor) return e;
+    return { ...e, cliente: { ...e.cliente, [campo]: valor }, envio: 'parado', tentativa: novoPedido(e) };
 }
+
+/** Só vale um horário confirmado pela consulta atual: nada avança enquanto outra roda. */
+const horarioValido = ({ consulta, horario }) => consulta.status === 'pronta' && consulta.situacao === 'ok'
+    && livre(consulta.horarios, horario);
 
 export function podeIr(e, etapa) {
     if (etapa === 'mesa') return true;
-    if (!e.horario) return false;
+    if (!horarioValido(e)) return false;
     return etapa === 'dados' || (etapa === 'revisao' && normalizarDadosCliente(e.cliente).valido);
 }
 
@@ -68,23 +82,30 @@ export function irPara(e, etapa) {
 }
 
 /** Antes de concluir, a disponibilidade é conferida de novo. Um clique por vez. */
-export function iniciarConferencia(e) {
-    if (e.etapa !== 'revisao' || e.envio !== 'parado') return e;
-    return { ...e, envio: 'conferindo', aviso: null, consulta: { ...e.consulta, numero: e.consulta.numero + 1 } };
+export function iniciarConferencia(e, gerarChave) {
+    if (e.etapa !== 'revisao' || e.envio !== 'parado' || !podeIr(e, 'revisao')) return e;
+    const tentativa = { numero: e.tentativa.numero + 1, chave: e.tentativa.chave ?? gerarChave() };
+    return { ...e, envio: 'conferindo', aviso: null, tentativa };
 }
 
-const conferindo = (e, numero) => e.envio === 'conferindo' && e.consulta.numero === numero;
+/** A tentativa só continua se for a última e não tiver sido abandonada. */
+export const tentativaVigente = (e, numero) => e.tentativa.numero === numero
+    && (e.envio === 'conferindo' || e.envio === 'processando');
 
 export function concluirConferencia(e, numero, resposta) {
-    if (!conferindo(e, numero)) return e;
+    if (!tentativaVigente(e, numero) || e.envio !== 'conferindo') return e;
     const { situacao, horarios } = resposta;
-    if (situacao === 'ok' && livre(horarios, e.horario)) return { ...e, envio: 'concluido' };
+    if (situacao === 'ok' && livre(horarios, e.horario)) return { ...e, envio: 'processando' };
     return {
-        ...e, etapa: 'mesa', envio: 'parado', horario: null, aviso: 'horario_perdido',
-        consulta: { numero, status: 'pronta', situacao, horarios }
+        ...e, etapa: 'mesa', envio: 'parado', horario: null, aviso: 'horario_perdido', tentativa: novoPedido(e),
+        consulta: { numero: e.consulta.numero, status: 'pronta', situacao, horarios }
     };
 }
 
+export function concluirDemonstracao(e, numero) {
+    return tentativaVigente(e, numero) && e.envio === 'processando' ? { ...e, envio: 'concluido' } : e;
+}
+
 export function falharConferencia(e, numero) {
-    return conferindo(e, numero) ? { ...e, envio: 'parado', aviso: 'falha_conferencia' } : e;
+    return tentativaVigente(e, numero) ? { ...e, envio: 'parado', aviso: 'falha_conferencia' } : e;
 }

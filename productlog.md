@@ -891,3 +891,20 @@ Local: 693 testes, 664 aprovados, 29 falhas conhecidas; homologação em Chrome 
 
 ### Riscos, limitações e pendências
 Consulta não garante vaga; estorno, privacidade e retenção pendentes; sem teste com API, banco ou aparelhos reais.
+
+## PL-2026-12-09-009 — Ajustes da revisão da reserva simulada (P1 a P3)
+
+### Contexto
+Revisão do PR #22 no SHA `09f0a49`: favorável à arquitetura, com ajustes antes do merge.
+
+### Problema observado
+Era possível avançar durante uma nova consulta; uma conferência antiga podia chamar o pagamento outra vez; falha ao carregar as regras deixava a tela sem explicação.
+
+### O que foi feito
+Avanço só com horário da consulta atual; identidade por tentativa (número e chave de idempotência); respostas inválidas tratadas como falha; mensagem com "Tentar novamente" no carregamento.
+
+### Validação
+Local: 709 testes, 680 aprovados, 29 falhas conhecidas; homologação em Chrome. Sem deploy.
+
+### Próximo passo
+Revisão final do PR #22; depois, com autorização, F3.0c.3 (reserva temporária e pagamento simulados).

@@ -4,6 +4,7 @@
 .reserva h1 { text-align: center; font-size: clamp(2.2rem, 8vw, 3rem); margin-bottom: .5rem; }
 .reserva h2 { font-size: 1.9rem; margin: 0 0 1.25rem; }
 .reserva h2:focus { outline: none; }
+#carregamento { text-align: center; }
 .reserva .demonstracao-selo { text-align: center; font-style: italic; font-size: 1.1rem; color: var(--dourado); margin: 0 0 2rem; }
 .etapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; list-style: none; margin: 0 0 2.25rem; padding: 0; }
 .etapas li { border-top: 1px solid rgb(242 232 216 / .25); padding-top: .5rem; text-align: center; font-size: 1.1rem; color: rgb(242 232 216 / .7); }

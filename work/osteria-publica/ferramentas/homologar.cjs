@@ -139,7 +139,18 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
         await pagina.waitForFunction(() => document.getElementById('mensagem').textContent.includes('Tente novamente'));
         await contexto.close();
     }
-    console.log('reserva: três etapas percorridas em quatro telas');
+    {
+        const { contexto, pagina } = await abrir({ viewport: { width: 390, height: 844 } }, BASE + 'reserva.html?simular=sem-regras');
+        await pagina.waitForSelector('#tentar-carregar', { state: 'visible' });
+        await pagina.evaluate(axe);
+        (await pagina.evaluate(() => window.axe.run(document))).violations.forEach(v => falhas.push('falha de carregamento: axe ' + v.id));
+        await pagina.screenshot({ path: `${SAIDA}/reserva-0-falha-carregamento.jpg`, type: 'jpeg', quality: 75 });
+        await pagina.click('#tentar-carregar');
+        await pagina.waitForSelector('#fluxo', { state: 'visible' });
+        confere(await pagina.evaluate(() => document.activeElement.id === 'titulo-mesa'), 'foco perdido após tentar de novo');
+        await contexto.close();
+    }
+    console.log('reserva: três etapas percorridas em quatro telas; recarregamento das regras ok');
 
     // animação
     {

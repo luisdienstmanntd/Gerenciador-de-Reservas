@@ -27,7 +27,9 @@ Sua mesa → Seus dados → Revisão. A ação final só encerra a demonstraçã
 
 **Para ligar a API no futuro:** substitua o adaptador simulado em `reserva/principal.js` por um com os mesmos dois métodos, `obterRegras()` e `consultarDisponibilidade({ data, adultos, criancas })`. A resposta traz só horário e disponibilidade; os registros internos ficam no servidor. A política `connect-src 'none'` de `reserva.html` terá de liberar apenas o endereço da API.
 
-**Cenários sintéticos** (dias a partir de hoje): +3 casa lotada; +4 bloqueios internos e linhas só para hóspedes; +6 quatro adultos não cabem às 21h30 e há linha extra liberada às 23h. `reserva.html?simular=falha` e `?simular=lenta` mostram falha e demora.
+**Cenários sintéticos** (dias a partir de hoje): +3 casa lotada; +4 bloqueios internos e linhas só para hóspedes; +6 quatro adultos não cabem às 21h30 e há linha extra liberada às 23h. `reserva.html?simular=falha`, `?simular=lenta` e `?simular=sem-regras` mostram falha na consulta, demora e falha no carregamento.
+
+**Tentativas:** cada conclusão tem um `numero` (só a última, não abandonada, pode chamar o pagamento ou mostrar resultado) e uma `chave` aleatória do pedido, mantida ao repetir e descartada quando mesa, horário ou dados mudam. A F3.0c.3 usa a chave como `chaveIdempotencia`.
 
 ## Ativos
 
