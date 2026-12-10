@@ -37,7 +37,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 | F1.5C.x | Reconciliar as demais falhas do baseline (grupos G1–G8 em `docs/F1.3-falhas-vitest.md`) | Pendente |
 | F2.0–F2.5 | Plano de segurança (Auth, migrations, privilégios, views/Power BI, perfis, separação de interfaces) | Proposta; `docs/F2-plano-seguranca.md`; nada implementado |
 | F3 | Refatoração e arquitetura modular | F3.0a, F3.0b e F3.0c (c.1 a c.3, PRs #19 a #23) concluídas; **F3.0c encerrada**: protótipo completo de reserva pública e pagamento simulado, isolado, não apropriado para produção; restante da F3 não autorizado |
-| F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 **integrada** (PR #24; decisões D1–D10 e ajustes T1–T8). **F4.0** (harness PostgreSQL 17 descartável) implementada em PR draft `claude/f4-0-harness-postgres`, aguardando revisão; F4.1 bloqueada até F2.1a/F2.1b e autorização específica |
+| F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 **integrada** (PR #24; decisões D1–D10 e ajustes T1–T8). **F4.0** (harness PostgreSQL 17 descartável) implementada no PR draft #26 (`claude/f4-0-harness-postgres`; ajustes P1–P6 da revisão aplicados, aguardando nova revisão); F4.1 bloqueada até F2.1a/F2.1b e autorização específica |
 | F5 | Integração das operações internas ao motor central | Na proposta F4–F7; implementação não autorizada |
 | F6 | Ambientes e API segura | Na proposta F4–F7; implementação não autorizada |
 | F7 | Reservas temporárias durante pagamento | Na proposta F4–F7; implementação não autorizada |
@@ -77,7 +77,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 
 ## 7. Fatias pendentes
 
-F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (29 falhas na main; no PR #10, 30 em um conjunto diferente); estorno, privacidade e retenção na reserva pública; telefone estrangeiro na tela interna; API e banco da reserva pública; fotos, logotipo oficial, cardápio e contatos da página pública; limpeza das demais telas ao fim da sessão; Heartbeat (F6).
+F2.0 a F2.5 (propostas); F1.5B (decisões pendentes); F1.5C.x (29 falhas na main; no PR #10, 30 em um conjunto diferente); estorno, privacidade e retenção na reserva pública; telefone estrangeiro na tela interna; API e banco da reserva pública; fotos, logotipo oficial, cardápio e contatos da página pública; limpeza das demais telas ao fim da sessão; Heartbeat (F6); **F3.0d (independente, não iniciada)**: estabilizar o teste intermitente em `work/osteria-publica/reserva/reserva.test.js` (falha esporádica sob carga, também na `main` pura; 'consulta em andamento e conferência substituída…'), sem alterar o manifesto sem revisão.
 
 ## 8. Último SHA confirmado da main
 
@@ -165,7 +165,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 implementada em PR draft, aguardando revisão. Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. Pendência registrada: teste intermitente em `work/osteria-publica/reserva/reserva.test.js` (também na main pura). Checkpoint: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
+- Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 implementada no PR draft #26, ajustes P1–P6 aplicados, aguardando nova revisão. Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. Pendência registrada: teste intermitente em `work/osteria-publica/reserva/reserva.test.js` (também na main pura). Checkpoint: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 

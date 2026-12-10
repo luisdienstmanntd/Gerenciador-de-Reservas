@@ -996,3 +996,20 @@ Estruturas experimentais, nao o esquema; imagem via espelho AWS; versao do hospe
 
 ### Proximo passo
 Revisao independente do PR draft da F4.0.
+
+## PL-2026-12-10-005 — F4.0: ajustes da revisao independente (P1-P6)
+
+### Contexto
+A revisao do PR #26 aprovou a arquitetura e exigiu ajustes de isolamento, timeouts, catalogo, replay e plataforma, sem autorizar merge.
+
+### O que foi feito
+Limpeza por execucao com identificacao propria e remocao comprovada (limpeza global explicita e segura); limites de tempo e erro claro em todo comando Docker; selecao e catalogo validados e cenario negativo obrigatorio por experimento; replay com status e codigos de saida distintos, SHA-256 e modo estrito, e achado de BEGIN/COMMIT proprio em uma migration (falsa atomicidade corrigida no replay, migration intacta); cancelamento real apos timeout com interrupcao quando nao ha garantia; plataformas homologadas documentadas. Testes do proprio harness. Registrada a fatia independente F3.0d para estabilizar o teste intermitente de reserva.
+
+### Validacao
+Experimentos 20/20 (3 execucoes), harness 11/11, replay integral com ressalva, test:sql e detector OK, vitest local 765/29 sem regressao nesta execucao.
+
+### Riscos, limitacoes e pendencias
+Docker Desktop nao homologado; F4.1 bloqueada por F2.1a/F2.1b; teste intermitente fora do escopo.
+
+### Proximo passo
+Nova revisao independente do PR #26.

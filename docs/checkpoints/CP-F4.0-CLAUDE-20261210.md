@@ -10,6 +10,16 @@ Escopo autorizado (proprietário, 2026-12-10): merge do PR #24 (feito) e impleme
 - Replay histórico separado (`npm run test:pg:replay`), informativo, sem corrigir migrations.
 - Job de CI independente `.github/workflows/pg-harness.yml` (não obrigatório); scripts `test:pg`, `test:pg:replay`, `test:pg:limpar`. PGlite e Vitest intocados.
 
+## Revisão independente (SHA `e681bc0`) — ajustes P1–P6, autorizados somente no PR #26
+- **P1 limpeza:** identificação individual por execução (rótulos `run/pid/host/criado`); remoção só por id e **comprovada** consultando o Docker (`comprovada:false` se o Docker não responde; nunca se afirma limpeza não verificada). `limpar.mjs` não faz nada sem modo explícito: `--execucao=<id>`, `--orfaos` (idade mínima 30 min **e** dono ausente neste host) ou `--tudo-do-harness` (só ambiente exclusivo; a CI usa). Testes: duas execuções simultâneas (mesmo processo e processos distintos), limpeza de uma sem afetar a outra, órfão de processo morto removido sem tocar a ativa.
+- **P2 timeouts Docker:** todo comando com limite por tipo (versão 15 s … baixar 10 min), `SIGKILL` no estouro; daemon indisponível, comando travado e saída inesperada viram falha de infraestrutura (saída 2) com relatório `falha_de_infraestrutura`; testado com `DOCKER_HOST` inválido e binários falsos.
+- **P3 execução vazia:** `--so` vazio/inexistente/duplicado sai com 3 antes de iniciar o Docker; catálogo conferido contra `catalogo-esperado.json` (duplicados, faltando, extra); todo experimento exige ao menos um cenário negativo detectado (H0-4 e T2-4 ganharam o seu: 23 negativos, todos detectados).
+- **P4 replay:** status explícito (`aprovado_integral`, `parcial`, `reprovado`, `interrompido`, `falha_de_infraestrutura`) e códigos de saída distintos (0/10/11/12/13); `--estrito` (14 se houver arquivo com transação própria). SHA-256 de cada SQL, do conjunto e dos stubs no JSON. **Achado:** `20261021005822_corrigir_integridade_reservas_notificacoes.sql` contém `BEGIN`/`COMMIT` próprios; o envelope anterior do replay fazia o `COMMIT` do arquivo encerrar a transação do replay (falsa garantia de atomicidade). Agora esses arquivos rodam sem envelope e são marcados `propria_no_arquivo` com ressalva. Registrado para a F2.1a/F2.1b; migration não alterada.
+- **P5 isolamento após timeout:** o runner cancela de fato (nega novas conexões, termina backends) e exige que o experimento termine; experimento que não termina ou conexão fora do controle **interrompe a execução** (saída 4) e descarta o banco. Testes negativos: operação atrasada não conecta, experimento eterno e conexão furtiva interrompem.
+- **P6 plataforma:** Linux e GitHub Actions `ubuntu-24.04` homologados; Docker Desktop/Windows/macOS não homologados (IP interno do contêiner) e o harness recusa executar fora do Linux; nenhuma porta é publicada.
+- Mutações dos testes do harness (dono vivo ignorado, sem cancelar, sem exigir negativo) são detectadas.
+- Fatia independente registrada no painel: **F3.0d** (estabilizar o teste intermitente de reserva); não tratada aqui.
+
 ## Evidências (comandos locais; commit testado indicado no PR)
 - `npm run test:pg`: 20/20 experimentos aprovados, 3 execuções consecutivas, limpeza sem sobras. Negativos: todos detectados.
 - Limpeza: SIGTERM remove contêiner e rede; após `kill -9` o contêiner sobra e `test:pg:limpar` o remove (limitação documentada).
@@ -25,4 +35,4 @@ Escopo autorizado (proprietário, 2026-12-10): merge do PR #24 (feito) e impleme
 - F4.1 bloqueada até F2.1a/F2.1b (Codex) e autorização específica. Decisões D6, D8, D9 pendentes.
 
 ## Próxima ação exata
-Revisão independente do PR draft da F4.0 (CI do SHA indicado no PR). Depois, com autorização específica, F4.1 somente após F2.1a/F2.1b.
+Nova revisão independente do PR draft da F4.0 (CI do SHA indicado no PR). Depois, com autorização específica, F4.1 somente após F2.1a/F2.1b.
