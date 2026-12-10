@@ -4,6 +4,8 @@
 
 ## Feito
 
+- Correção de revisão: a branch histórica permaneceu intacta; a branch do PR #25 é `docs/f2-1a-inventory-draft`, criada sobre a main `074082a755bd023f284cc25b81f2d20b2083a417`.
+
 - Lidas regras `AGENTS.md`, `CLAUDE.md`, painel `IA_ESTADO.md`, checkpoint inicial e referências F0.2/F0.2B, guia de reprodução, migrations, `database.js`, `productlog.md`, plano F2 e proposta F4–F7 da main.
 - Inventário dos 20 arquivos em `supabase/migrations/`; dependências lógicas e contrato esperado pela aplicação documentados em `docs/F2.1a-inventario-migrations.md`.
 - Cruzamento com F0.2/F0.2B e registros históricos do productlog. Classificações conservadoras: divergência histórica documentada para histórico geral e Log; aplicação histórica documentada para Cortesia e view BI Cortesia; pagamento direto parcialmente comprovado; demais itens não verificáveis/parcialmente comprovados. Nenhuma migration declarada aplicada no estado hospedado atual sem captura atual.
