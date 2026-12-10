@@ -857,3 +857,20 @@ Local: 646 testes, 617 aprovados, 29 falhas conhecidas; 68 mutações detectadas
 
 ### Riscos, limitações e pendências
 Unicidade e concorrência dependem do banco; a tela interna recusa telefone estrangeiro; sem teste com provedor.
+
+## PL-2026-12-09-007 — Primeira versão da página pública da Osteria (F3.0c.1)
+
+### Contexto
+Autorizada após a integração do PR #20: página minimalista cujo objetivo é levar à reserva, em protótipo isolado da produção.
+
+### Decisões visuais aprovadas pelo proprietário
+Paleta café, dourado, marfim, oliva e madeira; títulos serifados; assinatura cursiva; fotografia como elemento principal. A abertura usa a imagem do conceito aprovado, com animação minimalista de assinatura na placa, depois desacelerada a pedido dele (3,3 s no total).
+
+### O que foi feito
+Página em `work/osteria-publica/` (abertura, gastronomia, informações essenciais, rodapé e tela de demonstração de reserva), com texto e botões em HTML e assinatura em SVG.
+
+### Validação
+Local: 664 testes, 635 aprovados, 29 falhas conhecidas; homologação em Chrome com telas de computador, tablet e celular. Sem deploy.
+
+### Riscos, limitações e pendências
+Fotografia da abertura em baixa resolução e de origem a confirmar; fotos dos pratos, logotipo vetorial, horário (20h às 23h informado; TripAdvisor mostra até 23h30), cardápio e contatos pendentes; sem teste em aparelhos reais.
