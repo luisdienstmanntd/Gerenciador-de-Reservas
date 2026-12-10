@@ -1,81 +1,171 @@
 // Harness F4.0: PostgreSQL 17 descartável, efêmero e isolado, com ferramentas de teste concorrente.
 // Só dados sintéticos; nenhuma credencial hospedada. Não define o esquema do aplicativo.
+// Plataformas homologadas: ver README (Linux e GitHub Actions ubuntu-24.04). Não expõe portas.
 import {spawnSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import os from 'node:os';
 import pg from 'pg';
 
 export const IMAGEM = JSON.parse(readFileSync(new URL('./imagem.json', import.meta.url), 'utf8'));
 export const LIMITES = {conexaoMs: 10000, instrucaoMs: 10000, travaMs: 5000, ociosoEmTransacaoMs: 20000, testeMs: 30000, execucaoMs: 240000};
-
-const docker = (args, opcoes = {}) => spawnSync('docker', args, {encoding: 'utf8', ...opcoes});
+// Limite por tipo de operação Docker. OSTERIA_PG_DOCKER_MS (somente para testar o próprio harness) substitui todos.
+export const DOCKER_MS = {versao: 15000, listar: 20000, inspecionar: 20000, criar: 30000, executar: 90000, remover: 30000, baixar: 600000};
+const dockerMs = tipo => Number(process.env.OSTERIA_PG_DOCKER_MS) > 0 ? Number(process.env.OSTERIA_PG_DOCKER_MS) : DOCKER_MS[tipo];
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 
-// ---------- ciclo de vida do contêiner ----------
-let ativo = null; // {id, contenedor, rede}
-let ganchos = false;
+export class ErroInfraestrutura extends Error { constructor(m, detalhe) { super(m); this.name = 'ErroInfraestrutura'; this.detalhe = detalhe; } }
+export class ExecucaoInterrompida extends Error { constructor(m) { super(m); this.name = 'ExecucaoInterrompida'; } }
 
-export function limparPorRotulo(rotulo = 'osteria.f4=harness') {
-    const cs = docker(['ps', '-aq', '--filter', `label=${rotulo}`]).stdout.split('\n').filter(Boolean);
-    if (cs.length) docker(['rm', '-f', ...cs]);
-    const ns = docker(['network', 'ls', '-q', '--filter', `label=${rotulo}`]).stdout.split('\n').filter(Boolean);
-    if (ns.length) docker(['network', 'rm', ...ns]);
+// ---------- comandos externos com limite de tempo ----------
+export function comando(bin, args, {timeoutMs = 30000, env} = {}) {
+    const r = spawnSync(bin, args, {encoding: 'utf8', timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 16 * 1024 * 1024, env: env ?? process.env});
+    const expirou = r.error?.code === 'ETIMEDOUT';
+    return {
+        ok: r.status === 0 && !r.error, status: r.status, sinal: r.signal ?? null, expirou,
+        stdout: r.stdout ?? '', stderr: (r.stderr ?? '').slice(0, 2000),
+        erro: r.error ? (expirou ? `tempo esgotado (${timeoutMs} ms)` : String(r.error.message)) : null
+    };
+}
+const docker = (args, tipo) => comando(process.env.OSTERIA_PG_DOCKER_BIN || 'docker', args, {timeoutMs: dockerMs(tipo)});
+const descreve = r => r.erro || (r.stderr.trim().split('\n')[0]) || `status ${r.status}`;
+
+export const PLATAFORMA_HOMOLOGADA = os.platform() === 'linux';
+export function verificarAmbiente() {
+    if (!PLATAFORMA_HOMOLOGADA && process.env.OSTERIA_PG_PLATAFORMA_NAO_HOMOLOGADA !== '1')
+        throw new ErroInfraestrutura(`Plataforma ${os.platform()} não homologada: o harness conecta pelo IP interno do contêiner (Linux/GitHub Actions). Veja o README.`);
+    const v = docker(['version', '--format', '{{.Server.Version}}'], 'versao');
+    if (!v.ok) throw new ErroInfraestrutura('Docker indisponível: ' + descreve(v), {operacao: 'docker version'});
+    return v.stdout.trim();
 }
 
-function limparExecucao() {
-    if (!ativo) return;
-    const {contenedor, rede} = ativo;
-    docker(['rm', '-f', contenedor]);
-    docker(['network', 'rm', rede]);
-    ativo = null;
+export function garantirImagem() {
+    if (docker(['image', 'inspect', IMAGEM.imagem], 'inspecionar').ok) return 'presente';
+    const p = docker(['pull', IMAGEM.imagem], 'baixar');
+    if (!p.ok) throw new ErroInfraestrutura('Falha ao baixar a imagem: ' + descreve(p), {operacao: 'docker pull'});
+    if (!docker(['image', 'inspect', IMAGEM.imagem], 'inspecionar').ok) throw new ErroInfraestrutura('Imagem não confirmada após o download');
+    return 'baixada';
+}
+
+// ---------- ciclo de vida: identificação individual por execução ----------
+const ativos = new Map();            // id -> {contenedor, rede}  (somente desta execução/processo)
+export const ganchosInterrupcao = [];
+let ganchos = false;
+
+const nomes = id => ({contenedor: `osteria-pg-${id}`, rede: `osteria-pgnet-${id}`});
+
+// Remove SOMENTE os recursos do `id` informado. Retorna se a remoção foi comprovada.
+export function removerExecucao(id) {
+    const {contenedor, rede} = nomes(id);
+    const erros = [];
+    const c = docker(['rm', '-f', contenedor], 'remover');
+    if (!c.ok && !/No such container/i.test(c.stderr)) erros.push('contêiner: ' + descreve(c));
+    const n = docker(['network', 'rm', rede], 'remover');
+    if (!n.ok && !/not found|No such network/i.test(n.stderr)) erros.push('rede: ' + descreve(n));
+    const r = restantesPorExecucao({id});
+    return {ok: erros.length === 0 && r.comprovada && r.restantes === 0, comprovada: r.comprovada, restantes: r.restantes, erros};
+}
+
+// Conta recursos do id. `comprovada:false` se não foi possível consultar o Docker (não afirma limpeza).
+export function restantesPorExecucao(banco) {
+    const a = docker(['ps', '-aq', '--filter', `label=osteria.run=${banco.id}`], 'listar');
+    const b = docker(['network', 'ls', '-q', '--filter', `label=osteria.run=${banco.id}`], 'listar');
+    if (!a.ok || !b.ok) return {comprovada: false, restantes: null, erro: descreve(a.ok ? b : a)};
+    const n = s => s.stdout.split('\n').filter(Boolean).length;
+    return {comprovada: true, restantes: n(a) + n(b)};
+}
+
+function limparTodosDesteProcesso() {
+    for (const id of [...ativos.keys()]) { removerExecucao(id); ativos.delete(id); }
 }
 
 function instalarGanchos() {
     if (ganchos) return;
     ganchos = true;
-    process.on('exit', limparExecucao);
-    for (const sinal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sinal, () => { limparExecucao(); process.exit(130); });
-    process.on('uncaughtException', e => { console.error(e); limparExecucao(); process.exit(1); });
-    process.on('unhandledRejection', e => { console.error(e); limparExecucao(); process.exit(1); });
-    // Limite global: derruba tudo se a execução passar do teto.
-    setTimeout(() => { console.error('Tempo máximo da execução excedido'); limparExecucao(); process.exit(124); }, LIMITES.execucaoMs).unref();
+    const interromper = (codigo, motivo) => {
+        for (const g of ganchosInterrupcao) { try { g(motivo); } catch {} }
+        limparTodosDesteProcesso(); process.exit(codigo);
+    };
+    process.on('exit', limparTodosDesteProcesso);
+    for (const sinal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sinal, () => interromper(130, sinal));
+    process.on('uncaughtException', e => { console.error(e); interromper(1, 'excecao'); });
+    process.on('unhandledRejection', e => { console.error(e); interromper(1, 'rejeicao'); });
+    setTimeout(() => { console.error('Tempo máximo da execução excedido'); interromper(124, 'tempo-maximo'); }, LIMITES.execucaoMs).unref();
 }
 
 export async function iniciarBanco() {
     instalarGanchos();
+    verificarAmbiente();
+    garantirImagem();
     const id = randomBytes(5).toString('hex');
-    const contenedor = `osteria-pg-${id}`;
-    const rede = `osteria-pgnet-${id}`;
+    const {contenedor, rede} = nomes(id);
     const senha = randomBytes(18).toString('hex');
-    const rotulos = ['--label', 'osteria.f4=harness', '--label', `osteria.run=${id}`];
-    let r = docker(['network', 'create', '--internal', ...rotulos, rede]);
-    if (r.status !== 0) throw new Error('Falha ao criar a rede isolada: ' + r.stderr);
-    ativo = {id, contenedor, rede};
-    r = docker(['run', '-d', '--rm', '--name', contenedor, '--network', rede, ...rotulos,
-        '--tmpfs', '/var/lib/postgresql/data', '--memory', '1g', '--cpus', '2', '--pids-limit', '256',
-        '--cap-drop', 'ALL', '--cap-add', 'CHOWN', '--cap-add', 'SETUID', '--cap-add', 'SETGID', '--cap-add', 'DAC_OVERRIDE', '--cap-add', 'FOWNER',
-        '--security-opt', 'no-new-privileges',
-        '-e', `POSTGRES_PASSWORD=${senha}`, IMAGEM.imagem,
-        '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off',
-        '-c', 'max_connections=60', '-c', 'deadlock_timeout=200ms', '-c', 'log_lock_waits=on']);
-    if (r.status !== 0) throw new Error('Falha ao iniciar o PostgreSQL descartável: ' + r.stderr);
-    const ip = docker(['inspect', '-f', `{{(index .NetworkSettings.Networks "${rede}").IPAddress}}`, contenedor]).stdout.trim();
-    const banco = {id, contenedor, rede, ip, senha};
-    // Espera por condição (conexão aceita), com prazo.
-    const prazo = Date.now() + 60000;
-    for (;;) {
-        const c = new pg.Client(opcoesConexao(banco, 'prontidao'));
-        try { await c.connect(); await c.query('select 1'); await c.end(); break; }
-        catch (e) { try { await c.end(); } catch {} if (Date.now() > prazo) throw new Error('PostgreSQL não ficou pronto: ' + e.message); await pausa(250); }
-    }
-    return banco;
+    const rotulos = ['--label', 'osteria.f4=harness', '--label', `osteria.run=${id}`, '--label', `osteria.pid=${process.pid}`,
+        '--label', `osteria.host=${os.hostname()}`, '--label', `osteria.criado=${Date.now()}`];
+    ativos.set(id, {contenedor, rede});
+    try {
+        let r = docker(['network', 'create', '--internal', ...rotulos, rede], 'criar');
+        if (!r.ok) throw new ErroInfraestrutura('Falha ao criar a rede isolada: ' + descreve(r), {operacao: 'docker network create'});
+        r = docker(['run', '-d', '--rm', '--name', contenedor, '--network', rede, ...rotulos,
+            '--tmpfs', '/var/lib/postgresql/data', '--memory', '1g', '--cpus', '2', '--pids-limit', '256',
+            '--cap-drop', 'ALL', '--cap-add', 'CHOWN', '--cap-add', 'SETUID', '--cap-add', 'SETGID', '--cap-add', 'DAC_OVERRIDE', '--cap-add', 'FOWNER',
+            '--security-opt', 'no-new-privileges',
+            '-e', `POSTGRES_PASSWORD=${senha}`, IMAGEM.imagem,
+            '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off',
+            '-c', 'max_connections=60', '-c', 'deadlock_timeout=200ms', '-c', 'log_lock_waits=on'], 'executar');
+        if (!r.ok) throw new ErroInfraestrutura('Falha ao iniciar o PostgreSQL descartável: ' + descreve(r), {operacao: 'docker run'});
+        const ipr = docker(['inspect', '-f', `{{(index .NetworkSettings.Networks "${rede}").IPAddress}}`, contenedor], 'inspecionar');
+        const ip = ipr.stdout.trim();
+        if (!ipr.ok || !/^\d+\.\d+\.\d+\.\d+$/.test(ip)) throw new ErroInfraestrutura('Saída inesperada ao obter o IP do contêiner: ' + (ipr.stdout.trim().slice(0, 80) || descreve(ipr)), {operacao: 'docker inspect'});
+        const banco = {id, contenedor, rede, ip, senha};
+        const prazo = Date.now() + 60000;
+        for (;;) {                         // espera por condição (conexão aceita), com prazo
+            const c = new pg.Client(opcoesConexao(banco, 'prontidao'));
+            c.on('error', () => {});
+            try { await c.connect(); await c.query('select 1'); await c.end(); break; }
+            catch (e) { try { await c.end(); } catch {} if (Date.now() > prazo) throw new ErroInfraestrutura('PostgreSQL não ficou pronto: ' + e.message); await pausa(250); }
+        }
+        return banco;
+    } catch (e) { removerExecucao(id); ativos.delete(id); throw e; }
 }
 
-export function encerrarBanco() { limparExecucao(); }
+// Encerra e comprova a remoção. Sem argumento: todas as execuções deste processo.
+export function encerrarBanco(banco) {
+    const ids = banco ? [banco.id] : [...ativos.keys()];
+    const res = ids.map(id => { const r = removerExecucao(id); ativos.delete(id); return r; });
+    return {ok: res.every(r => r.ok), comprovada: res.every(r => r.comprovada), restantes: res.reduce((s, r) => s + (r.restantes ?? 0), 0), erros: res.flatMap(r => r.erros)};
+}
+
+// Limpeza explícita e segura de recursos que sobraram (ex.: kill -9). Nunca toca execução ativa:
+// execução específica por id; órfãos só com idade mínima e processo dono ausente neste host; "tudo" exige ambiente exclusivo.
+export function limparRecursos({execucao = null, orfaos = false, idadeMinMs = 30 * 60000, tudo = false} = {}) {
+    const lista = docker(['ps', '-a', '--filter', 'label=osteria.f4=harness', '--format', '{{.Label "osteria.run"}}|{{.Label "osteria.pid"}}|{{.Label "osteria.host"}}|{{.Label "osteria.criado"}}'], 'listar');
+    const redes = docker(['network', 'ls', '--filter', 'label=osteria.f4=harness', '--format', '{{.Name}}'], 'listar');
+    if (!lista.ok || !redes.ok) throw new ErroInfraestrutura('Não foi possível listar recursos do harness: ' + descreve(lista.ok ? redes : lista));
+    const porId = new Map();
+    for (const l of lista.stdout.split('\n').filter(Boolean)) { const [id, pid, host, criado] = l.split('|'); porId.set(id, {pid: Number(pid), host, criado: Number(criado)}); }
+    for (const n of redes.stdout.split('\n').filter(Boolean)) { const id = n.replace('osteria-pgnet-', ''); if (!porId.has(id)) porId.set(id, {pid: NaN, host: null, criado: NaN}); }
+    const out = {removidas: [], mantidas: [], falhas: []};
+    for (const [id, m] of porId) {
+        let remover = false, motivo;
+        if (execucao) { remover = id === execucao; motivo = 'execucao-especifica'; }
+        else if (tudo) { remover = true; motivo = 'tudo-do-harness'; }
+        else if (orfaos) {
+            const idade = Number.isFinite(m.criado) ? Date.now() - m.criado : Infinity;
+            let vivo = false;
+            if (m.host === os.hostname() && Number.isFinite(m.pid)) { try { process.kill(m.pid, 0); vivo = true; } catch (e) { vivo = e.code === 'EPERM'; } }
+            remover = idade >= idadeMinMs && !vivo; motivo = remover ? 'orfa' : (vivo ? 'dono-ativo' : 'recente');
+        }
+        if (!remover) { out.mantidas.push({id, motivo: motivo ?? 'nao-selecionada'}); continue; }
+        const r = removerExecucao(id);
+        (r.ok ? out.removidas : out.falhas).push({id, motivo, ...(r.ok ? {} : {erros: r.erros, comprovada: r.comprovada})});
+    }
+    return out;
+}
 
 export function inspecionarIsolamento(banco) {
-    const rede = JSON.parse(docker(['network', 'inspect', banco.rede]).stdout)[0];
-    const c = JSON.parse(docker(['inspect', banco.contenedor]).stdout)[0];
+    const rede = JSON.parse(docker(['network', 'inspect', banco.rede], 'inspecionar').stdout)[0];
+    const c = JSON.parse(docker(['inspect', banco.contenedor], 'inspecionar').stdout)[0];
     return {
         redeInterna: rede.Internal === true,
         portasPublicadas: Object.keys(c.NetworkSettings.Ports || {}).filter(p => (c.NetworkSettings.Ports[p] || []).length).length,
@@ -83,11 +173,6 @@ export function inspecionarIsolamento(banco) {
         capacidadesRemovidas: (c.HostConfig.CapDrop || []).includes('ALL'),
         semNovosPrivilegios: (c.HostConfig.SecurityOpt || []).includes('no-new-privileges')
     };
-}
-
-export function restantesPorExecucao(banco) {
-    return docker(['ps', '-aq', '--filter', `label=osteria.run=${banco.id}`]).stdout.split('\n').filter(Boolean).length
-        + docker(['network', 'ls', '-q', '--filter', `label=osteria.run=${banco.id}`]).stdout.split('\n').filter(Boolean).length;
 }
 
 // ---------- conexões ----------

@@ -91,6 +91,11 @@ export const experimentos = [
         assert.equal(await ins('h2', 5, 15), null, 'outro contato');
         assert.equal(await ins('h1', 10, 20), null, 'mesmo contato após expirar');
         ctx.ev('regra por contato', {ok: true});
+        // negativo: sem a restrição o mesmo contato acumula retenções ativas
+        await c.query('create table sem_restricao (id bigserial primary key, contato_hmac text not null, janela tstzrange not null)');
+        for (const [de, ate] of [[0, 10], [5, 15]]) await c.query(`insert into sem_restricao (contato_hmac, janela) values ('h1', tstzrange('2099-03-01 20:00+00'::timestamptz + make_interval(mins => $1), '2099-03-01 20:00+00'::timestamptz + make_interval(mins => $2)))`, [de, ate]);
+        const ativas = (await c.query(`select count(*)::int n from sem_restricao x where x.janela @> '2099-03-01 20:07+00'::timestamptz`)).rows[0].n;
+        ctx.negativo('sem restrição o mesmo contato mantém 2 retenções ativas simultâneas', ativas === 2);
     }
 }
 ];

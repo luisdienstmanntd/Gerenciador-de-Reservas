@@ -89,6 +89,13 @@ export const experimentos = [
         const n = (await observador.query(`select count(*)::int n from pg_stat_activity where application_name like $1`, [ctx.id + ':%'])).rows[0].n;
         ctx.ev('consulta presa interrompida', {codigo: pb.erro.code ?? null});
         assert.equal(n, 0);
+        // negativo: uma limpeza que só fecha clientes (sem terminar backends) deixaria o backend preso
+        const x = await ctx.conectar('X'), y = await ctx.conectar('Y');
+        await x.query('begin'); await x.query(H.SQL_TRAVAR_DATA, ['2099-01-04']);
+        await y.query('begin'); const py = H.liquidar(y.query(H.SQL_TRAVAR_DATA, ['2099-01-04']));
+        await H.esperarBloqueio(observador, y, py);
+        const ainda = (await observador.query('select count(*)::int n from pg_stat_activity where pid = $1', [y.pid])).rows[0].n;
+        ctx.negativo('sem terminar backends o backend preso continua vivo após o "fim" do teste', ainda === 1 && !py.fim);
     }
 }
 ];

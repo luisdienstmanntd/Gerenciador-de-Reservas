@@ -40,12 +40,16 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Experiments (concurrency, locks, clock, rollback) with negative scenarios
         run: npm run test:pg
-      - name: Historical migration replay (informational, never fixes anything)
+      - name: Harness self-tests (Docker failures, catalog, isolation between runs, timeouts, cleanup)
+        run: npm run test:pg:harness
+      - name: Historical migration replay (informational; the exit code says integral/partial/failed, nothing is fixed)
+        id: replay
         if: always()
+        continue-on-error: true
         run: npm run test:pg:replay
-      - name: Remove any leftover containers and networks
+      - name: Remove leftovers (explicit; this VM is exclusive to the job)
         if: always()
-        run: npm run test:pg:limpar
+        run: node scripts/pg-harness/limpar.mjs --tudo-do-harness
       - name: Publish evidence reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
