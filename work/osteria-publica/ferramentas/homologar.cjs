@@ -33,7 +33,7 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
     const telas = [['desktop', 1440, 900], ['tablet', 834, 1112], ['celular', 390, 844], ['celular-pequeno', 320, 640], ['celular-deitado', 844, 390]];
     for (const [nome, width, height] of telas) {
         const { contexto, pagina } = await abrir({ viewport: { width, height }, hasTouch: width < 900 });
-        await pagina.waitForTimeout(2700);
+        await pagina.waitForTimeout(3600);
         const m = await pagina.evaluate(() => {
             const caixa = s => document.querySelector(s).getBoundingClientRect();
             const topo = [...document.querySelectorAll('.topo-marca, .menu-botao, .topo-reservar, .menu a')]
@@ -94,9 +94,9 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
         const { contexto, pagina } = await abrir({ viewport: { width: 1440, height: 900 } });
         const fim = await pagina.evaluate(() => Math.max(...document.getAnimations().map(a => a.effect.getComputedTiming().endTime)));
         console.log('animação: duração total', fim, 'ms');
-        confere(fim >= 1800 && fim <= 2500, 'duração fora de 1,8 a 2,5 s');
+        confere(fim >= 3000 && fim <= 3500, 'duração fora de 3 a 3,5 s');
         confere(await pagina.isVisible('.topo-reservar'), 'navegação bloqueada durante a abertura');
-        await pagina.evaluate(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = 950; }));
+        await pagina.evaluate(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1300; }));
         await pagina.screenshot({ path: `${SAIDA}/animacao-meio.jpg`, type: 'jpeg', quality: 80 });
         await contexto.close();
     }

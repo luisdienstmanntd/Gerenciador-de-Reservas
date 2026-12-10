@@ -164,7 +164,7 @@ describe('animação de abertura', () => {
         expect(abrir({ armazenado: true }).document.documentElement.classList.contains('sem-abertura')).toBe(true);
     });
 
-    it('desenha a assinatura com traços vetoriais em sequência, dentro de 1,8 a 2,5 s', () => {
+    it('desenha a assinatura com traços vetoriais em sequência, no ritmo pedido pelo proprietário (3 a 3,5 s)', () => {
         const tracos = [...doc('index.html').querySelectorAll('.tracos path')];
         expect(tracos.length).toBeGreaterThan(5);
         const inicios = tracos.map(t => {
@@ -176,8 +176,8 @@ describe('animação de abertura', () => {
         expect(css).toContain('stroke-dashoffset');
         const fim = css.match(/\.abertura-texto \{ animation: subir ([\d.]+)s ([\d.]+)s/);
         const total = Number(fim[1]) + Number(fim[2]);
-        expect(total).toBeGreaterThanOrEqual(1.8);
-        expect(total).toBeLessThanOrEqual(2.5);
+        expect(total).toBeGreaterThanOrEqual(3);
+        expect(total).toBeLessThanOrEqual(3.5);
     });
 
     it('toda animação depende de não haver pedido de movimento reduzido', () => {

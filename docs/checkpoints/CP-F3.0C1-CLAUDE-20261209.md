@@ -10,7 +10,7 @@ Escopo autorizado (proprietário, 2026-12-09): merge do PR #20 no SHA `262c77e` 
 
 ## Evidências (local, sobre o conteúdo desta branch)
 - `node scripts/ci/run-vitest.mjs`: 664 testes, 635 aprovados, 29 falhas conhecidas.
-- `ferramentas/homologar.cjs` (Chrome, 1440×900, 834×1112, 390×844, 320×640, 844×390): sem falhas; axe-core sem violações; sem requisição externa; animação 2,3 s, sem repetir na sessão; movimento reduzido sem animações.
+- `ferramentas/homologar.cjs` (Chrome, 1440×900, 834×1112, 390×844, 320×640, 844×390): sem falhas; axe-core sem violações; sem requisição externa; animação 3,3 s (o proprietário pediu a assinatura mais lenta; o teste de duração e o nome dele foram ajustados no manifesto), sem repetir na sessão; movimento reduzido sem animações.
 - Não executado: aparelhos reais, Safari, Firefox, leitor de tela. O link do cardápio (Canva) não pôde ser aberto neste ambiente. Não houve deploy.
 
 ## Referências consultadas

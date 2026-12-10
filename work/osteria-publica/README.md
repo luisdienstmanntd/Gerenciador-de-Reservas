@@ -34,7 +34,7 @@ Quando houver o arquivo em alta resolução (de preferência sem textos, com 240
 - Paleta pedida: `#19150F`, `#B89A60`, `#F2E8D8`, `#626747`, `#856344`.
 - Cormorant Garamond em títulos e textos; a única cursiva é a da própria marca.
 - Menu e botões em caixa alta, como no conceito aprovado.
-- Um só momento marcante: a placa iluminada da fotografia, onde a assinatura é desenhada (SVG com `stroke-dashoffset`, 2,3 s no total). Movimento reduzido mostra tudo pronto.
+- Um só momento marcante: a placa iluminada da fotografia, onde a assinatura é desenhada (SVG com `stroke-dashoffset`, 3,3 s no total; a pedido do proprietário, mais lenta que os 1,8 a 2,5 s do pedido inicial). Movimento reduzido mostra tudo pronto.
 - Menu conforme o texto do pedido (Início, Osteria, Cardápio, Reservar mesa). O item "Contato" do conceito ficou de fora.
 
 ## Pendências do proprietário

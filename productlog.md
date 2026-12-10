@@ -864,7 +864,7 @@ Unicidade e concorrência dependem do banco; a tela interna recusa telefone estr
 Autorizada após a integração do PR #20: página minimalista cujo objetivo é levar à reserva, em protótipo isolado da produção.
 
 ### Decisões visuais aprovadas pelo proprietário
-Paleta café, dourado, marfim, oliva e madeira; títulos serifados; assinatura cursiva; fotografia como elemento principal. A abertura usa a imagem do conceito aprovado, com animação minimalista de assinatura na placa.
+Paleta café, dourado, marfim, oliva e madeira; títulos serifados; assinatura cursiva; fotografia como elemento principal. A abertura usa a imagem do conceito aprovado, com animação minimalista de assinatura na placa, depois desacelerada a pedido dele (3,3 s no total).
 
 ### O que foi feito
 Página em `work/osteria-publica/` (abertura, gastronomia, informações essenciais, rodapé e tela de demonstração de reserva), com texto e botões em HTML e assinatura em SVG.
