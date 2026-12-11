@@ -1,7 +1,11 @@
 # CP F2.1b.1 — Codex — 2026-12-11 (America/Sao_Paulo)
 
-Branch: `docs/f2-1b1-metadata-draft`. Base: `f409573ce81279adca04365bd537fb385f4812ac`. Estado: aguardando_aceite (relatório sanitizado; retenção de evidência bruta bloqueada).
+Branch: `docs/f2-1b1-metadata-draft`. Base: `f409573ce81279adca04365bd537fb385f4812ac`. Estado: aguardando aceite; a nova coleta sanitizada está preservada no repositório privado e depende de revisão independente antes de ser reutilizada como baseline.
 Escopo autorizado pelo proprietário em 2026-12-11: integrar PR #25 no SHA aprovado; depois confirmar identidade e coletar metadados/histórico Supabase somente leitura. Proibidos dados individuais, segredos, escritas, DDL, migrations, db push, repair, Auth/RLS/permissões, backup real, restore, deploy, Mercado Pago, Cozzigo, F2.1b.2/.3.
+
+## Registro histórico — primeira coleta não preservada
+
+Os fatos desta seção e da seção seguinte descrevem a primeira coleta, anterior à retomada; seus artefatos não foram preservados.
 
 ## Feito
 
@@ -19,18 +23,18 @@ Escopo autorizado pelo proprietário em 2026-12-11: integrar PR #25 no SHA aprov
 - F0.2/F0.2B públicos trazem categorias e não snapshot detalhado por objeto; não é possível determinar todas as alterações desde 2026-12-07.
 - A ferramenta de histórico retornou versões/nomes, sem conteúdo SQL. A listagem de tabelas trouxe contagens agregadas incidentais, excluídas dos artefatos. Nenhum dado individual foi lido.
 - Nenhum teste de aplicação foi necessário para esta coleta documental; nenhuma migration, escrita, backup/restore, deploy ou alteração hospedada foi executada.
-- Evidências brutas não foram preservadas: não há armazenamento privado seguro e durável designado nesta sessão. O repositório é público e arquivos temporários não são adequados. Bloqueio explicitado, sem publicação de catálogo bruto, grants, predicates ou SQL.
+- Na primeira coleta, a evidência detalhada não foi preservada porque, naquele momento, não havia local privado durável designado. Na retomada documentada abaixo, uma nova coleta sanitizada foi preservada em repositório privado; detalhes não foram publicados no repositório público.
 
 ## Pendências e riscos
 
 - A lista de histórico confirma registros, não conteúdo/efeito equivalente. Não se declarou migration equivalente ou ausente em efeito.
-- F2.1b.2 depende de local privado durável aprovado, do harness F4.0 integrado/aprovado e de autorização específica. Não duplicar o harness.
+- F2.1b.2 depende de revisão independente e aceite da suficiência das evidências preservadas, do harness F4.0 integrado/aprovado e de autorização específica. Não duplicar o harness.
 - F2.1b.3 não iniciada; requer autorização e política de recuperação. Schema sintético com dados sintéticos é distinto de backup real com dados pessoais; dados reais não devem ser usados em desenvolvimento.
 - F4.1 segue bloqueada até baseline aprovado e replay reproduzível, incluindo tratamento da ressalva de atomicidade.
 
 ## Próxima ação exata
 
-Revisão independente do PR draft #28 e seus checks. Aguardar definição de local privado seguro para evidência bruta e conclusão/aprovação do PR #26 antes de solicitar autorização específica para F2.1b.2.
+Revisão independente do PR draft #28, seus checks e as evidências privadas preservadas. A reutilização como baseline depende de revisão e autorização específicas; F2.1b.2 também aguarda conclusão/aprovação do PR #26 e autorização própria.
 
 ## Retomada — coleta privada autorizada em 2026-12-11
 
