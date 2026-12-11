@@ -1111,3 +1111,11 @@ Aceite final do PR #26.
 - Branch atualizada por merge commit com a main `f409573` (PRs #25 e #27 integrados), sem rebase e sem force push. Conflitos só documentais, resolvidos preservando o trabalho do Codex.
 - Validação: harness 16/16; 20 experimentos PG17 aprovados; replay `aprovado_com_ressalvas` (estrito sai 14); `test:sql` ok; detector 29/29; Vitest 765/29 sem regressões. Detalhes no checkpoint `CP-F4.0-CLAUDE-20261210.md`.
 - Sem merge, sem F4.1, sem Supabase hospedado, Mercado Pago, migrations, deploy ou agendamentos.
+
+## PL-2026-12-11-002 — F4.0 integrada na main (PR #26)
+
+- Data: 2026-12-11. Responsável: Claude. Autorização do proprietário para merge por merge commit, sem bypass.
+- PR #26 integrado no head `ac1e5038ce18ab2ed03020a9f481fdc1674510e5`; novo SHA da main: `714351efb8913566c1d12b5101aec0220e38e77c`.
+- CI pós-merge: `regressions`, `isolated-checks`, `installation-windows` e `pg-harness` verdes; `vitest` com as 29 falhas conhecidas (dívida do baseline, não obrigatório).
+- Entregue: harness PG17 descartável, 20 experimentos, 21 autotestes, replay histórico informativo (aprovado_com_ressalvas) e limpeza segura. Não significa motor de reservas pronto para produção.
+- Continuam bloqueados: F4.1, F4.2, API, migrations definitivas e escrita no Supabase hospedado. PR #10, PR #28 e trabalho do Codex preservados.

@@ -37,7 +37,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 | F1.5C.x | Reconciliar as demais falhas do baseline (grupos G1–G8 em `docs/F1.3-falhas-vitest.md`) | Pendente |
 | F2.0–F2.5 | Plano de segurança (Auth, migrations, privilégios, views/Power BI, perfis, separação de interfaces) | Proposta; `docs/F2-plano-seguranca.md`; F2.1a documental em revisão no PR #25, F2.1b pendente de autorizações por fatia; nada implementado |
 | F3 | Refatoração e arquitetura modular | F3.0a, F3.0b e F3.0c (c.1 a c.3, PRs #19 a #23) concluídas; **F3.0c encerrada**: protótipo completo de reserva pública e pagamento simulado, isolado, não apropriado para produção. F3.0d estabilização de teste integrada pelo PR #27; dívida local de teardown JSDOM registrada; restante da F3 não autorizado |
-| F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 integrada pelo PR #24; **F4.0** (harness PostgreSQL 17 descartável) desenvolvida no PR draft #26 (Claude; SHA revisado `dbdb5ed`, ajustes P1–P6 e P1.1/P2.1/P4.1 aplicados), atualizada pela main `f409573` (inclui F3.0d e F2.1a) e aguardando aceite independente; F4.1 depende da evidência F2.1a/F2.1b aprovada e de autorização específica |
+| F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 integrada pelo PR #24; **F4.0** (harness PostgreSQL 17 descartável) **integrada pelo PR #26** (merge commit `714351efb8913566c1d12b5101aec0220e38e77c`, head aprovado `ac1e5038ce18ab2ed03020a9f481fdc1674510e5`); F4.1 bloqueada: depende da evidência F2.1a/F2.1b aprovada e de autorização específica |
 | F5 | Integração das operações internas ao motor central | Na proposta F4–F7; implementação não autorizada |
 | F6 | Ambientes e API segura | Na proposta F4–F7; implementação não autorizada |
 | F7 | Reservas temporárias durante pagamento | Na proposta F4–F7; implementação não autorizada |
@@ -70,7 +70,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 
 - F1.5A — PR #10 (draft), SHA revisado `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
 - F1.5A.1 — proposta documental integrada pelo PR #16; sem implementação; alternativas aguardam decisão.
-- F4–F7 — proposta técnica integrada pelo PR #24. F4.0 — Claude, branch `claude/f4-0-harness-postgres`, PR draft #26: harness PostgreSQL 17 descartável concluído e atualizado pela main; aguardando aceite independente, sem merge.
+- F4–F7 — proposta técnica integrada pelo PR #24. F4.0 — Claude, PR #26 integrado (merge `714351e`): harness PostgreSQL 17 descartável em `scripts/pg-harness/`. F4.1, F4.2 e API seguem sem autorização.
 - F2.1a — conclusão documental no PR #25 (draft), branch `docs/f2-1a-inventory-draft`, atualizada por merge da main `4f3511c28067791bedf80faa4ab1225a26d02f31`; base original do inventário `074082a755bd023f284cc25b81f2d20b2083a417` preservada como proveniência. A branch histórica `audit/f2-1a-migration-inventory` permanece intacta no SHA `8c96a3f60d5afc3aa429c680074cc271f24e3f4e`; não confundir com `CP-F2.1A-CODEX-20261210.md`.
 - F0.2 — documentação integrada pelo PR #12; compatibilidade de catálogo não garante homologação funcional ou segurança integral.
 - F0.1 concluída; registro documental integrado pelo PR #15.
@@ -89,7 +89,7 @@ F2.0 a F2.5 (propostas; F2.1a documental em revisão no PR #25, F2.1b por fatias
 |---|---|---|---|---|
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407` | Codex | Escopo revisado favoravelmente, homologação parcial; merge não autorizado. |
 | #25 | `docs/f2-1a-inventory-draft` | draft, head atual no GitHub | Codex | Inventário F2.1a; documental; não integrar nesta rodada. |
-| #26 | `claude/f4-0-harness-postgres` | draft | Claude | F4.0 concluída e atualizada pela main `f409573`; gates finais verdes localmente; aguardando aceite independente e autorização de merge. |
+| #26 | `claude/f4-0-harness-postgres` | integrado | Claude | F4.0 integrada por merge commit `714351efb8913566c1d12b5101aec0220e38e77c` (sem bypass); CI pós-merge: `regressions`, `isolated-checks`, `installation-windows` e `pg-harness` verdes; `vitest` com as 29 falhas conhecidas. |
 
 ## 10. Responsáveis atuais e intercambialidade
 
@@ -154,7 +154,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 1. Concluir revisão independente do PR #25 atualizado e seus gates. Não fazer merge do PR #25 nesta rodada. A atividade segue documental; F2.1b.1 não começa sem autorização específica.
 2. Após revisão/aprovação e autorização própria, F2.1b.1 fará coleta mínima somente leitura; F2.1b.2 pareará hashes e baseline em ambiente descartável reutilizando componentes aprovados da F4.0; F2.1b.3 planejará/ensaiará recuperação sob política aprovada. F4.1 depende das evidências F2.1a/F2.1b e de autorização específica.
-3. PR #26/F4.0 (Claude): branch atualizada por merge da main `f409573` (PRs #25 e #27 já integrados); gates finais executados e registrados em `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`; aguarda aceite independente, sem merge e sem F4.1. Preservar PR #10, F2.1b.1 (Codex) e pendências restantes do produto. Como rodar o harness: `scripts/pg-harness/README.md`.
+3. F4.0 integrada (PR #26, merge `714351e`). Próximo passo do Claude: nenhum autorizado; F4.1 (motor transacional) permanece bloqueada até a evidência F2.1a/F2.1b e autorização específica. Preservar PR #10, PR #28 e F2.1b.x (Codex). Como rodar o harness: `scripts/pg-harness/README.md`.
 4. Atualizar painel e checkpoint na branch documental; PR #27/F3.0d foi integrado.
 
 ## 17. Links
@@ -171,7 +171,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 implementada no PR draft #26, ajustes P1–P6 e P1.1/P2.1/P4.1 aplicados, aguardando aceite final. Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. Pendência registrada: teste intermitente em `work/osteria-publica/reserva/reserva.test.js` (também na main pura). Checkpoint: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
+- Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 integrada (PR #26, merge `714351efb8913566c1d12b5101aec0220e38e77c`). Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. O teste intermitente de reserva foi corrigido pela F3.0d (PR #27, Codex). Checkpoint da proposta: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 
