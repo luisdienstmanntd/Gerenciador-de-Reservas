@@ -41,5 +41,17 @@ Escopo autorizado (proprietário, 2026-12-10): merge do PR #24 (feito) e impleme
 - Versão e extensões do hospedado continuam **a confirmar** (evidência histórica: PG17; sem `pg_cron`/`pg_net`).
 - F4.1 bloqueada até F2.1a/F2.1b (Codex) e autorização específica. Decisões D6, D8, D9 pendentes.
 
+## Integração final (atualização pela main)
+- Branch atualizada por **merge commit** (sem rebase, sem force push) com `origin/main` = `f409573ce81279adca04365bd537fb385f4812ac`, que inclui o PR #25 (inventário F2.1a, Codex) e o PR #27 (F3.0d). Conflitos só em `IA_ESTADO.md` e `productlog.md`: preservadas as linhas e entradas do Codex e as minhas; minhas entradas do histórico renumeradas para `PL-2026-12-10-007/008/009` (colisão com as do Codex).
+- Nenhum arquivo de produto, teste da landing page, migration ou teste do Codex foi alterado pelo merge. SHA anterior revisado: `dbdb5edad4da76c72c0d06890edd5bf1454f176b`.
+- Gates executados no resultado do merge (Node 22 local, Docker local, dados sintéticos; nada em Supabase hospedado, Mercado Pago, migrations, deploy ou agendamentos):
+  - `npm run test:pg:harness`: 16/16.
+  - `npm run test:pg`: 20/20 experimentos, negativos detectados em todos, limpeza comprovada, PostgreSQL 17.12.
+  - `npm run test:pg:replay`: `aprovado_com_ressalvas`, 20/20 migrations, saída 0; `--estrito`: saída 14 (ressalva documentada: uma migration com `BEGIN/COMMIT` próprios).
+  - `npm run test:sql` (PGlite): passou.
+  - `node --test scripts/ci/detector-checks.mjs`: 29/29.
+  - Vitest completo + detector contra `baseline-main.json`: 794 testes, 765 aprovados, 29 falhas conhecidas, `ok:true`, sem regressões.
+- CI do novo SHA: ver o PR #26 (checks obrigatórios `installation-windows`, `isolated-checks`, `regressions` e o `pg-harness`).
+
 ## Próxima ação exata
-Nova revisão independente do PR draft da F4.0 (CI do SHA indicado no PR). Depois, com autorização específica, F4.1 somente após F2.1a/F2.1b.
+Aceite independente do PR draft #26 no novo SHA (sem merge sem autorização). Depois, com autorização específica, F4.1 somente após F2.1a/F2.1b.

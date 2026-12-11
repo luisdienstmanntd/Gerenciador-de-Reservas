@@ -980,7 +980,81 @@ D6, D8, D9 pendentes; F2.1a/F2.1b bloqueiam a F4.1; versão atual do PostgreSQL 
 ### Próximo passo
 Revisão final; depois, com autorização, F4.0.
 
-## PL-2026-12-10-004 — F4.0: harness PostgreSQL 17 descartável
+## PL-2026-12-10-004 — Estabilização do teste intermitente de reserva pública (F3.0c)
+
+- **Data:** 2026-12-10
+- **Status:** Pendente (PR #27 draft aguardando revisão independente; sem merge)
+- **Tipo:** Correção, Teste, Documentação
+- **Solicitado por:** proprietário
+- **Responsável:** Codex
+- **Arquivos afetados:** `work/osteria-publica/reserva/reserva.test.js`, `IA_ESTADO.md`, `productlog.md`, checkpoint F3.0c
+- **Relacionados:** PR #27; CI 48675339646; PR #25; PR #26; PR #10; main `074082a755bd023f284cc25b81f2d20b2083a417`
+- **Substitui:** não se aplica
+
+### Pedido
+Reproduzir na main e estabilizar o teste intermitente de F3.0c, sem alterar a aplicação, o detector de regressões, o baseline, CI ou dependências.
+
+### Por que foi pedido
+A CI 48670625569 registrou uma falha nova em `reserva.test.js` com elemento ainda ausente ao clicar, além das 29 falhas conhecidas.
+
+### Problema observado
+A preparação de revisão dos cinco cenários parametrizados de pagamento dependia de ciclos fixos de 1 ms e de uma consulta inicial controlada que podia ficar pendente. Os cenários também configuram limite de 20 ms usado pela aplicação para as consultas e o pagamento. Em reprodução local limpa da main, os cinco cenários falharam ao clicar num elemento não renderizado; “pagamento que responde vazio” foi reproduzido.
+
+### Causa
+Corrida no fixture de teste: uma resposta inicial de disponibilidade que não é o comportamento sob teste concorria com o limite curto de 20 ms. A espera fixa não garantia que o horário e a etapa de revisão tivessem sido renderizados antes do clique. Não foi observada evidência de defeito funcional da aplicação.
+
+### Decisão
+Responder imediatamente à consulta inicial da fixture e aguardar condições observáveis do DOM com MutationObserver. Desconectar observadores no teardown. Preservar assertions, limites atuais, regras comerciais e layout.
+
+### O que foi feito
+Apenas `reserva.test.js` recebeu o ajuste do fixture e a sincronização determinística por DOM. Checkpoint, painel e este registro documentam o resultado. Sem alteração de aplicação, baseline, detector, workflows, dependências ou migrations.
+
+### Erros e tentativas que não funcionaram
+A main limpa, sem a correção, reproduziu cinco falhas do bloco na máquina local. O primeiro ajuste experimental que aguardava também `continuar` habilitado travou porque esse botão só habilita após escolher o horário; a condição foi corrigida para observar primeiro o rádio renderizado e, depois, a etapa de revisão. Esse experimento não foi enviado.
+
+### Validação
+- Filtro dos cinco casos de pagamento: cinco execuções locais consecutivas, 5/5 aprovados em cada uma (Node 24.14.1, Vitest 4.1.12).
+- Arquivo inteiro local: 91 testes aprovados; processo ainda relatou dois unhandled rejections tardios fora do alvo, após teardown. Docker não estava instalado e o snapshot local era parcial; a suíte completa não foi repetida cinco vezes localmente.
+- PR #27, head de código `0b9ed45500221d4cb66f5a48683e3f1a456727fe`, execução 48675339646 na CI Node 24.23.0/npm 11.21.3: 794 testes, 765 aprovados, 29 falhas. Detector de regressões sem adicionadas, removidas ou erros alterados. `installation-windows`, `isolated-checks` e `regressions` passaram; `vitest` falhou pelas 29 falhas conhecidas.
+- Nenhum teste removido/ignorado; nenhuma alteração de baseline. Sem acesso ao Supabase, migrations, db push, repair, deploy ou dados pessoais.
+
+### Riscos, limitações e pendências
+A CI confirmou que o novo teste não adicionou falhas e que as 29 identidades do baseline permaneceram iguais. Os dois avisos tardios da execução local do arquivo não se reproduziram como falhas novas na CI agregada; ainda não foram atribuídos individualmente. PR #25, PR #26 e PR #10, incluindo branches e trabalho do Claude, não foram alterados.
+
+### Próximo passo
+Aguardar revisão independente do PR #27. Não fazer merge sem autorização. Após revisão e integração autorizada, retomar a revisão/integração condicionada do PR #25; F2.1b.1 continua não iniciada nesta atividade.
+
+## PL-2026-12-10-005 — Correção documental PR #25
+
+- Data: 2026-12-10
+- Status: Revisão documental em andamento
+- Tipo: Documentação e continuidade
+- Responsável: Codex
+
+O PR #25 foi corrigido a partir do IA_ESTADO.md integral da main `074082a`. A branch histórica `audit/f2-1a-migration-inventory` continua intacta; o PR usa a nova branch `docs/f2-1a-inventory-draft` e distingue o checkpoint histórico de 2026-12-07 do novo checkpoint de 2026-12-10. A proposta F2.1b foi dividida em b.1 coleta mínima autorizada e somente leitura, b.2 pareamento/hash/baseline/comparação semântica com dados sintéticos e possível reutilização do harness F4.0 aprovado, e b.3 plano/ensaio de recuperação. Backup real com dados pessoais não será usado em desenvolvimento.
+
+Nenhuma consulta Supabase, migration, db push, repair, deploy ou merge. PR #10 e F4.0 do Claude preservados.
+
+## PL-2026-12-11-001 — Integração F3.0d e sincronização documental F2.1a
+
+- **Data:** 2026-12-11
+- **Status:** Pendente de revisão independente (PR #25 draft; sem merge)
+- **Tipo:** Integração, Documentação, Continuidade
+- **Solicitado por:** proprietário
+- **Responsável:** Codex
+- **Relacionados:** PR #27, PR #25, PR #26, PR #10; main `4f3511c28067791bedf80faa4ab1225a26d02f31`; CI 48680817251
+
+### Resultado
+O PR #27 foi integrado à main por merge commit usando o SHA aprovado, sem bypass. Os três checks obrigatórios da CI pós-merge passaram; a suíte reportou 794 testes, 765 aprovados e as 29 falhas conhecidas. O detector não identificou regressões e o runtime apresentou zero unhandled errors e zero module errors.
+
+A branch documental `docs/f2-1a-inventory-draft` foi atualizada por merge da main atual, sem rebase ou force push. O inventário F2.1a preserva a proveniência original `074082a755bd023f284cc25b81f2d20b2083a417`. PR #25 permanece draft, documental e sem merge nesta rodada.
+
+### Escopo e pendências
+Nenhuma alteração hospedada, migration, deploy, acesso ao Supabase ou Mercado Pago, ou alteração no PR #10/PR #26. F2.1b.1 não foi iniciada. Os dois erros locais tardios de teardown JSDOM permanecem registrados como dívida técnica, conforme orientação do proprietário.
+
+### Próxima ação
+Revisão independente do PR #25 atualizado e seus gates. A F2.1b.1 requer autorização específica antes de qualquer coleta hospedada.
+## PL-2026-12-10-007 — F4.0: harness PostgreSQL 17 descartável
 
 ### Contexto
 PR #24 integrado (proposta F4-F7). O proprietario autorizou a F4.0 em branch independente, sem F4.1/F4.2/API/migrations.
@@ -997,7 +1071,7 @@ Estruturas experimentais, nao o esquema; imagem via espelho AWS; versao do hospe
 ### Proximo passo
 Revisao independente do PR draft da F4.0.
 
-## PL-2026-12-10-005 — F4.0: ajustes da revisao independente (P1-P6)
+## PL-2026-12-10-008 — F4.0: ajustes da revisao independente (P1-P6)
 
 ### Contexto
 A revisao do PR #26 aprovou a arquitetura e exigiu ajustes de isolamento, timeouts, catalogo, replay e plataforma, sem autorizar merge.
@@ -1014,7 +1088,7 @@ Docker Desktop nao homologado; F4.1 bloqueada por F2.1a/F2.1b; teste intermitent
 ### Proximo passo
 Nova revisao independente do PR #26.
 
-## PL-2026-12-10-006 — F4.0: ajustes finais da revisao (P1.1, P2.1, P4.1)
+## PL-2026-12-10-009 — F4.0: ajustes finais da revisao (P1.1, P2.1, P4.1)
 
 ### Contexto
 A revisao final do PR #26 aprovou a arquitetura e pediu tres ajustes pontuais, sem autorizar merge.
@@ -1030,3 +1104,10 @@ Docker Desktop nao homologado; F4.1 bloqueada por F2.1a/F2.1b; teste intermitent
 
 ### Proximo passo
 Aceite final do PR #26.
+
+## PL-2026-12-10-010 — F4.0: atualização pela main e validação final
+
+- Data: 2026-12-11. Responsável: Claude. PR #26 (draft).
+- Branch atualizada por merge commit com a main `f409573` (PRs #25 e #27 integrados), sem rebase e sem force push. Conflitos só documentais, resolvidos preservando o trabalho do Codex.
+- Validação: harness 16/16; 20 experimentos PG17 aprovados; replay `aprovado_com_ressalvas` (estrito sai 14); `test:sql` ok; detector 29/29; Vitest 765/29 sem regressões. Detalhes no checkpoint `CP-F4.0-CLAUDE-20261210.md`.
+- Sem merge, sem F4.1, sem Supabase hospedado, Mercado Pago, migrations, deploy ou agendamentos.
