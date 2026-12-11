@@ -78,7 +78,7 @@ F2.0 a F2.5 (propostas; F2.1a integrada; F2.1b.1 em revisão; F2.1b.2/.3 não in
 
 ## 8. Último SHA confirmado da main
 
-`64bc197b2e5d510af8c7dff44254b92606dabbea` (merge do PR #28), informado pelo proprietário; em 2026-12-11T23:12Z a API do GitHub mostrava `regressions`, `isolated-checks` e `installation-windows` aprovados e `vitest` com as 29 falhas conhecidas (não obrigatório); `pg-harness` não dispara nesse commit. Reconfirme antes de agir. SHA anterior: `1280b161091be117c070be8a175a1fd79b0877da` (merge do PR #29).
+`e0a6767e8a877020524d9e684674698f89954269` (merge do PR #30), informado pelo proprietário e conferido na API em 2026-12-11: `regressions`, `isolated-checks` e `installation-windows` aprovados; `vitest` com as 29 falhas conhecidas (794 testes, 765 aprovados). Antes: `64bc197b2e5d510af8c7dff44254b92606dabbea` (merge do PR #28);  em 2026-12-11T23:12Z a API do GitHub mostrava `regressions`, `isolated-checks` e `installation-windows` aprovados e `vitest` com as 29 falhas conhecidas (não obrigatório); `pg-harness` não dispara nesse commit. Reconfirme antes de agir. SHA anterior: `1280b161091be117c070be8a175a1fd79b0877da` (merge do PR #29).
 
 ## 9. PRs ativos (conferidos em 2026-12-11)
 
@@ -86,7 +86,8 @@ F2.0 a F2.5 (propostas; F2.1a integrada; F2.1b.1 em revisão; F2.1b.2/.3 não in
 |---|---|---|---|---|
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407` | Codex | Homologação parcial; merge não autorizado. |
 | #28 | `docs/f2-1b1-metadata-draft` | integrado em `64bc197` | Codex | Coleta F2.1b.1, evidência sanitizada preservada em branch privada; parecer independente do Claude registrado. |
-| #30 | `claude/f2-1b2-proposta` | draft; consulte head no GitHub | Claude | Proposta documental da F2.1b.2 (revisão 2); sem implementação; commits com `[skip ci]`. |
+| #30 | `claude/f2-1b2-proposta` | integrado em `e0a6767` | Claude | Proposta documental da F2.1b.2 com D1–D9. |
+| (F2.1b.2a) | `claude/f2-1b2a-normalizador` | draft; consulte o PR no GitHub | Claude | Normalizador SQL, manifesto, pareamento textual e testes sintéticos; CI isolada autorizada. |
 
 PRs #25, #26 e #29 foram integrados; #5 está fechado.
 
@@ -154,7 +155,8 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 1. Concluir a CI existente autorizada do PR #28 e aguardar auditoria independente do SHA final ; o parecer de Claude já está na revisão privada (`571998b`). Não fazer merge sem autorização.
 2. A reutilização como baseline depende de revisão e autorização próprias. F2.1b.2 requer autorização específica e deve considerar o harness F4.0 já integrado; F2.1b.3 requer política e autorização próprias.
-2a. (Claude, PR #30) Revisão independente e autorização de integração da proposta F2.1b.2 revisão 3 (D1–D9 aprovadas: X6 em PR do Codex sem duplicar o laço de replay; X2/X3 adiadas; X1 proibida; `scripts/f2-1b2/` aprovado com CI isolada e dados sintéticos) (`docs/F2.1b.2-proposta-pareamento-baseline.md`); nenhuma implementação antes. Estado do PR #28: integrado; itens 1 e 2 acima valem como histórico.
+2b. (Claude, F2.1b.2a) Revisão independente e autorização de integração do PR da F2.1b.2a (checkpoint `docs/checkpoints/CP-F2.1B2A-CLAUDE-20261211.md`; revisão privada `revisao/f2-1b2a-claude-20261211`, `c726c14`). A 2b depende da integração da X6 (Codex); 2c-parcial depende de 2a e 2b.
+2a. (histórico, PR #30 integrado) Revisão da proposta F2.1b.2 revisão 3 (D1–D9 aprovadas: X6 em PR do Codex sem duplicar o laço de replay; X2/X3 adiadas; X1 proibida; `scripts/f2-1b2/` aprovado com CI isolada e dados sintéticos) (`docs/F2.1b.2-proposta-pareamento-baseline.md`); nenhuma implementação antes. Estado do PR #28: integrado; itens 1 e 2 acima valem como histórico.
 3. F4.1 permanece bloqueada até evidências aprovadas e autorização específica. Preservar PR #10 e os registros de Claude.
 
 ## 17. Links
@@ -174,7 +176,8 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 integrada (PR #26, merge `714351efb8913566c1d12b5101aec0220e38e77c`). Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. O teste intermitente de reserva foi corrigido pela F3.0d (PR #27, Codex). Checkpoint da proposta: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
-- F2.1b.2: proposta documental (sem implementação) em `docs/F2.1b.2-proposta-pareamento-baseline.md`, branch `claude/f2-1b2-proposta`, revisão 3 (decisões D1–D9 aprovadas), aguardando revisão independente e autorização de integração; 2a/2b não iniciam antes dessa integração, e 2b depende da integração da X6 (Codex). Checkpoint: `docs/checkpoints/CP-F2.1B2-PROPOSTA-CLAUDE-20261211.md`. PR #30 em draft.
+- F2.1b.2a: implementada no PR draft da branch `claude/f2-1b2a-normalizador` (normalizador, manifesto, pareamento; testes sintéticos; sem SQL, sem Supabase, sem harness). Checkpoint: `docs/checkpoints/CP-F2.1B2A-CLAUDE-20261211.md`. Revisão privada `c726c14`. 2b bloqueada até a X6.
+- F2.1b.2 (histórico): proposta documental integrada pelo PR #30 em `docs/F2.1b.2-proposta-pareamento-baseline.md`, branch `claude/f2-1b2-proposta`, revisão 3 (decisões D1–D9 aprovadas), aguardando revisão independente e autorização de integração; 2a/2b não iniciam antes dessa integração, e 2b depende da integração da X6 (Codex). Checkpoint: `docs/checkpoints/CP-F2.1B2-PROPOSTA-CLAUDE-20261211.md`. PR #30 em draft.
 
 ### Codex
 

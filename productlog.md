@@ -1164,3 +1164,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 - Data: 2026-12-11. Responsável: Claude. O proprietário aprovou D1–D9: divisão 2a/2b/2c-parcial; normalizador único e conservador; resultado determinístico separado; repositório privado existente; proveniência complementar em arquivo separado; X6 em PR independente do Codex sem duplicar o laço de replay; X2 e X3 adiadas; X1 proibida; `scripts/f2-1b2/` com CI isolada e dados sintéticos.
 - Proposta revisão 3: etapa 2b consome a futura função compartilhada do harness e depende da integração da X6. 2a e 2b não iniciam antes da integração documental do PR #30. Sem merge, sem Supabase hospedado, sem SQL histórico.
+
+## PL-2026-12-11-006 — F2.1b.2a: normalizador SQL, manifesto e pareamento textual
+
+- Data: 2026-12-11. Responsável: Claude. Base: main `e0a6767e8a877020524d9e684674698f89954269` (PR #30 integrado; CI pós-merge: três checks obrigatórios aprovados, vitest com as 29 falhas conhecidas).
+- Entrega (PR draft, branch `claude/f2-1b2a-normalizador`): `scripts/f2-1b2/` (normalizador, pareamento, testes), `docs/F2.1b.2a-manifesto-migrations.json`, checkpoint `CP-F2.1B2A-CLAUDE-20261211.md` e passo `test:f2-1b2` no job `isolated-checks` da CI. Revisão privada com complemento de proveniência: `revisao/f2-1b2a-claude-20261211`, `c726c14`; artefatos originais preservados.
+- Resultado do pareamento textual: 3 entradas do histórico com identidade L1, 1 com L2, 2 sem arquivo local; nenhum par declarado equivalente. Sem SQL executado, sem consulta ao Supabase, sem alteração do harness, de migrations ou do PR #10. 2b aguarda a X6 (Codex). Sem merge.
