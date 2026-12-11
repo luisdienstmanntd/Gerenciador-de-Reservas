@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
-import {chmodSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
+import {chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {hostname as os_hostname, tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -388,4 +388,39 @@ exit 0
     assert.equal(ok.status, 0, ok.stdout + ok.stderr);
     assert.deepEqual(JSON.parse(ok.stdout).removidas.map(x => x.id), ['fake000001']);
     assert.match(chamadas(), /rm -f osteria-pg-fake000001/);
+});
+
+// ---------- Terceira revisão: modos exclusivos, argumentos repetidos, recusa antes do Docker ----------
+test('limpar-args: modos mutuamente exclusivos, argumentos repetidos recusados e --idade-min só com --orfaos', () => {
+    for (const par of [['--execucao=abc123', '--orfaos'], ['--orfaos', '--tudo-do-harness'], ['--execucao=abc123', '--tudo-do-harness'], ['--execucao=abc123', '--orfaos', '--tudo-do-harness']])
+        assert.throws(() => interpretarArgs(par), /mutuamente exclusivos/, par.join(' '));
+    for (const rep of [['--orfaos', '--orfaos'], ['--tudo-do-harness', '--tudo-do-harness'], ['--execucao=abc123', '--execucao=def456'], ['--execucao=abc123', '--execucao=abc123'], ['--orfaos', '--idade-min=5', '--idade-min=6']])
+        assert.throws(() => interpretarArgs(rep), /repetido/, rep.join(' '));
+    assert.throws(() => interpretarArgs(['--tudo-do-harness', '--idade-min=5']), /só vale junto com --orfaos/);
+    assert.throws(() => interpretarArgs(['--execucao=abc123', '--idade-min=5']), /só vale junto com --orfaos/);
+    assert.throws(() => interpretarArgs(['--idade-min=5']), /só vale junto com --orfaos/);
+    assert.equal(interpretarArgs(['--execucao=abc123']).execucao, 'abc123');
+    assert.equal(interpretarArgs(['--orfaos', '--idade-min=5']).idadeMin, 5);
+    assert.equal(interpretarArgs(['--tudo-do-harness']).tudo, true);
+});
+
+test('limpar.mjs: combinações e repetições inválidas saem com 2 ANTES de qualquer chamada ao Docker', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'pgh-args-'));
+    const log = path.join(dir, 'chamadas'), fake = path.join(dir, 'docker-registrador');
+    writeFileSync(fake, `#!/bin/sh\necho "$*" >> "${log}"\nexit 0\n`); chmodSync(fake, 0o755);
+    const hosted = {GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted', GITHUB_RUN_ID: '1', GITHUB_REPOSITORY: 'dono/repo'};
+    const casos = [['--execucao=abc123', '--orfaos'], ['--orfaos', '--tudo-do-harness'], ['--execucao=abc123', '--tudo-do-harness'],
+        ['--orfaos', '--orfaos'], ['--tudo-do-harness', '--tudo-do-harness'], ['--execucao=abc123', '--execucao=def456'],
+        ['--orfaos', '--idade-min=1', '--idade-min=2'], ['--tudo-do-harness', '--idade-min=5'], ['--execucao=abc123', '--idade-min=5'], ['--idade-min=5']];
+    for (const args of casos) {
+        // inclusive com exclusividade comprovada: a recusa vem do interpretador, não da proteção do ambiente
+        const r = spawnSync(NODE, [path.join(DIR, 'limpar.mjs'), ...args], {encoding: 'utf8', timeout: 30000, env: {...process.env, ...hosted, OSTERIA_PG_DOCKER_BIN: fake}});
+        assert.equal(r.status, 2, args.join(' ') + '\n' + r.stdout + r.stderr);
+        assert.equal(r.stdout, '', args.join(' '));
+    }
+    assert.equal(existsSync(log), false, 'nenhuma chamada ao Docker pode ocorrer para entradas inválidas');
+    // sanidade: uma entrada válida chega ao Docker (o registrador prova que a verificação não é vacuosa)
+    const ok = spawnSync(NODE, [path.join(DIR, 'limpar.mjs'), '--orfaos'], {encoding: 'utf8', timeout: 30000, env: {...process.env, OSTERIA_PG_DOCKER_BIN: fake}});
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    assert.equal(existsSync(log), true);
 });

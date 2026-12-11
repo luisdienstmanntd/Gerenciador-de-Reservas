@@ -61,5 +61,12 @@ Escopo estrito: `limpar.mjs`, novo `limpar-args.mjs`, `harness.mjs` (só `limpar
 - **Resultados locais (Node 22, Docker local):** harness 19/19; 20/20 experimentos (PG 17.12, limpeza comprovada); replay `aprovado_com_ressalvas` saída 0 e `--estrito` saída 14; `test:sql` ok; detector 29/29; Vitest 794/765/29 com `ok:true`, sem regressões; nenhum contêiner residual.
 - CI do SHA final: ver o PR #26.
 
+## Ajuste preventivo da terceira revisão (interpretador de limpeza)
+Revisão do SHA `4231d58` favorável (19/19, 20/20, replay 20/20 com ressalvas, obrigatórios verdes). Ajuste pedido, só em `limpar-args.mjs` e `testes-harness.mjs` (mais este checkpoint):
+- `--execucao`, `--orfaos` e `--tudo-do-harness` são mutuamente exclusivos (qualquer combinação é recusada); qualquer argumento repetido é recusado, inclusive com o mesmo valor.
+- Decisão técnica adicional, no mesmo espírito: `--idade-min` sem `--orfaos` agora é recusado (antes era aceito e ignorado em silêncio). Nenhum uso existente (testes, workflow, README) combinava `--idade-min` com outro modo.
+- Testes novos (2, total 21): interpretador (combinações, repetições, `--idade-min` fora de `--orfaos`) e `limpar.mjs` com Docker registrador: 10 entradas inválidas, inclusive com exclusividade de ambiente satisfeita, saem com 2, sem saída e sem nenhuma chamada ao Docker; uma entrada válida chega ao Docker (a verificação não é vacuosa).
+- Resultados locais: harness 21/21; 20/20 experimentos; replay `aprovado_com_ressalvas` (saída 0; estrito 14); `test:sql` ok; detector 29/29; Vitest 794/765/29 `ok:true`; sem resíduos Docker. CI do SHA final: ver o PR #26.
+
 ## Próxima ação exata
 Aceite independente do PR draft #26 no novo SHA (sem merge sem autorização). Depois, com autorização específica, F4.1 somente após F2.1a/F2.1b.
