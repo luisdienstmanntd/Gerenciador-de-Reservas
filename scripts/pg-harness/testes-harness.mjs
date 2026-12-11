@@ -184,7 +184,7 @@ test('limpar.mjs: exige modo explícito; órfão de processo morto é removido s
         f2.p.stdin.write('fim\n');
         assert.equal(await fim, 0); assert.match(f2.saida(), /LIMPEZA=ok/);
         assert.ok(!idsNoDocker().includes(f2.id));
-    } finally { for (const f of filhos) try { f.p.kill('SIGKILL'); } catch {} H.limparRecursos({tudo: true}); }
+    } finally { for (const f of filhos) { try { f.p.kill('SIGKILL'); } catch {} H.removerExecucao(f.id); } }
 });
 
 test('replay interrompido por sinal registra status "interrompido" e remove o banco', async () => {
@@ -302,4 +302,90 @@ test('limparRecursos --orfaos com recursos reais (redes sem contêiner e contêi
         assert.deepEqual(r.falhas, []);
     } finally { for (const id of Object.values(ids)) H.removerExecucao(id); }
     assert.deepEqual(idsNoDocker().filter(x => Object.values(ids).includes(x)), []);
+});
+
+// ---------- Revisão independente: --idade-min e proteção do --tudo-do-harness ----------
+import {interpretarArgs, IDADE_PADRAO_MIN} from './limpar-args.mjs';
+
+test('limpar-args: padrão de --idade-min é 30 minutos e valores malformados são recusados (nunca viram zero)', () => {
+    assert.equal(IDADE_PADRAO_MIN, 30);
+    assert.equal(interpretarArgs(['--orfaos']).idadeMin, 30);
+    assert.equal(interpretarArgs(['--orfaos', '--idade-min=45']).idadeMin, 45);
+    assert.equal(interpretarArgs(['--orfaos', '--idade-min=0']).idadeMin, 0);               // zero só se pedido explicitamente
+    for (const ruim of ['--idade-min=', '--idade-min', '--idade-min=abc', '--idade-min=-1', '--idade-min=NaN', '--idade-min=1e3', '--idade-min= 5', '--idade-min=5=6'])
+        assert.throws(() => interpretarArgs(['--orfaos', ruim]), /idade-min/, ruim);
+    assert.throws(() => interpretarArgs(['--orfaos', '--idade-min', '5']), /desconhecido|idade-min/);
+    assert.throws(() => interpretarArgs(['--orfaos', '--foo']), /desconhecido/);
+    assert.throws(() => interpretarArgs(['--orfaos=1']), /não aceita valor/);
+    assert.throws(() => interpretarArgs(['--execucao=']), /execucao/);
+    assert.throws(() => H.limparRecursos({orfaos: true, idadeMinMs: NaN}), /idadeMinMs/);
+    assert.throws(() => H.limparRecursos({orfaos: true, idadeMinMs: -1}), /idadeMinMs/);
+});
+
+test('limpar.mjs --orfaos SEM --idade-min usa 30 min: órfã de 10 min é preservada, de 31 min é removida; --idade-min= vazio é recusado', () => {
+    const morto = spawnSync('true', []).pid;
+    const hex = () => 'idade' + Math.random().toString(16).slice(2, 7);
+    const ids = {recente: hex(), antiga: hex()};
+    const mk = (id, minutos) => {
+        const rot = {'osteria.f4': 'harness', 'osteria.run': id, 'osteria.pid': String(morto), 'osteria.host': os_hostname(), 'osteria.pidns': H.pidNamespace(), 'osteria.criado': String(Date.now() - minutos * 60000)};
+        const lab = Object.entries(rot).flatMap(([k, v]) => ['--label', `${k}=${v}`]);
+        assert.equal(H.comando('docker', ['network', 'create', '--internal', ...lab, `osteria-pgnet-${id}`], {timeoutMs: 30000}).ok, true);
+    };
+    try {
+        mk(ids.recente, 10); mk(ids.antiga, 31);
+        const vazio = rodar('limpar.mjs', ['--orfaos', '--idade-min=']);
+        assert.equal(vazio.status, 2, vazio.stdout + vazio.stderr);
+        const rede = id => H.restantesPorExecucao({id}).restantes;
+        assert.equal(rede(ids.recente), 1); assert.equal(rede(ids.antiga), 1);            // a recusa não removeu nada
+        const r = rodar('limpar.mjs', ['--orfaos']);
+        assert.equal(r.status, 0, r.stderr);
+        const j = JSON.parse(r.stdout);
+        assert.equal(j.idadeMinMin, 30);
+        assert.equal(j.mantidas.find(m => m.id === ids.recente)?.motivo, 'recente');
+        assert.ok(j.removidas.some(x => x.id === ids.antiga));
+        assert.equal(rede(ids.recente), 1); assert.equal(rede(ids.antiga), 0);
+    } finally { for (const id of Object.values(ids)) H.removerExecucao(id); }
+});
+
+test('--tudo-do-harness: negado fora de runner GitHub-hosted (sem tocar em nada); permitido no runner hospedado', () => {
+    const base = {GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted', GITHUB_RUN_ID: '123456', GITHUB_REPOSITORY: 'dono/repo'};
+    assert.deepEqual(H.verificarExclusividade(base), {ok: true, motivo: 'runner-github-hosted'});
+    assert.equal(H.verificarExclusividade({}).ok, false);
+    assert.equal(H.verificarExclusividade({...base, GITHUB_ACTIONS: 'false'}).motivo, 'fora-do-github-actions');
+    assert.equal(H.verificarExclusividade({...base, RUNNER_ENVIRONMENT: 'self-hosted'}).motivo, 'runner-nao-github-hosted');
+    assert.equal(H.verificarExclusividade({...base, RUNNER_ENVIRONMENT: undefined}).ok, false);
+    assert.equal(H.verificarExclusividade({...base, GITHUB_RUN_ID: ''}).motivo, 'identificacao-da-execucao-ausente');
+    assert.equal(H.verificarExclusividade({...base, GITHUB_REPOSITORY: ''}).ok, false);
+
+    // Docker simulado com estado: registra cada chamada; só `rm -f` do contêiner "remove".
+    const dir = mkdtempSync(path.join(tmpdir(), 'pgh-tudo-'));
+    const log = path.join(dir, 'chamadas'), flag = path.join(dir, 'removido');
+    const fake = path.join(dir, 'docker-simulado');
+    writeFileSync(fake, `#!/bin/sh
+echo "$*" >> "${log}"
+case "$1 $2" in
+  "ps -aq") [ -f "${flag}" ] || echo c1; exit 0;;
+  "network ls") exit 0;;
+  "inspect --format") echo '{"osteria.f4":"harness","osteria.run":"fake000001"}'; exit 0;;
+  "rm -f") touch "${flag}"; exit 0;;
+  "network rm") echo "network not found" >&2; exit 1;;
+esac
+exit 0
+`); chmodSync(fake, 0o755);
+    const semGithub = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GITHUB_|RUNNER_|CI$)/.test(k)));
+    const rodarTudo = env => spawnSync(NODE, [path.join(DIR, 'limpar.mjs'), '--tudo-do-harness'], {encoding: 'utf8', timeout: 60000, env: {...env, OSTERIA_PG_DOCKER_BIN: fake}});
+    const chamadas = () => { try { return readFileSync(log, 'utf8'); } catch { return ''; } };
+    // negados: máquina local, self-hosted, variáveis incompletas — nenhuma chamada ao Docker
+    for (const env of [semGithub, {...semGithub, ...base, RUNNER_ENVIRONMENT: 'self-hosted'}, {...semGithub, GITHUB_ACTIONS: 'true'}, {...semGithub, ...base, GITHUB_RUN_ID: 'abc'}]) {
+        const r = rodarTudo(env);
+        assert.equal(r.status, 2, r.stdout + r.stderr);
+        assert.match(r.stderr, /exclusividade do ambiente não comprovada/);
+        assert.equal(chamadas(), '', 'negado não pode consultar nem remover nada');
+    }
+    assert.throws(() => H.limparRecursos({tudo: true, env: {}}), /negado/);
+    // permitido: runner GitHub-hosted
+    const ok = rodarTudo({...semGithub, ...base});
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    assert.deepEqual(JSON.parse(ok.stdout).removidas.map(x => x.id), ['fake000001']);
+    assert.match(chamadas(), /rm -f osteria-pg-fake000001/);
 });

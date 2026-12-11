@@ -171,7 +171,21 @@ export function decidirOrfao(m, {agora = Date.now(), idadeMinMs, hostLocal = os.
     return {remover: true, motivo: 'orfa-comprovada'};
 }
 
-export function limparRecursos({execucao = null, orfaos = false, idadeMinMs = 30 * 60000, tudo = false} = {}) {
+// Exclusividade comprovada = job em runner GitHub-hosted (VM efêmera e exclusiva do job). Qualquer outro
+// ambiente (máquina local, self-hosted, Docker compartilhado) é tratado como compartilhado e NEGADO.
+export function verificarExclusividade(env = process.env) {
+    if (env.GITHUB_ACTIONS !== 'true') return {ok: false, motivo: 'fora-do-github-actions'};
+    if (env.RUNNER_ENVIRONMENT !== 'github-hosted') return {ok: false, motivo: 'runner-nao-github-hosted'};
+    if (!/^\d+$/.test(env.GITHUB_RUN_ID ?? '') || !env.GITHUB_REPOSITORY) return {ok: false, motivo: 'identificacao-da-execucao-ausente'};
+    return {ok: true, motivo: 'runner-github-hosted'};
+}
+
+export function limparRecursos({execucao = null, orfaos = false, idadeMinMs = 30 * 60000, tudo = false, env = process.env} = {}) {
+    if (!Number.isFinite(idadeMinMs) || idadeMinMs < 0) throw new Error('idadeMinMs inválido: deve ser um número finito >= 0');
+    if (tudo) {
+        const x = verificarExclusividade(env);
+        if (!x.ok) throw new Error(`--tudo-do-harness negado: exclusividade do ambiente não comprovada (${x.motivo}). Use --execucao=<id> ou --orfaos.`);
+    }
     const cs = docker(['ps', '-aq', '--filter', 'label=osteria.f4=harness'], 'listar');
     const ns = docker(['network', 'ls', '-q', '--filter', 'label=osteria.f4=harness'], 'listar');
     if (!cs.ok || !ns.ok) throw new ErroInfraestrutura('Não foi possível listar recursos do harness: ' + descreve(cs.ok ? ns : cs));
