@@ -1,9 +1,10 @@
 // Testes do PRÓPRIO harness (falhas de infraestrutura, catálogo, isolamento entre execuções, timeouts, limpeza).
 // Uso: npm run test:pg:harness  (requer Docker; usa PostgreSQL descartável)
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
-import {chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
+import {chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {hostname as os_hostname, tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -98,6 +99,44 @@ test('replay: classificação e detecção de transação própria', () => {
     assert.equal(temTransacaoPropria('BEGIN;\nselect 1;\nCOMMIT;'), true);
     assert.equal(temTransacaoPropria('create function f() returns void as $$ begin\n perform 1; end; $$ language plpgsql;'), false);
     assert.equal(temTransacaoPropria('-- begin;\nselect 1;'), false);
+});
+
+
+test('replay de referência: ordem, hashes, ressalva, modos informativo/estrito e limpeza', () => {
+    const rodarReplay = estrito => {
+        const destino = mkdtempSync(path.join(tmpdir(), 'pgh-replay-ref-'));
+        const args = [path.join(DIR, 'replay-historico.mjs'), ...(estrito ? ['--estrito'] : [])];
+        const r = spawnSync(NODE, args, {encoding: 'utf8', timeout: 180000,
+            env: {...process.env, OSTERIA_PG_SAIDA: destino}});
+        const rel = JSON.parse(readFileSync(path.join(destino, 'replay-historico.json'), 'utf8'));
+        return {r, rel};
+    };
+    const informativo = rodarReplay(false), estrito = rodarReplay(true);
+    assert.equal(informativo.r.status, 0, informativo.r.stderr);
+    assert.equal(estrito.r.status, 14, estrito.r.stderr);
+    const a = informativo.rel, b = estrito.rel;
+    assert.equal(a.status, 'aprovado_com_ressalvas');
+    assert.equal(b.status, a.status);
+    assert.equal(a.limpeza.ok, true); assert.equal(a.limpeza.comprovada, true);
+    assert.equal(b.limpeza.ok, true); assert.equal(b.limpeza.comprovada, true);
+    assert.equal(a.migrations.length, 20);
+    const arquivos = readdirSync(path.resolve(DIR, '../../supabase/migrations')).filter(n => n.endsWith('.sql')).sort();
+    assert.deepEqual(a.migrations.map(m => m.arquivo), arquivos);
+    const hashes = arquivos.map(arquivo => createHash('sha256').update(
+        readFileSync(path.resolve(DIR, '../../supabase/migrations', arquivo))).digest('hex'));
+    assert.deepEqual(a.migrations.map(m => m.sha256), hashes);
+    assert.deepEqual(b.migrations.map(m => m.sha256), hashes);
+    const proprias = a.migrations.filter(m => m.transacao === 'propria_no_arquivo');
+    assert.deepEqual(proprias.map(m => m.arquivo), ['20261021005822_corrigir_integridade_reservas_notificacoes.sql']);
+    assert.equal(proprias[0].resultado, 'aplicada');
+    assert.match(proprias[0].ressalva, /atomicidade por arquivo não garantida/);
+    assert.ok(a.migrations.every(m => m.resultado === 'aplicada'));
+    assert.equal(a.sha256Conjunto, b.sha256Conjunto);
+    const campos = m => ({arquivo: m.arquivo, sha256: m.sha256, transacao: m.transacao,
+        resultado: m.resultado, ...(m.codigo === undefined ? {} : {codigo: m.codigo}),
+        ...(m.causa === undefined ? {} : {causa: m.causa}), ...(m.ressalva === undefined ? {} : {ressalva: m.ressalva})});
+    assert.deepEqual(a.migrations.map(campos), b.migrations.map(campos));
+    assert.equal(a.stubs.sha256, b.stubs.sha256);
 });
 
 // ---------- P5: isolamento após timeout, com banco real ----------
