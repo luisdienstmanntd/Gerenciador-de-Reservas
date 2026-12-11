@@ -31,3 +31,11 @@ Escopo autorizado pelo proprietário em 2026-12-11: integrar PR #25 no SHA aprov
 ## Próxima ação exata
 
 Revisão independente do PR draft #28 e seus checks. Aguardar definição de local privado seguro para evidência bruta e conclusão/aprovação do PR #26 antes de solicitar autorização específica para F2.1b.2.
+
+## Retomada — coleta privada autorizada em 2026-12-11
+
+- Identidade cruzada com cliente versionado e referência F0.2, repositório de destino PRIVATE e permissão de escrita verificados. Agente: Codex. Coleta `20261211T121158Z_F2.1b1_codex`, 12:12:02 UTC; catálogo por transação read-only, histórico e SQL por consultas separadas em leitura. Nenhum registro individual, Auth, segredo ou conteúdo do Vault consultado; nenhum comando SQL de migration executado.
+- Primeira leitura exploratória anterior ao ID não retida; pasta exclusiva criada e identidade reconfirmada antes de repetir coleta que originou os artefatos. A coleta anterior histórica também não foi preservada.
+- Evidências sanitizadas e SQL autorizado em branch privada `evidencias/f2-1b1-coleta-20261211`; commit dos artefatos `ff0dc7d2bace7c487b9ef574fd2342e061d19a9f`; head privado após painel `ac55c7416a54a67d941bb2bbf03ec2f2feb18330`. `coleta.json`, consultas, histórico, catálogo, SQL remoto e manifesto estão persistidos. SQL de seis entradas disponível por consulta posterior, embora listagem não o ofereça.
+- SHA-256: 18 artefatos no manifesto, calculados com hashlib; conferência com `Get-FileHash` e blobs recebidos do remoto sem divergências. Revisão independente humana/IA não foi realizada. Campos de catálogo não incluem definições e predicados; histórico e catálogo não têm snapshot comum.
+- F2.1b.2/.3 não iniciadas nem autorizadas; PR #26 e PR #10 preservados. Próxima ação: CI do PR #28, revisão independente da evidência privada, hashes e resumo público; aguardar decisão.

@@ -51,12 +51,12 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. Prioridade do proprietário (2026-12-09): primeiro MVP integrado de reservas públicas com Mercado Pago Sandbox. Ciclos correntes: F2.1a integrada pelo PR #25; coleta mínima somente leitura F2.1b.1 executada e em revisão documental no PR draft #28, com retenção de evidência bruta bloqueada por falta de local privado durável. F2.1b.2/.3 não iniciadas. F3.0d foi integrada pelo PR #27. F4.0 segue independente no PR draft #26; F4.1 depende da reconciliação aprovada F2.1b e de autorização específica.
+Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. Prioridade do proprietário (2026-12-09): primeiro MVP integrado de reservas públicas com Mercado Pago Sandbox. Ciclos correntes: F2.1a integrada pelo PR #25; coleta F2.1b.1 somente leitura preservada em branch privada e em revisão documental no PR draft #28; aceite independente pendente. F2.1b.2/.3 não iniciadas. F3.0d foi integrada pelo PR #27. F4.0 segue independente no PR draft #26; F4.1 depende da reconciliação aprovada F2.1b e de autorização específica.
 
 ### Caminho prioritário até o MVP Sandbox
 
 1. F3.0a, F3.0b e F3.0c (concluídas; protótipo isolado, não apropriado para produção).
-2. F2.1a (Codex, integrada no PR #25) e integridade transacional (F1.5A.1); F2.0 (Auth) e privilégios mínimos. F2.1b.1 teve coleta somente leitura; F2.1b.2 depende de armazenamento privado durável, harness F4.0 aprovado e autorização específica; F2.1b.3 também requer autorização própria.
+2. F2.1a (Codex, integrada no PR #25) e integridade transacional (F1.5A.1); F2.0 (Auth) e privilégios mínimos. F2.1b.1 teve coleta somente leitura; F2.1b.2 depende da revisão das evidências preservadas, harness F4.0 aprovado e autorização específica; F2.1b.3 também requer autorização própria.
 3. F4: função transacional de disponibilidade e reserva, em PostgreSQL descartável, com a reserva temporária visível ao sistema interno (F7).
 4. F6: API em ambiente separado.
 5. F8/F9: Mercado Pago Sandbox, webhook verificado e conciliação.
@@ -72,7 +72,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 - F1.5A.1 — proposta documental integrada pelo PR #16; sem implementação; alternativas aguardam decisão.
 - F4–F7 — proposta técnica integrada pelo PR #24. F4.0 — Claude, branch `claude/f4-0-harness-postgres`, PR draft #26: harness PostgreSQL descartável em desenvolvimento; preservar o trabalho.
 - F2.1a — concluída documentalmente e integrada pelo PR #25 (merge commit `f409573ce81279adca04365bd537fb385f4812ac`). Branch `docs/f2-1a-inventory-draft`; base original do inventário `074082a755bd023f284cc25b81f2d20b2083a417` preservada como proveniência. A branch histórica `audit/f2-1a-migration-inventory` permanece intacta no SHA `8c96a3f60d5afc3aa429c680074cc271f24e3f4e`; checkpoints histórico `CP-F2.1A-CODEX-20261207.md` e novo `CP-F2.1A-CODEX-20261210.md` são distintos.
-- F2.1b.1 — Codex, coleta mínima de metadados somente leitura em 2026-12-11; relatório sanitizado em PR draft #28, branch `docs/f2-1b1-metadata-draft`. Evidências brutas não têm local privado durável disponível; b.2 permanece bloqueada até resolver essa retenção. F2.1b.2/.3 não iniciadas.
+- F2.1b.1 — Codex, coleta mínima de metadados somente leitura em 2026-12-11; relatório sanitizado em PR draft #28, branch `docs/f2-1b1-metadata-draft`. Nova coleta sanitizada foi preservada em repositório privado; revisão independente e aceite de suficiência permanecem pendentes. F2.1b.2/.3 não iniciadas.
 - F0.2 — documentação integrada pelo PR #12; compatibilidade de catálogo não garante homologação funcional ou segurança integral.
 - F0.1 concluída; registro documental integrado pelo PR #15.
 
@@ -112,7 +112,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 ## 12. Bloqueios técnicos
 
 - Configuração do Auth do Supabase não verificada (F2.0); crítica para o alcance de usuários externos ao sistema interno.
-- F2.1b.1: leitura hospedada concluída em escopo de metadados, sem registros de negócio; relatório sanitizado aguarda revisão no PR #28. Falta local privado durável para preservar evidência bruta, bloqueando baseline reusável e F2.1b.2. F2.1b.3 não iniciada e requer autorização própria.
+- F2.1b.1: nova coleta sanitizada `20261211T121158Z_F2.1b1_codex` preservada em branch privada, com manifesto verificado; revisão independente e aceite de suficiência pendentes no PR #28. F2.1b.2/.3 não iniciadas nem autorizadas.
 - Dívida técnica F3.0d: duas rejeições tardias foram reproduzidas apenas na execução local do arquivo completo após teardown JSDOM; mantida registrada sem ampliar esta atividade. CI pós-merge satisfez as métricas runtime do detector.
 - PR #10: homologação parcial, decisão sobre integridade e autorização específica pendentes; nenhum INSERT de teste hospedado nesta atividade.
 - Falhas de teste conhecidas (29 na main) aguardam decisões de produto (F1.3/F1.5B/F1.5C.x).
@@ -146,7 +146,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 ## 15. Autorizações e propostas
 
 - Autorização encerrada: Codex estabilizou testes intermitentes F3.0d em branch independente; PR #27 foi integrado com autorização específica, merge commit e sem bypass. Nenhuma alteração funcional, baseline, detector, workflows ou dependências.
-- Autorização atual encerrada: F2.1b.1 executada somente por leitura de metadados, com identidade do projeto confirmada; nenhuma escrita, migration, repair, Auth/RLS/permissões, deploy ou acesso a dados pessoais/segredos. O PR #28 é documental, draft e não está autorizado a merge. F2.1b.2/.3 não estão autorizadas.
+- Autorização atual: retomada F2.1b.1 somente leitura e persistência privada da coleta sanitizada, sem escrita hospedada nem acesso a registros individuais, Auth ou segredos. PR #28 documental, draft e sem autorização de merge. F2.1b.2/.3 não estão autorizadas.
 - PR #10 permanece draft sem autorização de merge e não deve ser modificado.
 - PR #24 integrou a proposta F4–F7. PR #26/F4.0 é mantido pelo Claude; apenas o SHA novo da main foi comunicado para sincronização, sem alteração da branch/harness. PR #25 foi integrado por autorização específica. PR #28 contém apenas documentação sanitizada.
 - F1.5B, F1.5C.x, F2, o restante da F3 e fases posteriores são propostas ou planejamento. Nenhuma execução funcional decorre deste painel.
@@ -155,7 +155,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 ## 16. Próxima atividade exata
 
 1. Revisão independente do PR #28 atualizado e de seus gates; não fazer merge nesta rodada.
-2. Para F2.1b.2, primeiro designar local privado durável para evidências brutas, aguardar aprovação/integração do harness F4.0 do Claude e autorização específica. Reutilizar componentes aprovados, sem duplicar harness; calcular hashes e comparar baseline em PostgreSQL descartável com dados sintéticos. Não tratar o replay de 20 migrations como prova de equivalência, especialmente pela atomicidade própria da migration `20261021005822`.
+2. Para F2.1b.2, primeiro revisar e aceitar a evidência privada preservada, aguardar aprovação/integração do harness F4.0 do Claude e autorização específica. Reutilizar componentes aprovados, sem duplicar harness; calcular hashes e comparar baseline em PostgreSQL descartável com dados sintéticos. Não tratar o replay de 20 migrations como prova de equivalência, especialmente pela atomicidade própria da migration `20261021005822`.
 3. F2.1b.3 continua separada e não iniciada; exige política e autorização próprias, distinguindo schema sintético de backup real com dados pessoais, nunca em desenvolvimento. F4.1 segue bloqueada até baseline aprovado, replay reproduzível e autorização específica.
 4. Preservar PR #10, PR #26, o harness e os registros do Claude.
 
@@ -182,4 +182,6 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - (Registro anterior) Responsável pela proposta documental F1.5A.1, depois integrada pelo PR #16; PR #10 preservado e sem autorização de merge.
 - (Registrado por Claude a pedido do proprietário, 2026-12-09) Atividade anterior: F2.1a em WIP, branch histórica `audit/f2-1a-migration-inventory` (`8c96a3f`), checkpoint `CP-F2.1A-CODEX-20261207.md`. O inventário foi publicado no PR #25 na branch `docs/f2-1a-inventory-draft`; não confundir com a branch histórica.
 - F2.1a documental em revisão no PR #25 (draft), branch `docs/f2-1a-inventory-draft`, sincronizada por merge da main `4f3511c28067791bedf80faa4ab1225a26d02f31`; proveniência do inventário permanece a main original `074082a755bd023f284cc25b81f2d20b2083a417`. Branch histórica `audit/f2-1a-migration-inventory` intacta em `8c96a3f60d5afc3aa429c680074cc271f24e3f4e`; checkpoints histórico e novo permanecem distintos. Próxima ação: revisão independente do PR #25; F2.1b.1 requer autorização específica. PR #10 e PR #26 do Claude preservados.
-- Em 2026-12-11: PR #25 integrado em `f409573ce81279adca04365bd537fb385f4812ac`; F2.1b.1 coletou metadados somente leitura no projeto confirmado. PR draft #28/branch `docs/f2-1b1-metadata-draft`; evidências brutas sem armazenamento privado durável (bloqueio registrado). Próxima ação: revisão independente do PR #28; F2.1b.2/.3 não iniciadas.
+- Histórico anterior à retomada: em 2026-12-11, PR #25 integrado em `f409573ce81279adca04365bd537fb385f4812ac`; F2.1b.1 coletou metadados somente leitura no projeto confirmado. PR draft #28/branch `docs/f2-1b1-metadata-draft`; evidências brutas sem armazenamento privado durável (bloqueio registrado). Próxima ação: revisão independente do PR #28; F2.1b.2/.3 não iniciadas.
+
+- Retomada F2.1b.1: coleta `20261211T121158Z_F2.1b1_codex` persistida em branch privada `evidencias/f2-1b1-coleta-20261211`, commit dos artefatos `ff0dc7d2bace7c487b9ef574fd2342e061d19a9f`; manifesto com 18 arquivos verificado. Aguardam revisão independente os artefatos e o PR #28; F2.1b.2/.3 não autorizadas.
