@@ -102,7 +102,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
 - Main `c8a06f1` (PR #23): manifesto de 794 testes, 765 aprovados e 29 falhas conhecidas idênticas; CI do head aprovada nos três checks obrigatórios (execução 48529993889); CI da main: ver GitHub.
 - PR #27, SHA revisado `b99b46872e28473d24bfd8e93aa63a25715cecaa`, integrado em `4f3511c28067791bedf80faa4ab1225a26d02f31`; CI pós-merge 48680817251: 794 testes, 765 aprovados e 29 falhas conhecidas; detector `added: []`, `removed: []`, `changedErrors: []`, `runtime.unhandledErrors: 0`, `runtime.moduleErrors: 0`; checks obrigatórios passaram. Os erros locais de teardown JSDOM permanecem dívida técnica, fora do escopo.
-- PR #28, último SHA auditado `5b77ab57b347e6c00e121c5e8f803d304cf59e46`: consulta direta ao GitHub não encontrou workflow associado; checks não executados e pendentes. A atualização documental posterior usa `[skip ci]`; confira o head e os checks reais no GitHub. A CI não será acionada enquanto o workflow contiver execução de SQL proibida nesta rodada. Não extrapolar resultados entre SHAs.
+- PR #28, referência documentalmente aprovada `aa48c6b0d6088ff9325488f434c94cc6d7862efe`: sem workflow associado; o proprietário agora autorizou a CI existente, inclusive SQL isolado em PGlite. Consulte o head e as execuções reais no GitHub; não atribua resultados de um SHA a outro.
 - PR #10 `b868e61`: execução 47957102266, checks obrigatórios aprovados; 379 testes, 349 aprovados e 30 falhas conhecidas. Browser em fixture simulada validou handler inline, não homologação integrada.
 - Checks obrigatórios para a main: `installation-windows`, `isolated-checks`, `regressions`. O `vitest` **não** é obrigatório enquanto houver falhas conhecidas e continua aparecendo como falho (esperado). Detalhes: `docs/F1.4-ci.md`.
 - Nenhum teste ponta a ponta contra o banco hospedado foi feito.
@@ -143,13 +143,13 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 15. Autorizações e propostas
 
-- Autorização vigente: atualizar painel e checkpoint do PR #28 segundo a revisão documental; sem executar SQL, consultar o Supabase ou alterar evidências privadas. A CI que contém SQL não será acionada nesta rodada.
+- Autorização vigente: executar exclusivamente os testes existentes da CI do PR #28, incluindo PGlite descartável com dados sintéticos. Proibidos consultas ao Supabase hospedado, execução dos SQL históricos recuperados, migrations em produção, alteração dos artefatos privados, deploy e merge. F2.1b.2/.3 e F4.1 não autorizadas.
 - PR #28 permanece draft, sem autorização de merge; PR #10 deve ser preservado. PRs #25, #26 e #29 foram integrados.
 - F2.1b.2/.3, F4.1 e fases posteriores não estão autorizadas nesta atividade. Nenhum deploy, migration, escrita hospedada ou alteração de permissões/ruleset está autorizado.
 
 ## 16. Próxima atividade exata
 
-1. Aguardar auditoria independente do PR #28 e parecer do Claude na revisão privada; a CI permanece pendente enquanto a restrição de SQL vigorar. Não fazer merge sem autorização.
+1. Concluir a CI existente autorizada do PR #28 e aguardar auditoria independente do SHA final e parecer de Claude na revisão privada. Não fazer merge sem autorização.
 2. A reutilização como baseline depende de revisão e autorização próprias. F2.1b.2 requer autorização específica e deve considerar o harness F4.0 já integrado; F2.1b.3 requer política e autorização próprias.
 3. F4.1 permanece bloqueada até evidências aprovadas e autorização específica. Preservar PR #10 e os registros de Claude.
 
