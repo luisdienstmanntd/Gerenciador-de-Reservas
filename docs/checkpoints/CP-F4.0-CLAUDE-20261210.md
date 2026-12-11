@@ -51,7 +51,7 @@ Escopo autorizado (proprietário, 2026-12-10): merge do PR #24 (feito) e impleme
   - `npm run test:sql` (PGlite): passou.
   - `node --test scripts/ci/detector-checks.mjs`: 29/29.
   - Vitest completo + detector contra `baseline-main.json`: 794 testes, 765 aprovados, 29 falhas conhecidas, `ok:true`, sem regressões.
-- CI do novo SHA: ver o PR #26 (checks obrigatórios `installation-windows`, `isolated-checks`, `regressions` e o `pg-harness`).
+- CI do SHA `7f9f96f1d9fb6b3d8bdfe497659769e078bd360a` (merge): `regressions`, `isolated-checks`, `installation-windows` success; `vitest` failure esperado (29 conhecidas); `pg-harness` **failure real**: o autoteste "tempo máximo da execução" usava limite de 1000 ms e, no runner rápido, o replay terminou antes (`0 !== 12`). Defeito de temporização do teste do harness (log do job lido via API); o código do harness não mudou. Correção: limite de 100 ms (o início do Docker sempre demora mais), sem alterar o harness; 16/16 localmente, 5 repetições do teste isolado e limpeza sem resíduos. Nova CI no commit de correção registrada no PR.
 
 ## Próxima ação exata
 Aceite independente do PR draft #26 no novo SHA (sem merge sem autorização). Depois, com autorização específica, F4.1 somente após F2.1a/F2.1b.

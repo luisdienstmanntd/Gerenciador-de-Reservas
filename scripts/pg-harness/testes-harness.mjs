@@ -217,11 +217,11 @@ test('experimentos interrompidos por sinal: relatório "interrompida", saída 4,
 
 test('tempo máximo da execução: replay sai com 12 e experimentos com 4, ambos registrando e removendo o banco', () => {
     const antes = new Set(idsNoDocker());
-    const rp = rodar('replay-historico.mjs', [], {OSTERIA_PG_EXECUCAO_MS: '1000'});
+    const rp = rodar('replay-historico.mjs', [], {OSTERIA_PG_EXECUCAO_MS: '100'});
     assert.equal(rp.status, 12, rp.stdout + rp.stderr);
     assert.equal(relatorio('replay-historico.json').status, 'interrompido');
     assert.equal(relatorio('replay-historico.json').motivo, 'tempo-maximo');
-    const re = rodar('executar.mjs', [], {OSTERIA_PG_EXECUCAO_MS: '1000'});
+    const re = rodar('executar.mjs', [], {OSTERIA_PG_EXECUCAO_MS: '100'});
     assert.equal(re.status, 4, re.stdout + re.stderr);
     assert.equal(relatorio('relatorio.json').status, 'interrompida');
     assert.deepEqual(idsNoDocker().filter(x => !antes.has(x)), []);
