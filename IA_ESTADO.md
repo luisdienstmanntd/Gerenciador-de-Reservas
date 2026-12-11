@@ -69,7 +69,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 ## 6. Fatias em andamento
 
 - F1.5A — PR #10 draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
-- F2.1b.1 — Codex, PR #28 draft: coleta sanitizada `20261211T121158Z_F2.1b1_codex` preservada em branch privada, revisão independente e aceite de suficiência pendentes. A revisão documental do ChatGPT no PR #28 reproduziu quatro correspondências de conteúdo normalizado entre seis entradas históricas e arquivos locais; não demonstra equivalência do efeito. O parecer independente do Claude no repositório privado permanece pendente. O proprietário ratificou a leitura histórica somente para evidência documental; execução de SQL não autorizada.
+- F2.1b.1 — Codex, PR #28 draft: coleta sanitizada `20261211T121158Z_F2.1b1_codex` preservada em branch privada, revisão independente e aceite de suficiência pendentes. A revisão documental do ChatGPT no PR #28 reproduziu quatro correspondências de conteúdo normalizado entre seis entradas históricas e arquivos locais; não demonstra equivalência do efeito. O parecer independente do Claude foi publicado no repositório privado (branch `revisao/f2-1b1-claude-20261211`, SHA `571998bfedda1df16f48de93adfe57010b642f0c`): **aprovado com ressalvas** para retenção, inventário nominal e evidência documental de histórico; **não** aprova baseline semântico nem de segurança. O proprietário ratificou a leitura histórica somente para evidência documental; execução de SQL não autorizada.
 - F4–F7 — proposta integrada pelo PR #24; harness F4.0 integrado pelo PR #26, documentação pelo PR #29. F4.1, F4.2 e API não autorizadas.
 
 ## 7. Fatias pendentes
@@ -110,7 +110,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 ## 12. Bloqueios técnicos
 
 - Configuração do Auth do Supabase não verificada (F2.0); crítica para o alcance de usuários externos ao sistema interno.
-- F2.1b.1: coleta sanitizada preservada em branch privada; revisão independente e aceite de suficiência pendentes. F2.1b.2/.3 não iniciadas e aguardam autorização própria.
+- F2.1b.1: coleta sanitizada preservada em branch privada; parecer independente do Claude registrado (aprovado com ressalvas; sem baseline semântico ou de segurança); aceite final de suficiência e decisão sobre coleta complementar pendentes. F2.1b.2/.3 não iniciadas e aguardam autorização própria.
 - Dívida técnica F3.0d: duas rejeições tardias foram reproduzidas apenas na execução local do arquivo completo após teardown JSDOM; mantida registrada sem ampliar esta atividade. CI pós-merge satisfez as métricas runtime do detector.
 - PR #10: homologação parcial, decisão sobre integridade e autorização específica pendentes; nenhum INSERT de teste hospedado nesta atividade.
 - Falhas de teste conhecidas (29 na main) aguardam decisões de produto (F1.3/F1.5B/F1.5C.x).
@@ -149,7 +149,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-1. Concluir a CI existente autorizada do PR #28 e aguardar auditoria independente do SHA final e parecer de Claude na revisão privada. Não fazer merge sem autorização.
+1. Concluir a CI existente autorizada do PR #28 e aguardar auditoria independente do SHA final ; o parecer de Claude já está na revisão privada (`571998b`). Não fazer merge sem autorização.
 2. A reutilização como baseline depende de revisão e autorização próprias. F2.1b.2 requer autorização específica e deve considerar o harness F4.0 já integrado; F2.1b.3 requer política e autorização próprias.
 3. F4.1 permanece bloqueada até evidências aprovadas e autorização específica. Preservar PR #10 e os registros de Claude.
 
@@ -173,7 +173,7 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Codex
 
-**Estado atual:** F2.1a integrada pelo PR #25; F2.1b.1 em revisão documental no PR #28, com coleta atual preservada no repositório privado. Aguardar revisão independente; F2.1b.2/.3 e F4.1 não estão autorizadas.
+**Estado atual:** F2.1a integrada pelo PR #25; F2.1b.1 em revisão documental no PR #28, com coleta atual preservada no repositório privado e parecer independente do Claude publicado (`revisao/f2-1b1-claude-20261211`, `571998b`, aprovado com ressalvas). Aguardar revisão independente; F2.1b.2/.3 e F4.1 não estão autorizadas.
 
 **Registros históricos:** os apontamentos abaixo descrevem estados e próximas ações da época; não são tarefas atuais.
 
