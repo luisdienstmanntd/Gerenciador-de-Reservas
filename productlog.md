@@ -1054,3 +1054,60 @@ Nenhuma alteração hospedada, migration, deploy, acesso ao Supabase ou Mercado 
 
 ### Próxima ação
 Revisão independente do PR #25 atualizado e seus gates. A F2.1b.1 requer autorização específica antes de qualquer coleta hospedada.
+## PL-2026-12-10-007 — F4.0: harness PostgreSQL 17 descartável
+
+### Contexto
+PR #24 integrado (proposta F4-F7). O proprietario autorizou a F4.0 em branch independente, sem F4.1/F4.2/API/migrations.
+
+### O que foi feito
+Harness em `scripts/pg-harness/` (PostgreSQL 17.12 por digest, rede interna, barreiras por condicao, timeouts, limpeza garantida, relatorio JSON) com 20 experimentos e cenarios negativos: janela por exclusao, reuso e historico, locks por data, ordem e deadlock, visibilidade apos espera, now() x clock_timestamp(), expiracao durante a espera, ultima posicao, restauracao x insercao, conversao sem bypass e rollback integral; tres experimentos mostram que o gatilho por posicao nao basta. Replay historico separado e informativo. Job de CI independente e nao obrigatorio. Dependencia `pg@8.23.1` somente de desenvolvimento.
+
+### Validacao
+20/20 experimentos em 3 execucoes; replay 20/20 em banco vazio com stubs; PGlite e detector intactos. Vitest local intermitente em `reserva.test.js`, tambem na main pura; CI decide.
+
+### Riscos, limitacoes e pendencias
+Estruturas experimentais, nao o esquema; imagem via espelho AWS; versao do hospedado a confirmar; F4.1 bloqueada por F2.1a/F2.1b; teste intermitente a estabilizar em fatia propria.
+
+### Proximo passo
+Revisao independente do PR draft da F4.0.
+
+## PL-2026-12-10-008 — F4.0: ajustes da revisao independente (P1-P6)
+
+### Contexto
+A revisao do PR #26 aprovou a arquitetura e exigiu ajustes de isolamento, timeouts, catalogo, replay e plataforma, sem autorizar merge.
+
+### O que foi feito
+Limpeza por execucao com identificacao propria e remocao comprovada (limpeza global explicita e segura); limites de tempo e erro claro em todo comando Docker; selecao e catalogo validados e cenario negativo obrigatorio por experimento; replay com status e codigos de saida distintos, SHA-256 e modo estrito, e achado de BEGIN/COMMIT proprio em uma migration (falsa atomicidade corrigida no replay, migration intacta); cancelamento real apos timeout com interrupcao quando nao ha garantia; plataformas homologadas documentadas. Testes do proprio harness. Registrada a fatia independente F3.0d para estabilizar o teste intermitente de reserva.
+
+### Validacao
+Experimentos 20/20 (3 execucoes), harness 11/11, replay integral com ressalva, test:sql e detector OK, vitest local 765/29 sem regressao nesta execucao.
+
+### Riscos, limitacoes e pendencias
+Docker Desktop nao homologado; F4.1 bloqueada por F2.1a/F2.1b; teste intermitente fora do escopo.
+
+### Proximo passo
+Nova revisao independente do PR #26.
+
+## PL-2026-12-10-009 — F4.0: ajustes finais da revisao (P1.1, P2.1, P4.1)
+
+### Contexto
+A revisao final do PR #26 aprovou a arquitetura e pediu tres ajustes pontuais, sem autorizar merge.
+
+### O que foi feito
+Orfaos so removidos com metadados completos e morte do dono comprovada no mesmo host e namespace de PID (redes sem conteiner usam seus proprios rotulos); falha de inicializacao do banco preserva a evidencia real da limpeza e nunca a presume; sinais, tempo maximo e excecoes seguem o contrato de saida (replay 12, experimentos 4) com relatorio gravado; novo status aprovado_com_ressalvas e modo estrito (14) distinguem a aprovacao integral. Migrations intactas.
+
+### Validacao
+Harness 16/16 com mutacoes detectadas; experimentos 20/20; replay aprovado com ressalvas; test:sql OK; Vitest local intermitente (F3.0d, Codex); CI decide.
+
+### Riscos, limitacoes e pendencias
+Docker Desktop nao homologado; F4.1 bloqueada por F2.1a/F2.1b; teste intermitente fora do escopo.
+
+### Proximo passo
+Aceite final do PR #26.
+
+## PL-2026-12-10-010 — F4.0: atualização pela main e validação final
+
+- Data: 2026-12-11. Responsável: Claude. PR #26 (draft).
+- Branch atualizada por merge commit com a main `f409573` (PRs #25 e #27 integrados), sem rebase e sem force push. Conflitos só documentais, resolvidos preservando o trabalho do Codex.
+- Validação: harness 16/16; 20 experimentos PG17 aprovados; replay `aprovado_com_ressalvas` (estrito sai 14); `test:sql` ok; detector 29/29; Vitest 765/29 sem regressões. Detalhes no checkpoint `CP-F4.0-CLAUDE-20261210.md`.
+- Sem merge, sem F4.1, sem Supabase hospedado, Mercado Pago, migrations, deploy ou agendamentos.
