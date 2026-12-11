@@ -102,7 +102,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
 - Main `c8a06f1` (PR #23): manifesto de 794 testes, 765 aprovados e 29 falhas conhecidas idênticas; CI do head aprovada nos três checks obrigatórios (execução 48529993889); CI da main: ver GitHub.
 - PR #27, SHA revisado `b99b46872e28473d24bfd8e93aa63a25715cecaa`, integrado em `4f3511c28067791bedf80faa4ab1225a26d02f31`; CI pós-merge 48680817251: 794 testes, 765 aprovados e 29 falhas conhecidas; detector `added: []`, `removed: []`, `changedErrors: []`, `runtime.unhandledErrors: 0`, `runtime.moduleErrors: 0`; checks obrigatórios passaram. Os erros locais de teardown JSDOM permanecem dívida técnica, fora do escopo.
-- PR #28 `644b652`: CI não executada por proibição de SQL; checks não aprovados permanecem pendentes. O novo SHA também usa `[skip ci]` enquanto a restrição vigorar; não extrapolar resultados entre SHAs.
+- PR #28, último SHA auditado `5b77ab57b347e6c00e121c5e8f803d304cf59e46`: consulta direta ao GitHub não encontrou workflow associado; checks não executados e pendentes. A atualização documental posterior usa `[skip ci]`; confira o head e os checks reais no GitHub. A CI não será acionada enquanto o workflow contiver execução de SQL proibida nesta rodada. Não extrapolar resultados entre SHAs.
 - PR #10 `b868e61`: execução 47957102266, checks obrigatórios aprovados; 379 testes, 349 aprovados e 30 falhas conhecidas. Browser em fixture simulada validou handler inline, não homologação integrada.
 - Checks obrigatórios para a main: `installation-windows`, `isolated-checks`, `regressions`. O `vitest` **não** é obrigatório enquanto houver falhas conhecidas e continua aparecendo como falho (esperado). Detalhes: `docs/F1.4-ci.md`.
 - Nenhum teste ponta a ponta contra o banco hospedado foi feito.
@@ -143,7 +143,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 15. Autorizações e propostas
 
-- Autorização vigente: sincronizar o PR #28 com a main por merge controlado, reconciliar painel, checkpoint e descrição, e executar CI. Sem consulta ao Supabase ou alteração das evidências privadas.
+- Autorização vigente: atualizar painel e checkpoint do PR #28 segundo a revisão documental; sem executar SQL, consultar o Supabase ou alterar evidências privadas. A CI que contém SQL não será acionada nesta rodada.
 - PR #28 permanece draft, sem autorização de merge; PR #10 deve ser preservado. PRs #25, #26 e #29 foram integrados.
 - F2.1b.2/.3, F4.1 e fases posteriores não estão autorizadas nesta atividade. Nenhum deploy, migration, escrita hospedada ou alteração de permissões/ruleset está autorizado.
 
