@@ -1119,3 +1119,9 @@ Aceite final do PR #26.
 - CI pós-merge: `regressions`, `isolated-checks`, `installation-windows` e `pg-harness` verdes; `vitest` com as 29 falhas conhecidas (dívida do baseline, não obrigatório).
 - Entregue: harness PG17 descartável, 20 experimentos, 21 autotestes, replay histórico informativo (aprovado_com_ressalvas) e limpeza segura. Não significa motor de reservas pronto para produção.
 - Continuam bloqueados: F4.1, F4.2, API, migrations definitivas e escrita no Supabase hospedado. PR #10, PR #28 e trabalho do Codex preservados.
+
+## PL-2026-12-11-003 — F2.1b.2: proposta documental de pareamento e baseline nominal
+
+- Data: 2026-12-11. Responsável: Claude, em frente independente do Codex. Solicitação do proprietário; sem execução.
+- Entrega: `docs/F2.1b.2-proposta-pareamento-baseline.md`. Separa identidade de bytes, identidade de conteúdo executável e equivalência de efeitos; divide a F2.1b.2 em 2a (manifesto e pareamento textual), 2b (replay no harness F4.0 e diff nominal) e 2c-parcial (relatório); lista o que exige autorização complementar (X1 a X7), critérios de aceite, testes e decisões pedidas.
+- Não houve SQL, consulta ao Supabase, alteração de migrations, do harness, da main ou dos PRs #10 e #28. F2.1b.3 e F4.1 não iniciadas. Aguarda revisão do ChatGPT.
