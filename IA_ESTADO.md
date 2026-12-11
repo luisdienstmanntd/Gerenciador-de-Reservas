@@ -69,7 +69,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 ## 6. Fatias em andamento
 
 - F1.5A — PR #10 draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
-- F2.1b.1 — Codex, PR #28 draft: coleta sanitizada `20261211T121158Z_F2.1b1_codex` preservada em branch privada, revisão independente e aceite de suficiência pendentes. Comparação documental atribuída ao Claude indica quatro de seis conteúdos executáveis idênticos a versões locais; não demonstra equivalência do efeito. O proprietário ratificou a leitura histórica somente para evidência documental; execução de SQL não autorizada.
+- F2.1b.1 — Codex, PR #28 draft: coleta sanitizada `20261211T121158Z_F2.1b1_codex` preservada em branch privada, revisão independente e aceite de suficiência pendentes. A revisão documental do ChatGPT no PR #28 reproduziu quatro correspondências de conteúdo normalizado entre seis entradas históricas e arquivos locais; não demonstra equivalência do efeito. O parecer independente do Claude no repositório privado permanece pendente. O proprietário ratificou a leitura histórica somente para evidência documental; execução de SQL não autorizada.
 - F4–F7 — proposta integrada pelo PR #24; harness F4.0 integrado pelo PR #26, documentação pelo PR #29. F4.1, F4.2 e API não autorizadas.
 
 ## 7. Fatias pendentes
@@ -102,6 +102,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
 - Main `c8a06f1` (PR #23): manifesto de 794 testes, 765 aprovados e 29 falhas conhecidas idênticas; CI do head aprovada nos três checks obrigatórios (execução 48529993889); CI da main: ver GitHub.
 - PR #27, SHA revisado `b99b46872e28473d24bfd8e93aa63a25715cecaa`, integrado em `4f3511c28067791bedf80faa4ab1225a26d02f31`; CI pós-merge 48680817251: 794 testes, 765 aprovados e 29 falhas conhecidas; detector `added: []`, `removed: []`, `changedErrors: []`, `runtime.unhandledErrors: 0`, `runtime.moduleErrors: 0`; checks obrigatórios passaram. Os erros locais de teardown JSDOM permanecem dívida técnica, fora do escopo.
+- PR #28 `644b652`: CI não executada por proibição de SQL; checks não aprovados permanecem pendentes. O novo SHA também usa `[skip ci]` enquanto a restrição vigorar; não extrapolar resultados entre SHAs.
 - PR #10 `b868e61`: execução 47957102266, checks obrigatórios aprovados; 379 testes, 349 aprovados e 30 falhas conhecidas. Browser em fixture simulada validou handler inline, não homologação integrada.
 - Checks obrigatórios para a main: `installation-windows`, `isolated-checks`, `regressions`. O `vitest` **não** é obrigatório enquanto houver falhas conhecidas e continua aparecendo como falho (esperado). Detalhes: `docs/F1.4-ci.md`.
 - Nenhum teste ponta a ponta contra o banco hospedado foi feito.
@@ -148,7 +149,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-1. Concluir a CI do PR #28 e aguardar revisão independente do SHA final e da evidência privada; não fazer merge sem autorização.
+1. Aguardar auditoria independente do PR #28 e parecer do Claude na revisão privada; a CI permanece pendente enquanto a restrição de SQL vigorar. Não fazer merge sem autorização.
 2. A reutilização como baseline depende de revisão e autorização próprias. F2.1b.2 requer autorização específica e deve considerar o harness F4.0 já integrado; F2.1b.3 requer política e autorização próprias.
 3. F4.1 permanece bloqueada até evidências aprovadas e autorização específica. Preservar PR #10 e os registros de Claude.
 
