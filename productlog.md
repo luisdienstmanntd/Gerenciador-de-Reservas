@@ -1023,3 +1023,34 @@ A CI confirmou que o novo teste não adicionou falhas e que as 29 identidades do
 
 ### Próximo passo
 Aguardar revisão independente do PR #27. Não fazer merge sem autorização. Após revisão e integração autorizada, retomar a revisão/integração condicionada do PR #25; F2.1b.1 continua não iniciada nesta atividade.
+
+## PL-2026-12-10-005 — Correção documental PR #25
+
+- Data: 2026-12-10
+- Status: Revisão documental em andamento
+- Tipo: Documentação e continuidade
+- Responsável: Codex
+
+O PR #25 foi corrigido a partir do IA_ESTADO.md integral da main `074082a`. A branch histórica `audit/f2-1a-migration-inventory` continua intacta; o PR usa a nova branch `docs/f2-1a-inventory-draft` e distingue o checkpoint histórico de 2026-12-07 do novo checkpoint de 2026-12-10. A proposta F2.1b foi dividida em b.1 coleta mínima autorizada e somente leitura, b.2 pareamento/hash/baseline/comparação semântica com dados sintéticos e possível reutilização do harness F4.0 aprovado, e b.3 plano/ensaio de recuperação. Backup real com dados pessoais não será usado em desenvolvimento.
+
+Nenhuma consulta Supabase, migration, db push, repair, deploy ou merge. PR #10 e F4.0 do Claude preservados.
+
+## PL-2026-12-11-001 — Integração F3.0d e sincronização documental F2.1a
+
+- **Data:** 2026-12-11
+- **Status:** Pendente de revisão independente (PR #25 draft; sem merge)
+- **Tipo:** Integração, Documentação, Continuidade
+- **Solicitado por:** proprietário
+- **Responsável:** Codex
+- **Relacionados:** PR #27, PR #25, PR #26, PR #10; main `4f3511c28067791bedf80faa4ab1225a26d02f31`; CI 48680817251
+
+### Resultado
+O PR #27 foi integrado à main por merge commit usando o SHA aprovado, sem bypass. Os três checks obrigatórios da CI pós-merge passaram; a suíte reportou 794 testes, 765 aprovados e as 29 falhas conhecidas. O detector não identificou regressões e o runtime apresentou zero unhandled errors e zero module errors.
+
+A branch documental `docs/f2-1a-inventory-draft` foi atualizada por merge da main atual, sem rebase ou force push. O inventário F2.1a preserva a proveniência original `074082a755bd023f284cc25b81f2d20b2083a417`. PR #25 permanece draft, documental e sem merge nesta rodada.
+
+### Escopo e pendências
+Nenhuma alteração hospedada, migration, deploy, acesso ao Supabase ou Mercado Pago, ou alteração no PR #10/PR #26. F2.1b.1 não foi iniciada. Os dois erros locais tardios de teardown JSDOM permanecem registrados como dívida técnica, conforme orientação do proprietário.
+
+### Próxima ação
+Revisão independente do PR #25 atualizado e seus gates. A F2.1b.1 requer autorização específica antes de qualquer coleta hospedada.
