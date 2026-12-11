@@ -1148,3 +1148,19 @@ A segunda auditoria independente examinou o SHA `2646375ac70a544f5f8a441d64d522e
 ### Ratificação e comparação documental da F2.1b.1
 
 O proprietário ratificou a consulta somente leitura dos SQL históricos exclusivamente como evidência documental, sem autorizar sua execução. Conforme comparação documental do Claude informada pelo proprietário, quatro das seis migrations hospedadas têm conteúdo executável idêntico ao de versões locais; isso não comprova efeito atual ou equivalência integral. A coleta identifica o nome `hospedes_tipo_check`, sem registrar sua definição, e não permite concluir a presença ou ausência de Vault. O parecer do Claude deve ser registrado em revisão privada separada, preservando os 18 artefatos originais.
+## PL-2026-12-11-003 — F2.1b.2: proposta documental de pareamento e baseline nominal
+
+- Data: 2026-12-11. Responsável: Claude, em frente independente do Codex. Solicitação do proprietário; sem execução.
+- Entrega: `docs/F2.1b.2-proposta-pareamento-baseline.md`. Separa identidade de bytes, identidade de conteúdo executável e equivalência de efeitos; divide a F2.1b.2 em 2a (manifesto e pareamento textual), 2b (replay no harness F4.0 e diff nominal) e 2c-parcial (relatório); lista o que exige autorização complementar (X1 a X7), critérios de aceite, testes e decisões pedidas.
+- Não houve SQL, consulta ao Supabase, alteração de migrations, do harness, da main ou dos PRs #10 e #28. F2.1b.3 e F4.1 não iniciadas. Aguarda revisão do ChatGPT.
+
+## PL-2026-12-11-004 — F2.1b.2: revisão 2 da proposta após integração do PR #28
+
+- Data: 2026-12-11. Responsável: Claude. Branch `claude/f2-1b2-proposta` sincronizada com a main `64bc197b2e5d510af8c7dff44254b92606dabbea` por merge controlado, sem rebase nem force push; registros do Codex e do Claude preservados.
+- Proposta revista: pré-condições com o PR #28 integrado; normalizador SQL redesenhado (fronteiras de token, comentários aninhados, literais, escapes, dollar-quoted, concatenação de literais dependente de quebra de linha, rejeição de entradas malformadas); `resultado.json` determinístico separado de `execucao.json` variável; limites do nível E2; confirmação estática de que o harness permite capturar o catálogo antes da limpeza sem modificá-lo (com a limitação de duplicar o laço de aplicação); X1–X7 mantidos sob autorização específica.
+- Sem SQL, sem consulta ao Supabase, sem alteração de migrations, harness, PR #10 ou evidências privadas. Autorização de CI do PR #28 não se estende ao PR #30; commits com `[skip ci]`. PR #30 permanece draft.
+
+## PL-2026-12-11-005 — F2.1b.2: decisões D1 a D9 aprovadas
+
+- Data: 2026-12-11. Responsável: Claude. O proprietário aprovou D1–D9: divisão 2a/2b/2c-parcial; normalizador único e conservador; resultado determinístico separado; repositório privado existente; proveniência complementar em arquivo separado; X6 em PR independente do Codex sem duplicar o laço de replay; X2 e X3 adiadas; X1 proibida; `scripts/f2-1b2/` com CI isolada e dados sintéticos.
+- Proposta revisão 3: etapa 2b consome a futura função compartilhada do harness e depende da integração da X6. 2a e 2b não iniciam antes da integração documental do PR #30. Sem merge, sem Supabase hospedado, sem SQL histórico.
