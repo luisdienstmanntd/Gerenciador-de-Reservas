@@ -129,7 +129,7 @@ test('replay de referência: ordem, hashes, ressalva, modos informativo/estrito 
     const proprias = a.migrations.filter(m => m.transacao === 'propria_no_arquivo');
     assert.deepEqual(proprias.map(m => m.arquivo), ['20261021005822_corrigir_integridade_reservas_notificacoes.sql']);
     assert.equal(proprias[0].resultado, 'aplicada');
-    assert.match(proprias[0].ressalva, /atomicidade por arquivo não garantida/);
+    assert.deepEqual(a.ressalvasDeAtomicidade, [proprias[0].arquivo]);
     assert.ok(a.migrations.every(m => m.resultado === 'aplicada'));
     assert.equal(a.sha256Conjunto, b.sha256Conjunto);
     const campos = m => ({arquivo: m.arquivo, sha256: m.sha256, transacao: m.transacao,
