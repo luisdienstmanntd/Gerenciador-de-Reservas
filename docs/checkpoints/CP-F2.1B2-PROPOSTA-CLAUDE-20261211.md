@@ -1,6 +1,6 @@
 # CP F2.1b.2 (proposta) — Claude — 2026-12-11
 
-Branch: `claude/f2-1b2-proposta`. Base: `1280b161091be117c070be8a175a1fd79b0877da`. Estado: aguardando_aceite (proposta documental; nada implementado nem executado).
+Branch: `claude/f2-1b2-proposta`. Base: `64bc197b2e5d510af8c7dff44254b92606dabbea` (main após o PR #28; branch sincronizada por merge, sem rebase). Estado: aguardando_aceite (proposta documental, revisão 2; nada implementado nem executado).
 Escopo autorizado (proprietário, 2026-12-11): preparar proposta exclusivamente documental para a F2.1b.2, em frente independente do Codex, para revisão do ChatGPT antes de qualquer implementação. Proibido: consultar o Supabase, executar SQL, alterar migrations, modificar os PRs #10 e #28, iniciar F4.1, alterar a main.
 
 ## Feito
@@ -11,10 +11,15 @@ Escopo autorizado (proprietário, 2026-12-11): preparar proposta exclusivamente 
 ## Evidências
 - Nenhum SQL executado, nenhum acesso ao Supabase, nenhuma alteração em migrations, no harness, nos PRs #10 e #28 ou em arquivos do Codex. Só documentação foi alterada. Não houve testes de código a executar; o commit testado pela CI do PR é o da branch.
 
+## Revisão 2 (após integração do PR #28)
+- Pré-condições atualizadas; CI pós-merge conferida em 2026-12-11T23:12Z: `regressions`, `isolated-checks`, `installation-windows` aprovados, `vitest` com as 29 falhas conhecidas, `pg-harness` não disparado. Reconfirmar no GitHub.
+- Normalizador SQL especificado (seção 5), saídas determinísticas × variáveis (seção 6), limites do E2 (seção 7), captura de catálogo antes da limpeza: viável sem alterar o harness, duplicando o laço de aplicação (seção 8; alternativa X6).
+- X1–X7 mantidos sob autorização específica. Autorização de CI do PR #28 não se estende ao PR #30; commits com `[skip ci]`; nenhum workflow acionado.
+
 ## Pendências e riscos
-- Aceite do PR #28 (com as correções documentais do parecer) é pré-condição da implementação.
-- Decisões pedidas na seção 9 da proposta (níveis, tokenizador, local privado, X1 a X4, nome do código, ordem em relação ao PR #28).
-- Possível conflito textual trivial em `IA_ESTADO.md`/`productlog.md` com o PR #28; resolver preservando ambos os registros.
+- Registro complementar (separado do `coleta.json`) do que não foi coletado, recomendado antes da 2b.
+- Decisões pedidas na seção 10 da proposta (níveis, tokenizador, local privado, X1 a X4, nome do código, ordem em relação ao PR #28).
+- Conflito em `productlog.md` resolvido no merge preservando ambos os registros.
 
 ## Próxima ação exata
 Revisão do ChatGPT desta proposta e decisão do proprietário. Nenhuma implementação antes disso; F2.1b.3 e F4.1 não iniciadas.
