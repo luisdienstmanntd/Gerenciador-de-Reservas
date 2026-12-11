@@ -1,6 +1,6 @@
 # CP F2.1b.2 (proposta) — Claude — 2026-12-11
 
-Branch: `claude/f2-1b2-proposta`. Base: `64bc197b2e5d510af8c7dff44254b92606dabbea` (main após o PR #28; branch sincronizada por merge, sem rebase). Estado: aguardando_aceite (proposta documental, revisão 2; nada implementado nem executado).
+Branch: `claude/f2-1b2-proposta`. Base: `64bc197b2e5d510af8c7dff44254b92606dabbea` (main após o PR #28; branch sincronizada por merge, sem rebase). Estado: aguardando_integracao_documental (proposta documental, revisão 3, decisões aprovadas; nada implementado nem executado).
 Escopo autorizado (proprietário, 2026-12-11): preparar proposta exclusivamente documental para a F2.1b.2, em frente independente do Codex, para revisão do ChatGPT antes de qualquer implementação. Proibido: consultar o Supabase, executar SQL, alterar migrations, modificar os PRs #10 e #28, iniciar F4.1, alterar a main.
 
 ## Feito
@@ -15,6 +15,10 @@ Escopo autorizado (proprietário, 2026-12-11): preparar proposta exclusivamente 
 - Pré-condições atualizadas; CI pós-merge conferida em 2026-12-11T23:12Z: `regressions`, `isolated-checks`, `installation-windows` aprovados, `vitest` com as 29 falhas conhecidas, `pg-harness` não disparado. Reconfirmar no GitHub.
 - Normalizador SQL especificado (seção 5), saídas determinísticas × variáveis (seção 6), limites do E2 (seção 7), captura de catálogo antes da limpeza: viável sem alterar o harness, duplicando o laço de aplicação (seção 8; alternativa X6).
 - X1–X7 mantidos sob autorização específica. Autorização de CI do PR #28 não se estende ao PR #30; commits com `[skip ci]`; nenhum workflow acionado.
+
+## Revisão 3 — decisões D1 a D9 aprovadas
+- D1 divisão 2a/2b/2c-parcial; D2 normalizador único e conservador; D3 resultado determinístico separado; D4 repositório privado existente; D5 complemento de proveniência em arquivo separado; D6 X6 autorizada em PR independente (Codex), sem duplicar o laço de replay; D7 X2 e X3 adiadas; D8 X1 proibida; D9 `scripts/f2-1b2/` com CI isolada e dados sintéticos.
+- Etapa 2b reescrita para consumir a futura função compartilhada do harness; **2b depende da integração da X6**. 2a e 2b não iniciam antes da integração documental do PR #30. Sem merge.
 
 ## Pendências e riscos
 - Registro complementar (separado do `coleta.json`) do que não foi coletado, recomendado antes da 2b.

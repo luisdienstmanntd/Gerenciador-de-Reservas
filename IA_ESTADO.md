@@ -146,6 +146,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 - Autorização vigente: executar exclusivamente os testes existentes da CI do PR #28, incluindo PGlite descartável com dados sintéticos. Proibidos consultas ao Supabase hospedado, execução dos SQL históricos recuperados, migrations em produção, alteração dos artefatos privados, deploy e merge. F2.1b.2/.3 e F4.1 não autorizadas.
 - PR #28 permanece draft, sem autorização de merge; PR #10 deve ser preservado. PRs #25, #26 e #29 foram integrados.
+- Decisões D1–D9 aprovadas pelo proprietário (F2.1b.2): ver `docs/F2.1b.2-proposta-pareamento-baseline.md` §12. Execução da CI existente do PR #30 autorizada com dados sintéticos, sem Supabase hospedado.
 - Atualização (PR #30, Claude): o PR #28 foi integrado; a autorização de CI dada ao PR #28 não se estende ao PR #30. Workflows que executem SQL não são acionados sem autorização específica; os commits do PR #30 usam `[skip ci]`. X1–X7 da proposta F2.1b.2 dependem de autorizações específicas.
 - F2.1b.2/.3, F4.1 e fases posteriores não estão autorizadas nesta atividade. Nenhum deploy, migration, escrita hospedada ou alteração de permissões/ruleset está autorizado.
 
@@ -153,7 +154,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 1. Concluir a CI existente autorizada do PR #28 e aguardar auditoria independente do SHA final ; o parecer de Claude já está na revisão privada (`571998b`). Não fazer merge sem autorização.
 2. A reutilização como baseline depende de revisão e autorização próprias. F2.1b.2 requer autorização específica e deve considerar o harness F4.0 já integrado; F2.1b.3 requer política e autorização próprias.
-2a. (Claude, PR #30) Revisão do ChatGPT e decisão do proprietário sobre a proposta F2.1b.2 revisão 2 (`docs/F2.1b.2-proposta-pareamento-baseline.md`); nenhuma implementação antes. Estado do PR #28: integrado; itens 1 e 2 acima valem como histórico.
+2a. (Claude, PR #30) Revisão independente e autorização de integração da proposta F2.1b.2 revisão 3 (D1–D9 aprovadas: X6 em PR do Codex sem duplicar o laço de replay; X2/X3 adiadas; X1 proibida; `scripts/f2-1b2/` aprovado com CI isolada e dados sintéticos) (`docs/F2.1b.2-proposta-pareamento-baseline.md`); nenhuma implementação antes. Estado do PR #28: integrado; itens 1 e 2 acima valem como histórico.
 3. F4.1 permanece bloqueada até evidências aprovadas e autorização específica. Preservar PR #10 e os registros de Claude.
 
 ## 17. Links
@@ -173,7 +174,7 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 integrada (PR #26, merge `714351efb8913566c1d12b5101aec0220e38e77c`). Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. O teste intermitente de reserva foi corrigido pela F3.0d (PR #27, Codex). Checkpoint da proposta: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
-- F2.1b.2: proposta documental (sem implementação) em `docs/F2.1b.2-proposta-pareamento-baseline.md`, branch `claude/f2-1b2-proposta`, revisão 2 (base `64bc197`, PR #28 integrado), aguardando revisão do ChatGPT e decisão do proprietário. Checkpoint: `docs/checkpoints/CP-F2.1B2-PROPOSTA-CLAUDE-20261211.md`. PR #30 em draft.
+- F2.1b.2: proposta documental (sem implementação) em `docs/F2.1b.2-proposta-pareamento-baseline.md`, branch `claude/f2-1b2-proposta`, revisão 3 (decisões D1–D9 aprovadas), aguardando revisão independente e autorização de integração; 2a/2b não iniciam antes dessa integração, e 2b depende da integração da X6 (Codex). Checkpoint: `docs/checkpoints/CP-F2.1B2-PROPOSTA-CLAUDE-20261211.md`. PR #30 em draft.
 
 ### Codex
 

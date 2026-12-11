@@ -1159,3 +1159,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Data: 2026-12-11. Responsável: Claude. Branch `claude/f2-1b2-proposta` sincronizada com a main `64bc197b2e5d510af8c7dff44254b92606dabbea` por merge controlado, sem rebase nem force push; registros do Codex e do Claude preservados.
 - Proposta revista: pré-condições com o PR #28 integrado; normalizador SQL redesenhado (fronteiras de token, comentários aninhados, literais, escapes, dollar-quoted, concatenação de literais dependente de quebra de linha, rejeição de entradas malformadas); `resultado.json` determinístico separado de `execucao.json` variável; limites do nível E2; confirmação estática de que o harness permite capturar o catálogo antes da limpeza sem modificá-lo (com a limitação de duplicar o laço de aplicação); X1–X7 mantidos sob autorização específica.
 - Sem SQL, sem consulta ao Supabase, sem alteração de migrations, harness, PR #10 ou evidências privadas. Autorização de CI do PR #28 não se estende ao PR #30; commits com `[skip ci]`. PR #30 permanece draft.
+
+## PL-2026-12-11-005 — F2.1b.2: decisões D1 a D9 aprovadas
+
+- Data: 2026-12-11. Responsável: Claude. O proprietário aprovou D1–D9: divisão 2a/2b/2c-parcial; normalizador único e conservador; resultado determinístico separado; repositório privado existente; proveniência complementar em arquivo separado; X6 em PR independente do Codex sem duplicar o laço de replay; X2 e X3 adiadas; X1 proibida; `scripts/f2-1b2/` com CI isolada e dados sintéticos.
+- Proposta revisão 3: etapa 2b consome a futura função compartilhada do harness e depende da integração da X6. 2a e 2b não iniciam antes da integração documental do PR #30. Sem merge, sem Supabase hospedado, sem SQL histórico.
