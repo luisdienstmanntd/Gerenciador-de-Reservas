@@ -1119,3 +1119,32 @@ Aceite final do PR #26.
 - CI pós-merge: `regressions`, `isolated-checks`, `installation-windows` e `pg-harness` verdes; `vitest` com as 29 falhas conhecidas (dívida do baseline, não obrigatório).
 - Entregue: harness PG17 descartável, 20 experimentos, 21 autotestes, replay histórico informativo (aprovado_com_ressalvas) e limpeza segura. Não significa motor de reservas pronto para produção.
 - Continuam bloqueados: F4.1, F4.2, API, migrations definitivas e escrita no Supabase hospedado. PR #10, PR #28 e trabalho do Codex preservados.
+
+## Registro documental — Integração F2.1a e coleta F2.1b.1 (Codex)
+
+- **Data:** 2026-12-11
+- **Status:** PR #25 integrado; relatório F2.1b.1 aguarda revisão independente no PR draft #28
+- **Tipo:** Continuidade, auditoria somente leitura, documentação
+- **Solicitado por:** proprietário
+- **Responsável:** Codex
+- **Relacionados:** PR #25, PR #26, PR #28, PR #10; main `f409573ce81279adca04365bd537fb385f4812ac`; CI 48683569942
+
+### Resultado
+
+O PR #25 foi integrado exclusivamente no SHA aprovado `9e43d2551be456d40cbfd03cdbb3238e7bc0434e`, por merge commit e sem bypass. CI pós-merge da main: checks obrigatórios `installation-windows`, `isolated-checks` e `regressions` aprovados; 794 testes, 765 aprovados e as 29 falhas conhecidas, sem regressões (`added: []`, `removed: []`, `changedErrors: []`). O novo SHA da main foi comunicado no PR #26; branch e harness do Claude não foram alterados.
+
+Após confirmar a identidade do projeto autorizado pelo ref da conta, código atual e F0.2, foi feita coleta somente leitura de metadados/histórico. O PostgreSQL atual é major 17; o histórico tem seis entradas para comparação com os 20 arquivos locais. A lista mostra correspondências exatas de identidade, candidatos do mesmo nome com versões diferentes e entradas sem arquivo local exato; conteúdo/efeito não são declarados equivalentes. A ressalva F4.0 da migration `20261021005822` foi preservada: replay descartável não comprova equivalência com produção quando há controle transacional próprio.
+
+### Segurança, limites e próxima ação
+
+Nenhum registro individual, segredo, conteúdo do Vault, Auth, migration, escrita hospedada, db push, repair, mudança de permissão, backup real, restore, deploy, Mercado Pago ou Cozzigo foi acessado/executado. A listagem de tabelas retornou contagens agregadas incidentalmente; foram excluídas dos artefatos.
+
+A primeira coleta não foi preservada por falta de local privado designado à época. A nova coleta sanitizada `20261211T121158Z_F2.1b1_codex` está preservada no repositório privado `osteria-evidencias-privadas`; o PR #28 publica somente conclusões sanitizadas. Sua reutilização como baseline depende de revisão independente e autorização própria. F2.1b.2/.3 não iniciadas. F2.1b.2 também aguarda harness F4.0 aprovado e autorização específica; F2.1b.3 exige política/autorização próprias. F4.1 permanece bloqueada pelo baseline.
+
+### Revisão independente posterior
+
+A segunda auditoria independente examinou o SHA `2646375ac70a544f5f8a441d64d522e4531c687a` e confirmou sincronização e checks obrigatórios, mas solicitou correções documentais e nova revisão; esse SHA não foi aprovado para merge. Registrou-se que o SQL histórico de uma migration prevê cópias de tabelas operacionais: existência atual, privilégios, retenção e eventual exposição de dados pessoais exigem atividade futura especificamente autorizada. Não houve nova consulta hospedada.
+
+### Ratificação e comparação documental da F2.1b.1
+
+O proprietário ratificou a consulta somente leitura dos SQL históricos exclusivamente como evidência documental, sem autorizar sua execução. Conforme comparação documental do Claude informada pelo proprietário, quatro das seis migrations hospedadas têm conteúdo executável idêntico ao de versões locais; isso não comprova efeito atual ou equivalência integral. A coleta identifica o nome `hospedes_tipo_check`, sem registrar sua definição, e não permite concluir a presença ou ausência de Vault. O parecer do Claude deve ser registrado em revisão privada separada, preservando os 18 artefatos originais.
