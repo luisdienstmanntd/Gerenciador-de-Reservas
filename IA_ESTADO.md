@@ -171,6 +171,11 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 
 ### Codex
+
+**Estado atual:** F2.1a integrada pelo PR #25; F2.1b.1 em revisão documental no PR #28, com coleta atual preservada no repositório privado. Aguardar revisão independente; F2.1b.2/.3 e F4.1 não estão autorizadas.
+
+**Registros históricos:** os apontamentos abaixo descrevem estados e próximas ações da época; não são tarefas atuais.
+
 - F3.0d concluída e integrada pelo PR #27; merge commit da main `4f3511c28067791bedf80faa4ab1225a26d02f31`. Correção restrita aos testes; dívida local de teardown JSDOM mantida no checkpoint.
 - (Registro anterior) Responsável pela proposta documental F1.5A.1, depois integrada pelo PR #16; PR #10 preservado e sem autorização de merge.
 - (Registrado por Claude a pedido do proprietário, 2026-12-09) Atividade anterior: F2.1a em WIP, branch histórica `audit/f2-1a-migration-inventory` (`8c96a3f`), checkpoint `CP-F2.1A-CODEX-20261207.md`. O inventário foi publicado no PR #25 na branch `docs/f2-1a-inventory-draft`; não confundir com a branch histórica.
@@ -178,4 +183,4 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 - Histórico anterior à retomada: em 2026-12-11, PR #25 integrado em `f409573ce81279adca04365bd537fb385f4812ac`; F2.1b.1 coletou metadados somente leitura no projeto confirmado. PR draft #28/branch `docs/f2-1b1-metadata-draft`; evidências brutas sem armazenamento privado durável (bloqueio registrado). Próxima ação: revisão independente do PR #28; F2.1b.2/.3 não iniciadas.
 
-- Retomada F2.1b.1: coleta `20261211T121158Z_F2.1b1_codex` persistida em branch privada `evidencias/f2-1b1-coleta-20261211`, commit dos artefatos `ff0dc7d2bace7c487b9ef574fd2342e061d19a9f`; manifesto com 18 arquivos verificado. Aguardam revisão independente os artefatos e o PR #28; F2.1b.2/.3 não autorizadas.
+- Histórico da retomada F2.1b.1: coleta `20261211T121158Z_F2.1b1_codex` persistida em branch privada `evidencias/f2-1b1-coleta-20261211`, commit dos artefatos `ff0dc7d2bace7c487b9ef574fd2342e061d19a9f`; manifesto com 18 arquivos verificado. Aguardam revisão independente os artefatos e o PR #28; F2.1b.2/.3 não autorizadas.

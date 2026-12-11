@@ -1140,3 +1140,7 @@ Após confirmar a identidade do projeto autorizado pelo ref da conta, código at
 Nenhum registro individual, segredo, conteúdo do Vault, Auth, migration, escrita hospedada, db push, repair, mudança de permissão, backup real, restore, deploy, Mercado Pago ou Cozzigo foi acessado/executado. A listagem de tabelas retornou contagens agregadas incidentalmente; foram excluídas dos artefatos.
 
 A primeira coleta não foi preservada por falta de local privado designado à época. A nova coleta sanitizada `20261211T121158Z_F2.1b1_codex` está preservada no repositório privado `osteria-evidencias-privadas`; o PR #28 publica somente conclusões sanitizadas. Sua reutilização como baseline depende de revisão independente e autorização própria. F2.1b.2/.3 não iniciadas. F2.1b.2 também aguarda harness F4.0 aprovado e autorização específica; F2.1b.3 exige política/autorização próprias. F4.1 permanece bloqueada pelo baseline.
+
+### Revisão independente posterior
+
+A segunda auditoria independente examinou o SHA `2646375ac70a544f5f8a441d64d522e4531c687a` e confirmou sincronização e checks obrigatórios, mas solicitou correções documentais e nova revisão; esse SHA não foi aprovado para merge. Registrou-se que o SQL histórico de uma migration prevê cópias de tabelas operacionais: existência atual, privilégios, retenção e eventual exposição de dados pessoais exigem atividade futura especificamente autorizada. Não houve nova consulta hospedada.

@@ -50,3 +50,9 @@ Revisão independente do PR draft #28, seus checks e as evidências privadas pre
 - PR #26/F4.0 integrado em `714351efb8913566c1d12b5101aec0220e38e77c`; PR #29, documentação, integrado em `1280b161091be117c070be8a175a1fd79b0877da`. Preservados registros de Claude e Codex, código do harness e proveniência da coleta. Main CI 48786115557: três checks aprovados, 765 testes aprovados e 29 falhas conhecidas, detector sem adições ou remoções.
 - Conflitos restritos ao painel e productlog; no productlog preservado o texto da main e o registro da coleta, com título documental distinto para evitar duplicidade de identificador. Linhas CRLF existentes foram preservadas; o arquivo já continha finais mistos na main.
 - A primeira coleta segue histórica e não preservada; a atual `20261211T121158Z_F2.1b1_codex` permanece na branch privada, sem alteração dos 18 arquivos do manifesto. Nenhuma consulta Supabase, alteração hospedada, migration ou deploy. F2.1b.2/.3 e F4.1 não iniciadas. Próxima ação: CI do SHA final e revisão independente do PR #28; não integrar sem autorização.
+
+## Ajustes após segunda auditoria independente
+
+- SHA auditado `2646375ac70a544f5f8a441d64d522e4531c687a`; revisão solicitou correções documentais antes de nova revisão, sem aprovação de merge. Painel identifica o estado atual e demarca histórico; relatório separa coleta atual e anterior.
+- Achado informado pelo revisor: SQL histórico de migration prevê cópias de tabelas operacionais. A existência atual, privilégios, retenção e eventual exposição de dados pessoais permanecem desconhecidos; verificar apenas em atividade futura especificamente autorizada. Nenhum SQL ou consulta hospedada executado nesta rodada.
+- Evidências privadas e manifesto preservados sem recálculo; F2.1b.2/.3 e F4.1 não iniciadas. Próxima ação: CI do SHA resultante e nova revisão independente; sem autorização de merge.
