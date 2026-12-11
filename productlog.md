@@ -1075,4 +1075,3 @@ Após confirmar a identidade do projeto autorizado pelo ref da conta, código at
 Nenhum registro individual, segredo, conteúdo do Vault, Auth, migration, escrita hospedada, db push, repair, mudança de permissão, backup real, restore, deploy, Mercado Pago ou Cozzigo foi acessado/executado. A listagem de tabelas retornou contagens agregadas incidentalmente; foram excluídas dos artefatos.
 
 Não há local privado seguro e durável designado para evidências brutas. O PR #28 publica somente conclusões sanitizadas; retenção e reuso de baseline ficam bloqueados até designação de local adequado. F2.1b.2/.3 não iniciadas. F2.1b.2 também aguarda harness F4.0 aprovado e autorização específica; F2.1b.3 exige política/autorização próprias. F4.1 permanece bloqueada pelo baseline.
-
