@@ -11,7 +11,8 @@
     "test:pg": "node scripts/pg-harness/executar.mjs",
     "test:pg:harness": "node --test --test-timeout=240000 scripts/pg-harness/testes-harness.mjs",
     "test:pg:replay": "node scripts/pg-harness/replay-historico.mjs",
-    "test:pg:limpar": "node scripts/pg-harness/limpar.mjs"
+    "test:pg:limpar": "node scripts/pg-harness/limpar.mjs",
+    "test:f2-1b2": "node --test scripts/f2-1b2/testes-normalizador.mjs scripts/f2-1b2/testes-pareamento.mjs"
   },
   "repository": {
     "type": "git",
