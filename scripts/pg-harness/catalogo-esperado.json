@@ -1,0 +1,6 @@
+["H0-1-versao-e-isolamento","H0-2-barreira-detecta-espera","H0-3-timeouts","H0-4-limpeza-de-backends",
+ "T2-1-exclusao-por-janela","T2-2-reuso-de-expiradas","T2-3-historico-preservado","T2-4-uma-retencao-ativa-por-contato",
+ "T3-1-lock-por-data","T3-2-ordem-deterministica","T3-3-deteccao-de-deadlock","T3-4-visibilidade-apos-espera",
+ "T5-1-now-vs-clock-timestamp","T5-2-expiracao-durante-espera",
+ "C-1-ultima-posicao","C-2-restauracao-vs-insercao","C-3-conversao-sem-janela-e-rollback",
+ "T6-1-varias-gravacoes","T6-2-varias-datas","T6-3-capacidade"]
