@@ -69,7 +69,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 ## 6. Fatias em andamento
 
 - F1.5A — PR #10 draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
-- F2.1b.1 — Codex, PR #28 draft: coleta sanitizada `20261211T121158Z_F2.1b1_codex` preservada em branch privada, revisão independente e aceite de suficiência pendentes.
+- F2.1b.1 — Codex, PR #28 draft: coleta sanitizada `20261211T121158Z_F2.1b1_codex` preservada em branch privada, revisão independente e aceite de suficiência pendentes. Comparação documental atribuída ao Claude indica quatro de seis conteúdos executáveis idênticos a versões locais; não demonstra equivalência do efeito. O proprietário ratificou a leitura histórica somente para evidência documental; execução de SQL não autorizada.
 - F4–F7 — proposta integrada pelo PR #24; harness F4.0 integrado pelo PR #26, documentação pelo PR #29. F4.1, F4.2 e API não autorizadas.
 
 ## 7. Fatias pendentes

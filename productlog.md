@@ -1144,3 +1144,7 @@ A primeira coleta não foi preservada por falta de local privado designado à é
 ### Revisão independente posterior
 
 A segunda auditoria independente examinou o SHA `2646375ac70a544f5f8a441d64d522e4531c687a` e confirmou sincronização e checks obrigatórios, mas solicitou correções documentais e nova revisão; esse SHA não foi aprovado para merge. Registrou-se que o SQL histórico de uma migration prevê cópias de tabelas operacionais: existência atual, privilégios, retenção e eventual exposição de dados pessoais exigem atividade futura especificamente autorizada. Não houve nova consulta hospedada.
+
+### Ratificação e comparação documental da F2.1b.1
+
+O proprietário ratificou a consulta somente leitura dos SQL históricos exclusivamente como evidência documental, sem autorizar sua execução. Conforme comparação documental do Claude informada pelo proprietário, quatro das seis migrations hospedadas têm conteúdo executável idêntico ao de versões locais; isso não comprova efeito atual ou equivalência integral. A coleta identifica o nome `hospedes_tipo_check`, sem registrar sua definição, e não permite concluir a presença ou ausência de Vault. O parecer do Claude deve ser registrado em revisão privada separada, preservando os 18 artefatos originais.

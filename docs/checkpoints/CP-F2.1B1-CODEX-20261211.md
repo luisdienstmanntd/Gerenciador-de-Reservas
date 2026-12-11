@@ -56,3 +56,10 @@ Revisão independente do PR draft #28, seus checks e as evidências privadas pre
 - SHA auditado `2646375ac70a544f5f8a441d64d522e4531c687a`; revisão solicitou correções documentais antes de nova revisão, sem aprovação de merge. Painel identifica o estado atual e demarca histórico; relatório separa coleta atual e anterior.
 - Achado informado pelo revisor: SQL histórico de migration prevê cópias de tabelas operacionais. A existência atual, privilégios, retenção e eventual exposição de dados pessoais permanecem desconhecidos; verificar apenas em atividade futura especificamente autorizada. Nenhum SQL ou consulta hospedada executado nesta rodada.
 - Evidências privadas e manifesto preservados sem recálculo; F2.1b.2/.3 e F4.1 não iniciadas. Próxima ação: CI do SHA resultante e nova revisão independente; sem autorização de merge.
+
+## Ratificação e parecer independente — atualização documental
+
+- O proprietário ratificou a consulta somente leitura dos SQL históricos exclusivamente como evidência documental; nenhum SQL autorizado para execução. Segundo a comparação documental do Claude informada pelo proprietário, quatro das seis migrations hospedadas têm conteúdo executável idêntico a versões locais; isso não prova efeito atual ou equivalência integral.
+- A coleta nomeia `hospedes_tipo_check`, sem definição; não comprova os valores aceitos. A consulta da coleta atual excluiu Vault e não permite concluir presença ou ausência. Históricos anteriores preservados como históricos.
+- Parecer do Claude ainda deve ser registrado por ele em revisão nova no repositório privado; solicitação registrada na issue privada #1, sem garantia de entrega direta. Não alterar nem substituir os 18 artefatos. Nenhuma consulta Supabase, coleta complementar ou SQL executado nesta rodada. F2.1b.2/.3 e F4.1 não iniciadas.
+- O workflow Quality contém SQL em PGlite e, por restrição expressa, não deve ser executado nesta rodada. O commit usa instrução de não acionamento; checks permanecem pendentes e sem bypass. Próximo passo: revisão independente e decisão sobre validação futura.
