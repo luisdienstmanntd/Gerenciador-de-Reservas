@@ -1054,3 +1054,25 @@ Nenhuma alteração hospedada, migration, deploy, acesso ao Supabase ou Mercado 
 
 ### Próxima ação
 Revisão independente do PR #25 atualizado e seus gates. A F2.1b.1 requer autorização específica antes de qualquer coleta hospedada.
+
+## PL-2026-12-11-002 — Integração F2.1a e coleta F2.1b.1
+
+- **Data:** 2026-12-11
+- **Status:** PR #25 integrado; relatório F2.1b.1 aguarda revisão independente no PR draft #28
+- **Tipo:** Continuidade, auditoria somente leitura, documentação
+- **Solicitado por:** proprietário
+- **Responsável:** Codex
+- **Relacionados:** PR #25, PR #26, PR #28, PR #10; main `f409573ce81279adca04365bd537fb385f4812ac`; CI 48683569942
+
+### Resultado
+
+O PR #25 foi integrado exclusivamente no SHA aprovado `9e43d2551be456d40cbfd03cdbb3238e7bc0434e`, por merge commit e sem bypass. CI pós-merge da main: checks obrigatórios `installation-windows`, `isolated-checks` e `regressions` aprovados; 794 testes, 765 aprovados e as 29 falhas conhecidas, sem regressões (`added: []`, `removed: []`, `changedErrors: []`). O novo SHA da main foi comunicado no PR #26; branch e harness do Claude não foram alterados.
+
+Após confirmar a identidade do projeto autorizado pelo ref da conta, código atual e F0.2, foi feita coleta somente leitura de metadados/histórico. O PostgreSQL atual é major 17; o histórico tem seis entradas para comparação com os 20 arquivos locais. A lista mostra correspondências exatas de identidade, candidatos do mesmo nome com versões diferentes e entradas sem arquivo local exato; conteúdo/efeito não são declarados equivalentes. A ressalva F4.0 da migration `20261021005822` foi preservada: replay descartável não comprova equivalência com produção quando há controle transacional próprio.
+
+### Segurança, limites e próxima ação
+
+Nenhum registro individual, segredo, conteúdo do Vault, Auth, migration, escrita hospedada, db push, repair, mudança de permissão, backup real, restore, deploy, Mercado Pago ou Cozzigo foi acessado/executado. A listagem de tabelas retornou contagens agregadas incidentalmente; foram excluídas dos artefatos.
+
+Não há local privado seguro e durável designado para evidências brutas. O PR #28 publica somente conclusões sanitizadas; retenção e reuso de baseline ficam bloqueados até designação de local adequado. F2.1b.2/.3 não iniciadas. F2.1b.2 também aguarda harness F4.0 aprovado e autorização específica; F2.1b.3 exige política/autorização próprias. F4.1 permanece bloqueada pelo baseline.
+
