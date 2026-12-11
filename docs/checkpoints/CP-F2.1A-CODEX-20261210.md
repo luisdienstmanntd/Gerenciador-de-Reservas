@@ -23,3 +23,12 @@ Não há fotografia atual do histórico remoto nem relatório privado completo d
 ## Próxima fatia exata
 
 Revisar este PR draft. Depois, com autorização específica, F2.1b.1: confirmar identidade do projeto e coletar metadados/histórico somente leitura após autorização específica. F2.1b.2: parear versões, gerar manifesto SHA-256 e comparar baseline em ambiente descartável, reutilizando componentes aprovados da F4.0 quando disponíveis. F2.1b.3: planejar e ensaiar recuperação conforme política; manter dados sintéticos separados de backup real com dados pessoais, nunca usado em desenvolvimento. F2.1c é atividade separada e requer aprovação explícita; sem migration/db push/repair hospedado nesta etapa.
+
+## Atualização de continuidade — 2026-12-11
+
+- PR #27 foi integrado à main pelo merge commit `4f3511c28067791bedf80faa4ab1225a26d02f31`, usando o SHA aprovado `b99b46872e28473d24bfd8e93aa63a25715cecaa`, sem bypass. A main anterior era `074082a755bd023f284cc25b81f2d20b2083a417`.
+- CI pós-merge da main: execução `48680817251`; `installation-windows`, `isolated-checks` e `regressions` passaram. Vitest: 794 testes, 765 aprovados e 29 falhas conhecidas; comparação sem regressões (`added: []`, `removed: []`, `changedErrors: []`). Runtime conforme o detector: zero unhandled e zero module errors.
+- A branch `docs/f2-1a-inventory-draft` foi atualizada por merge da main, sem rebase ou force push. O inventário continua baseado documentalmente na main `074082a755bd023f284cc25b81f2d20b2083a417`; essa proveniência não foi reescrita.
+- PR #25 permanece draft e exclusivamente documental em relação à main atual. Não foi integrado. F2.1b.1 não iniciada e ainda requer autorização específica.
+- A dívida técnica local dos dois erros tardios de teardown JSDOM permanece registrada, sem ampliação de escopo; a validação da CI satisfaz as métricas runtime.
+- PR #10 e PR #26, o harness e os registros do Claude permaneceram intactos.

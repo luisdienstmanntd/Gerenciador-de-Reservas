@@ -138,7 +138,26 @@ describe('estado e validação do formulário', () => {
 const passar = async () => { for (let i = 0; i < 12; i++) await new Promise(ok => setTimeout(ok, 1)); };
 
 const janelas = [];
-afterEach(() => janelas.splice(0).forEach(j => j.close()));
+const observadores = [];
+afterEach(() => {
+    observadores.splice(0).forEach(o => o.disconnect());
+    janelas.splice(0).forEach(j => j.close());
+});
+
+/** Aguarda uma condição visível no DOM sem depender de uma janela de tempo fixa. */
+function aguardarDOM(t, condicao) {
+    if (condicao()) return Promise.resolve();
+    return new Promise(resolve => {
+        const observador = new t.janela.MutationObserver(() => {
+            if (!condicao()) return;
+            observador.disconnect();
+            resolve();
+        });
+        observadores.push(observador);
+        observador.observe(t.d.documentElement, { attributes: true, childList: true, subtree: true });
+        if (condicao()) { observador.disconnect(); resolve(); }
+    });
+}
 
 async function montar({ disponibilidade, tempoLimiteMs, pagamento = {}, aguardar = true, preparar, ...tela } = {}) {
     const janela = new JSDOM(pagina, { url: 'http://localhost/' }).window;
@@ -355,14 +374,24 @@ describe('consulta em andamento e conferência substituída', () => {
     /** Leva a tela à revisão com respostas entregues pelo teste. */
     async function naRevisao(opcoes = {}) {
         const fonte = controlado();
+        const consultar = fonte.consultarDisponibilidade.bind(fonte);
+        let primeiraConsulta = true;
+        fonte.consultarDisponibilidade = pedido => {
+            const resposta = consultar(pedido);
+            if (primeiraConsulta) {
+                primeiraConsulta = false;
+                fonte.pendentes[0].ok(comHorarios('21:30'));
+            }
+            return resposta;
+        };
         const t = await montar({ disponibilidade: fonte, ...opcoes });
         await t.buscar();
-        fonte.pendentes[0].ok(comHorarios('21:30'));
-        await passar();
+        await aguardarDOM(t, () => t.radio('21:30') !== null);
         t.radio('21:30').click();
         t.$('continuar').click();
         for (const [campo, valor] of Object.entries(CLIENTE)) t.preencher(campo, valor);
         t.disparar('etapa-dados', 'submit');
+        await aguardarDOM(t, () => t.etapa() === 'revisao' && t.$('concluir') !== null);
         return { t, fonte };
     }
 
