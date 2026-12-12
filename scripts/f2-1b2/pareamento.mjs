@@ -130,7 +130,7 @@ function realpathAncestral(caminho) {
 const ARQUIVOS_SAIDA = ['resultado.json', 'execucao.json', 'resumo-publico.json'];
 
 /** O caminho existe como entrada do sistema de arquivos (inclusive symlink pendente)? */
-function existeEntrada(caminho) { try { lstatSync(caminho); return true; } catch { return false; } }
+export function existeEntrada(caminho) { try { lstatSync(caminho); return true; } catch { return false; } }
 
 /**
  * R07: o resultado detalhado com histórico é PRIVADO e só pode ser gerado em diretório EXTERNO a qualquer repositório
@@ -176,7 +176,7 @@ function arvoreGit(dir) {
     try { return execFileSync('git', ['rev-parse', `HEAD:${dir}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
 }
 
-function gravarSemSeguirLink(caminho, texto) {
+export function gravarSemSeguirLink(caminho, texto) {
     const fd = openSync(caminho, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o600);
     try { writeSync(fd, texto); } finally { closeSync(fd); }
 }
