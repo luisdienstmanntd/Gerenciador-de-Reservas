@@ -37,8 +37,8 @@ Requisitos: Docker e Node 24 (`npm ci --ignore-scripts`). A imagem fica em `imag
 ## Contrato do replay compartilhado
 
 - O gancho `onAntesDaLimpeza` só é chamado quando há pelo menos uma migration e todas foram aplicadas, sem falhas. Replay vazio ou parcial retorna normalmente com `resultadoReplay: 'incompleto'` e não chama o gancho; assim, o replay informativo conserva seu status e código de saída existentes.
-- Durante o gancho, a conexão PostgreSQL permanece aberta para leitura do catálogo. O gancho não recebe uma garantia de replay completo se a aplicação falhar.
-- A função fecha a conexão e tenta executar a limpeza após sucesso, falha do gancho ou erro de infraestrutura. `limpeza.tentada` registra a tentativa; `limpeza.comprovada` só é verdadeira com confirmação do harness e zero recursos restantes. `limpeza.ok` só é verdadeira quando a limpeza foi comprovada como concluída.
+- Durante o gancho, a conexão PostgreSQL permanece aberta para leitura do catálogo, e `progresso.replayCompleto` é `true`. Falhas de migration impedem a chamada; falha do gancho define `captura.status: falhou` e propaga a exceção após tentar limpeza.
+- Depois que o banco é iniciado, a função fecha a conexão e tenta executar a limpeza após sucesso, falha do gancho ou erro de infraestrutura. Se a inicialização falhar, preserva eventual evidência de limpeza fornecida pelo harness. `limpeza.tentada` registra a tentativa; `limpeza.comprovada` só é verdadeira com confirmação do harness e zero recursos restantes. `limpeza.ok` só é verdadeira quando a limpeza foi comprovada como concluída.
 - Se o gancho e a limpeza falharem, a exceção original do gancho permanece a exceção propagada; `captura.erro` registra sua mensagem, e o estado do replay, id da execução e diagnósticos/estado de tentativa e comprovação da limpeza ficam anexados para investigação. A tentativa de limpeza não significa que os recursos foram removidos.
 
 ## Estrutura
