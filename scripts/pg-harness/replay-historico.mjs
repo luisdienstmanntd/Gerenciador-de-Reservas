@@ -11,6 +11,7 @@ import {createHash} from 'node:crypto';
 import {appendFileSync, readdirSync, readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import * as H from './harness.mjs';
+import {executarReplayCompartilhado} from './replay-compartilhado.mjs';
 import {gravarRelatorio, metadados} from './executar.mjs';
 
 const DIR = new URL('../../supabase/migrations/', import.meta.url);
@@ -54,37 +55,23 @@ async function principal() {
         stubs: {sha256: sha(STUBS), descricao: ['roles', 'auth.uid/role/jwt/users', 'extensions', 'publication supabase_realtime']},
         aviso: 'Informativo. Não equivale ao banco hospedado; divergências seguem para a F2.1a/F2.1b (Codex). Nada foi corrigido.'};
     const migrations = [];
-    const grava = (status, extra = {}) => gravarRelatorio('replay-historico.json', {...base, status, migrations,
-        sha256Conjunto: sha(migrations.map(m => `${m.sha256}  ${m.arquivo}`).join('\n')), ...extra, fim: new Date().toISOString()});
+    const progresso = {migrations};
+    const grava = (status, extra = {}) => {
+        if (progresso.servidor) base.servidor = progresso.servidor;
+        gravarRelatorio('replay-historico.json', {...base, status, migrations,
+            sha256Conjunto: sha(migrations.map(m => `${m.sha256}  ${m.arquivo}`).join('\n')), ...extra, fim: new Date().toISOString()});
+    };
     // Interrupção (sinal/tempo máximo): registra o que houve antes de limpar.
     H.ganchosInterrupcao.push(motivo => { grava('interrompido', {motivo, previstas: arquivos.length}); return SAIDAS.interrompido; });
-    let banco, c;
     try {
-        banco = await H.iniciarBanco();
-        c = await H.conectar(banco, 'replay', {instrucaoMs: 60000, travaMs: 10000});
-        base.servidor = (await c.query('select version() as v')).rows[0].v;
-        await c.query(STUBS);
-        for (const f of arquivos) {
-            const sql = readFileSync(new URL(f, DIR), 'utf8');
-            const propria = temTransacaoPropria(sql);
-            const reg = {arquivo: f, sha256: sha(readFileSync(new URL(f, DIR))), transacao: propria ? 'propria_no_arquivo' : 'envolvida_pelo_replay'};
-            const t = Date.now();
-            try {
-                if (propria) await c.query(sql);                         // não envolver: o BEGIN/COMMIT do arquivo mandaria no controle
-                else { await c.query('begin'); await c.query(sql); await c.query('commit'); }
-                reg.resultado = 'aplicada';
-            } catch (e) {
-                try { await c.query('rollback'); } catch {}
-                Object.assign(reg, {resultado: 'falhou', codigo: e.code ?? null, causa: resumo(e.message)});
-                if (propria) reg.ressalva = 'atomicidade por arquivo não garantida pelo replay; efeitos parciais possíveis, estado posterior incerto';
-            }
-            reg.ms = Date.now() - t;
-            migrations.push(reg);
-            console.log(`${reg.resultado === 'aplicada' ? 'OK   ' : 'FALHA'} ${f}${reg.causa ? '  → ' + reg.causa : ''}${propria ? '  [transação própria no arquivo]' : ''}`);
-        }
-        const tabelas = (await c.query(`select count(*)::int n from information_schema.tables where table_schema = 'public'`)).rows[0].n;
-        try { await c.end(); } catch {}
-        const limpeza = H.encerrarBanco(banco);
+        const resultado = await executarReplayCompartilhado({
+            arquivos, stubs: STUBS, lerSql: f => readFileSync(new URL(f, DIR)), sha256: sha,
+            detectarTransacaoPropria: temTransacaoPropria, resumirErro: resumo,
+            migrations, progresso
+        });
+        base.servidor = resultado.servidor;
+        const tabelas = resultado.tabelasPublicasAoFinal;
+        const limpeza = resultado.limpeza;
         const ressalvas = migrations.filter(m => m.transacao === 'propria_no_arquivo').map(m => m.arquivo);
         let status = statusFinal(migrations, ressalvas);
         if (!limpeza.ok) status = 'falha_de_infraestrutura';
@@ -96,13 +83,12 @@ async function principal() {
         if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Replay histórico (informativo)\n**${status}** — ${aplicadas}/${migrations.length} migrations aplicadas. Não equivale ao banco hospedado.\n${ressalvas.length ? `\nRessalva de atomicidade: ${ressalvas.join(', ')}\n` : ''}`);
         process.exit(decidirSaida(status, estrito));
     } catch (e) {
-        try { await c?.end(); } catch {}
-        const limpeza = banco ? H.encerrarBanco(banco) : (e.limpeza ?? {ok: false, comprovada: false, restantes: null, erros: ['sem evidência de limpeza']});
+        if (progresso.servidor) base.servidor = progresso.servidor;
+        const limpeza = e.limpeza ?? {ok: false, comprovada: false, restantes: null, erros: ['sem evidência de limpeza']};
         grava('falha_de_infraestrutura', {erro: String(e.message).slice(0, 500), ...(e.execucaoId ? {execucaoId: e.execucaoId} : {}), limpeza});
         if (!limpeza.ok) console.error(`LIMPEZA NÃO COMPROVADA${e.execucaoId ? ` — execute: node scripts/pg-harness/limpar.mjs --execucao=${e.execucaoId}` : ''}`);
         console.error('FALHA DE INFRAESTRUTURA: ' + e.message);
         process.exit(SAIDAS.falha_de_infraestrutura);
     }
 }
-
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) principal();

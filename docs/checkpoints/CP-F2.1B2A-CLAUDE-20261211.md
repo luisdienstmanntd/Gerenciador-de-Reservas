@@ -15,11 +15,15 @@ Escopo autorizado (proprietário, 2026-12-11): F2.1b.2a conforme D1–D9: normal
 - Código testado: commit `3e4184e1df1303c703030d9f5ac7a97bc761145b`; a CI do SHA final consta no PR.
 - Não executado: SQL histórico (X1), consulta ao Supabase, harness F4.0, replay, 2b.
 
+## Sincronização com a main (2026-12-12)
+- Merge controlado de `origin/main` `e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2` (X6, PR #32 integrado) em `claude/f2-1b2a-normalizador`, sem rebase nem force push. CI pós-merge conferida: Quality 48907968014 (`isolated-checks`, `installation-windows`, `regressions` aprovados; `vitest` com as 29 falhas conhecidas) e PostgreSQL harness 48907967958 aprovado.
+- Conflitos só em `IA_ESTADO.md` e `productlog.md`; registros do Codex e a implementação da X6 preservados; minha entrada do productlog renumerada para `PL-2026-12-12-008` (colisão de identificador com o Codex). Lógica do normalizador inalterada; 2b não iniciada.
+
 ## Pendências e riscos
-- 2b depende da integração da X6 (Codex). 2c-parcial depende de 2a integrada e de 2b.
+- X6 integrada; a 2b ainda depende da integração da 2a e de autorização própria. 2c-parcial depende de 2a e 2b.
 - O normalizador reconhece o léxico, não a sintaxe: não prova efeito nem equivalência (teto: identidade de conteúdo executável). Qualquer menção a `standard_conforming_strings` torna a entrada `nao_comparavel` por prudência.
 - Referência de versão: a regra de continuação de literais segue `scan.l` do PostgreSQL 17 conforme conhecimento do autor; não foi conferida contra o código-fonte nesta rede.
 - Revisão independente do normalizador e dos resultados privados ainda pendente.
 
 ## Próxima ação exata
-Revisão independente do PR e autorização de integração; depois, aguardar a X6 (Codex) para iniciar a 2b. Sem merge automático.
+Revisão independente do PR e autorização de integração; depois, avaliar a 2b separadamente (X6 já integrada). Sem merge automático.
