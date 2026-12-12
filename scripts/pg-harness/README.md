@@ -41,7 +41,8 @@ Requisitos: Docker e Node 24 (`npm ci --ignore-scripts`). A imagem fica em `imag
 | `executar.mjs` | executa `experimentos/*.mjs` e grava o relatório |
 | `modelos.mjs` | estruturas **experimentais** descartáveis; o índice único real é extraído da migration (sem segunda fonte de verdade) |
 | `experimentos/` | H0 harness · T2 janela · T3 locks · T5 relógio · C corridas · T6 insuficiência do gatilho |
-| `replay-historico.mjs` | replay das migrations, **separado** do harness mínimo; não corrige nada; status explícito, SHA-256 dos SQL e dos stubs, `--estrito` para uso futuro na F2.1b |
+| `replay-historico.mjs` | CLI do replay informativo; status explícito, SHA-256 dos SQL e dos stubs, `--estrito` |
+| `replay-compartilhado.mjs` | função reutilizável que aplica stubs e migrations locais, retorna o resultado por migration e oferece captura assíncrona antes de fechar a conexão e limpar o banco; a limpeza é garantida mesmo se a captura falhar |
 | `testes-harness.mjs` | testes do próprio harness |
 
 Cada experimento prova a técnica correta **e** uma implementação incorreta (cenário negativo): o teste só passa se o defeito for detectado. PGlite (`npm run test:sql`) e o Vitest permanecem como estão.

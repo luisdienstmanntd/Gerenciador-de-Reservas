@@ -1164,3 +1164,11 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 - Data: 2026-12-11. Responsável: Claude. O proprietário aprovou D1–D9: divisão 2a/2b/2c-parcial; normalizador único e conservador; resultado determinístico separado; repositório privado existente; proveniência complementar em arquivo separado; X6 em PR independente do Codex sem duplicar o laço de replay; X2 e X3 adiadas; X1 proibida; `scripts/f2-1b2/` com CI isolada e dados sintéticos.
 - Proposta revisão 3: etapa 2b consome a futura função compartilhada do harness e depende da integração da X6. 2a e 2b não iniciam antes da integração documental do PR #30. Sem merge, sem Supabase hospedado, sem SQL histórico.
+
+## PL-2026-12-11-006 — X6: caracterização e extração compartilhada do replay
+
+- Data: 2026-12-11. Responsável: Codex. Autorização do proprietário limitada à X6; base remota `e0a6767e8a877020524d9e684674698f89954269`. Branch independente `codex/f2-1b2-x6-replay-shared`; PR #32 draft.
+- Antes da refatoração, a CI do PR #32 (run 48901451136, head de caracterização `6eff2205399aa074226d1c7c8216af0082dd1fcc`) passou: 20/20 experimentos, autotestes do harness, replay 20/20 em PostgreSQL 17.12, 13 tabelas públicas sintéticas e limpeza comprovada. A caracterização comparou os modos informativo (saída 0) e estrito (14), hashes/ordem e resultados por migration; registrou a ressalva da migration `20261021005822_corrigir_integridade_reservas_notificacoes.sql`.
+- Uma primeira tentativa de caracterização falhou por uma asserção que procurava a ressalva no registro individual, embora o contrato atual a exponha em `ressalvasDeAtomicidade`; a asserção foi corrigida e a execução subsequente passou. Nenhuma alteração funcional foi feita nessa etapa.
+- Implementação X6: extrair o laço único para módulo compartilhado, com gancho assíncrono antes de fechar conexão/limpar; testes sintéticos para transação, rollback, callback e limpeza. Resultados finais da CI serão anexados ao checkpoint antes do encerramento.
+- Restrições mantidas: sem Supabase, SQL recuperado, migrations, PR #31, `scripts/f2-1b2/`, merge, deploy, F2.1b.2b ou F4.1.

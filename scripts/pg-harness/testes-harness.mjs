@@ -12,6 +12,7 @@ import pg from 'pg';
 import * as H from './harness.mjs';
 import {ErroCatalogo, executarLista, validarCatalogo} from './executar.mjs';
 import {classificar, decidirSaida, SAIDAS, statusFinal, temTransacaoPropria} from './replay-historico.mjs';
+import {executarReplayCompartilhado, LIMITES_REPLAY} from './replay-compartilhado.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const NODE = process.execPath;
@@ -137,6 +138,102 @@ test('replay de referência: ordem, hashes, ressalva, modos informativo/estrito 
         ...(m.causa === undefined ? {} : {causa: m.causa}), ...(m.ressalva === undefined ? {} : {ressalva: m.ressalva})});
     assert.deepEqual(a.migrations.map(campos), b.migrations.map(campos));
     assert.equal(a.stubs.sha256, b.stubs.sha256);
+});
+
+
+test('replay compartilhado: transações, hashes, ordem, captura antes de fechar e limpeza', async () => {
+    const chamadas = [];
+    let fechada = false;
+    const c = {
+        async query(sql) {
+            chamadas.push(['query', sql]);
+            if (sql === 'select version() as v') return {rows: [{v: 'PostgreSQL sintético'}]};
+            if (sql.startsWith('select count(*)::int n')) return {rows: [{n: 2}]};
+            return {rows: []};
+        },
+        async end() { fechada = true; chamadas.push(['end']); }
+    };
+    const harness = {
+        async iniciarBanco() { chamadas.push(['iniciar']); return {id: 'sintetico'}; },
+        async conectar(banco, nome, opcoes) {
+            assert.equal(nome, 'replay'); assert.deepEqual(opcoes, LIMITES_REPLAY);
+            chamadas.push(['conectar', banco.id]); return c;
+        },
+        encerrarBanco(banco) { chamadas.push(['limpar', banco.id]); return {ok: true, comprovada: true, restantes: 0, erros: []}; }
+    };
+    const arquivos = ['001.sql', '002.sql'];
+    const sqls = {'001.sql': 'select 1;', '002.sql': 'begin; select 2; commit;'};
+    const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+    const migrations = [];
+    const resultado = await executarReplayCompartilhado({
+        arquivos, stubs: 'stubs sintéticos', lerSql: f => Buffer.from(sqls[f]), sha256: hash,
+        detectarTransacaoPropria: f => f === '002.sql',
+        resumirErro: m => String(m).split('\n')[0].slice(0, 160), migrations, harness,
+        async onAntesDaLimpeza(conn, estado) {
+            assert.equal(conn, c); assert.equal(fechada, false);
+            assert.equal(estado.migrations, migrations);
+            assert.equal(estado.tabelasPublicasAoFinal, 2);
+            chamadas.push(['captura']);
+        }
+    });
+    const queries = chamadas.filter(x => x[0] === 'query').map(x => x[1]);
+    assert.deepEqual(queries, ['select version() as v', 'stubs sintéticos', 'begin', 'select 1;', 'commit',
+        'begin; select 2; commit;', 'select count(*)::int n from information_schema.tables where table_schema = \'public\'']);
+    assert.equal(migrations.length, 2);
+    assert.deepEqual(migrations.map(m => m.arquivo), arquivos);
+    assert.deepEqual(migrations.map(m => m.sha256), arquivos.map(f => hash(Buffer.from(sqls[f]))));
+    assert.deepEqual(migrations.map(m => m.transacao), ['envolvida_pelo_replay', 'propria_no_arquivo']);
+    assert.ok(migrations.every(m => m.resultado === 'aplicada'));
+    assert.deepEqual(chamadas.slice(-3).map(x => x[0]), ['captura', 'end', 'limpar']);
+    assert.equal(resultado.servidor, 'PostgreSQL sintético');
+    assert.equal(resultado.limpeza.ok, true);
+});
+
+test('replay compartilhado: falha de migration faz rollback e segue com a próxima', async () => {
+    const chamadas = [];
+    const c = {
+        async query(sql) {
+            chamadas.push(sql);
+            if (sql === 'select version() as v') return {rows: [{v: 'PostgreSQL sintético'}]};
+            if (sql.startsWith('select count(*)::int n')) return {rows: [{n: 0}]};
+            if (sql === 'FALHA SINTÉTICA') throw Object.assign(new Error('erro sintético\\nlinha 2'), {code: '42P01'});
+            return {rows: []};
+        },
+        async end() { chamadas.push('end'); }
+    };
+    const limpeza = {ok: true, comprovada: true, restantes: 0, erros: []};
+    const harness = {iniciarBanco: async () => ({id: 'falha-sintetica'}),
+        conectar: async () => c, encerrarBanco: () => {chamadas.push('limpar'); return limpeza;}};
+    const migrations = [];
+    const r = await executarReplayCompartilhado({arquivos: ['falha.sql', 'depois.sql'], stubs: 'stubs',
+        lerSql: f => f === 'falha.sql' ? 'FALHA SINTÉTICA' : 'select 3;', sha256: x => createHash('sha256').update(x).digest('hex'),
+        detectarTransacaoPropria: f => f === 'falha.sql', resumirErro: m => String(m).split('\n')[0].slice(0, 160),
+        migrations, harness, registrar: () => {}});
+    assert.equal(migrations[0].resultado, 'falhou');
+    assert.equal(migrations[0].codigo, '42P01');
+    assert.equal(migrations[0].causa, 'erro sintético');
+    assert.equal(migrations[0].ressalva, 'atomicidade por arquivo não garantida pelo replay; efeitos parciais possíveis, estado posterior incerto');
+    assert.equal(migrations[1].resultado, 'aplicada');
+    assert.ok(chamadas.includes('rollback'));
+    assert.deepEqual(chamadas.slice(-2), ['end', 'limpar']);
+    assert.equal(r.limpeza, limpeza);
+});
+
+test('replay compartilhado: falha da captura fecha conexão, tenta limpeza e anexa evidência', async () => {
+    const chamadas = [];
+    const c = {async query(sql) {
+        if (sql === 'select version() as v') return {rows: [{v: 'PostgreSQL sintético'}]};
+        if (sql.startsWith('select count(*)::int n')) return {rows: [{n: 0}]};
+        return {rows: []};
+    }, async end() {chamadas.push('end');}};
+    const limpeza = {ok: true, comprovada: true, restantes: 0, erros: []};
+    const harness = {iniciarBanco: async () => ({id: 'captura-sintetica'}),
+        conectar: async () => c, encerrarBanco: () => {chamadas.push('limpar'); return limpeza;}};
+    await assert.rejects(executarReplayCompartilhado({arquivos: [], stubs: 'stubs', lerSql: () => '',
+        sha256: x => createHash('sha256').update(x).digest('hex'), detectarTransacaoPropria: () => false,
+        resumirErro: String, migrations: [], harness, async onAntesDaLimpeza() {throw new Error('captura falhou');}}),
+    e => e.message === 'captura falhou' && e.limpeza.comprovada);
+    assert.deepEqual(chamadas, ['end', 'limpar']);
 });
 
 // ---------- P5: isolamento após timeout, com banco real ----------

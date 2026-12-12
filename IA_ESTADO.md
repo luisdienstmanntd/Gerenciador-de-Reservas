@@ -51,7 +51,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. Prioridade do proprietário: MVP integrado de reservas públicas com Mercado Pago Sandbox, sujeito a autorizações por fatia. F2.1a integrada pelo PR #25; F2.1b.1 em revisão no PR #28, com coleta sanitizada em branch privada. F4.0 integrada pelo PR #26; PR #29 integrou seu registro documental. F4.1 não autorizada.
+Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. F2.1b.1 integrada pelo PR #28; proposta F2.1b.2 integrada pelo PR #30 com D1–D9 aprovadas. F2.1b.2a está em revisão independente no PR #31 (Claude); X6 está em implementação isolada no PR #32 draft (Codex), baseada na main `e0a6767`. A etapa 2b só poderá iniciar após integração e revisão independente da X6 e autorização própria. F4.1 não autorizada.
 
 ### Caminho prioritário até o MVP Sandbox
 
@@ -69,36 +69,38 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 ## 6. Fatias em andamento
 
 - F1.5A — PR #10 draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
-- F2.1b.1 — Codex, PR #28 draft: coleta sanitizada `20261211T121158Z_F2.1b1_codex` preservada em branch privada, revisão independente e aceite de suficiência pendentes. A revisão documental do ChatGPT no PR #28 reproduziu quatro correspondências de conteúdo normalizado entre seis entradas históricas e arquivos locais; não demonstra equivalência do efeito. O parecer independente do Claude foi publicado no repositório privado (branch `revisao/f2-1b1-claude-20261211`, SHA `571998bfedda1df16f48de93adfe57010b642f0c`): **aprovado com ressalvas** para retenção, inventário nominal e evidência documental de histórico; **não** aprova baseline semântico nem de segurança. O proprietário ratificou a leitura histórica somente para evidência documental; execução de SQL não autorizada.
-- F4–F7 — proposta integrada pelo PR #24; harness F4.0 integrado pelo PR #26, documentação pelo PR #29. F4.1, F4.2 e API não autorizadas.
+- F2.1b.1 — PR #28 integrado em `64bc197`; coleta sanitizada e parecer do Claude preservados conforme os registros anteriores. Esse aceite documental não aprova baseline semântico ou de segurança.
+- F2.1b.2 — proposta D1–D9 integrada pelo PR #30 em `e0a6767`; 2a no PR #31 e X6 no PR #32 são frentes independentes. 2b, F2.1b.3 e F4.1 ainda não iniciadas.
 
 ## 7. Fatias pendentes
 
-F2.0 a F2.5 (propostas; F2.1a integrada; F2.1b.1 em revisão; F2.1b.2/.3 não iniciadas e sem autorização); F1.5B (decisões pendentes); F1.5C.x (29 falhas na main; no PR #10, 30 em um conjunto diferente); estorno, privacidade e retenção na reserva pública; telefone estrangeiro na tela interna; API e banco da reserva pública; fotos, logotipo oficial, cardápio e contatos da página pública; limpeza das demais telas ao fim da sessão; Heartbeat (F6).
+F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; proposta F2.1b.2 integrada; X6 e 2a em revisão independente; 2b depende da X6; F2.1b.3 não iniciada); F1.5B (decisões pendentes); F1.5C.x (29 falhas na main; no PR #10, 30 em um conjunto diferente); estorno, privacidade e retenção na reserva pública; telefone estrangeiro na tela interna; API e banco da reserva pública; fotos, logotipo oficial, cardápio e contatos da página pública; limpeza das demais telas ao fim da sessão; Heartbeat (F6).
 
 ## 8. Último SHA confirmado da main
 
-`64bc197b2e5d510af8c7dff44254b92606dabbea` (merge do PR #28), informado pelo proprietário; em 2026-12-11T23:12Z a API do GitHub mostrava `regressions`, `isolated-checks` e `installation-windows` aprovados e `vitest` com as 29 falhas conhecidas (não obrigatório); `pg-harness` não dispara nesse commit. Reconfirme antes de agir. SHA anterior: `1280b161091be117c070be8a175a1fd79b0877da` (merge do PR #29).
+`e0a6767e8a877020524d9e684674698f89954269` (merge do PR #30), confirmado no GitHub em 2026-12-11. CI pós-merge 48897758227: `installation-windows`, `isolated-checks` e `regressions` aprovados; Vitest 794 testes, 765 aprovados e 29 falhas conhecidas, detector sem novas ou removidas; `pg-harness` não disparou por ser merge documental. Reconfirme antes de agir.
 
 ## 9. PRs ativos (conferidos em 2026-12-11)
 
 | PR | Branch | Estado | Dono | Observação |
 |---|---|---|---|---|
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407` | Codex | Homologação parcial; merge não autorizado. |
-| #28 | `docs/f2-1b1-metadata-draft` | integrado em `64bc197` | Codex | Coleta F2.1b.1, evidência sanitizada preservada em branch privada; parecer independente do Claude registrado. |
-| #30 | `claude/f2-1b2-proposta` | draft; consulte head no GitHub | Claude | Proposta documental da F2.1b.2 (revisão 2); sem implementação; commits com `[skip ci]`. |
+| #28 | `docs/f2-1b1-metadata-draft` | integrado em `64bc197` | Codex | F2.1b.1 documental, com ressalvas. |
+| #30 | `claude/f2-1b2-proposta` | integrado em `e0a6767` | Claude | Proposta F2.1b.2; decisões D1–D9 aprovadas. |
+| #31 | `claude/f2-1b2a-normalizador` | draft; head deve ser conferido no GitHub | Claude | Etapa 2a; não tocar nessa branch nem em `scripts/f2-1b2/`. |
+| #32 | `codex/f2-1b2-x6-replay-shared` | draft; head deve ser conferido no GitHub | Codex | X6, extração compartilhada de replay; testes em PostgreSQL descartável. |
 
 PRs #25, #26 e #29 foram integrados; #5 está fechado.
 
 ## 10. Responsáveis atuais e intercambialidade
 
-O proprietário decide autorizações e aprovações. Claude e Codex podem assumir qualquer fase mediante autorização do proprietário, sem responsabilidades técnicas permanentes por IA. Em 2026-12-11, F4.0 de Claude foi integrada pelo PR #26 e Codex responde pela revisão documental do PR #28. Registros dos agentes permanecem abaixo.
+O proprietário decide autorizações e aprovações. Claude e Codex podem assumir qualquer fase mediante autorização do proprietário. Em 2026-12-11, Claude responde pelo PR #31 (2a) e Codex pela X6 no PR #32, em frente independente. Nenhuma edição no branch do Claude ou em `scripts/f2-1b2/`.
 
 Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch, PR ou arquivos reservados a outro agente ativo.
 
 ## 11. Estado dos testes
 
-- Main `1280b16`: execução 48786115557, checks obrigatórios aprovados; 794 testes, 765 aprovados, 29 falhas conhecidas e detector sem falhas novas ou testes removidos.
+- Main `e0a6767`: execução 48897758227, três checks obrigatórios aprovados; Vitest 794 testes, 765 aprovados, 29 falhas conhecidas; detector sem adições, remoções ou erros alterados. O job `pg-harness` não foi acionado para a alteração documental.
 - Main `d9b4dc1` (anterior): checks obrigatórios aprovados; manifesto de 709 testes, 680 aprovados e 29 falhas conhecidas.
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
 - Main `c8a06f1` (PR #23): manifesto de 794 testes, 765 aprovados e 29 falhas conhecidas idênticas; CI do head aprovada nos três checks obrigatórios (execução 48529993889); CI da main: ver GitHub.
@@ -144,18 +146,14 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 15. Autorizações e propostas
 
-- Autorização vigente: executar exclusivamente os testes existentes da CI do PR #28, incluindo PGlite descartável com dados sintéticos. Proibidos consultas ao Supabase hospedado, execução dos SQL históricos recuperados, migrations em produção, alteração dos artefatos privados, deploy e merge. F2.1b.2/.3 e F4.1 não autorizadas.
-- PR #28 permanece draft, sem autorização de merge; PR #10 deve ser preservado. PRs #25, #26 e #29 foram integrados.
-- Decisões D1–D9 aprovadas pelo proprietário (F2.1b.2): ver `docs/F2.1b.2-proposta-pareamento-baseline.md` §12. Execução da CI existente do PR #30 autorizada com dados sintéticos, sem Supabase hospedado.
-- Atualização (PR #30, Claude): o PR #28 foi integrado; a autorização de CI dada ao PR #28 não se estende ao PR #30. Workflows que executem SQL não são acionados sem autorização específica; os commits do PR #30 usam `[skip ci]`. X1–X7 da proposta F2.1b.2 dependem de autorizações específicas.
-- F2.1b.2/.3, F4.1 e fases posteriores não estão autorizadas nesta atividade. Nenhum deploy, migration, escrita hospedada ou alteração de permissões/ruleset está autorizado.
+- Autorização vigente: X6 exclusivamente — extrair a lógica de aplicação de migrations locais do harness F4.0 para uma função compartilhada, em PR independente. Executar caracterização e regressões somente em PostgreSQL descartável com dados sintéticos; CI do PR #32 autorizada.
+- Proibidos: consultar Supabase hospedado; executar SQL histórico recuperado; alterar migrations, PR #10, PR #31 ou evidências privadas; tocar `scripts/f2-1b2/`; iniciar 2b, F2.1b.3 ou F4.1; deploy, merge ou alteração de proteções.
 
 ## 16. Próxima atividade exata
 
-1. Concluir a CI existente autorizada do PR #28 e aguardar auditoria independente do SHA final ; o parecer de Claude já está na revisão privada (`571998b`). Não fazer merge sem autorização.
-2. A reutilização como baseline depende de revisão e autorização próprias. F2.1b.2 requer autorização específica e deve considerar o harness F4.0 já integrado; F2.1b.3 requer política e autorização próprias.
-2a. (Claude, PR #30) Revisão independente e autorização de integração da proposta F2.1b.2 revisão 3 (D1–D9 aprovadas: X6 em PR do Codex sem duplicar o laço de replay; X2/X3 adiadas; X1 proibida; `scripts/f2-1b2/` aprovado com CI isolada e dados sintéticos) (`docs/F2.1b.2-proposta-pareamento-baseline.md`); nenhuma implementação antes. Estado do PR #28: integrado; itens 1 e 2 acima valem como histórico.
-3. F4.1 permanece bloqueada até evidências aprovadas e autorização específica. Preservar PR #10 e os registros de Claude.
+1. Finalizar os testes autorizados e a revisão independente do PR #32 (X6); sem merge automático.
+2. Após integração e revisão independente da X6, avaliar separadamente a etapa 2b, conforme D1–D9 e autorização própria. Não iniciar a etapa nesta atividade.
+3. F2.1b.3 e F4.1 permanecem bloqueadas; preservar PR #10 e o trabalho do Claude no PR #31.
 
 ## 17. Links
 
