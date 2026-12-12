@@ -49,3 +49,10 @@ número ou parâmetro com lixo, `UESCAPE` inválido e qualquer menção (fora de
   `sem_correspondencia_entre_comparaveis` (só quando tudo é comparável). Nenhuma classe afirma equivalência de efeito.
 - **Proveniência (R04):** `resultado.json` separa `coleta` (id, commit original, data), `commit_manifesto`, `arvore_migrations_git`,
   `base_atual_pr` e `versao_normalizador`; referências históricas não são reescritas para coincidir com a main atual.
+
+## F2.1b.2b — replay e comparação nominal de catálogo
+`replay-catalogo.mjs` consome a função compartilhada de replay da X6 (`scripts/pg-harness/replay-compartilhado.mjs`, sem duplicá-la) em PostgreSQL 17 **descartável**, captura o catálogo nominal (`catalogo-captura.mjs`) somente após replay completo e o compara (`catalogo-comparacao.mjs`) com a coleta hospedada privada da F2.1b.1. Uso:
+```
+node scripts/f2-1b2/replay-catalogo.mjs --coleta <dir privado> --pareamento <revisão 2a privada> --modo-privado --saida <dir externo> [--commit <sha>] [--base-atual <sha>]
+```
+O resultado detalhado é privado (saída externa a repositórios; publicação posterior, por cópia, no repositório privado). Os manifestos dos insumos são conferidos por inteiro. Classes: nos dois (atributos iguais), só replay, só hospedado, atributos divergentes, não coletados, influenciados por stubs, inconclusivos — correspondência **nominal** apenas. Testes: `npm run test:f2-1b2` (sem Docker) e `npm run test:f2-1b2:diferencial` (PostgreSQL descartável).
