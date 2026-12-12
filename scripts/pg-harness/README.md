@@ -34,6 +34,13 @@ Requisitos: Docker e Node 24 (`npm ci --ignore-scripts`). A imagem fica em `imag
 - Timeout de experimento: o `Promise.race` não cancela a operação, então o runner cancela de fato (nega novas conexões, termina os backends) e exige que o experimento termine; conexão fora do controle ou experimento que não termina **interrompem a execução** (saída 4) e descartam o banco.
 - O catálogo completo é conferido contra `catalogo-esperado.json`; seleção `--so` vazia, duplicada ou inexistente é rejeitada; todo experimento precisa de ao menos um cenário negativo detectado.
 
+## Contrato do replay compartilhado
+
+- O gancho `onAntesDaLimpeza` só é chamado quando há pelo menos uma migration e todas foram aplicadas, sem falhas. Replay vazio ou parcial retorna normalmente com `resultadoReplay: 'incompleto'` e não chama o gancho; assim, o replay informativo conserva seu status e código de saída existentes.
+- Durante o gancho, a conexão PostgreSQL permanece aberta para leitura do catálogo. O gancho não recebe uma garantia de replay completo se a aplicação falhar.
+- A função fecha a conexão e tenta executar a limpeza após sucesso, falha do gancho ou erro de infraestrutura. `limpeza.tentada` registra a tentativa; `limpeza.comprovada` só é verdadeira com confirmação do harness e zero recursos restantes. `limpeza.ok` só é verdadeira quando a limpeza foi comprovada como concluída.
+- Se o gancho e a limpeza falharem, a exceção original do gancho permanece a exceção propagada; `captura.erro` registra sua mensagem, e o estado do replay, id da execução e diagnósticos/estado de tentativa e comprovação da limpeza ficam anexados para investigação. A tentativa de limpeza não significa que os recursos foram removidos.
+
 ## Estrutura
 | Arquivo | Papel |
 |---|---|
@@ -42,7 +49,7 @@ Requisitos: Docker e Node 24 (`npm ci --ignore-scripts`). A imagem fica em `imag
 | `modelos.mjs` | estruturas **experimentais** descartáveis; o índice único real é extraído da migration (sem segunda fonte de verdade) |
 | `experimentos/` | H0 harness · T2 janela · T3 locks · T5 relógio · C corridas · T6 insuficiência do gatilho |
 | `replay-historico.mjs` | CLI do replay informativo; status explícito, SHA-256 dos SQL e dos stubs, `--estrito` |
-| `replay-compartilhado.mjs` | função reutilizável que aplica stubs e migrations locais, retorna o resultado por migration e oferece captura assíncrona antes de fechar a conexão e limpar o banco; a limpeza é garantida mesmo se a captura falhar |
+| `replay-compartilhado.mjs` | função reutilizável que aplica stubs e migrations locais, retorna o resultado por migration e oferece captura assíncrona antes de fechar a conexão e limpar o banco |
 | `testes-harness.mjs` | testes do próprio harness |
 
 Cada experimento prova a técnica correta **e** uma implementação incorreta (cenário negativo): o teste só passa se o defeito for detectado. PGlite (`npm run test:sql`) e o Vitest permanecem como estão.

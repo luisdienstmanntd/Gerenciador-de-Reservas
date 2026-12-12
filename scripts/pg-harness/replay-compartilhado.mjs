@@ -3,12 +3,30 @@
 import * as H from './harness.mjs';
 
 export const LIMITES_REPLAY = Object.freeze({instrucaoMs: 60000, travaMs: 10000});
-const SEM_EVIDENCIA = () => ({ok: false, comprovada: false, restantes: null, erros: ['sem evidência de limpeza']});
+const SEM_EVIDENCIA = (tentada = false) => ({
+    ok: false, tentada, comprovada: false, restantes: null, erros: ['sem evidência de limpeza']
+});
+
+function normalizarLimpeza(resultado, tentada) {
+    const original = resultado && typeof resultado === 'object' ? resultado : {};
+    const comprovada = original.comprovada === true
+        && (original.restantes === 0 || original.nenhumRecursoCriado === true);
+    return {
+        ...original,
+        ok: original.ok === true && comprovada,
+        tentada,
+        comprovada,
+        restantes: original.restantes ?? null,
+        erros: Array.isArray(original.erros) ? original.erros : []
+    };
+}
 
 /**
- * Aplica os stubs e as migrations, permitindo captura assíncrona enquanto a conexão está aberta.
- * O ciclo do banco pertence a esta função para que sucesso, erro do gancho ou erro de infraestrutura
- * sempre fechem a conexão e tentem comprovar a limpeza do recurso descartável.
+ * Aplica os stubs e as migrations locais, permitindo captura assíncrona enquanto a conexão está aberta.
+ * O gancho só roda depois de todas as migrations aplicadas e do catálogo consultado; replay vazio ou
+ * com qualquer migration falha é incompleto e nunca pode ser capturado como replay válido.
+ * A função tenta fechar a conexão e limpar o recurso em toda saída. `limpeza.tentada` registra a
+ * tentativa do wrapper; `limpeza.comprovada` só é verdadeira com confirmação e zero recursos restantes.
  */
 export async function executarReplayCompartilhado({
     arquivos, stubs, lerSql, sha256, detectarTransacaoPropria, resumirErro,
@@ -18,10 +36,34 @@ export async function executarReplayCompartilhado({
         || typeof detectarTransacaoPropria !== 'function' || !Array.isArray(migrations))
         throw new TypeError('Parâmetros inválidos para executarReplayCompartilhado');
     progresso.migrations = migrations;
-    let banco, c;
+    progresso.replayCompleto = false;
+    progresso.resultadoReplay = 'incompleto';
+    if (onAntesDaLimpeza) progresso.captura = {status: 'nao_executada', motivo: 'replay_incompleto'};
+    let banco, c, limpezaTentada = false;
+    const limpar = async (erro = null) => {
+        if (limpezaTentada) return progresso.limpeza ?? SEM_EVIDENCIA(true);
+        if (!banco) {
+            const evidencia = erro?.limpeza;
+            progresso.limpeza = evidencia
+                ? normalizarLimpeza(evidencia, evidencia.tentada === true)
+                : SEM_EVIDENCIA(false);
+            return progresso.limpeza;
+        }
+        limpezaTentada = true;
+        try {
+            progresso.limpeza = normalizarLimpeza(await harness.encerrarBanco(banco), true);
+        } catch (erroLimpeza) {
+            progresso.limpeza = normalizarLimpeza({
+                ok: false, comprovada: false, restantes: null,
+                erros: [`erro ao verificar limpeza: ${String(erroLimpeza?.message ?? erroLimpeza).slice(0, 300)}`]
+            }, true);
+        }
+        return progresso.limpeza;
+    };
     try {
         banco = await harness.iniciarBanco();
         c = await harness.conectar(banco, 'replay', LIMITES_REPLAY);
+        progresso.execucaoId = banco?.id ?? null;
         progresso.servidor = (await c.query('select version() as v')).rows[0].v;
         await c.query(stubs);
         for (const f of arquivos) {
@@ -44,22 +86,29 @@ export async function executarReplayCompartilhado({
             registrar(`${reg.resultado === 'aplicada' ? 'OK   ' : 'FALHA'} ${f}${reg.causa ? '  → ' + reg.causa : ''}${propria ? '  [transação própria no arquivo]' : ''}`);
         }
         progresso.tabelasPublicasAoFinal = (await c.query(`select count(*)::int n from information_schema.tables where table_schema = 'public'`)).rows[0].n;
-        if (onAntesDaLimpeza) await onAntesDaLimpeza(c, progresso);
+        const completo = arquivos.length > 0
+            && migrations.length === arquivos.length
+            && migrations.every(m => m.resultado === 'aplicada');
+        progresso.replayCompleto = completo;
+        progresso.resultadoReplay = completo ? 'completo' : 'incompleto';
+        if (onAntesDaLimpeza && completo) {
+            progresso.captura = {status: 'em_execucao'};
+            try {
+                await onAntesDaLimpeza(c, progresso);
+                progresso.captura = {status: 'concluida'};
+            } catch (e) {
+                progresso.captura = {status: 'falhou', erro: String(e?.message ?? e).slice(0, 500)};
+                throw e;
+            }
+        }
         try { await c.end(); } catch {}
-        progresso.limpeza = harness.encerrarBanco(banco);
+        await limpar();
         return progresso;
     } catch (e) {
         try { await c?.end(); } catch {}
-        let limpeza = SEM_EVIDENCIA();
-        try {
-            limpeza = banco ? harness.encerrarBanco(banco) : (e.limpeza ?? limpeza);
-        } catch (erroLimpeza) {
-            limpeza = {ok: false, comprovada: false, restantes: null,
-                erros: [`erro ao verificar limpeza: ${String(erroLimpeza?.message ?? erroLimpeza).slice(0, 300)}`]};
-        }
-        progresso.limpeza = limpeza;
+        await limpar(e);
         if (e && typeof e === 'object') {
-            e.limpeza = limpeza;
+            e.limpeza = progresso.limpeza ?? SEM_EVIDENCIA(limpezaTentada);
             if (banco?.id && !e.execucaoId) e.execucaoId = banco.id;
             e.estadoReplay = progresso;
         }
