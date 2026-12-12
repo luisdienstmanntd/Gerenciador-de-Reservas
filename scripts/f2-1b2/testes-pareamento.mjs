@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { VERSAO_NORMALIZADOR } from './normalizador-sql.mjs';
 import { jsonCanonico, manifestoLocal, pareamento, resumoPublico, principal } from './pareamento.mjs';
 
 const MANIFESTO_VERSIONADO = 'docs/F2.1b.2a-manifesto-migrations.json';
@@ -28,7 +29,6 @@ test('pareamento sintético: níveis, nomes, versões e classes', () => {
         '20260101000001_b.sql': 'create table b(x int); -- c\n',
         '20260101000002_c.sql': 'create table c(x int);\n',
         '20260101000003_dup.sql': 'create table c(x int);\n',
-        '20260101000004_ruim.sql': "select 'aberto;\n",
     });
     try {
         const hist = { migrations: [
@@ -36,17 +36,15 @@ test('pareamento sintético: níveis, nomes, versões e classes', () => {
             { version: '20269999000000', name: 'b', statements: ['create table b(x int)'] },
             { version: '20260101000002', name: 'c', statements: ['create table c(y int)'] },
             { version: '20260909000000', name: 'sem_par', statements: ['create table z(x int)'] },
-            { version: '20260101000004', name: 'ruim', statements: ['select 1'] },
         ] };
         const r = pareamento(d, hist);
         const p = Object.fromEntries(r.pares.map(x => [x.nome, x]));
         assert.equal(p.a.classificacao, 'identico_L1'); assert.equal(p.a.versao_igual, true);
         assert.equal(p.b.classificacao, 'identico_L2'); assert.equal(p.b.versao_igual, false); // versão diferente é sinalizada
         assert.equal(p.c.classificacao, 'diferente');
-        assert.equal(p.sem_par.classificacao, 'sem_arquivo_local');
-        assert.equal(p.ruim.classificacao, 'nao_comparavel');
+        assert.equal(p.sem_par.classificacao, 'sem_correspondencia_entre_comparaveis');
         assert.deepEqual(r.duplicados_locais_L0, [['20260101000002_c.sql', '20260101000003_dup.sql']]);
-        assert.equal(r.resumo.arquivos_nao_comparaveis, 1);
+        assert.equal(r.resumo.arquivos_nao_comparaveis, 0);
         assert.ok(!JSON.stringify(r).includes('"equivalente"'));
         assert.match(r.teto_de_afirmacao, /efeito nao comprovado/);
     } finally { rmSync(d, { recursive: true, force: true }); }
@@ -96,7 +94,10 @@ test('migrations reais: todas normalizam, L0 estável entre execuções, manifes
     const atual = new Map(a.map(m => [m.arquivo, m]));
     for (const antigo of versionado.arquivos_locais) {
         assert.ok(atual.has(antigo.arquivo), 'migration versionada removida ou renomeada: ' + antigo.arquivo);
-        assert.deepEqual(atual.get(antigo.arquivo), antigo, 'migration alterada após o manifesto: ' + antigo.arquivo);
+        const novo = atual.get(antigo.arquivo);
+        // L0/bytes/nome/versão são sempre imutáveis; L1/L2/avisos só se comparam sob a mesma versão do normalizador (R04).
+        for (const k of ['arquivo', 'versao', 'nome', 'bytes', 'sha256_L0', 'bom', 'fim_de_linha']) assert.deepEqual(novo[k], antigo[k], `migration alterada após o manifesto (${k}): ` + antigo.arquivo);
+        if (versionado.versao_normalizador === VERSAO_NORMALIZADOR) assert.deepEqual(novo, antigo, 'normalização divergente na mesma versão: ' + antigo.arquivo);
     }
 });
 

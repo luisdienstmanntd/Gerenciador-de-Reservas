@@ -1,10 +1,11 @@
 // F2.1b.2a — manifesto L0 das migrations locais e pareamento textual com o histórico.
 // Somente leitura de arquivos locais; sem rede, sem banco. O histórico (privado) é opcional e só entra por --historico.
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, realpathSync, existsSync } from 'node:fs';
+import { join, resolve, sep, dirname } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
-import { normalizar, hashBytes, compararArquivoComInstrucoes, VERSAO_NORMALIZADOR } from './normalizador-sql.mjs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { normalizar, hashBytes, compararArquivoComInstrucoes, sensivelAConfiguracao, VERSAO_NORMALIZADOR, PREMISSAS_LEXICAS } from './normalizador-sql.mjs';
 
 /** JSON canônico: chaves ordenadas, UTF-8, LF, recuo de 2 espaços, newline final. */
 export function jsonCanonico(valor) {
@@ -25,7 +26,7 @@ export function manifestoLocal(dir) {
         const n = normalizar(bytes);
         const base = { arquivo, versao: versaoDe(arquivo), nome: nomeDe(arquivo), bytes: bytes.length, sha256_L0: hashBytes(bytes) };
         return n.ok
-            ? { ...base, normalizacao: 'ok', sha256_L1: n.l1, sha256_L2: n.l2, fim_de_linha: n.avisos.fimDeLinha, bom: n.avisos.bom }
+            ? { ...base, normalizacao: 'ok', sha256_L1: n.l1, sha256_L2: n.l2, fim_de_linha: n.avisos.fimDeLinha, bom: n.avisos.bom, sensivel_a_configuracao: sensivelAConfiguracao(n), sensibilidade: n.sensibilidade }
             : { ...base, normalizacao: 'nao_comparavel', motivo: n.motivo, offset: n.offset };
     });
 }
@@ -40,23 +41,39 @@ export function pareamento(dir, historico) {
     }
     const pares = (historico?.migrations ?? []).map(h => {
         const instrucoes = h.statements ?? [];
-        const candidatos = manifesto.map(m => {
+        const todos = manifesto.map(m => {
             const r = compararArquivoComInstrucoes(textos.get(m.arquivo), instrucoes);
             return { arquivo: m.arquivo, mesmoNome: m.nome === h.name, mesmaVersao: m.versao === h.version, ...r };
-        }).filter(c => c.mesmoNome || c.mesmaVersao || c.status.startsWith('identico'));
-        const identicos = candidatos.filter(c => c.status.startsWith('identico')).sort((a, b) => a.status.localeCompare(b.status) || a.arquivo.localeCompare(b.arquivo));
+        });
+        const identicos = todos.filter(c => c.status.startsWith('identico')).sort((a, b) => a.status.localeCompare(b.status) || a.arquivo.localeCompare(b.arquivo));
+        // Inconclusão causada pelo histórico vale para todos os arquivos: registrada UMA vez.
+        const doHistorico = todos.find(c => c.origem === 'historico');
+        const historicoInconclusivo = doHistorico ? { indice: doHistorico.indice ?? null, motivo: doHistorico.motivo ?? null } : null;
+        const inconclusivos = todos.filter(c => c.status === 'nao_comparavel' && c.origem !== 'historico')
+            .map(c => ({ arquivo: c.arquivo, origem: c.origem ?? null, motivo: c.motivo ?? null }));
+        const porNomeOuVersao = todos.filter(c => c.status === 'diferente' && (c.mesmoNome || c.mesmaVersao));
         const melhor = identicos[0];
+        // R06: "sem correspondência" só vale quando histórico e TODOS os arquivos locais foram comparáveis.
+        const classificacao = melhor ? melhor.status
+            : (historicoInconclusivo || inconclusivos.length) ? 'inconclusivo'
+            : porNomeOuVersao.length ? 'diferente' : 'sem_correspondencia_entre_comparaveis';
         return {
             versao: h.version, nome: h.name, instrucoes: instrucoes.length,
-            classificacao: melhor ? melhor.status : candidatos.some(c => c.status === 'nao_comparavel') ? 'nao_comparavel' : candidatos.length ? 'diferente' : 'sem_arquivo_local',
+            classificacao,
+            ambiguo: identicos.length > 1,
             versao_igual: melhor ? melhor.mesmaVersao : null,
-            candidatos: candidatos.sort((a, b) => a.arquivo.localeCompare(b.arquivo)),
+            identicos: identicos.map(c => ({ arquivo: c.arquivo, status: c.status, mesmaVersao: c.mesmaVersao, mesmoNome: c.mesmoNome })),
+            historico_inconclusivo: historicoInconclusivo,
+            inconclusivos,
+            candidatos: [...identicos, ...porNomeOuVersao, ...todos.filter(c => c.status === 'nao_comparavel' && c.origem !== 'historico')]
+                .filter((c, i, v) => v.indexOf(c) === i).sort((a, b) => a.arquivo.localeCompare(b.arquivo)),
         };
     }).sort((a, b) => a.versao.localeCompare(b.versao));
     const contagem = {};
     for (const p of pares) contagem[p.classificacao] = (contagem[p.classificacao] ?? 0) + 1;
     return {
         versao_normalizador: VERSAO_NORMALIZADOR,
+        premissas_lexicas: PREMISSAS_LEXICAS,
         teto_de_afirmacao: 'identidade de conteudo executavel (L2); efeito nao comprovado; nenhum par e classificado como equivalente',
         arquivos_locais: manifesto,
         duplicados_locais_L0: duplicadosL0,
@@ -67,6 +84,7 @@ export function pareamento(dir, historico) {
             arquivos_nao_comparaveis: manifesto.filter(m => m.normalizacao !== 'ok').length,
             entradas_historico: pares.length,
             por_classificacao: contagem,
+            ambiguos: pares.filter(p => p.ambiguo).length,
         },
     };
 }
@@ -75,27 +93,80 @@ export function resumoPublico(r) {
     return { versao_normalizador: r.versao_normalizador, teto_de_afirmacao: r.teto_de_afirmacao, resumo: r.resumo };
 }
 
+const OPCOES_VALOR = ['migracoes', 'historico', 'saida', 'commit', 'base-atual', 'coleta-id', 'coleta-commit', 'coleta-em'];
+const OPCOES_FLAG = ['modo-privado'];
+
 function args(argv) {
     const o = {};
-    for (let i = 0; i < argv.length; i += 2) {
-        if (!argv[i].startsWith('--') || argv[i + 1] === undefined || o[argv[i].slice(2)] !== undefined) throw new Error('argumentos invalidos ou repetidos: ' + argv[i]);
-        o[argv[i].slice(2)] = argv[i + 1];
+    for (let i = 0; i < argv.length; i++) {
+        const a = argv[i];
+        if (!a.startsWith('--')) throw new Error('argumento invalido: ' + a);
+        const k = a.slice(2);
+        if (o[k] !== undefined) throw new Error('argumento repetido: ' + a);
+        if (OPCOES_FLAG.includes(k)) { o[k] = true; continue; }
+        if (!OPCOES_VALOR.includes(k)) throw new Error('argumento desconhecido: ' + a);
+        if (argv[i + 1] === undefined || argv[i + 1].startsWith('--')) throw new Error('argumento sem valor: ' + a);
+        o[k] = argv[++i];
     }
-    for (const k of Object.keys(o)) if (!['migracoes', 'historico', 'saida', 'commit'].includes(k)) throw new Error('argumento desconhecido: ' + k);
     return o;
+}
+
+/** Raiz do projeto deste módulo (funciona sem `git`, p.ex. em contêiner sem .git). */
+const RAIZ_DO_PROJETO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+/** Raiz do repositório git que contém `caminho` (ou null). */
+function raizGit(caminho) {
+    try { return execFileSync('git', ['-C', caminho, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
+}
+
+/** realpath do caminho, resolvendo o ancestral existente mais próximo (a saída pode ainda não existir). */
+function realpathAncestral(caminho) {
+    let atual = resolve(caminho);
+    const resto = [];
+    while (!existsSync(atual)) { resto.unshift(atual.slice(dirname(atual).length + 1)); const pai = dirname(atual); if (pai === atual) break; atual = pai; }
+    return join(realpathSync(atual), ...resto);
+}
+
+/**
+ * R07: o resultado detalhado com histórico é PRIVADO. Exige --modo-privado e --saida, e recusa gravar dentro
+ * do projeto deste módulo e de qualquer repositório git que contenha o diretório de trabalho ou as migrations (realpath,
+ * inclusive via symlink). Sem `git` disponível, a raiz do projeto continua protegida.
+ */
+export function validarModoPrivado(o, cwd = process.cwd()) {
+    if (!o.historico) return;
+    if (!o['modo-privado']) throw new Error('--historico exige --modo-privado explicito: o resultado detalhado e privado');
+    if (!o.saida) throw new Error('--historico exige --saida (o resultado detalhado nao e impresso)');
+    const saida = realpathAncestral(o.saida);
+    const raizes = new Set([RAIZ_DO_PROJETO, raizGit(cwd), raizGit(o.migracoes ?? 'supabase/migrations')].filter(Boolean).map(x => realpathSync(x)));
+    for (const raiz of raizes) {
+        if (saida === raiz || saida.startsWith(raiz + sep)) throw new Error('saida privada recusada: esta dentro de um repositorio que pode ser publico');
+    }
+}
+
+function arvoreGit(dir) {
+    try { return execFileSync('git', ['rev-parse', `HEAD:${dir}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
 }
 
 export function principal(argv = process.argv.slice(2)) {
     const o = args(argv);
+    validarModoPrivado(o);
     const inicio = new Date();
     const dir = o.migracoes ?? 'supabase/migrations';
     const historico = o.historico ? JSON.parse(readFileSync(o.historico, 'utf8')) : null;
-    const resultado = { commit_base: o.commit ?? null, ...pareamento(dir, historico) };
+    // R04: referências históricas NÃO são reescritas; cada commit tem seu papel.
+    const proveniencia = {
+        coleta: { id: o['coleta-id'] ?? null, commit_original: o['coleta-commit'] ?? null, coletado_em: o['coleta-em'] ?? null },
+        commit_manifesto: o.commit ?? null,
+        arvore_migrations_git: arvoreGit(dir),
+        base_atual_pr: o['base-atual'] ?? null,
+        versao_normalizador: VERSAO_NORMALIZADOR,
+    };
+    const resultado = { privado: Boolean(historico), proveniencia, ...pareamento(dir, historico) };
     const textoResultado = jsonCanonico(resultado);
     const execucao = {
         inicio_utc: inicio.toISOString(), fim_utc: new Date().toISOString(),
         node: process.version, sha256_resultado: sha256Texto(textoResultado),
-        com_historico: Boolean(historico),
+        com_historico: Boolean(historico), modo_privado: Boolean(o['modo-privado']),
     };
     if (o.saida) {
         mkdirSync(o.saida, { recursive: true });
@@ -103,6 +174,7 @@ export function principal(argv = process.argv.slice(2)) {
         writeFileSync(join(o.saida, 'execucao.json'), jsonCanonico(execucao));
         writeFileSync(join(o.saida, 'resumo-publico.json'), jsonCanonico(resumoPublico(resultado)));
     }
+    // Console: apenas SHA e contagens (nunca nomes, versões ou conteúdo).
     console.log(JSON.stringify({ sha256_resultado: execucao.sha256_resultado, resumo: resultado.resumo }));
     return { resultado, execucao };
 }

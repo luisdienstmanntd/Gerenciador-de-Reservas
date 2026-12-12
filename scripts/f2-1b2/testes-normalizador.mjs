@@ -56,8 +56,9 @@ test('operadores: casamento mais longo e regra de + e - finais', () => {
 test('literais: aspas dobradas, escapes, identificadores', () => {
     assert.equal(st("select 'it''s'", "select 'its'"), 'diferente');
     assert.equal(st("select 'it''s'", "select  'it''s'"), 'identico_L1');
-    assert.equal(st("select E'a\\'b'", "select E'a\\'b' "), 'identico_L1');
-    assert.equal(st("select E'a\\'b'", "select 'a\\'b'"), 'nao_comparavel');
+    assert.equal(st("select E'a\\'b'", "select E'a\\'b' "), 'nao_comparavel'); // R01: sensível a backslash_quote sem configuração verificada
+    assert.equal(st("select E'a\\'b'", "select E'a\\'b' ", { configuracaoVerificada: true }), 'identico_L1');
+    assert.equal(st("select E'a\\'b'", "select 'a\\'b'", { configuracaoVerificada: true }), 'nao_comparavel');
     assert.equal(st('select "A"', 'select "a"'), 'diferente');
     assert.equal(st('select A', 'select a'), 'diferente');
     assert.equal(st('select "a""b"', 'select "a" "b"'), 'diferente');
@@ -184,12 +185,13 @@ test('invariante: recompor os tokens com espaço preserva o fluxo', () => {
 
 test('instruções: divisão em ; e comparação elemento a elemento com o histórico', () => {
     const f = normalizar('create table a(x int);\nupdate a set x = 1;\n');
-    assert.equal(dividirInstrucoes(fluxoL2(f.tokens)).length, 2);
+    assert.equal(dividirInstrucoes(fluxoL2(f.tokens)).instrucoes.length, 2);
     assert.equal(compararArquivoComInstrucoes('create table a(x int);\nupdate a set x = 1;\n', ['create table a(x int)', 'update a set x = 1']).status, 'identico_L1');
     assert.equal(compararArquivoComInstrucoes('create table a(x int); -- c\nupdate a set x = 1;', ['create table a(x int)', 'update a set x = 1']).status, 'identico_L2');
     const um = compararArquivoComInstrucoes('create table a(x int);\nupdate a set x = 1;', ['create table a(x int) update a set x = 1']);
     assert.equal(um.status, 'diferente');
     assert.equal(um.motivo, 'estrutura_diferente');
+
     assert.equal(compararArquivoComInstrucoes('select 1;', ['select 1;', 'select 1;']).status, 'diferente');
     assert.equal(compararArquivoComInstrucoes('select 1', ["select 'x"]).status, 'nao_comparavel');
     assert.equal(compararArquivoComInstrucoes("select 'x", ['select 1']).status, 'nao_comparavel');

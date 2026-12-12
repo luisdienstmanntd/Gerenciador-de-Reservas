@@ -51,7 +51,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. F2.1b.1 integrada pelo PR #28; proposta F2.1b.2 integrada pelo PR #30 com D1–D9 aprovadas. F2.1b.2a está em revisão independente no PR #31 (Claude); X6 está corrigida para R01–R03 na branch isolada `codex/f2-1b2-x6-replay-shared` (PR #32 draft, SHA de código `640e62be2ae9405bedb00c0d3faa5f902ec14310`) e aguarda revisão independente; CI desse SHA passou nos três gates obrigatórios e no harness PostgreSQL descartável. A etapa 2b só poderá iniciar após integração e revisão independente da X6 e autorização própria. F4.1 não autorizada.
+Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. F2.1b.1 integrada pelo PR #28; proposta F2.1b.2 integrada pelo PR #30 com D1–D9 aprovadas. F2.1b.2a está no PR #31 (Claude), com a rodada de correções R01–R07 da auditoria independente aplicada (normalizador `f2-1b2a/2`) e aguardando nova auditoria; X6 está corrigida para R01–R03 na branch isolada `codex/f2-1b2-x6-replay-shared` (PR #32 draft, SHA de código `640e62be2ae9405bedb00c0d3faa5f902ec14310`) e aguarda revisão independente; CI desse SHA passou nos três gates obrigatórios e no harness PostgreSQL descartável. A etapa 2b só poderá iniciar após integração e revisão independente da X6 e autorização própria. F4.1 não autorizada.
 
 ### Caminho prioritário até o MVP Sandbox
 
@@ -87,7 +87,7 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; proposta F2.1b.2 integrada; X6 e 2a em 
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407` | Codex | Homologação parcial; merge não autorizado. |
 | #28 | `docs/f2-1b1-metadata-draft` | integrado em `64bc197` | Codex | F2.1b.1 documental, com ressalvas. |
 | #30 | `claude/f2-1b2-proposta` | integrado em `e0a6767` | Claude | Proposta F2.1b.2; decisões D1–D9 aprovadas. |
-| #31 | `claude/f2-1b2a-normalizador` | draft; head deve ser conferido no GitHub | Claude | Etapa 2a (normalizador, manifesto, pareamento textual); sincronizado com a main `e0d367b`; aguarda auditoria independente. |
+| #31 | `claude/f2-1b2a-normalizador` | draft; head deve ser conferido no GitHub | Claude | Etapa 2a (normalizador, manifesto, pareamento textual); sincronizado com a main `e0d367b`; correções R01–R07 da auditoria aplicadas; aguarda nova auditoria independente. |
 | #32 | `codex/f2-1b2-x6-replay-shared` | integrado em `e0d367b` | Codex | X6: extração compartilhada do replay do harness. |
 
 PRs #25, #26 e #29 foram integrados; #5 está fechado.
@@ -152,7 +152,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-1. (Claude, PR #31) Auditoria independente do PR #31 (F2.1b.2a) após a sincronização com a main `e0d367b`; manter draft, sem merge automático. Checkpoint: `docs/checkpoints/CP-F2.1B2A-CLAUDE-20261211.md`.
+1. (Claude, PR #31) Nova auditoria independente do PR #31 (F2.1b.2a) após as correções R01–R07 (SHA do head conferido no GitHub); manter draft, sem merge automático. Revisão privada append-only `revisao/f2-1b2a-correcoes-claude-20261212` (3 `identico_L1`, 3 `inconclusivo`). Checkpoint: `docs/checkpoints/CP-F2.1B2A-CLAUDE-20261211.md`.
 2. X6 integrada (PR #32). A etapa 2b só pode ser avaliada separadamente, conforme D1–D9 e autorização própria. e depende da integração da 2a e de autorização própria. Não iniciar a etapa nesta atividade.
 3. F2.1b.3 e F4.1 permanecem bloqueadas; preservar PR #10 e o trabalho do Claude no PR #31.
 
@@ -173,7 +173,7 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 integrada (PR #26, merge `714351efb8913566c1d12b5101aec0220e38e77c`). Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. O teste intermitente de reserva foi corrigido pela F3.0d (PR #27, Codex). Checkpoint da proposta: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
-- F2.1b.2a: implementada no PR draft da branch `claude/f2-1b2a-normalizador` (normalizador, manifesto, pareamento; testes sintéticos; sem SQL, sem Supabase, sem harness). Checkpoint: `docs/checkpoints/CP-F2.1B2A-CLAUDE-20261211.md`. Revisão privada `c726c14`. 2b bloqueada até a X6.
+- F2.1b.2a: implementada no PR draft da branch `claude/f2-1b2a-normalizador` (normalizador, manifesto, pareamento; testes sintéticos; sem SQL, sem Supabase, sem harness). Checkpoint: `docs/checkpoints/CP-F2.1B2A-CLAUDE-20261211.md`. Revisões privadas `c726c14` e `revisao/f2-1b2a-correcoes-claude-20261212`. Correções R01–R07 aplicadas; testes diferenciais em PostgreSQL 17 descartável (workflow não obrigatório). 2b não iniciada.
 - F2.1b.2 (histórico): proposta documental integrada pelo PR #30 em `docs/F2.1b.2-proposta-pareamento-baseline.md`, branch `claude/f2-1b2-proposta`, revisão 3 (decisões D1–D9 aprovadas), aguardando revisão independente e autorização de integração; 2a/2b não iniciam antes dessa integração, e 2b depende da integração da X6 (Codex). Checkpoint: `docs/checkpoints/CP-F2.1B2-PROPOSTA-CLAUDE-20261211.md`. PR #30 em draft.
 
 ### Codex
