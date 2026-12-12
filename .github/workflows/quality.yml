@@ -77,6 +77,8 @@ jobs:
         run: docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges quality node scripts/ci/run-synthetic.mjs
       - name: SQL in disposable in-memory PGlite
         run: docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges quality npm run test:sql
+      - name: F2.1b.2a SQL normalizer and pairing (synthetic data, no database, no network)
+        run: docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges quality npm run test:f2-1b2
 
   regressions:
     needs: vitest

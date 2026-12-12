@@ -1180,3 +1180,21 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - A interface registra `limpeza.tentada` separadamente de `limpeza.comprovada`; a comprovação exige confirmação e zero recursos restantes. A documentação foi corrigida para descrever tentativas, preservando exceção original e diagnóstico.
 - Testes em PostgreSQL descartável: harness 48906044232 passou (experimentos 20/20, autotestes 29/29, replay 20/20 em PostgreSQL 17.12, 13 tabelas públicas sintéticas; limpeza comprovada). Testes de integração confirmaram acesso ao catálogo com a conexão aberta e encerramento/limpeza após sucesso e falha do gancho. Quality 48906044222: gates obrigatórios `installation-windows`, `isolated-checks`, `regressions` passaram; Vitest permanece 794/765/29, detector sem `added`, `removed`, `changedErrors`.
 - O X6 anterior no SHA `5e4565052801da211b9821a931c457e98dc480b3` foi revisado com os pontos R01–R03; versão corrigida aguarda revisão independente no PR #32 draft. Sem alterações de migrations, PR #31, `scripts/f2-1b2/`, Supabase, SQL histórico, merge ou deploy. 2b não iniciada.
+
+## PL-2026-12-12-008 — F2.1b.2a: normalizador SQL, manifesto e pareamento textual (sincronizado com a X6)
+
+- Data: 2026-12-11. Responsável: Claude. Base: main `e0a6767e8a877020524d9e684674698f89954269` (PR #30 integrado; CI pós-merge: três checks obrigatórios aprovados, vitest com as 29 falhas conhecidas).
+- Entrega (PR draft, branch `claude/f2-1b2a-normalizador`): `scripts/f2-1b2/` (normalizador, pareamento, testes), `docs/F2.1b.2a-manifesto-migrations.json`, checkpoint `CP-F2.1B2A-CLAUDE-20261211.md` e passo `test:f2-1b2` no job `isolated-checks` da CI. Revisão privada com complemento de proveniência: `revisao/f2-1b2a-claude-20261211`, `c726c14`; artefatos originais preservados.
+- Resultado do pareamento textual: 3 entradas do histórico com identidade L1, 1 com L2, 2 sem arquivo local; nenhum par declarado equivalente. Sem SQL executado, sem consulta ao Supabase, sem alteração do harness, de migrations ou do PR #10. 2b aguarda a X6 (Codex). Sem merge.
+- Sincronização (2026-12-12): merge controlado de `origin/main` `e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2` (X6 integrada; Quality 48907968014 e PostgreSQL harness 48907967958 conferidos) na branch do PR #31, sem rebase nem force push. Lógica do normalizador, implementação da X6 e registros do Codex preservados. Sem Supabase, sem SQL histórico, sem 2b. (A entrada anterior deste bloco chamava-se `PL-2026-12-11-006`; o identificador foi renumerado para evitar colisão com o registro do Codex.)
+
+## PL-2026-12-12-010 — F2.1b.2a: correções da auditoria independente (R01–R07)
+
+- Data: 2026-12-12. Responsável: Claude. PR #31 (draft), SHA auditado `b64de25966af19dfb1c44c2178b131596e2542ee`; base `e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2`.
+- Uma rodada consolidada: R01 premissas léxicas explícitas e recusa conservadora de comparações sensíveis à configuração; R02 numéricos com sublinhado após prefixo de base; R03 `\v` na continuação de literais (conferido no `scan.l` PG17); R04 proveniência separada (coleta / manifesto / base atual / versão do normalizador `f2-1b2a/2`); R05 fronteiras de instruções (`;` aninhado, `BEGIN ATOMIC`, elementos isolados); R06 taxonomia `inconclusivo` vs `sem_correspondencia_entre_comparaveis`; R07 modo privado obrigatório e saída fora do repositório.
+- Testes: `npm run test:f2-1b2` (33) e `npm run test:f2-1b2:diferencial` (7, PostgreSQL 17 descartável; novo workflow `f2-1b2-diferencial.yml`, não obrigatório). Pareamento reexecutado em nova revisão privada append-only: 3 `identico_L1`, 3 `inconclusivo` (nada forçado). Sem Supabase, sem SQL histórico, sem alterar harness, migrations, PR #10 ou artefatos privados existentes; sem merge.
+
+## PL-2026-12-12-011 — F2.1b.2a: reforço da R07 (destino da saída privada)
+
+- Data: 2026-12-12. Responsável: Claude. PR #31 (draft). Revisão do ChatGPT no SHA `bbfcdab56b6b25357a446609a51d1c8ae998f255`: correções favoráveis; resta proteção do destino.
+- Validação do destino e de seus ancestrais (realpath, `.git` por marcador sem depender de `git`, symlinks de destino e de arquivos de saída, `O_NOFOLLOW`); 34 testes; classificações e evidências privadas inalteradas (resultado reproduzido byte a byte). Sem Supabase, SQL histórico, harness, migrations, PR #33 ou merge.

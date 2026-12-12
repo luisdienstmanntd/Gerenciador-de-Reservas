@@ -1,0 +1,37 @@
+name: F2.1b.2 differential
+# F2.1b.2a: testes diferenciais do normalizador SQL contra o scanner/parser do PostgreSQL 17 descartável (harness da F4.0,
+# consumido sem alteração). Job independente e NÃO obrigatório. Sem segredos, sem serviços hospedados, só SQL sintético.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/f2-1b2/**'
+      - 'scripts/pg-harness/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/f2-1b2-diferencial.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: f2-1b2-diferencial-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  diferencial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.23.0
+      - name: Install without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Differential tests (numeric literals, continuation, configuration sensitivity, statement boundaries)
+        run: npm run test:f2-1b2:diferencial
+      - name: Remove leftovers (explicit; this VM is exclusive to the job)
+        if: always()
+        run: node scripts/pg-harness/limpar.mjs --tudo-do-harness
