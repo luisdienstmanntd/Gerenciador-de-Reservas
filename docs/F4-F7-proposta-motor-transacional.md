@@ -1,5 +1,7 @@
 # F4–F7 — Proposta técnica do motor transacional de reservas (MVP com Mercado Pago Sandbox)
 
+> **Nota de 2026-12-12 (RO-13):** o proprietário decidiu que a reserva pública só é criada **após a confirmação efetiva do pagamento**; acabam a retenção temporária, o prazo de 15 minutos, a expiração e a conversão de retenção (substitui RO-08). Os trechos abaixo sobre reserva temporária, retenção, expiração e `sem_linha_na_confirmacao` ficam **superados como regra** e são preservados como histórico. Análise de impacto e proposta de reorganização: `docs/RO-13-reserva-sem-retencao-impacto.md` (aguardando aprovação). Nada foi implementado.
+
 **Proposta revisada em 2026-12-10 (decisões D1–D10 do proprietário e ajustes T1–T8 da revisão independente); nada implementado.** Sem migration executável, sem acesso ao Supabase hospedado, sem Mercado Pago, sem credenciais, sem deploy. Base: main `c8a06f1`; revisão do SHA `e9dfc11`. Não repete inventários: usa `docs/F3.0-mapa-motor-reservas.md`, `F3.0b-contrato-reserva-publica.md`, `F3.0c3-contrato-idempotencia.md`, `F0.2*`, `F1.5A.1-integridade-transacional.md` e `F2-plano-seguranca.md`. O trabalho do Codex (F2.1a, branch `audit/f2-1a-migration-inventory`, `8c96a3f`) foi lido só em leitura: hoje contém apenas o checkpoint inicial, sem inventário.
 
 ## Fatos do banco que a proposta usa (do repositório; o hospedado não foi tocado)

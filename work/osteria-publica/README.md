@@ -1,5 +1,7 @@
 # Página pública da Osteria Di Lucca (F3.0c.1 a F3.0c.3, protótipo)
 
+> **Nota de 2026-12-12 (RO-13):** o proprietário decidiu que a reserva pública só é criada **após a confirmação efetiva do pagamento**; acabam a retenção temporária, o prazo de 15 minutos, a expiração e a conversão de retenção (substitui RO-08). Os trechos abaixo sobre reserva temporária, retenção, expiração e `sem_linha_na_confirmacao` ficam **superados como regra** e são preservados como histórico. Análise de impacto e proposta de reorganização: `docs/RO-13-reserva-sem-retencao-impacto.md` (aguardando aprovação). Nada foi implementado.
+
 Protótipo navegável. **Não é publicado**: `firebase.json` ignora `work/**`, e `landing.test.js` falha se isso mudar. Não há banco, pagamento nem envio de dados. "Reservar mesa" abre `reserva.html`, uma demonstração com dados sintéticos.
 
 ## Como executar em qualquer computador

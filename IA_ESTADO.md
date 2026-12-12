@@ -40,7 +40,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 | F4 | Motor central de disponibilidade e reservas | Proposta técnica F4–F7 integrada pelo PR #24; **F4.0** (harness PostgreSQL 17 descartável) **integrada pelo PR #26** (merge commit `714351efb8913566c1d12b5101aec0220e38e77c`, head aprovado `ac1e5038ce18ab2ed03020a9f481fdc1674510e5`); F4.1 bloqueada: depende da evidência F2.1a/F2.1b aprovada e de autorização específica |
 | F5 | Integração das operações internas ao motor central | Na proposta F4–F7; implementação não autorizada |
 | F6 | Ambientes e API segura | Na proposta F4–F7; implementação não autorizada |
-| F7 | Reservas temporárias durante pagamento | Na proposta F4–F7; implementação não autorizada |
+| F7 | Reservas temporárias durante pagamento | **Retirada como fase de retenção por decisão do proprietário (RO-13, 2026-12-12)**: a reserva pública só é criada após o pagamento confirmado; reorganização das demais fases proposta em `docs/RO-13-reserva-sem-retencao-impacto.md`, aguardando aprovação; nada implementado |
 | F8 | Mercado Pago em sandbox | Planejado; implementação ainda não autorizada |
 | F9 | Webhooks, estornos e conciliação | Planejado; implementação ainda não autorizada |
 | F10 | Dashboard financeiro | Planejado; implementação ainda não autorizada |
@@ -57,7 +57,7 @@ Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas.
 
 1. F3.0a, F3.0b e F3.0c (concluídas; protótipo isolado, não apropriado para produção).
 2. F2.1a integrada pelo PR #25; F1.5A.1 documental integrada pelo PR #16; F2.1b.1 em revisão; F2.0 (Auth), privilégios mínimos e F2.1b.2/.3 exigem autorização específica por fatia.
-3. F4: função transacional de disponibilidade e reserva, em PostgreSQL descartável, com a reserva temporária visível ao sistema interno (F7).
+3. F4: função transacional de disponibilidade e reserva, em PostgreSQL descartável, com a reserva criada somente após o pagamento confirmado (RO-13; a antiga retenção temporária, F7, foi retirada).
 4. F6: API em ambiente separado.
 5. F8/F9: Mercado Pago Sandbox, webhook verificado e conciliação.
 6. F11 (página mínima) e F12 (homologação). Cada passo exige autorização própria.
@@ -88,7 +88,8 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; proposta F2.1b.2 integrada; X6 e 2a em 
 | #28 | `docs/f2-1b1-metadata-draft` | integrado em `64bc197` | Codex | F2.1b.1 documental, com ressalvas. |
 | #30 | `claude/f2-1b2-proposta` | integrado em `e0a6767` | Claude | Proposta F2.1b.2; decisões D1–D9 aprovadas. |
 | #31 | `claude/f2-1b2a-normalizador` | draft; head deve ser conferido no GitHub | Claude | Etapa 2a; não tocar nessa branch nem em `scripts/f2-1b2/`. |
-| #32 | `codex/f2-1b2-x6-replay-shared` | draft; head deve ser conferido no GitHub | Codex | X6, extração compartilhada de replay; testes em PostgreSQL descartável. |
+| #32 | `codex/f2-1b2-x6-replay-shared` | integrado em `e0d367b` | Codex | X6, extração compartilhada de replay; testes em PostgreSQL descartável. |
+| (RO-13) | `claude/regra-sem-retencao` | draft; consulte o PR no GitHub | Claude | Registro da decisão RO-13 e análise de impacto; exclusivamente documental. |
 
 PRs #25, #26 e #29 foram integrados; #5 está fechado.
 
@@ -147,6 +148,8 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 15. Autorizações e propostas
 
+- Decisão comercial RO-13 (2026-12-12): sem retenção temporária; reserva pública só após pagamento confirmado; substitui RO-08. Atividade autorizada: auditoria de impacto e PR exclusivamente documental. Proibidos: implementação, alteração de PRs ativos, migrations, banco hospedado, harness, merge e deploy. Política de estorno continua pendente.
+
 - Autorização vigente: X6 exclusivamente — extrair a lógica de aplicação de migrations locais do harness F4.0 para uma função compartilhada, em PR independente. Executar caracterização e regressões somente em PostgreSQL descartável com dados sintéticos; CI do PR #32 autorizada.
 - Proibidos: consultar Supabase hospedado; executar SQL histórico recuperado; alterar migrations, PR #10, PR #31 ou evidências privadas; tocar `scripts/f2-1b2/`; iniciar 2b, F2.1b.3 ou F4.1; deploy, merge ou alteração de proteções.
 
@@ -155,6 +158,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 1. Aguardar revisão independente do head final do PR #32 (X6); manter draft e não fazer merge automático.
 2. Após integração e revisão independente da X6, avaliar separadamente a etapa 2b, conforme D1–D9 e autorização própria. Não iniciar a etapa nesta atividade.
 3. F2.1b.3 e F4.1 permanecem bloqueadas; preservar PR #10 e o trabalho do Claude no PR #31.
+4. (Claude, RO-13) Revisão e aprovação, pelo proprietário, das decisões P1–P10 e do roadmap revisado em `docs/RO-13-reserva-sem-retencao-impacto.md`; só depois reescrever F3.0b/F3.0c.3/F4–F7 e iniciar qualquer implementação.
 
 ## 17. Links
 
@@ -171,6 +175,7 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
 - Estado: F3.0c concluída; proposta F4–F7 integrada (PR #24); F4.0 integrada (PR #26, merge `714351efb8913566c1d12b5101aec0220e38e77c`). Checkpoint: `docs/checkpoints/CP-F4.0-CLAUDE-20261210.md`. O teste intermitente de reserva foi corrigido pela F3.0d (PR #27, Codex). Checkpoint da proposta: `docs/checkpoints/CP-F4F7-PROPOSTA-CLAUDE-20261210.md`.
+- RO-13: análise de impacto e proposta de roadmap sem retenção temporária em `docs/RO-13-reserva-sem-retencao-impacto.md` (branch `claude/regra-sem-retencao`, PR draft); checkpoint `docs/checkpoints/CP-RO13-SEM-RETENCAO-CLAUDE-20261212.md`; aguardando aprovação; nada implementado.
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 - F2.1b.2: proposta documental (sem implementação) em `docs/F2.1b.2-proposta-pareamento-baseline.md`, branch `claude/f2-1b2-proposta`, revisão 3 (decisões D1–D9 aprovadas), aguardando revisão independente e autorização de integração; 2a/2b não iniciam antes dessa integração, e 2b depende da integração da X6 (Codex). Checkpoint: `docs/checkpoints/CP-F2.1B2-PROPOSTA-CLAUDE-20261211.md`. PR #30 em draft.

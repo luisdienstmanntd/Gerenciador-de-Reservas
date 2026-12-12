@@ -1180,3 +1180,21 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - A interface registra `limpeza.tentada` separadamente de `limpeza.comprovada`; a comprovação exige confirmação e zero recursos restantes. A documentação foi corrigida para descrever tentativas, preservando exceção original e diagnóstico.
 - Testes em PostgreSQL descartável: harness 48906044232 passou (experimentos 20/20, autotestes 29/29, replay 20/20 em PostgreSQL 17.12, 13 tabelas públicas sintéticas; limpeza comprovada). Testes de integração confirmaram acesso ao catálogo com a conexão aberta e encerramento/limpeza após sucesso e falha do gancho. Quality 48906044222: gates obrigatórios `installation-windows`, `isolated-checks`, `regressions` passaram; Vitest permanece 794/765/29, detector sem `added`, `removed`, `changedErrors`.
 - O X6 anterior no SHA `5e4565052801da211b9821a931c457e98dc480b3` foi revisado com os pontos R01–R03; versão corrigida aguarda revisão independente no PR #32 draft. Sem alterações de migrations, PR #31, `scripts/f2-1b2/`, Supabase, SQL histórico, merge ou deploy. 2b não iniciada.
+
+## PL-2026-12-12-009 — RO-13: reserva pública sem retenção temporária
+
+### Decisão do proprietário (2026-12-12)
+- RO-13: a reserva pública só é criada após a confirmação efetiva do pagamento. Eliminados: retenção temporária de mesa ou disponibilidade, cronômetro de 15 minutos, expiração de reserva temporária, bloqueio de horários por pagamento pendente e conversão de retenção em reserva. **Substitui RO-08.**
+- Fluxo: consulta, seleção, dados, início do pagamento, verificação do pagamento pelo servidor, revalidação pelo motor transacional e criação atômica e idempotente da reserva. A intenção de pagamento pode ser registrada separadamente, sem ocupar disponibilidade nem constituir reserva. Pagamento aprovado sem disponibilidade: não criar reserva acima da capacidade; registrar ocorrência financeira. Política de estorno (automático ou manual) segue pendente.
+
+### O que foi feito
+- Auditoria de impacto no roadmap, documentação, regras comerciais, arquitetura, protótipo, testes e harness; proposta de retirar a F7 como fase de retenção e reorganizar as dependências (`docs/RO-13-reserva-sem-retencao-impacto.md`); avisos de leitura nos documentos afetados; painel e checkpoint atualizados. PR draft exclusivamente documental.
+
+### Validação
+Documentação; busca textual e leitura de arquivos; nada executado em banco, harness ou testes; sem migrations, sem Supabase, sem merge ou deploy; PRs #10 e #31 intocados.
+
+### Riscos, limitações e pendências
+Dez decisões do proprietário (P1–P10), entre elas estorno, meios de pagamento, regra de antecedência, privacidade das intenções e aviso ao cliente. Sem retenção, dois pagantes podem disputar o último horário: um deles vira ocorrência financeira.
+
+### Próximo passo
+Aprovação das decisões e do roadmap; depois, reescrita documental dos contratos e da proposta F4–F7 e, com autorização própria, implementação.
