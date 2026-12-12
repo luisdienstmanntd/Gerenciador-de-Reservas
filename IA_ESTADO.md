@@ -87,7 +87,7 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; proposta F2.1b.2 integrada; X6 e 2a em 
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407` | Codex | Homologação parcial; merge não autorizado. |
 | #28 | `docs/f2-1b1-metadata-draft` | integrado em `64bc197` | Codex | F2.1b.1 documental, com ressalvas. |
 | #30 | `claude/f2-1b2-proposta` | integrado em `e0a6767` | Claude | Proposta F2.1b.2; decisões D1–D9 aprovadas. |
-| #31 | `claude/f2-1b2a-normalizador` | draft; head deve ser conferido no GitHub | Claude | Etapa 2a (normalizador, manifesto, pareamento textual); sincronizado com a main `e0d367b`; correções R01–R07 da auditoria aplicadas; aguarda nova auditoria independente. |
+| #31 | `claude/f2-1b2a-normalizador` | draft; head deve ser conferido no GitHub | Claude | Etapa 2a (normalizador, manifesto, pareamento textual); sincronizado com a main `e0d367b`; correções R01–R07 aplicadas e reforço da R07 (destino da saída privada); aguarda aceite final. |
 | #32 | `codex/f2-1b2-x6-replay-shared` | integrado em `e0d367b` | Codex | X6: extração compartilhada do replay do harness. |
 
 PRs #25, #26 e #29 foram integrados; #5 está fechado.

@@ -1193,3 +1193,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Data: 2026-12-12. Responsável: Claude. PR #31 (draft), SHA auditado `b64de25966af19dfb1c44c2178b131596e2542ee`; base `e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2`.
 - Uma rodada consolidada: R01 premissas léxicas explícitas e recusa conservadora de comparações sensíveis à configuração; R02 numéricos com sublinhado após prefixo de base; R03 `\v` na continuação de literais (conferido no `scan.l` PG17); R04 proveniência separada (coleta / manifesto / base atual / versão do normalizador `f2-1b2a/2`); R05 fronteiras de instruções (`;` aninhado, `BEGIN ATOMIC`, elementos isolados); R06 taxonomia `inconclusivo` vs `sem_correspondencia_entre_comparaveis`; R07 modo privado obrigatório e saída fora do repositório.
 - Testes: `npm run test:f2-1b2` (33) e `npm run test:f2-1b2:diferencial` (7, PostgreSQL 17 descartável; novo workflow `f2-1b2-diferencial.yml`, não obrigatório). Pareamento reexecutado em nova revisão privada append-only: 3 `identico_L1`, 3 `inconclusivo` (nada forçado). Sem Supabase, sem SQL histórico, sem alterar harness, migrations, PR #10 ou artefatos privados existentes; sem merge.
+
+## PL-2026-12-12-011 — F2.1b.2a: reforço da R07 (destino da saída privada)
+
+- Data: 2026-12-12. Responsável: Claude. PR #31 (draft). Revisão do ChatGPT no SHA `bbfcdab56b6b25357a446609a51d1c8ae998f255`: correções favoráveis; resta proteção do destino.
+- Validação do destino e de seus ancestrais (realpath, `.git` por marcador sem depender de `git`, symlinks de destino e de arquivos de saída, `O_NOFOLLOW`); 34 testes; classificações e evidências privadas inalteradas (resultado reproduzido byte a byte). Sem Supabase, SQL histórico, harness, migrations, PR #33 ou merge.

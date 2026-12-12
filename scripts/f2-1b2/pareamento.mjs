@@ -1,6 +1,6 @@
 // F2.1b.2a — manifesto L0 das migrations locais e pareamento textual com o histórico.
 // Somente leitura de arquivos locais; sem rede, sem banco. O histórico (privado) é opcional e só entra por --historico.
-import { readFileSync, readdirSync, writeFileSync, mkdirSync, realpathSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdirSync, realpathSync, existsSync, lstatSync, openSync, writeSync, closeSync, constants } from 'node:fs';
 import { join, resolve, sep, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -127,24 +127,58 @@ function realpathAncestral(caminho) {
     return join(realpathSync(atual), ...resto);
 }
 
+const ARQUIVOS_SAIDA = ['resultado.json', 'execucao.json', 'resumo-publico.json'];
+
+/** O caminho existe como entrada do sistema de arquivos (inclusive symlink pendente)? */
+function existeEntrada(caminho) { try { lstatSync(caminho); return true; } catch { return false; } }
+
 /**
- * R07: o resultado detalhado com histórico é PRIVADO. Exige --modo-privado e --saida, e recusa gravar dentro
- * do projeto deste módulo e de qualquer repositório git que contenha o diretório de trabalho ou as migrations (realpath,
- * inclusive via symlink). Sem `git` disponível, a raiz do projeto continua protegida.
+ * R07: o resultado detalhado com histórico é PRIVADO e só pode ser gerado em diretório EXTERNO a qualquer repositório
+ * git (a publicação no repositório privado é uma etapa posterior e controlada, por cópia). Exige --modo-privado e --saida e recusa:
+ *  - destino cujo realpath (ou o do ancestral existente mais próximo, resolvendo symlinks) esteja no projeto deste módulo
+ *    ou em qualquer diretório que tenha `.git` (diretório, arquivo de worktree/submódulo ou symlink) entre o destino e a raiz —
+ *    verificado por marcador, portanto também sem o executável `git`;
+ *  - o mesmo, segundo `git rev-parse` quando o executável existe (cwd, migrations e o ancestral do destino);
+ *  - destino ou arquivo de saída pré-existente que seja symlink (inclusive pendente).
  */
 export function validarModoPrivado(o, cwd = process.cwd()) {
     if (!o.historico) return;
     if (!o['modo-privado']) throw new Error('--historico exige --modo-privado explicito: o resultado detalhado e privado');
     if (!o.saida) throw new Error('--historico exige --saida (o resultado detalhado nao e impresso)');
-    const saida = realpathAncestral(o.saida);
-    const raizes = new Set([RAIZ_DO_PROJETO, raizGit(cwd), raizGit(o.migracoes ?? 'supabase/migrations')].filter(Boolean).map(x => realpathSync(x)));
-    for (const raiz of raizes) {
-        if (saida === raiz || saida.startsWith(raiz + sep)) throw new Error('saida privada recusada: esta dentro de um repositorio que pode ser publico');
+    validarDestinoExterno(o.saida, [cwd, o.migracoes ?? 'supabase/migrations']);
+}
+
+export function validarDestinoExterno(saidaInformada, referencias = []) {
+    const bruto = resolve(saidaInformada);
+    if (existeEntrada(bruto) && lstatSync(bruto).isSymbolicLink()) throw new Error('saida privada recusada: o destino e um symlink');
+    if (existsSync(bruto)) for (const nome of ARQUIVOS_SAIDA) {
+        const f = join(bruto, nome);
+        if (existeEntrada(f) && lstatSync(f).isSymbolicLink()) throw new Error('saida privada recusada: arquivo de saida pre-existente e symlink');
+    }
+    const saida = realpathAncestral(bruto);
+    const recusa = motivo => { throw new Error('saida privada recusada: ' + motivo); };
+    const dentro = (x, raiz) => x === raiz || x.startsWith(raiz + sep);
+    if (dentro(saida, realpathSync(RAIZ_DO_PROJETO))) recusa('esta dentro do projeto deste modulo');
+    // marcador `.git` em qualquer ancestral do destino resolvido (funciona sem o executável git)
+    for (let atual = saida; ; atual = dirname(atual)) {
+        if (existeEntrada(join(atual, '.git'))) recusa('esta dentro de um repositorio git');
+        if (dirname(atual) === atual) break;
+    }
+    // reforço via git, quando disponível: repositório do ancestral existente do destino e das referências
+    let existente = saida; while (!existsSync(existente) && dirname(existente) !== existente) existente = dirname(existente);
+    for (const r of [existente, ...referencias]) {
+        const raiz = raizGit(r);
+        if (raiz && dentro(saida, realpathSync(raiz))) recusa('esta dentro de um repositorio git');
     }
 }
 
 function arvoreGit(dir) {
     try { return execFileSync('git', ['rev-parse', `HEAD:${dir}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
+}
+
+function gravarSemSeguirLink(caminho, texto) {
+    const fd = openSync(caminho, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o600);
+    try { writeSync(fd, texto); } finally { closeSync(fd); }
 }
 
 export function principal(argv = process.argv.slice(2)) {
@@ -169,10 +203,13 @@ export function principal(argv = process.argv.slice(2)) {
         com_historico: Boolean(historico), modo_privado: Boolean(o['modo-privado']),
     };
     if (o.saida) {
+        for (const nome of ARQUIVOS_SAIDA) { // nunca seguir symlink em arquivo de saída (também sem histórico)
+            if (existeEntrada(join(o.saida, nome)) && lstatSync(join(o.saida, nome)).isSymbolicLink()) throw new Error('arquivo de saida e um symlink: ' + nome);
+        }
         mkdirSync(o.saida, { recursive: true });
-        writeFileSync(join(o.saida, 'resultado.json'), textoResultado);
-        writeFileSync(join(o.saida, 'execucao.json'), jsonCanonico(execucao));
-        writeFileSync(join(o.saida, 'resumo-publico.json'), jsonCanonico(resumoPublico(resultado)));
+        gravarSemSeguirLink(join(o.saida, 'resultado.json'), textoResultado);
+        gravarSemSeguirLink(join(o.saida, 'execucao.json'), jsonCanonico(execucao));
+        gravarSemSeguirLink(join(o.saida, 'resumo-publico.json'), jsonCanonico(resumoPublico(resultado)));
     }
     // Console: apenas SHA e contagens (nunca nomes, versões ou conteúdo).
     console.log(JSON.stringify({ sha256_resultado: execucao.sha256_resultado, resumo: resultado.resumo }));

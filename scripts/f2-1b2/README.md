@@ -19,7 +19,7 @@ node scripts/f2-1b2/pareamento.mjs --historico <json privado> --modo-privado --s
 ```
 `--saida` grava `resultado.json` (determinístico, JSON canônico), `execucao.json` (variável: datas, versão do Node, SHA-256 do
 resultado) e `resumo-publico.json` (só contagens e categorias). `--historico` aponta para o arquivo privado de statements; o
-**`--historico` exige `--modo-privado` e `--saida` explícitos e recusa saída dentro de qualquer repositório git que contenha o diretório de trabalho ou as migrations (realpath, inclusive symlink)**; o console imprime só SHA e contagens. O manifesto público das migrations locais está em
+**`--historico` exige `--modo-privado` e `--saida` explícitos; a saída deve ficar em diretório externo a qualquer repositório git (recusa o projeto e qualquer ancestral com `.git`, por marcador — funciona sem o executável `git` —, destino/arquivos de saída symlink; resolve symlinks por realpath). A publicação no repositório privado é por cópia posterior**; o console imprime só SHA e contagens. O manifesto público das migrations locais está em
 `docs/F2.1b.2a-manifesto-migrations.json`; os testes garantem que migrations já listadas não mudem.
 
 ## Regras léxicas implementadas (resumo)

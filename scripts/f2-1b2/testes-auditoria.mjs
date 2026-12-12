@@ -1,7 +1,8 @@
 // Testes direcionados aos achados R01–R07 da auditoria independente do PR #31. Somente dados sintéticos.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -192,4 +193,63 @@ test('R04: proveniência separa coleta, manifesto e base atual; sem reescrever r
         assert.equal(resultado.privado, false);
         assert.deepEqual(resultado.premissas_lexicas, PREMISSAS_LEXICAS);
     } finally { console.log = log; for (const x of [d, fora]) rmSync(x, { recursive: true, force: true }); }
+});
+
+test('R07 (reforço): destino em outro repositório independente, ancestrais, symlinks e ausência do executável git', () => {
+    const d = dir({ '20260101000000_a.sql': 'select 1;\n' });
+    const hist = join(d, 'h.json'); writeFileSync(hist, JSON.stringify({ migrations: [] }));
+    const base = mkdtempSync(join(tmpdir(), 'f2-1b2-ext-'));
+    const log = console.log; console.log = () => {};
+    const pathOriginal = process.env.PATH;
+    const priv = s => ['--migracoes', d, '--historico', hist, '--modo-privado', '--saida', s];
+    try {
+        // 1) segundo repositório público independente (marcador .git de diretório), destino profundo e inexistente
+        const repo2 = join(base, 'outro-repo'); mkdirSync(join(repo2, '.git'), { recursive: true });
+        assert.throws(() => principal(priv(join(repo2, 'a', 'b', 'c'))), /repositorio git/);
+        assert.equal(existsSync(join(repo2, 'a')), false, 'nada pode ser criado no segundo repositório');
+        // 2) .git como ARQUIVO (worktree/submódulo)
+        const wt = join(base, 'worktree'); mkdirSync(wt); writeFileSync(join(wt, '.git'), 'gitdir: /x\n');
+        assert.throws(() => principal(priv(join(wt, 'saida'))), /repositorio git/);
+        // 3) sem o executável git no PATH: a verificação por marcador continua valendo
+        process.env.PATH = join(base, 'vazio'); mkdirSync(join(base, 'vazio'));
+        assert.throws(() => principal(priv(join(repo2, 'x'))), /repositorio git/);
+        assert.throws(() => principal(priv(join(RAIZ, 'docs', 'y'))), /projeto|repositorio/);
+        // 3b) repositório criado de verdade com git (quando disponível), também sem o executável durante a validação
+        process.env.PATH = pathOriginal;
+        const real = join(base, 'repo-real');
+        try { mkdirSync(real); execFileSync('git', ['init', '-q', real], { stdio: 'ignore' }); } catch { /* git ausente: coberto pelo marcador */ }
+        if (existsSync(join(real, '.git'))) {
+            assert.throws(() => principal(priv(join(real, 'q'))), /repositorio git/);
+            process.env.PATH = join(base, 'vazio');
+            assert.throws(() => principal(priv(join(real, 'q2'))), /repositorio git/);
+            process.env.PATH = pathOriginal;
+        }
+        // 4) symlink de diretório ancestral apontando para o repositório
+        symlinkSync(repo2, join(base, 'elo-repo'));
+        assert.throws(() => principal(priv(join(base, 'elo-repo', 'z'))), /repositorio git/);
+        // 5) destino que é symlink (inclusive pendente)
+        const alvo = join(base, 'alvo'); mkdirSync(alvo);
+        symlinkSync(alvo, join(base, 'destino-elo'));
+        assert.throws(() => principal(priv(join(base, 'destino-elo'))), /symlink/);
+        symlinkSync(join(base, 'nao-existe'), join(base, 'pendente'));
+        assert.throws(() => principal(priv(join(base, 'pendente'))), /symlink/);
+        // 6) arquivos de saída que já são symlinks (para dentro do repositório e pendentes): nada é escrito através deles
+        const ok = join(base, 'saida-ok'); mkdirSync(ok);
+        symlinkSync(join(repo2, 'resultado-vazado.json'), join(ok, 'resultado.json'));
+        assert.throws(() => principal(priv(ok)), /symlink/);
+        assert.equal(existsSync(join(repo2, 'resultado-vazado.json')), false);
+        const ok2 = join(base, 'saida-ok2'); mkdirSync(ok2);
+        writeFileSync(join(base, 'existente.txt'), 'preservar');
+        symlinkSync(join(base, 'existente.txt'), join(ok2, 'execucao.json'));
+        assert.throws(() => principal(priv(ok2)), /symlink/);
+        assert.equal(readFileSync(join(base, 'existente.txt'), 'utf8'), 'preservar');
+        // sem histórico (modo público) o arquivo de saída symlink também é recusado
+        assert.throws(() => principal(['--migracoes', d, '--saida', ok2]), /symlink/);
+        assert.equal(readFileSync(join(base, 'existente.txt'), 'utf8'), 'preservar');
+        // 7) diretório externo legítimo funciona, também sem git no PATH
+        process.env.PATH = join(base, 'vazio');
+        const { resultado } = principal(priv(join(base, 'externo', 'rev')));
+        assert.equal(resultado.privado, true);
+        assert.deepEqual(readdirSync(join(base, 'externo', 'rev')).sort(), ['execucao.json', 'resultado.json', 'resumo-publico.json']);
+    } finally { process.env.PATH = pathOriginal; console.log = log; for (const x of [d, base]) rmSync(x, { recursive: true, force: true }); }
 });
