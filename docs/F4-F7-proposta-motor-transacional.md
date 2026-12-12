@@ -1,6 +1,6 @@
 # F4–F7 — Proposta técnica do motor transacional de reservas (MVP com Mercado Pago Sandbox)
 
-> **Nota de 2026-12-12 (RO-13):** o proprietário decidiu que a reserva pública só é criada **após a confirmação efetiva do pagamento**; acabam a retenção temporária, o prazo de 15 minutos, a expiração e a conversão de retenção (substitui RO-08). Os trechos abaixo sobre reserva temporária, retenção, expiração e `sem_linha_na_confirmacao` ficam **superados como regra** e são preservados como histórico. Análise de impacto e proposta de reorganização: `docs/RO-13-reserva-sem-retencao-impacto.md` (aguardando aprovação). Nada foi implementado.
+> **Regra vigente RO-13 — decisões P1–P11 aprovadas pelo proprietário.** Reserva só após pagamento verificado e revalidação transacional da capacidade; pagamento pendente não ocupa mesa. Não há cronômetro comercial. A pré-verificação antes do pagamento é obrigatória e não retém disponibilidade. O aviso de risco ao cliente vem antes do pagamento. Sem disponibilidade após pagamento aprovado: ocorrência financeira, aviso imediato na página, atendimento humano e estorno integral inicialmente manual. Só cartão de crédito e PIX. F7 retirada sem renumeração; F5a é requisito de proteção transacional das operações internas que afetam capacidade, e F5b é complementar e adiável. Intenções pendentes só podem aparecer no painel financeiro autorizado. O conteúdo histórico abaixo fica preservado e é superado onde divergir. Esta atualização é exclusivamente documental; nada foi implementado.
 
 **Proposta revisada em 2026-12-10 (decisões D1–D10 do proprietário e ajustes T1–T8 da revisão independente); nada implementado.** Sem migration executável, sem acesso ao Supabase hospedado, sem Mercado Pago, sem credenciais, sem deploy. Base: main `c8a06f1`; revisão do SHA `e9dfc11`. Não repete inventários: usa `docs/F3.0-mapa-motor-reservas.md`, `F3.0b-contrato-reserva-publica.md`, `F3.0c3-contrato-idempotencia.md`, `F0.2*`, `F1.5A.1-integridade-transacional.md` e `F2-plano-seguranca.md`. O trabalho do Codex (F2.1a, branch `audit/f2-1a-migration-inventory`, `8c96a3f`) foi lido só em leitura: hoje contém apenas o checkpoint inicial, sem inventário.
 
@@ -118,7 +118,7 @@ Tabelas das fatias novas com RLS ligada e **sem política** para `anon`/`authent
 
 **Fora da F4.0:** tabelas, gatilho, funções e view da F4.1; qualquer migration executável; API; acesso hospedado.
 
-## 8. Sequência mínima e dependências reais
+## 8. Sequência mínima e dependências reais (proposta histórica; superada pela seção RO-13 vigente)
 
 | # | Fatia | Entrega | Depende de |
 |---|---|---|---|
@@ -142,3 +142,40 @@ Dependência real do Codex: **F2.1a/F2.1b bloqueiam a F4.1 em diante e qualquer 
 ## 10. Próxima ação exata
 
 Revisão final desta proposta. Depois, com autorização específica, F4.0 (harness e experimentos da §7), sem migrations, sem F4.1 e sem acesso hospedado.
+
+
+## 9. Roadmap vigente após RO-13 (P1–P11 aprovadas)
+
+Este bloco normativo substitui a sequência histórica da seção 8 onde houver divergência. F7 é retirada sem renumerar as fases seguintes.
+
+| Fase/fatia | Escopo vigente | Necessidade para MVP Sandbox |
+|---|---|---|
+| F4.1 | Esquema para intenção sem retenção, pagamento, idempotência e ocorrência. Sem tabela/janela de retenção de disponibilidade. | Essencial; depende da reconciliação F2 e autorização específica. |
+| F4.2 | Pré-verificação obrigatória; iniciar pagamento; verificar aviso e pagamento no servidor; revalidar validade comercial e capacidade transacionalmente; criar reserva ou ocorrência, idempotente. | Essencial. |
+| F5a | Operações internas que alteram capacidade (criação, edição, cancelamento, transferência/movimento, bloqueios/liberações e semeadura de posições) devem usar proteção transacional compatível com o lock/revalidação pública. Testar disputas operação interna × confirmação pública. | **Obrigatória antes do fluxo público integrado.** |
+| F5b | Melhorias complementares que não mudam capacidade: ergonomia/observabilidade administrativa e expansão de hardening de caminhos secundários. | Adiável; nunca absorve uma operação que afete capacidade. |
+| F6 | API e ambiente isolados, controles de acesso, CSP e recuperação segura de intenção. | Essencial. |
+| F7 | Reserva temporária/prazo de pagamento. | **Retirada por RO-13; numeração preservada.** |
+| F8/F9 | Checkout Sandbox por cartão de crédito e PIX; webhook verificado; conciliação e ocorrência; estorno integral inicialmente manual. | Essencial. |
+| F10 | Painel financeiro mínimo, com intenções pendentes somente para perfis autorizados. | Essencial para operação assistida; BI completo pode ser adiado. |
+| F11/F12 | Página com pré-verificação não vinculante e aviso obrigatório antes do pagamento; aviso imediato e atendimento humano se faltar capacidade; homologação integrada com dados sintéticos. | Essencial antes de concluir o MVP Sandbox. |
+| F13/F14 | Produção, monitoramento e manutenção. | Fora do MVP Sandbox; dependem de nova autorização e prontidão operacional. |
+
+### Decisões comerciais consolidadas
+
+- Sem cronômetro comercial ou reserva por pagamento pendente. Retenção/purga de dados da intenção é decisão administrativa separada (P4).
+- Checar antecedência antes do pagamento e validade comercial novamente na confirmação (P3).
+- A prioridade concorrente é da primeira transação válida que obtiver disponibilidade no lock e passar a revalidação; timestamps isolados não garantem lugar (P9).
+- Avisar o cliente antes do pagamento (P5). Se pagamento aprovado não gerar reserva: abrir ocorrência, exibir aviso imediatamente, oferecer atendimento humano e iniciar estorno integral manual (P1/P10).
+- Intenções pendentes não aparecem em grade ou consulta pública; somente no painel financeiro autorizado (P7). A pré-verificação é obrigatória e não retém disponibilidade (P8).
+
+### Caminho mínimo do MVP Sandbox
+
+1. Resolver dependências F2 e confirmar autorização própria para a fatia.
+2. F4.1/F4.2: implementar e validar em ambiente descartável, com dados sintéticos, sem retenção; confirmação só após pagamento verificado e revalidação transacional.
+3. F5a: proteger toda operação interna de capacidade e testar concorrência com o fluxo público.
+4. F6: disponibilizar API em ambiente isolado e seguro.
+5. F8/F9: integrar cartão e PIX Sandbox, webhooks, ocorrência e procedimento manual de estorno.
+6. F10 mínimo, F11 página com todos os avisos e F12 homologação ponta a ponta.
+7. F5b, BI completo, política/rotina administrativa de purga e F13/F14 permanecem adiáveis ou posteriores. Este caminho não autoriza implementação nem produção.
+

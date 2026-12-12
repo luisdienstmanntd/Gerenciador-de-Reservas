@@ -1,14 +1,14 @@
-# RO-13 — Reserva pública sem retenção temporária: análise de impacto e proposta de reorganização
+# RO-13 — Reserva pública sem retenção temporária: análise de impacto e decisões consolidadas
 
-Data: 2026-12-12 (America/Sao_Paulo). Autor: Claude. Base: main `e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2`. Estado: **decisão comercial registrada; análise e proposta de roadmap aguardando aprovação do proprietário. Nada foi implementado.** Documento exclusivamente documental: sem código, migration, banco hospedado, harness, PR ativo, deploy ou merge. Dados do Supabase não foram consultados.
+Data de referência do registro: 2026-12-12 (America/Sao_Paulo). Análise original: Claude. Consolidação documental: Codex, após transferência formal. Base: main `e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2`. Estado: **decisões P1–P11 aprovadas; consolidação no PR #33. Nada foi implementado.** Documento exclusivamente documental: sem código, migration, banco hospedado, harness, PR ativo, deploy ou merge. Dados do Supabase não foram consultados.
 
 ## 0. Resumo
 
 - **Decisão (RO-13, proprietário, 2026-12-12):** a reserva pública só é criada **depois da confirmação efetiva do pagamento**. Acabam a retenção temporária de mesa ou disponibilidade, o cronômetro de 15 minutos, a expiração de reserva temporária, o bloqueio de horários por pagamento pendente e a conversão de retenção em reserva. RO-13 **substitui RO-08** (prazo de 15 minutos).
 - **Impacto:** grande no desenho e pequeno no que já existe em produção (nada do fluxo público está no ar). Atinge a proposta F4–F7, os contratos F3.0b/F3.0c.3, o protótipo isolado, a F4.1 a F7 do roadmap e parte dos experimentos do harness F4.0. Não atinge o sistema interno atual, as migrations, o banco hospedado nem a trilha F2.
 - **O desenho fica mais simples:** desaparecem `linha_retida`, a restrição de exclusão por janela (`btree_gist`), o gatilho que consulta retenções, a conversão em duas fases, a expiração lógica, a visibilidade de retenções na grade (Realtime) e o limite de "uma retenção ativa por contato". O banco continua sendo o juiz final por **lock por data + índice único de posição + revalidação de capacidade** dentro de uma única transação.
-- **O risco muda de lugar:** sem retenção, dois clientes podem pagar pelo último horário ao mesmo tempo; um deles não terá mesa. Esse caso vira **ocorrência financeira** (`pago_sem_disponibilidade`), nunca reserva acima da capacidade. A política de estorno continua **pendente** e passa a ser pré-requisito mais forte para qualquer ativação real (seção 7).
-- **Proposta:** retirar a F7 como fase de retenção (numeração preservada como "retirada"), mover o que resta para F4.1/F4.2, F6, F8/F9 e F12, e manter F5 como endurecimento recomendado em vez de pré-requisito (seção 6). Decisões que dependem do proprietário: seção 8.
+- **O risco muda de lugar:** sem retenção, clientes podem pagar concorrentemente pelo último horário; apenas a primeira transação válida que obtiver disponibilidade sob lock/revalidação confirma. Demais pagamentos aprovados geram ocorrência, sem reserva acima da capacidade. Estorno integral inicialmente manual, com aviso imediato na página e atendimento humano.
+- **Decisão consolidada:** P1–P11 estão aprovadas; a matriz de F5a/F5b e o caminho essencial ao MVP Sandbox constam da seção 6. A seção 8 registra as recomendações originais e é superada pela seção 10. Nada foi implementado.
 
 ## 1. Decisão registrada e o que ela substitui
 
@@ -68,7 +68,7 @@ Contagens abaixo vêm de busca textual no repositório (main `e0d367b`) e de lei
 
 ### 3.3 Regras comerciais
 
-RO-08 substituída; RO-02 e RO-03 mudam de ponto de avaliação (P3); RO-07 (sinal único de R$ 200) permanece e passa a ser cobrado **antes** de haver mesa; RO-09 (estorno) deixa de ser "pendência de futuro" e vira bloqueio de ativação real.
+RO-08 substituída. A antecedência mínima é verificada antes do pagamento e a validade comercial, novamente na confirmação. Só cartão de crédito e PIX. O pagamento pode ocorrer sem mesa: P1 prevê estorno integral inicialmente manual; P5 e P10 exigem aviso prévio e mensagem imediata com atendimento humano.
 
 ### 3.4 Arquitetura e banco (esboço da F4.1, nada migrado)
 
@@ -142,38 +142,53 @@ Sistema interno atual (reservas, bloqueios, log, cortesia, BI), migrations exist
 - N10. **Recuperação**: o cliente que recarrega ou volta do provedor vê o estado da intenção por cookie seguro ou token (D5 adaptada), sem chave em URL ou log.
 - N11. **Testes de aceite** (para a F4.2 e a F12): duas intenções pagas para o último horário (uma reserva e uma ocorrência); pagante × recepção na mesma posição; webhook duplicado, concorrente e fora de ordem; pagamento aprovado depois de recusa; valor divergente; estorno após reserva; falha entre verificar o pagamento e criar a reserva (reprocessável sem duplicar); nenhuma linha criada por intenção sem pagamento (I1).
 
-## 6. Proposta de roadmap revisado (para aprovação)
+## 6. Roadmap aprovado e caminho mínimo ao MVP Sandbox
+**F7 está retirada sem renumerar F8–F14.** O roadmap aprovado separa o trabalho transacional interno em F5a, obrigatória para o fluxo público integrado, e F5b, complementar e adiável. A designação F5a/F5b não cria fases novas nem move a numeração posterior.
 
-**F7 retirada como fase de retenção.** Recomendação: **manter o número F7 reservado como "retirada por RO-13"** (sem renumerar F8 a F14), para não quebrar referências em PRs, checkpoints e no productlog. O trabalho útil que estava ao redor dela é redistribuído:
-
-| Fase | Antes | Proposta |
+| Fase/fatia | Entrega aprovada | Classe |
 |---|---|---|
-| F4.0 | Harness (integrada) | Sem mudança. Experimentos T2/T5-2/C-3 viram evidência histórica; reclassificação em PR separado do harness, se aprovada |
-| F4.1 | Esquema com retenção, janela, gatilho | **Esquema revisado**: intenção, idempotência, pagamento, avisos, conciliação, função `criar_reserva_paga`; sem `linha_retida`, janela, gist ou gatilho de retenção. Continua bloqueada por F2.1a/F2.1b (base reconciliada) e por autorização específica |
-| F4.2 | Reter, confirmar, expirar | **Serviço transacional**: criar intenção, registrar tentativa, aplicar aviso verificado, criar reserva ou abrir ocorrência; suíte de concorrência da seção 5 N11 |
-| F5 | Integrar operações internas ao motor, sinal de retenções na grade | **Endurecimento recomendado, não pré-requisito** do fluxo público: grupo, deslocamento e semeadura transacionais sob o mesmo lock; sem visibilidade de retenção. Trilha D10 inalterada |
-| F6 | Ambientes e API segura | Mantida; limites sobre intenções; cookie de estado da intenção; CSP e papel mínimo. Passa a abrigar o cliente da página no lugar do simulador (o que a proposta chamava de "Página") |
-| **F7** | Reservas temporárias durante pagamento | **Retirada por RO-13** |
-| F8 | Mercado Pago Sandbox | Preferência ligada à intenção (`external_reference`); restrição dos meios de pagamento conforme P2 |
-| F9 | Webhooks, estornos e conciliação | Processa avisos e `pago_sem_disponibilidade`; estorno segue manual até decisão (P1) |
-| F10 a F14 | Dashboard financeiro, landing, homologação, ativação, monitoramento | F10 inclui a fila de ocorrências; F12 inclui os cenários de N11; **F13 só com política de estorno e aviso ao cliente aprovados** |
+| F4.0 | Harness existente; sem alteração nesta atividade. Experimentos de retenção ficam como evidência histórica até revisão própria. | Concluída |
+| F4.1 | Esquema de intenção, tentativas, pagamento, ocorrências e chaves idempotentes; sem reserva temporária, janela ou bloqueio por intenção. Migrations só após dependências F2 e autorização específica, com teste descartável. | Essencial |
+| F4.2 | Pré-verificação obrigatória; pagamento verificado no servidor; revalidar regra comercial e capacidade; criar reserva ou ocorrência na mesma transação, idempotente. | Essencial |
+| F5a | Proteger por transação e lock compatível com o fluxo público todas as operações internas que possam alterar capacidade/disponibilidade (criar, editar, cancelar, mover/transferir, bloquear/liberar posições e semeadura que ocupa posições); cobrir concorrência interna × pagamento e preservar regressões. Nenhuma operação que altere capacidade pode ser empurrada a F5b. | **Obrigatória antes de integrar o fluxo público Sandbox** |
+| F5b | Melhorias complementares de manutenção/ergonomia e expansão de endurecimento de caminhos que não alterem capacidade; documentar e testar separadamente. | Complementar; adiável |
+| F6 | API e ambiente Sandbox isolados, controles de acesso, CSP, gestão de segredo no servidor e recuperação segura da intenção. | Essencial |
+| F7 | Reservas temporárias durante pagamento. | **Retirada por RO-13; número preservado, fases seguintes não renumeradas** |
+| F8 | Checkout Sandbox com cartão de crédito e PIX; aviso obrigatório antes do encaminhamento. | Essencial |
+| F9 | Webhook assinado e consulta do pagamento no provedor, processamento idempotente, ocorrência por pagamento sem disponibilidade e estorno integral inicialmente manual. | Essencial |
+| F10 | Painel financeiro mínimo, restrito a perfis autorizados, para intenções pendentes e ocorrências. Intenções não aparecem na grade nem na disponibilidade pública. | Essencial no mínimo operacional do Sandbox |
+| F11 | Página mínima com pré-verificação não vinculante, aviso prévio obrigatório, estados de pagamento e mensagem imediata quando o horário não estiver mais disponível, indicando atendimento humano. | Essencial |
+| F12 | Homologação integrada com dados sintéticos e cenários de duplicidade, concorrência, regras comerciais, indisponibilidade após pagamento e atendimento/estorno manual. | Essencial antes de qualquer ativação |
+| F13 | Ativação em produção, fora do MVP Sandbox e sujeita a nova autorização e validação operacional. | Fora do escopo do MVP |
+| F14 | Monitoramento e manutenção após ativação. | Posterior |
 
-Dependências reordenadas: o caminho crítico do MVP Sandbox passa a ser F2.1a/b → F4.1 → F4.2 → F6 → F8/F9, sem F5 e sem F7. F2.0/F2.2/F2.5 continuam bloqueando exposição pública. Nada disso altera a F2.1b.2.
+### Caminho mínimo até o MVP Sandbox
 
+1. Confirmar as dependências de segurança e integridade (F2.0/F2.2/F2.5 e F2.1a/F2.1b conforme o roadmap); revisar a base vigente e obter autorização própria para cada fatia.
+2. Implementar/testar F4.1 e F4.2 exclusivamente em ambiente descartável: intenção não retém; pagamento só confirma após verificação no servidor e revalidação transacional de validade comercial e disponibilidade.
+3. Concluir F5a, cobrindo cada operação interna que afeta capacidade e a disputa com confirmação pública sob o mesmo protocolo de serialização. F5b pode ficar para depois.
+4. Preparar F6 em ambiente isolado, com segredos apenas no servidor e controle de acesso mínimo.
+5. Integrar F8/F9 com cartão e PIX em Sandbox; sem disponibilidade após pagamento aprovado, criar ocorrência, executar estorno integral manual e manter trilha de atendimento.
+6. Entregar F10 mínimo para equipe financeira autorizada e F11 com pré-verificação e aviso obrigatório antes do pagamento, além de aviso imediato e caminho humano para indisponibilidade.
+7. Homologar em F12 com dados sintéticos. O resultado é um MVP Sandbox, não autorização de produção.
+
+### Melhorias adiáveis
+
+F5b, dashboard/BI financeiro completo além da fila mínima autorizada, automação de purga/rotinas administrativas (a política de retenção de dados deve ser definida separadamente e não é cronômetro comercial), e F13/F14. Nenhuma dessas melhorias pode adiar aviso obrigatório, pré-verificação, F5a, revalidação transacional, painel autorizado mínimo ou tratamento manual de pagamento aprovado sem disponibilidade.
 ## 7. Riscos novos e mitigação
 
 | Risco | Mitigação |
 |---|---|
 | Pagamento aprovado sem mesa (concorrência entre pagantes) | N2/N4; pré-verificação (N7); aviso ao cliente (N8); fila de ocorrências e contato manual; frequência medida na homologação |
-| Estorno sem política | **P1 bloqueia a ativação real**; no Sandbox, ocorrência manual |
-| Meio de pagamento assíncrono demora e a vaga some | Restringir a meios imediatos (P2) |
-| Antecedência de 120 min vence enquanto o cliente paga | P3 |
-| Dados pessoais acumulados em intenções abandonadas | P4/N9 |
+| Estorno integral | P1: inicialmente manual para pagamento aprovado sem disponibilidade; operação assistida documentada e ocorrência rastreável |
+| Pagamento pendente não reserva disponibilidade | P2 limita os meios a cartão de crédito e PIX; intenção pendente não bloqueia horário |
+| Antecedência/validade comercial muda enquanto o pagamento ocorre | P3: checar antecedência antes do pagamento e repetir a validação comercial na confirmação transacional |
+| Dados pessoais em intenções pendentes | P4: definir retenção/purga administrativa separadamente, sem prazo comercial e sem efeito sobre capacidade |
 | Abuso de criação de preferências no provedor | N6 |
-| Expectativa do cliente ("paguei, logo tenho mesa") | N5/N8; copy revisada antes de qualquer publicação |
+| Expectativa do cliente ("paguei, logo tenho mesa") | P5 exige aviso antes do pagamento; P10 exige atualização imediata da página e atendimento humano |
 | Regressão ao remover testes | PR de implementação com manifesto de testes atualizado e revisão independente |
 
-## 8. Decisões pendentes (com recomendação)
+## 8. Recomendações originais (registro histórico, superadas pela seção 10)
 
 | ID | Pergunta | Recomendação |
 |---|---|---|
@@ -188,6 +203,25 @@ Dependências reordenadas: o caminho crítico do MVP Sandbox passa a ser F2.1a/b
 | P9 | Ordem de desempate entre pagantes simultâneos: vence quem tiver o pagamento **verificado** primeiro | Sim |
 | P10 | Comunicação ao cliente com `pago_sem_disponibilidade` (canal, texto, prazo) | Contato manual pela recepção no início |
 
-## 9. Fora do escopo desta atividade
+## 9. Limites da atividade documental
 
-Implementação, alteração de testes, código, migrations, banco hospedado, harness, PRs #10 e #31, merge e deploy. Esta PR registra a decisão, publica a análise e acrescenta avisos de leitura nos documentos afetados; a reescrita integral dos contratos e da proposta F4–F7 depende de aprovação das decisões da seção 8.
+Implementação funcional, testes, migrations, banco hospedado, harness, PR #10, PR #31, merge e deploy permanecem fora desta atividade. A transferência autoriza somente esta consolidação documental no PR #33; não autoriza iniciar F4.1/F4.2 ou qualquer fase de implementação.
+
+
+## 10. Consolidação das decisões aprovadas P1–P11
+
+| ID | Decisão do proprietário | Regra consolidada |
+|---|---|---|
+| P1 | Estorno integral inicialmente manual | Pagamento aprovado sem disponibilidade abre ocorrência; inicia-se estorno integral manual, sem ação automática. |
+| P2 | Cartão de crédito e PIX | São os meios aceitos no fluxo Sandbox. |
+| P3 | Verificações em dois momentos | Verificar antecedência antes de iniciar o pagamento; ao confirmar, revalidar validade comercial vigente e disponibilidade dentro da transação. |
+| P4 | Sem cronômetro comercial | Não há prazo de retenção nem expiração que libere mesa. Retenção/purga dos dados da intenção é política administrativa separada. |
+| P5 | Aviso antes do pagamento | Antes de pagar, informar que intenção e pagamento pendente não garantem nem bloqueiam mesa; a reserva só existe após pagamento verificado e confirmação do servidor, e pode haver indisponibilidade. |
+| P6 | F7 retirada sem renumeração | Manter o número F7 marcado como retirado; não deslocar F8–F14. |
+| P7 | Intenções pendentes em painel autorizado | Exibir somente no painel financeiro com autorização e controle de acesso; nunca na disponibilidade pública ou grade de capacidade. |
+| P8 | Pré-verificação obrigatória | Consultar disponibilidade imediatamente antes de encaminhar ao pagamento; é informativa, não vinculante e não cria retenção. |
+| P9 | Primeira transação válida que obtiver disponibilidade | Concorrentes são serializados no mecanismo transacional. Prioridade cabe à primeira transação válida que obtiver e confirmar a disponibilidade sob lock/revalidação, sem precedência baseada apenas no horário da intenção ou do pagamento. |
+| P10 | Comunicação imediata e humana | Se o pagamento aprovado não puder gerar reserva, a página informa imediatamente e direciona para atendimento humano. |
+| P11 | F5a obrigatória e F5b adiável | F5a protege transacionalmente todas as operações internas que alteram capacidade; F5b reúne apenas melhorias complementares e pode ser adiada. |
+
+A seção 8 preserva as propostas que estavam pendentes antes da aprovação; esta seção 10 é a fonte normativa atual.

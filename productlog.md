@@ -1198,3 +1198,12 @@ Dez decisões do proprietário (P1–P10), entre elas estorno, meios de pagament
 
 ### Próximo passo
 Aprovação das decisões e do roadmap; depois, reescrita documental dos contratos e da proposta F4–F7 e, com autorização própria, implementação.
+
+
+## PL-2026-12-12-011 — RO-13: consolidação das decisões P1–P11 e caminho ao MVP Sandbox
+
+- Data de referência: 2026-12-12, conforme registro de transferência no PR #33. Responsável pela consolidação documental: Codex; transferência formal do Claude confirmada no comentário https://github.com/luisdienstmanntd/Gerenciador-de-Reservas/pull/33#issuecomment-7641723736.
+- Decisões aprovadas: P1 estorno integral inicialmente manual quando pagamento aprovado não obtiver disponibilidade; P2 cartão de crédito e PIX; P3 conferir antecedência antes do pagamento e validade comercial na confirmação; P4 sem cronômetro comercial, retenção administrativa de dados separada; P5 aviso obrigatório antes do pagamento; P6 F7 retirada sem renumerar; P7 intenções pendentes somente no painel financeiro autorizado; P8 pré-verificação obrigatória, sem retenção; P9 prioridade da primeira transação válida que obtiver disponibilidade sob lock/revalidação; P10 aviso imediato na página e atendimento humano; P11 F5a obrigatória para proteção transacional das operações internas que alterem capacidade, F5b complementar e adiável.
+- Regra central: uma reserva só é criada após pagamento verificado pelo servidor e revalidação transacional da validade comercial e da disponibilidade. Pagamentos pendentes não ocupam mesas. Pagamento aprovado sem capacidade gera ocorrência, aviso imediato e fluxo humano de estorno integral manual.
+- Roadmap: mínimo Sandbox inclui F4.1/F4.2, F5a, F6, F8/F9, painel financeiro mínimo autorizado F10, página mínima F11 e homologação sintética F12, cada fatia condicionada às dependências e autorização próprias. F5b, BI completo, rotinas de retenção/purga administrativa e F13/F14 são adiáveis/posteriores.
+- Validação: somente leitura do GitHub antes da edição, revisão textual e conferência do diff após o commit. Nenhum teste, CI, SQL, Supabase, migration ou harness executado; nenhuma implementação funcional; sem merge ou deploy. PR #31 não foi alterado.
