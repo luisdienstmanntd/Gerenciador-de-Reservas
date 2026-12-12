@@ -1181,29 +1181,28 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Testes em PostgreSQL descartável: harness 48906044232 passou (experimentos 20/20, autotestes 29/29, replay 20/20 em PostgreSQL 17.12, 13 tabelas públicas sintéticas; limpeza comprovada). Testes de integração confirmaram acesso ao catálogo com a conexão aberta e encerramento/limpeza após sucesso e falha do gancho. Quality 48906044222: gates obrigatórios `installation-windows`, `isolated-checks`, `regressions` passaram; Vitest permanece 794/765/29, detector sem `added`, `removed`, `changedErrors`.
 - O X6 anterior no SHA `5e4565052801da211b9821a931c457e98dc480b3` foi revisado com os pontos R01–R03; versão corrigida aguarda revisão independente no PR #32 draft. Sem alterações de migrations, PR #31, `scripts/f2-1b2/`, Supabase, SQL histórico, merge ou deploy. 2b não iniciada.
 
-## PL-2026-12-12-009 — RO-13: reserva pública sem retenção temporária
+## PL-2026-12-12-008 — F2.1b.2a: normalizador SQL, manifesto e pareamento textual (sincronizado com a X6)
 
-### Decisão do proprietário (2026-12-12)
-- RO-13: a reserva pública só é criada após a confirmação efetiva do pagamento. Eliminados: retenção temporária de mesa ou disponibilidade, cronômetro de 15 minutos, expiração de reserva temporária, bloqueio de horários por pagamento pendente e conversão de retenção em reserva. **Substitui RO-08.**
-- Fluxo: consulta, seleção, dados, início do pagamento, verificação do pagamento pelo servidor, revalidação pelo motor transacional e criação atômica e idempotente da reserva. A intenção de pagamento pode ser registrada separadamente, sem ocupar disponibilidade nem constituir reserva. Pagamento aprovado sem disponibilidade: não criar reserva acima da capacidade; registrar ocorrência financeira. Política de estorno (automático ou manual) segue pendente.
+- Data: 2026-12-11. Responsável: Claude. Base: main `e0a6767e8a877020524d9e684674698f89954269` (PR #30 integrado; CI pós-merge: três checks obrigatórios aprovados, vitest com as 29 falhas conhecidas).
+- Entrega (PR draft, branch `claude/f2-1b2a-normalizador`): `scripts/f2-1b2/` (normalizador, pareamento, testes), `docs/F2.1b.2a-manifesto-migrations.json`, checkpoint `CP-F2.1B2A-CLAUDE-20261211.md` e passo `test:f2-1b2` no job `isolated-checks` da CI. Revisão privada com complemento de proveniência: `revisao/f2-1b2a-claude-20261211`, `c726c14`; artefatos originais preservados.
+- Resultado do pareamento textual: 3 entradas do histórico com identidade L1, 1 com L2, 2 sem arquivo local; nenhum par declarado equivalente. Sem SQL executado, sem consulta ao Supabase, sem alteração do harness, de migrations ou do PR #10. 2b aguarda a X6 (Codex). Sem merge.
+- Sincronização (2026-12-12): merge controlado de `origin/main` `e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2` (X6 integrada; Quality 48907968014 e PostgreSQL harness 48907967958 conferidos) na branch do PR #31, sem rebase nem force push. Lógica do normalizador, implementação da X6 e registros do Codex preservados. Sem Supabase, sem SQL histórico, sem 2b. (A entrada anterior deste bloco chamava-se `PL-2026-12-11-006`; o identificador foi renumerado para evitar colisão com o registro do Codex.)
 
-### O que foi feito
-- Auditoria de impacto no roadmap, documentação, regras comerciais, arquitetura, protótipo, testes e harness; proposta de retirar a F7 como fase de retenção e reorganizar as dependências (`docs/RO-13-reserva-sem-retencao-impacto.md`); avisos de leitura nos documentos afetados; painel e checkpoint atualizados. PR draft exclusivamente documental.
+## PL-2026-12-12-010 — F2.1b.2a: correções da auditoria independente (R01–R07)
 
-### Validação
-Documentação; busca textual e leitura de arquivos; nada executado em banco, harness ou testes; sem migrations, sem Supabase, sem merge ou deploy; PRs #10 e #31 intocados.
+- Data: 2026-12-12. Responsável: Claude. PR #31 (draft), SHA auditado `b64de25966af19dfb1c44c2178b131596e2542ee`; base `e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2`.
+- Uma rodada consolidada: R01 premissas léxicas explícitas e recusa conservadora de comparações sensíveis à configuração; R02 numéricos com sublinhado após prefixo de base; R03 `\v` na continuação de literais (conferido no `scan.l` PG17); R04 proveniência separada (coleta / manifesto / base atual / versão do normalizador `f2-1b2a/2`); R05 fronteiras de instruções (`;` aninhado, `BEGIN ATOMIC`, elementos isolados); R06 taxonomia `inconclusivo` vs `sem_correspondencia_entre_comparaveis`; R07 modo privado obrigatório e saída fora do repositório.
+- Testes: `npm run test:f2-1b2` (33) e `npm run test:f2-1b2:diferencial` (7, PostgreSQL 17 descartável; novo workflow `f2-1b2-diferencial.yml`, não obrigatório). Pareamento reexecutado em nova revisão privada append-only: 3 `identico_L1`, 3 `inconclusivo` (nada forçado). Sem Supabase, sem SQL histórico, sem alterar harness, migrations, PR #10 ou artefatos privados existentes; sem merge.
 
-### Riscos, limitações e pendências
-Dez decisões do proprietário (P1–P10), entre elas estorno, meios de pagamento, regra de antecedência, privacidade das intenções e aviso ao cliente. Sem retenção, dois pagantes podem disputar o último horário: um deles vira ocorrência financeira.
+## PL-2026-12-12-011 — F2.1b.2a: reforço da R07 (destino da saída privada)
 
-### Próximo passo
-Aprovação das decisões e do roadmap; depois, reescrita documental dos contratos e da proposta F4–F7 e, com autorização própria, implementação.
+- Data: 2026-12-12. Responsável: Claude. PR #31 (draft). Revisão do ChatGPT no SHA `bbfcdab56b6b25357a446609a51d1c8ae998f255`: correções favoráveis; resta proteção do destino.
+- Validação do destino e de seus ancestrais (realpath, `.git` por marcador sem depender de `git`, symlinks de destino e de arquivos de saída, `O_NOFOLLOW`); 34 testes; classificações e evidências privadas inalteradas (resultado reproduzido byte a byte). Sem Supabase, SQL histórico, harness, migrations, PR #33 ou merge.
 
+## PL-2026-12-12-012 — RO-13 A01–A06 e sincronização documental do PR #33
 
-## PL-2026-12-12-011 — RO-13: consolidação das decisões P1–P11 e caminho ao MVP Sandbox
-
-- Data de referência: 2026-12-12, conforme registro de transferência no PR #33. Responsável pela consolidação documental: Codex; transferência formal do Claude confirmada no comentário https://github.com/luisdienstmanntd/Gerenciador-de-Reservas/pull/33#issuecomment-7641723736.
-- Decisões aprovadas: P1 estorno integral inicialmente manual quando pagamento aprovado não obtiver disponibilidade; P2 cartão de crédito e PIX; P3 conferir antecedência antes do pagamento e validade comercial na confirmação; P4 sem cronômetro comercial, retenção administrativa de dados separada; P5 aviso obrigatório antes do pagamento; P6 F7 retirada sem renumerar; P7 intenções pendentes somente no painel financeiro autorizado; P8 pré-verificação obrigatória, sem retenção; P9 prioridade da primeira transação válida que obtiver disponibilidade sob lock/revalidação; P10 aviso imediato na página e atendimento humano; P11 F5a obrigatória para proteção transacional das operações internas que alterem capacidade, F5b complementar e adiável.
-- Regra central: uma reserva só é criada após pagamento verificado pelo servidor e revalidação transacional da validade comercial e da disponibilidade. Pagamentos pendentes não ocupam mesas. Pagamento aprovado sem capacidade gera ocorrência, aviso imediato e fluxo humano de estorno integral manual.
-- Roadmap: mínimo Sandbox inclui F4.1/F4.2, F5a, F6, F8/F9, painel financeiro mínimo autorizado F10, página mínima F11 e homologação sintética F12, cada fatia condicionada às dependências e autorização próprias. F5b, BI completo, rotinas de retenção/purga administrativa e F13/F14 são adiáveis/posteriores.
-- Validação: somente leitura do GitHub antes da edição, revisão textual e conferência do diff após o commit. Nenhum teste, CI, SQL, Supabase, migration ou harness executado; nenhuma implementação funcional; sem merge ou deploy. PR #31 não foi alterado.
+- Data: 2026-12-12. Responsável: Codex, após revisão do ChatGPT no SHA `a61aac5c2abca02901db1f9b2997e7e5944e72d0`. PR #33 permanece draft; branch `claude/regra-sem-retencao`.
+- Corrigido N5 para estorno integral inicialmente manual; A6 esclarece que índice único/lock não bastam e que operações internas devem participar da proteção compartilhada F5a; N2 limita a classificação de indisponibilidade à constraint `reservas_posicao_ativa_unica`, trata demais `23505` como integridade e preserva confirmação financeira/ocorrência idempotente recuperáveis após rollback; I4 exige ocorrência financeira rastreável e encerrável sem apagar histórico; seção 2 explicita pré-verificação e aviso obrigatório antes do pagamento; matriz F5a inclui mudanças de capacidade, linhas extras e configurações de disponibilidade.
+- Sincronização por merge da main `33f542f7b9c61a5a52499d61783dd3fde759132e` para a branch de trabalho, sem rebase ou force push. Registros da integração dos PRs #31 e #32, incluindo `IA_ESTADO.md`, histórico anterior do `productlog.md` e checkpoints, preservados a partir da árvore atual da main; checkpoint original do Claude preservado.
+- Escopo somente documental; commit com `[skip ci]`. Nenhum teste/CI, código, migration, harness, workflow, SQL, consulta Supabase, deploy ou integração do PR #33. F2.1b.2b sob responsabilidade do Claude não foi alterada.
+- Próxima ação: revisão independente final do SHA; aguardar aceite do ChatGPT, mantendo o PR em draft.

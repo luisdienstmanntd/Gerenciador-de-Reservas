@@ -152,7 +152,7 @@ Este bloco normativo substitui a sequência histórica da seção 8 onde houver 
 |---|---|---|
 | F4.1 | Esquema para intenção sem retenção, pagamento, idempotência e ocorrência. Sem tabela/janela de retenção de disponibilidade. | Essencial; depende da reconciliação F2 e autorização específica. |
 | F4.2 | Pré-verificação obrigatória; iniciar pagamento; verificar aviso e pagamento no servidor; revalidar validade comercial e capacidade transacionalmente; criar reserva ou ocorrência, idempotente. | Essencial. |
-| F5a | Operações internas que alteram capacidade (criação, edição, cancelamento, transferência/movimento, bloqueios/liberações e semeadura de posições) devem usar proteção transacional compatível com o lock/revalidação pública. Testar disputas operação interna × confirmação pública. | **Obrigatória antes do fluxo público integrado.** |
+| F5a | Operações internas que alterem capacidade/disponibilidade (criar, editar, cancelar ou mover reservas; bloquear/liberar posições; alterar a capacidade/configuração de disponibilidade; abrir, fechar ou alterar linhas extras; semeadura que ocupe posições) usam a mesma proteção transacional e lock/revalidação da confirmação pública. Cobrir a concorrência e regressões. Nenhuma operação que afete capacidade vai para F5b. | **Obrigatória antes do fluxo público integrado.** |
 | F5b | Melhorias complementares que não mudam capacidade: ergonomia/observabilidade administrativa e expansão de hardening de caminhos secundários. | Adiável; nunca absorve uma operação que afete capacidade. |
 | F6 | API e ambiente isolados, controles de acesso, CSP e recuperação segura de intenção. | Essencial. |
 | F7 | Reserva temporária/prazo de pagamento. | **Retirada por RO-13; numeração preservada.** |
@@ -166,6 +166,7 @@ Este bloco normativo substitui a sequência histórica da seção 8 onde houver 
 - Sem cronômetro comercial ou reserva por pagamento pendente. Retenção/purga de dados da intenção é decisão administrativa separada (P4).
 - Checar antecedência antes do pagamento e validade comercial novamente na confirmação (P3).
 - A prioridade concorrente é da primeira transação válida que obtiver disponibilidade no lock e passar a revalidação; timestamps isolados não garantem lugar (P9).
+- Só classificar SQLSTATE 23505 como indisponibilidade se o diagnóstico identificar `reservas_posicao_ativa_unica`; outras violações de unicidade são erros de integridade. O pagamento verificado precisa sobreviver ao rollback da tentativa de reserva; registrar ocorrência idempotente em transação persistente própria e permitir recuperação se a gravação falhar.
 - Avisar o cliente antes do pagamento (P5). Se pagamento aprovado não gerar reserva: abrir ocorrência, exibir aviso imediatamente, oferecer atendimento humano e iniciar estorno integral manual (P1/P10).
 - Intenções pendentes não aparecem em grade ou consulta pública; somente no painel financeiro autorizado (P7). A pré-verificação é obrigatória e não retém disponibilidade (P8).
 

@@ -35,3 +35,12 @@ IA_ESTADO.md; docs/F3.0-mapa-motor-reservas.md; docs/F3.0b-contrato-reserva-publ
 - Nenhum teste ou CI foi iniciado; nenhum SQL executado; Supabase hospedado não consultado; sem merge/deploy.
 - Commit documental deve usar [skip ci]. O SHA final será o commit registrado no PR #33 após a publicação.
 - Próxima atividade: revisão independente do ChatGPT do diff e do SHA final; integração somente com autorização posterior do proprietário.
+
+
+## Atualização A01–A06 e sincronização documental — 2026-12-12
+
+- Revisão final do ChatGPT sobre o SHA `a61aac5c2abca02901db1f9b2997e7e5944e72d0`; decisões P1–P11 ratificadas. Aplicados A01–A06: N5 explicita estorno integral inicialmente manual; A6 condiciona índice único e lock à participação transacional garantida pela F5a; N2 classifica somente a constraint `reservas_posicao_ativa_unica` como colisão de capacidade e mantém confirmação financeira/ocorrência idempotente recuperáveis após rollback; I4 mantém ocorrência rastreável, encerrável após resolução, com histórico integral; fluxo principal inclui pré-verificação e aviso antes do pagamento; matriz F5a inclui capacidade, linhas extras e configuração de disponibilidade.
+- Main confirmada no GitHub: `33f542f7b9c61a5a52499d61783dd3fde759132e`, merge do PR #31. PR #33 estava em `a61aac5c2abca02901db1f9b2997e7e5944e72d0`; a sincronização será um merge commit com primeira ancestralidade da branch de trabalho e main como segundo pai, sem rebase/force push, preservando os arquivos e registros integrados de #31/#32.
+- Alterações exclusivamente em Markdown/documentação. Commit com `[skip ci]`; nenhum teste ou workflow iniciado. Sem SQL, Supabase, migrations, código funcional, harness, testes, workflow, merge do PR #33 ou deploy.
+- F2.1b.2b permanece sob responsabilidade do Claude e não foi iniciada nem alterada. PR #33 permanece draft para aceite final do ChatGPT.
+- Próxima atividade: revisão independente final do diff e do SHA após sincronização.

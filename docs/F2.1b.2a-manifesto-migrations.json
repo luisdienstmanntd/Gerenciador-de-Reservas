@@ -1,0 +1,466 @@
+{
+  "arquivos_locais": [
+    {
+      "arquivo": "20260709133321_initial_schema.sql",
+      "bom": false,
+      "bytes": 6075,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 113
+      },
+      "nome": "initial_schema",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "3e4df38365f518006b961d47b7d39ff24eb4ccf67de0ab609f2685dc7203676e",
+      "sha256_L1": "955d5cedcacabd0adeb48a82cd339a10e7af3d884a94e23c4d3e5dbf7f92988b",
+      "sha256_L2": "87ae9da928f883126cd4e4ba31a3e16d037ad291767d69b6d1899b4617eeca4d",
+      "versao": "20260709133321"
+    },
+    {
+      "arquivo": "20260709135200_rls_policies.sql",
+      "bom": false,
+      "bytes": 2114,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 50
+      },
+      "nome": "rls_policies",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "29806ecae4d7e8c9ef226caeb75ddf63cc3a94c1e780bb774f3c2b069a92ea22",
+      "sha256_L1": "2040d089d4ac67acbc8c16b9eb28f58c7f84826608cb48e0234f8c52dfc83a0b",
+      "sha256_L2": "3415f8fd74f8b59325678c69def8e5a329bd3e5c79ab0546508b32e9dcd5698d",
+      "versao": "20260709135200"
+    },
+    {
+      "arquivo": "20260709140241_grants_authenticated.sql",
+      "bom": false,
+      "bytes": 1356,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 21
+      },
+      "nome": "grants_authenticated",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "dede0dffcd9e977078c0288008827ccefe1bee332163b83e92b0639e5726942d",
+      "sha256_L1": "a21d9a2b9e44015697df42c4c147c8cbf0cfc4b2f344691f4ea88b104ec2130d",
+      "sha256_L2": "c6edbcc346a21f1e01546d33814930f5f221fe871ffb61212c6c8e9277b07668",
+      "versao": "20260709140241"
+    },
+    {
+      "arquivo": "20260709160000_habilitar_realtime.sql",
+      "bom": false,
+      "bytes": 855,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 13
+      },
+      "nome": "habilitar_realtime",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "0dfb09877e1405a63f238691c4ad813e6463f8c416832da7c1dd85fb910f5f1e",
+      "sha256_L1": "966402018b7bbbe13e7a454be830417f8317d9302e77a7256f992a1cd25feace",
+      "sha256_L2": "d8b57bc7b5c4f6b19187882eff7a521eefc1f78817d242eef62c490b6e62bbaa",
+      "versao": "20260709160000"
+    },
+    {
+      "arquivo": "20260709161500_remover_fk_logs_notificacoes.sql",
+      "bom": false,
+      "bytes": 1244,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 17
+      },
+      "nome": "remover_fk_logs_notificacoes",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "e21beabc6c2385816311e94ba339ba712c39bb9dabefd8a8eb73f2365f593b89",
+      "sha256_L1": "a6983b747e098e768f3975886ef4de05941b4b7228274cb4d12d213804e153b1",
+      "sha256_L2": "314e74c81898ae98abc2968f0baaf650d9827a1ba45a3cd7b1be7f93bad5a706",
+      "versao": "20260709161500"
+    },
+    {
+      "arquivo": "20260710120000_heartbeat.sql",
+      "bom": false,
+      "bytes": 1423,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 34
+      },
+      "nome": "heartbeat",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "56157690fda4aed3a91bd2598548eec308157351a9570dd27f0faf65d5c01ce8",
+      "sha256_L1": "c6d236820f8997de6ea5d24116b10f7a16f541f1dc2e566039ebeeca3114af5c",
+      "sha256_L2": "f4ab18470e9be5d04631af48b363bebd8c7a87e21313c0cabfa35e3fc7c50fb5",
+      "versao": "20260710120000"
+    },
+    {
+      "arquivo": "20260710130000_views_powerbi.sql",
+      "bom": false,
+      "bytes": 4701,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 98
+      },
+      "nome": "views_powerbi",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 1
+      },
+      "sensivel_a_configuracao": true,
+      "sha256_L0": "3bbf2acb88828e9ab1ccf0112fb5751388cfc10aa29c70763a609c1cf860b94b",
+      "sha256_L1": "8065026d4685f13d312c930469d6a9d62e6a3432c831d1e70d3e27a485648a49",
+      "sha256_L2": "609ef3516a3eba3820a78a3311f6d70a53992df11f2f9b5ba14fd7f72aa11dc5",
+      "versao": "20260710130000"
+    },
+    {
+      "arquivo": "20260710140000_bloqueio_automatico.sql",
+      "bom": false,
+      "bytes": 1080,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 18
+      },
+      "nome": "bloqueio_automatico",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "63cec32ccca184f00c9f5c6d64a0c6b7261176618eace80472423901d40cfa75",
+      "sha256_L1": "497bdc4c925d72dcbeb9467ac11444e57cdb5be4410e16bcdbde4f5589ecaf9f",
+      "sha256_L2": "647204cfbee1370c94b8ecc2041438f520087487afcde7ae9a87544407210979",
+      "versao": "20260710140000"
+    },
+    {
+      "arquivo": "20260710150000_replica_identity_full.sql",
+      "bom": false,
+      "bytes": 1238,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 19
+      },
+      "nome": "replica_identity_full",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "206d4bd39e9ae39a3c480fd7379d97fd99cc6725ff17655e4d53a4cffb038892",
+      "sha256_L1": "88dec4cd173c4c257068ebe823df4a9a4df85e9b99be686707fa94ae911a88ae",
+      "sha256_L2": "adccc986a7819ae373a5fc4032958447301f180111fabb249bace4090eca6cca",
+      "versao": "20260710150000"
+    },
+    {
+      "arquivo": "20260710160000_config_sistema.sql",
+      "bom": false,
+      "bytes": 1779,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 39
+      },
+      "nome": "config_sistema",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "fa964ba17ac3853032d869a49762ff5832184aa7bac5bf2ae5c6a096013fce5d",
+      "sha256_L1": "107bdcd9d9fcee68147172f1d048d1867da1f09c531dd7379ecac86a6f2e29fa",
+      "sha256_L2": "cc069980c61fb636d393617465121c211f4854cc8099a6279018be761eebd68b",
+      "versao": "20260710160000"
+    },
+    {
+      "arquivo": "20260711120000_cancelamento_reserva.sql",
+      "bom": false,
+      "bytes": 1333,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 20
+      },
+      "nome": "cancelamento_reserva",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "81edefe36b15be504cc4740a0f17f0cfea3cf3c078ad701070b94636297eda03",
+      "sha256_L1": "888c499aa827b00112c4409b92715ba825330d92392cb93304150d65db067e79",
+      "sha256_L2": "d314fe2816bf0ee2bcfad5abdafc4670636a0baf884cb01286c8f65e7231e098",
+      "versao": "20260711120000"
+    },
+    {
+      "arquivo": "20260712120000_desfazer_cancelamento.sql",
+      "bom": false,
+      "bytes": 919,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 13
+      },
+      "nome": "desfazer_cancelamento",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "141f9953fd02751cce4c8368caaaa2ffd7da8c97b49d05346472ebbb2a8abf3c",
+      "sha256_L1": "1050f79f207dd2b7cf4ee9c2f0bcfa88310b194a906904668d97c8495f5d08d5",
+      "sha256_L2": "569b30326a77d9bebac61d3200496ffd94e7d879d756dbd8a3ccbba8785ec5f6",
+      "versao": "20260712120000"
+    },
+    {
+      "arquivo": "20260712130000_views_powerbi_cancelamento.sql",
+      "bom": false,
+      "bytes": 4818,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 100
+      },
+      "nome": "views_powerbi_cancelamento",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 1
+      },
+      "sensivel_a_configuracao": true,
+      "sha256_L0": "8a012a95e30e486c0c2f9d2e1b54774492b93b7d6027075ad383b6d66054e3c9",
+      "sha256_L1": "18d507bd3546ec69b3006802e87bf6ce886e14b31ba0bde8bf7f49ca2c2a1bb9",
+      "sha256_L2": "61b51068506011b7ca257528b857d8e9500e7769a75d9f45150fb6c468f53ae9",
+      "versao": "20260712130000"
+    },
+    {
+      "arquivo": "20260716120000_bloqueios_semanais.sql",
+      "bom": false,
+      "bytes": 1476,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 26
+      },
+      "nome": "bloqueios_semanais",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "28056198fd202832a298927560744f9e057b626df202b6a6aabfdee1ac98597a",
+      "sha256_L1": "321849e3cf87468c77a2e0821b3fe484b8dd9f3db999fddb071b812a0423b4fd",
+      "sha256_L2": "e5a2507518f73892a241fe7b2bf8ca71f6096ea44d5cf46df22257bc4226d82a",
+      "versao": "20260716120000"
+    },
+    {
+      "arquivo": "20260717120000_governanca_dados_tempo.sql",
+      "bom": false,
+      "bytes": 6438,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 108
+      },
+      "nome": "governanca_dados_tempo",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 1
+      },
+      "sensivel_a_configuracao": true,
+      "sha256_L0": "96eb64338d071ac9df684c161f3e561d41b1851132be28d471f06fb4a0218833",
+      "sha256_L1": "892621c3a152788b9b3b55c780c399e60082c3bc6655497bfed7e6bbb86e7cc3",
+      "sha256_L2": "7bee84e99d413613bfa725cbd36926e2a3bb0f55ba5b6673488663b6b92e31d9",
+      "versao": "20260717120000"
+    },
+    {
+      "arquivo": "20261021005822_corrigir_integridade_reservas_notificacoes.sql",
+      "bom": false,
+      "bytes": 11290,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 207
+      },
+      "nome": "corrigir_integridade_reservas_notificacoes",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "dda0912ce336fab331a70d5ffacdc4495247645f57924c5f76b2a79338ab7ac1",
+      "sha256_L1": "feaa89a841c29a1386200599d9ac97b3afdee8381b8c3e5341c7a82007ffc3a9",
+      "sha256_L2": "66c67413e79988b4a0f7b4748a4cb2ac39ebc269e67c757dadcc01e07b95cfa6",
+      "versao": "20261021005822"
+    },
+    {
+      "arquivo": "20261103120000_log_auditoria.sql",
+      "bom": false,
+      "bytes": 8729,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 142
+      },
+      "nome": "log_auditoria",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 5
+      },
+      "sensivel_a_configuracao": true,
+      "sha256_L0": "becd3ff38a75af3c6f934717244091fa969a4089e9cb4697bcfe9d5fefb7d091",
+      "sha256_L1": "1e3901fad5bb130746338e1bff278ea3bba25e2d83f27d80a2e4d1e8161703f2",
+      "sha256_L2": "7f6efa6020564a14f88f6134189337fdb4c544a0b1f6b10ea46c6de436590e66",
+      "versao": "20261103120000"
+    },
+    {
+      "arquivo": "20261105012710_pagamento_direto.sql",
+      "bom": false,
+      "bytes": 306,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 4
+      },
+      "nome": "pagamento_direto",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "40f2dbad94268846c3059c840e4254463d3de5cb6e00ef40208504db96a4ad01",
+      "sha256_L1": "71a7693c89f48c524aa34b28a73e14f816e6eaa6ec35fe4647d2a50c339a3754",
+      "sha256_L2": "69adce118b2b14be0192e15f189a648be60cabbe33d792703794aff617be7726",
+      "versao": "20261105012710"
+    },
+    {
+      "arquivo": "20261105014550_tipo_cliente_cortesia.sql",
+      "bom": false,
+      "bytes": 219,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 2,
+        "lf": 0
+      },
+      "nome": "tipo_cliente_cortesia",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "529d2a9d4b9d0e3ba21b79f598d18355caf4d9094729d2fc9d9447044787f9e2",
+      "sha256_L1": "8d717ae2843c5ba7547127935d82a86464b146741a75a295276f307c009b2c4c",
+      "sha256_L2": "8d717ae2843c5ba7547127935d82a86464b146741a75a295276f307c009b2c4c",
+      "versao": "20261105014550"
+    },
+    {
+      "arquivo": "20261105015614_view_bi_cortesia.sql",
+      "bom": false,
+      "bytes": 1082,
+      "fim_de_linha": {
+        "cr": 0,
+        "crlf": 0,
+        "lf": 16
+      },
+      "nome": "view_bi_cortesia",
+      "normalizacao": "ok",
+      "sensibilidade": {
+        "backslash_quote": 0,
+        "codificacao": 0,
+        "standard_conforming_strings": 0
+      },
+      "sensivel_a_configuracao": false,
+      "sha256_L0": "c5308d89eae8e44a530f23ab64b338ec8090ca3a7c8143ffeb6a842622a4859e",
+      "sha256_L1": "e2689d9a69eb521400c64468b02ee28eadbee3ea971872182d7bc8ec00a08e01",
+      "sha256_L2": "f47ac2a364e77acf82b0711a4ebd9068e3fa7ec2c21ab1742e84bd2c03e01b12",
+      "versao": "20261105015614"
+    }
+  ],
+  "duplicados_locais_L0": [],
+  "duplicados_locais_L2_sem_L0": [],
+  "premissas_lexicas": {
+    "backslash_quote": "safe_encoding",
+    "client_encoding": "UTF8",
+    "server_encoding": "UTF8",
+    "situacao": "premissa_nao_verificada_no_historico",
+    "standard_conforming_strings": "on"
+  },
+  "proveniencia": {
+    "arvore_migrations_git": "012051c98c62a86c3c83a6b4d612fa9b51c879dc",
+    "commit_original_do_manifesto": "e0a6767e8a877020524d9e684674698f89954269",
+    "commit_verificado_nesta_regeneracao": "e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2",
+    "observacao": "A arvore de supabase/migrations e identica nos dois commits; os hashes L0 nao mudaram. L1/L2 foram recalculados pela versao atual do normalizador."
+  },
+  "resumo": {
+    "arquivos_locais": 20,
+    "arquivos_nao_comparaveis": 0,
+    "arquivos_sensiveis_a_configuracao": 4
+  },
+  "teto_de_afirmacao": "identidade de conteudo executavel (L2); efeito nao comprovado; nenhum par e classificado como equivalente",
+  "versao_normalizador": "f2-1b2a/2"
+}

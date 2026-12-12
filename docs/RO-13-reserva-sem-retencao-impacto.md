@@ -25,19 +25,20 @@ Data de referência do registro: 2026-12-12 (America/Sao_Paulo). Análise origin
 
 ## 2. Novo fluxo e invariantes
 
-1. Cliente consulta disponibilidade (`garantida: false`; **não** reflete pagamentos pendentes, porque eles não ocupam nada).
-2. Seleciona data, horário e quantidade de pessoas.
-3. Preenche os dados (nome, WhatsApp, e-mail: RO-10).
-4. Inicia o pagamento: o servidor registra uma **intenção de pagamento** (idempotente) e cria a preferência no provedor. A intenção **não é reserva e não ocupa disponibilidade**.
-5. O provedor avisa; o servidor verifica a assinatura **e** consulta o pagamento no provedor (`verificadoNoServidor`).
-6. O motor transacional revalida a disponibilidade sob lock da data.
-7. Havendo disponibilidade, cria a reserva de forma **atômica e idempotente** e vincula o pagamento. Sem disponibilidade, **não cria** reserva e abre **ocorrência financeira** (`pago_sem_disponibilidade`) para tratamento humano.
+1. Cliente consulta a disponibilidade pública (`garantida: false`); pagamentos pendentes não aparecem nem ocupam mesa.
+2. Seleciona data, horário e quantidade de pessoas e preenche os dados necessários.
+3. **Pré-verificação obrigatória:** imediatamente antes de iniciar o pagamento, o servidor verifica disponibilidade e regras comerciais naquele momento; o resultado é informativo, não garante lugar e não retém disponibilidade.
+4. **Aviso obrigatório antes do pagamento:** a página informa que pagamento pendente não reserva mesa, que a reserva só existe após pagamento verificado e confirmação do servidor e que outro atendimento pode ocupar o horário antes da confirmação.
+5. O servidor cria idempotentemente a intenção e a preferência de pagamento para cartão de crédito ou PIX. A intenção não é reserva, não ocupa disponibilidade e não tem cronômetro comercial.
+6. O provedor notifica; o servidor verifica a assinatura e consulta o estado do pagamento no provedor (`verificadoNoServidor`). O registro financeiro verificado deve ser durável e recuperável independentemente da transação que tenta criar a reserva.
+7. Sob o lock da data, a transação revalida validade comercial (inclusive antecedência) e capacidade. F5a assegura que as operações internas que alteram capacidade, linhas extras ou configuração de disponibilidade participem do mesmo protocolo de proteção.
+8. Se a disponibilidade continuar válida, cria reserva e vínculo financeiro de forma atômica e idempotente. Se não, não excede capacidade: registra ocorrência financeira rastreável; a página informa imediatamente a indisponibilidade e oferece atendimento humano; inicia-se estorno integral inicialmente manual.
 
 Invariantes que os testes futuros devem provar:
 - I1. Nenhuma linha de `reservas` (nem outra estrutura que afete a consulta de disponibilidade) existe por causa de uma intenção sem pagamento verificado.
 - I2. Para um pagamento verificado, existe no máximo uma reserva (idempotência por pagamento e por intenção, mesmo com webhook repetido, concorrente ou fora de ordem).
-- I3. O número de reservas ativas por horário nunca excede a capacidade, inclusive sob concorrência entre pagantes e entre pagante e recepção.
-- I4. Pagamento aprovado sem reserva sempre tem uma ocorrência aberta; nenhuma ocorrência é apagada; nenhum estorno é automático.
+- I3. O número de reservas ativas por horário nunca excede a capacidade, inclusive sob concorrência entre pagantes e entre pagante e recepção, com todas as mutações de capacidade cobertas por F5a.
+- I4. Todo pagamento aprovado sem reserva tem ocorrência financeira rastreável; a ocorrência pode ser encerrada após resolução, mas seu histórico financeiro e de atendimento é integralmente preservado e auditável.
 - I5. A página nunca afirma "reservado" antes de o servidor confirmar a reserva.
 
 ## 3. Inventário de impacto
@@ -121,7 +122,7 @@ Sistema interno atual (reservas, bloqueios, log, cortesia, BI), migrations exist
 | A3 | Convertê-la em reserva definitiva sem janela de corrida | **Substituído** por criação atômica sob lock (N2) |
 | A4 | Uma retenção ativa por contato; limites por retenção | **Adaptado**: limites sobre intenções (N6) |
 | A5 | Retenção visível ao sistema interno (grade, Realtime, `retencoes_ativas`) | **Removido**; opcional: lista informativa de intenções pendentes sem efeito na grade (P7) |
-| A6 | Gatilho recusa posição retida pelo site | **Removido**; o índice único de posição e a revalidação sob lock bastam |
+| A6 | Gatilho recusa posição retida pelo site | **Removido**, mas índice único e lock não bastam por si: o índice evita duplicidade da posição específica; o lock só coordena os escritores que o usam. F5a é necessária para que operações internas que alteram capacidade, linhas extras ou configuração de disponibilidade usem a mesma proteção transacional que a reserva pública. |
 | A7 | Prazo original imutável (§13b item 3) | **Removido** como prazo de reserva; permanece a imutabilidade de data/horário/valor da **intenção** depois de enviada ao provedor |
 | A8 | Desistência antes do pagamento, fila de abandono | **Removido**: sem pagamento não há reserva a desfazer |
 | A9 | Idempotência da chave da reserva e da tentativa de pagamento | **Mantido**, com a chave identificando a **intenção** |
@@ -131,10 +132,10 @@ Sistema interno atual (reservas, bloqueios, log, cortesia, BI), migrations exist
 ## 5. Novos requisitos
 
 - N1. **Intenção de pagamento** registrada separadamente: pedido (data, horário, adultos, crianças, valor, moeda), dados mínimos de contato necessários para criar a reserva depois, identificador, chave de idempotência, estado (`criada`, `pagamento_iniciado`, `paga`, `reserva_criada`, `sem_disponibilidade`, `encerrada`). Não ocupa linha, não aparece na consulta pública nem na grade.
-- N2. **Criação atômica e idempotente** (`criar_reserva_paga`): lock da data (protocolo T3), revalidação completa da disponibilidade (grade, antecedências conforme P3, bloqueios semanais, extras liberadas, linhas por adultos), posições calculadas pelo servidor, inserção em `reservas`, vínculo com o pagamento, tudo na mesma transação. Violação do índice de posição (23505) vale como "sem disponibilidade", nunca erro genérico.
+- N2. **Criação atômica e idempotente** (`criar_reserva_paga`): lock da data (protocolo T3), revalidação completa da validade comercial e da disponibilidade (grade, antecedência, bloqueios semanais, linhas extras liberadas, linhas por adultos e configuração vigente), posições calculadas pelo servidor, inserção em `reservas` e vínculo com o pagamento na transação. Classificar falta de disponibilidade somente quando o diagnóstico identificar SQLSTATE `23505` e a restrição específica `reservas_posicao_ativa_unica`; qualquer outra violação `23505` é erro de integridade, não indisponibilidade. A verificação do pagamento permanece durável fora da transação de reserva; após rollback, registrar ocorrência idempotente em transação persistente própria e manter caminho recuperável/outbox caso a gravação falhe. A confirmação do pagamento deve ficar durável fora da transação de reserva que pode reverter; após rollback por colisão de capacidade, abrir ocorrência idempotente em transação persistente própria. Se a gravação da ocorrência falhar, manter o pagamento verificado recuperável e reprocessar por fluxo idempotente/outbox, sem perder o registro financeiro.
 - N3. **Unicidade**: um pagamento verificado cria no máximo uma reserva; um id externo de pagamento é único globalmente; avisos repetidos ou concorrentes não duplicam.
-- N4. **Ocorrência financeira** `pago_sem_disponibilidade`: pagamento aprovado e verificado, sem capacidade; não cria reserva, não estorna automaticamente, fica aberta até uma pessoa resolver; o histórico só cresce.
-- N5. **Estados da página**: "Aguardando confirmação do pagamento" (sem mesa separada), "Reserva confirmada", "Pagamento recebido, mas o horário deixou de estar disponível: a casa vai tratar o seu caso" (sem prometer estorno enquanto P1 estiver aberta), "Pagamento recusado: nenhuma reserva foi criada". Nenhuma contagem regressiva, nenhum "mesa separada", nenhum botão de desistir de reserva.
+- N4. **Ocorrência financeira** `pago_sem_disponibilidade`: todo pagamento aprovado e verificado sem reserva tem ocorrência rastreável e idempotente. Ela pode ser encerrada após resolução, mas o registro financeiro, decisões, comunicação e estorno permanecem integralmente preservados em histórico auditável; não há estorno automático.
+- N5. **Estados da página**: "Aguardando confirmação do pagamento" (sem mesa separada), "Reserva confirmada", "Pagamento aprovado, mas o horário ficou indisponível. Não foi criada reserva; iniciaremos estorno integral inicialmente manual e você pode falar com nosso atendimento humano", "Pagamento recusado: nenhuma reserva foi criada". A mensagem de indisponibilidade aparece imediatamente. Nenhuma contagem regressiva, nenhum "mesa separada", nenhum botão de desistir de reserva.
 - N6. **Abuso**: limites configuráveis por visitante, IP e globais sobre a criação de intenções e de preferências no provedor (o custo agora é a chamada ao provedor, não o bloqueio de mesa); CAPTCHA progressivo antes de criar a intenção; sem bloqueio às cegas de redes compartilhadas.
 - N7. **Pré-verificação não vinculante** (P8): consulta imediatamente antes de enviar o cliente ao provedor, que informa mas não reserva nem garante.
 - N8. **Aviso ao cliente antes do pagamento** (P5): texto claro de que a disponibilidade só é garantida após a confirmação do pagamento e do que acontece se o horário for ocupado.
@@ -150,7 +151,7 @@ Sistema interno atual (reservas, bloqueios, log, cortesia, BI), migrations exist
 | F4.0 | Harness existente; sem alteração nesta atividade. Experimentos de retenção ficam como evidência histórica até revisão própria. | Concluída |
 | F4.1 | Esquema de intenção, tentativas, pagamento, ocorrências e chaves idempotentes; sem reserva temporária, janela ou bloqueio por intenção. Migrations só após dependências F2 e autorização específica, com teste descartável. | Essencial |
 | F4.2 | Pré-verificação obrigatória; pagamento verificado no servidor; revalidar regra comercial e capacidade; criar reserva ou ocorrência na mesma transação, idempotente. | Essencial |
-| F5a | Proteger por transação e lock compatível com o fluxo público todas as operações internas que possam alterar capacidade/disponibilidade (criar, editar, cancelar, mover/transferir, bloquear/liberar posições e semeadura que ocupa posições); cobrir concorrência interna × pagamento e preservar regressões. Nenhuma operação que altere capacidade pode ser empurrada a F5b. | **Obrigatória antes de integrar o fluxo público Sandbox** |
+| F5a | Proteger transacionalmente todas as alterações internas de capacidade e disponibilidade: criar/editar/cancelar/mover reservas; bloquear/liberar posições; abrir, fechar ou alterar linhas extras; semeadura que ocupa posições; e mudanças em configuração de disponibilidade/capacidade/grade. Todos usam o mesmo protocolo de lock/revalidação da confirmação pública. Cobrir concorrência interna × pagamento e preservar regressões. Nenhuma operação que afete capacidade/disponibilidade pode ser empurrada a F5b. | **Obrigatória antes de integrar o fluxo público Sandbox** |
 | F5b | Melhorias complementares de manutenção/ergonomia e expansão de endurecimento de caminhos que não alterem capacidade; documentar e testar separadamente. | Complementar; adiável |
 | F6 | API e ambiente Sandbox isolados, controles de acesso, CSP, gestão de segredo no servidor e recuperação segura da intenção. | Essencial |
 | F7 | Reservas temporárias durante pagamento. | **Retirada por RO-13; número preservado, fases seguintes não renumeradas** |
@@ -222,6 +223,6 @@ Implementação funcional, testes, migrations, banco hospedado, harness, PR #10,
 | P8 | Pré-verificação obrigatória | Consultar disponibilidade imediatamente antes de encaminhar ao pagamento; é informativa, não vinculante e não cria retenção. |
 | P9 | Primeira transação válida que obtiver disponibilidade | Concorrentes são serializados no mecanismo transacional. Prioridade cabe à primeira transação válida que obtiver e confirmar a disponibilidade sob lock/revalidação, sem precedência baseada apenas no horário da intenção ou do pagamento. |
 | P10 | Comunicação imediata e humana | Se o pagamento aprovado não puder gerar reserva, a página informa imediatamente e direciona para atendimento humano. |
-| P11 | F5a obrigatória e F5b adiável | F5a protege transacionalmente todas as operações internas que alteram capacidade; F5b reúne apenas melhorias complementares e pode ser adiada. |
+| P11 | F5a obrigatória e F5b adiável | F5a protege transacionalmente alterações de capacidade, linhas extras e configuração de disponibilidade; F5b reúne apenas melhorias complementares e pode ser adiada. |
 
 A seção 8 preserva as propostas que estavam pendentes antes da aprovação; esta seção 10 é a fonte normativa atual.
