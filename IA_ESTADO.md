@@ -51,7 +51,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. F2.1b.1 integrada pelo PR #28; proposta F2.1b.2 integrada pelo PR #30 com D1–D9 aprovadas. F2.1b.2a está em revisão independente no PR #31 (Claude); X6 está em implementação isolada no PR #32 draft (Codex), baseada na main `e0a6767`. A etapa 2b só poderá iniciar após integração e revisão independente da X6 e autorização própria. F4.1 não autorizada.
+Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. F2.1b.1 integrada pelo PR #28; proposta F2.1b.2 integrada pelo PR #30 com D1–D9 aprovadas. F2.1b.2a está em revisão independente no PR #31 (Claude); X6 foi implementada na branch isolada `codex/f2-1b2-x6-replay-shared` (PR #32 draft, SHA de código `5e4565052801da211b9821a931c457e98dc480b3`) e aguarda revisão independente. A etapa 2b só poderá iniciar após integração e revisão independente da X6 e autorização própria. F4.1 não autorizada.
 
 ### Caminho prioritário até o MVP Sandbox
 
@@ -70,7 +70,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 
 - F1.5A — PR #10 draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
 - F2.1b.1 — PR #28 integrado em `64bc197`; coleta sanitizada e parecer do Claude preservados conforme os registros anteriores. Esse aceite documental não aprova baseline semântico ou de segurança.
-- F2.1b.2 — proposta D1–D9 integrada pelo PR #30 em `e0a6767`; 2a no PR #31 e X6 no PR #32 são frentes independentes. 2b, F2.1b.3 e F4.1 ainda não iniciadas.
+- F2.1b.2 — proposta D1–D9 integrada pelo PR #30 em `e0a6767`; 2a no PR #31 e X6 no PR #32 são frentes independentes. X6 implementada, em revisão; 2b, F2.1b.3 e F4.1 não iniciadas.
 
 ## 7. Fatias pendentes
 
@@ -101,6 +101,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 ## 11. Estado dos testes
 
 - Main `e0a6767`: execução 48897758227, três checks obrigatórios aprovados; Vitest 794 testes, 765 aprovados, 29 falhas conhecidas; detector sem adições, remoções ou erros alterados. O job `pg-harness` não foi acionado para a alteração documental.
+- PR #32, código SHA `5e4565052801da211b9821a931c457e98dc480b3`: CI 48903402240 com os três checks obrigatórios aprovados; Vitest 794/765/29 e detector sem `added`, `removed` ou `changedErrors`. CI PostgreSQL harness 48903402322 aprovada: experiments 20/20, autotestes 25/25, replay 20/20 em PostgreSQL 17.12 e limpeza comprovada. Três testes sintéticos adicionados, além da caracterização anterior (22/22 antes da extração).
 - Main `d9b4dc1` (anterior): checks obrigatórios aprovados; manifesto de 709 testes, 680 aprovados e 29 falhas conhecidas.
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
 - Main `c8a06f1` (PR #23): manifesto de 794 testes, 765 aprovados e 29 falhas conhecidas idênticas; CI do head aprovada nos três checks obrigatórios (execução 48529993889); CI da main: ver GitHub.
@@ -151,7 +152,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-1. Finalizar os testes autorizados e a revisão independente do PR #32 (X6); sem merge automático.
+1. Aguardar revisão independente do head final do PR #32 (X6); manter draft e não fazer merge automático.
 2. Após integração e revisão independente da X6, avaliar separadamente a etapa 2b, conforme D1–D9 e autorização própria. Não iniciar a etapa nesta atividade.
 3. F2.1b.3 e F4.1 permanecem bloqueadas; preservar PR #10 e o trabalho do Claude no PR #31.
 
