@@ -51,7 +51,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. F2.1b.1 integrada pelo PR #28; proposta F2.1b.2 integrada pelo PR #30 com D1–D9 aprovadas. F2.1b.2a está em revisão independente no PR #31 (Claude); X6 foi implementada na branch isolada `codex/f2-1b2-x6-replay-shared` (PR #32 draft, SHA de código `5e4565052801da211b9821a931c457e98dc480b3`) e aguarda revisão independente. A etapa 2b só poderá iniciar após integração e revisão independente da X6 e autorização própria. F4.1 não autorizada.
+Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. F2.1b.1 integrada pelo PR #28; proposta F2.1b.2 integrada pelo PR #30 com D1–D9 aprovadas. F2.1b.2a está em revisão independente no PR #31 (Claude); X6 está corrigida para R01–R03 na branch isolada `codex/f2-1b2-x6-replay-shared` (PR #32 draft, SHA de código `640e62be2ae9405bedb00c0d3faa5f902ec14310`) e aguarda revisão independente; CI desse SHA passou nos três gates obrigatórios e no harness PostgreSQL descartável. A etapa 2b só poderá iniciar após integração e revisão independente da X6 e autorização própria. F4.1 não autorizada.
 
 ### Caminho prioritário até o MVP Sandbox
 
@@ -101,7 +101,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 ## 11. Estado dos testes
 
 - Main `e0a6767`: execução 48897758227, três checks obrigatórios aprovados; Vitest 794 testes, 765 aprovados, 29 falhas conhecidas; detector sem adições, remoções ou erros alterados. O job `pg-harness` não foi acionado para a alteração documental.
-- PR #32, código SHA `5e4565052801da211b9821a931c457e98dc480b3`: CI 48903402240 com os três checks obrigatórios aprovados; Vitest 794/765/29 e detector sem `added`, `removed` ou `changedErrors`. CI PostgreSQL harness 48903402322 aprovada: experiments 20/20, autotestes 25/25, replay 20/20 em PostgreSQL 17.12 e limpeza comprovada. Três testes sintéticos adicionados, além da caracterização anterior (22/22 antes da extração).
+- PR #32, código SHA `640e62be2ae9405bedb00c0d3faa5f902ec14310`: Quality 48906044222 com `installation-windows`, `isolated-checks` e `regressions` aprovados; Vitest 794/765/29, igual ao baseline; detector sem `added`, `removed` ou `changedErrors`. Harness PostgreSQL 48906044232 aprovado: experimentos 20/20, autotestes 29/29, replay 20/20 em PostgreSQL 17.12, 13 tabelas e limpeza comprovada. Quatro novos casos/subtestes contados no harness; dois testes reais verificam consulta ao catálogo com conexão aberta e limpeza mesmo após falha do gancho.
 - Main `d9b4dc1` (anterior): checks obrigatórios aprovados; manifesto de 709 testes, 680 aprovados e 29 falhas conhecidas.
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
 - Main `c8a06f1` (PR #23): manifesto de 794 testes, 765 aprovados e 29 falhas conhecidas idênticas; CI do head aprovada nos três checks obrigatórios (execução 48529993889); CI da main: ver GitHub.
