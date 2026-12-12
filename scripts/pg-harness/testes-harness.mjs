@@ -167,7 +167,7 @@ test('replay compartilhado: transações, hashes, ordem, captura antes de fechar
     const migrations = [];
     const resultado = await executarReplayCompartilhado({
         arquivos, stubs: 'stubs sintéticos', lerSql: f => Buffer.from(sqls[f]), sha256: hash,
-        detectarTransacaoPropria: f => f === '002.sql',
+        detectarTransacaoPropria: sql => sql.includes('begin;'),
         resumirErro: m => String(m).split('\n')[0].slice(0, 160), migrations, harness,
         async onAntesDaLimpeza(conn, estado) {
             assert.equal(conn, c); assert.equal(fechada, false);
@@ -196,7 +196,7 @@ test('replay compartilhado: falha de migration faz rollback e segue com a próxi
             chamadas.push(sql);
             if (sql === 'select version() as v') return {rows: [{v: 'PostgreSQL sintético'}]};
             if (sql.startsWith('select count(*)::int n')) return {rows: [{n: 0}]};
-            if (sql === 'FALHA SINTÉTICA') throw Object.assign(new Error('erro sintético\\nlinha 2'), {code: '42P01'});
+            if (sql.includes('FALHA SINTÉTICA')) throw Object.assign(new Error('erro sintético\nlinha 2'), {code: '42P01'});
             return {rows: []};
         },
         async end() { chamadas.push('end'); }
@@ -206,8 +206,8 @@ test('replay compartilhado: falha de migration faz rollback e segue com a próxi
         conectar: async () => c, encerrarBanco: () => {chamadas.push('limpar'); return limpeza;}};
     const migrations = [];
     const r = await executarReplayCompartilhado({arquivos: ['falha.sql', 'depois.sql'], stubs: 'stubs',
-        lerSql: f => f === 'falha.sql' ? 'FALHA SINTÉTICA' : 'select 3;', sha256: x => createHash('sha256').update(x).digest('hex'),
-        detectarTransacaoPropria: f => f === 'falha.sql', resumirErro: m => String(m).split('\n')[0].slice(0, 160),
+        lerSql: f => f === 'falha.sql' ? 'BEGIN; FALHA SINTÉTICA; COMMIT;' : 'select 3;', sha256: x => createHash('sha256').update(x).digest('hex'),
+        detectarTransacaoPropria: sql => /^\s*begin;/i.test(sql), resumirErro: m => String(m).split('\n')[0].slice(0, 160),
         migrations, harness, registrar: () => {}});
     assert.equal(migrations[0].resultado, 'falhou');
     assert.equal(migrations[0].codigo, '42P01');
