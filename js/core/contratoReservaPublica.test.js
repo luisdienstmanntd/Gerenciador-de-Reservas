@@ -3,6 +3,7 @@ import { CONFIGURACAO_PUBLICA_PADRAO as PADRAO } from './configuracaoPublica.js'
 import { consultarDisponibilidadePublica, revalidarReservaPublica } from './disponibilidadePublica.js';
 import {
     normalizarDadosCliente, preVerificarReserva, criarIntencaoPagamento, intencaoIntegra, processarPagamento,
+    reprocessarPagamento, encerrarOcorrencia,
     AVISOS_ANTES_DO_PAGAMENTO, ORIENTACAO_ATENDIMENTO, ESTADOS_INTENCAO, METODOS_PAGAMENTO
 } from './contratoReservaPublica.js';
 
@@ -100,7 +101,7 @@ describe('intenção de pagamento (não é reserva)', () => {
         });
         expect(Object.keys(r).join()).not.toMatch(/nome|whatsapp|email|posic|expira|prazo|temporar|retid/i);
         expect(intencaoIntegra(r)).toBe(true);
-        expect(ESTADOS_INTENCAO).toEqual(['aberta', 'confirmada', 'pago_sem_reserva']);
+        expect(ESTADOS_INTENCAO).toEqual(['aberta', 'confirmada', 'pago_sem_reserva', 'pago_a_processar']);
         expect(METODOS_PAGAMENTO).toEqual(['cartao_credito', 'pix']);
     });
 
@@ -225,15 +226,6 @@ describe('pagamento verificado e confirmação da reserva', () => {
         expect(desligada.acao).toBe('sem_disponibilidade');
         expect(motivos(desligada.intencao)).toEqual(['mp-1:validade_comercial']);
         expect(desligada.intencao.estado).toBe('pago_sem_reserva');
-    });
-
-    it('a revalidação indisponível ou com erro não grava nada e permite reenvio', () => {
-        const r = nova();
-        expect(processarPagamento(r, aviso(), depois, undefined)).toEqual({ acao: 'rejeitada', intencao: r });
-        expect(processarPagamento(r, aviso(), depois, () => { throw new Error('banco fora'); })).toEqual({ acao: 'rejeitada', intencao: r });
-        expect(processarPagamento(r, aviso(), depois, () => ({ situacao: 'ok', posicoes: [7, 7] }))).toEqual({ acao: 'rejeitada', intencao: r });
-        expect(processarPagamento(r, aviso(), depois, () => ({ situacao: 'ok', posicoes: [0] }))).toEqual({ acao: 'rejeitada', intencao: r });
-        expect(aplicar(r).acao).toBe('confirmar');
     });
 
     it('dois pagamentos disputando a última disponibilidade: só o primeiro a revalidar confirma (teste 5)', () => {
@@ -445,5 +437,240 @@ describe('depois da confirmação', () => {
         aplicar(r);
         aplicar(r, {}, revalidarCom({ reservas: [0, 1, 2].map(p => ocupada('20:00', p)) }));
         expect(JSON.stringify(r)).toBe(antes);
+    });
+});
+
+// C04: o pagamento aprovado e verificado nunca se perde por falha técnica da revalidação (A03).
+describe('C04: falha técnica na revalidação preserva o pagamento aprovado', () => {
+    const cheia = revalidarCom({ reservas: [0, 1, 2].map(p => ocupada('20:00', p)) });
+    const FALHAS = {
+        'sem função de revalidação': undefined,
+        'revalidação que lança erro': () => { throw new Error('banco fora'); },
+        'posições repetidas': () => ({ situacao: 'ok', posicoes: [7, 7] }),
+        'posições em número errado': () => ({ situacao: 'ok', posicoes: [0] }),
+        'resposta sem situação': () => ({}),
+        'situação desconhecida': () => ({ situacao: 'talvez', posicoes: null }),
+        'indisponível sem motivo': () => ({ situacao: 'indisponivel', posicoes: null }),
+        'falha técnica declarada': () => ({ situacao: 'falha_tecnica', posicoes: null, motivo: 'tecnica', causa: 'fontes' }),
+        'fontes incompletas de verdade': revalidarCom({ reservas: undefined }),
+        'configuração inválida de verdade': revalidarCom({ config: { ...config, campoDesconhecido: 1 } }),
+        'relógio inválido de verdade': revalidarCom({ agora: new Date('x') })
+    };
+
+    it.each(Object.entries(FALHAS))('%s: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico', (_, falha) => {
+        const r = processarPagamento(nova(), aviso(), depois, falha);
+        expect(r.acao).toBe('processamento_pendente');
+        expect(r.intencao).toMatchObject({
+            estado: 'pago_a_processar', pagamentoPendente: 'mp-1', reserva: null, pagamentoPrincipal: null,
+            pagamentoSemReserva: null, estorno: null, pagamentos: { 'mp-1': { estado: 'aprovado', valorCentavos: 20000 } }
+        });
+        expect(r.intencao.historico).toEqual([{ idExterno: 'mp-1', estado: 'aprovado', valorCentavos: 20000, moeda: 'BRL', atualizadoEm: t(1), recebidoEm: depois.toISOString() }]);
+        expect(motivos(r.intencao)).toEqual(['mp-1:revalidacao_pendente']);
+        expect(r.intencao.ocorrencias[0]).toMatchObject({ abertaEm: depois.toISOString(), encerradaEm: null });
+        expect(intencaoIntegra(r.intencao)).toBe(true);
+    });
+
+    it('uma falha técnica nunca vira indisponibilidade: sem ocorrência de falta de vaga nem estorno', () => {
+        for (const falha of Object.values(FALHAS)) {
+            const r = processarPagamento(nova(), aviso(), depois, falha).intencao;
+            expect(r.estado).not.toBe('pago_sem_reserva');
+            expect(motivos(r)).not.toContain('mp-1:sem_disponibilidade');
+            expect(motivos(r)).not.toContain('mp-1:validade_comercial');
+            expect(r.estorno).toBeNull();
+        }
+    });
+
+    it('o mesmo aviso reenviado, com as fontes ainda fora, mantém a pendência sem duplicar ocorrência', () => {
+        const pendente = processarPagamento(nova(), aviso(), depois, FALHAS['revalidação que lança erro']).intencao;
+        const de_novo = processarPagamento(pendente, aviso(), depois, FALHAS['revalidação que lança erro']);
+        expect(de_novo.acao).toBe('processamento_pendente');
+        expect(motivos(de_novo.intencao)).toEqual(['mp-1:revalidacao_pendente']);
+        expect(de_novo.intencao.historico).toHaveLength(1);
+    });
+
+    it('a deduplicação não impede a recuperação: o mesmo aviso reenviado com as fontes de volta confirma uma única reserva', () => {
+        const pendente = processarPagamento(nova(), aviso(), depois, FALHAS['revalidação que lança erro']).intencao;
+        const r = processarPagamento(pendente, aviso(), depois, livre);
+        expect(r.acao).toBe('confirmar');
+        expect(r.intencao).toMatchObject({
+            estado: 'confirmada', pagamentoPrincipal: 'mp-1', pagamentoPendente: null, reserva: { posicoes: [0, 1] }
+        });
+        expect(r.intencao.ocorrencias[0]).toMatchObject({ motivo: 'revalidacao_pendente', encerradaEm: depois.toISOString() }); // histórico preservado
+        expect(r.intencao.historico).toHaveLength(1);
+        expect(intencaoIntegra(r.intencao)).toBe(true);
+        expect(processarPagamento(r.intencao, aviso(), depois, livre).acao).toBe('duplicada'); // uma só reserva
+    });
+
+    it('o reprocessamento controlado confirma quando a disponibilidade se comprova', () => {
+        const pendente = processarPagamento(nova(), aviso(), depois, FALHAS['revalidação que lança erro']).intencao;
+        const antes = JSON.stringify(pendente);
+        expect(reprocessarPagamento(pendente, depois, FALHAS['revalidação que lança erro']).acao).toBe('processamento_pendente');
+        const r = reprocessarPagamento(pendente, depois, livre);
+        expect(r).toMatchObject({ acao: 'confirmar', intencao: { estado: 'confirmada', reserva: { posicoes: [0, 1] } } });
+        expect(JSON.stringify(pendente)).toBe(antes); // não altera a entrada
+        expect(reprocessarPagamento(r.intencao, depois, livre).acao).toBe('rejeitada'); // nada mais a processar
+    });
+
+    it('se a recuperação comprova indisponibilidade comercial: ocorrência, estorno manual e nenhuma reserva', () => {
+        const pendente = processarPagamento(nova(), aviso(), depois, FALHAS['revalidação que lança erro']).intencao;
+        const r = reprocessarPagamento(pendente, depois, cheia);
+        expect(r.acao).toBe('sem_disponibilidade');
+        expect(r.intencao).toMatchObject({
+            estado: 'pago_sem_reserva', reserva: null, pagamentoSemReserva: 'mp-1', pagamentoPendente: null,
+            estorno: { idExterno: 'mp-1', estado: 'manual_pendente', valorCentavos: 20000, integral: true }
+        });
+        expect(r.intencao.ocorrencias.map(c => [c.motivo, c.encerradaEm !== null])).toEqual([['revalidacao_pendente', true], ['sem_disponibilidade', false]]);
+        expect(intencaoIntegra(r.intencao)).toBe(true);
+    });
+
+    it('antecedência vencida na recuperação é ocorrência comercial, não falha técnica', () => {
+        const hoje = nova({ entrada: entrada({ data: '2026-12-09', agora: new Date('2026-12-09T20:00:00Z') }) });
+        const pendente = processarPagamento(hoje, aviso(), depois, FALHAS['revalidação que lança erro']).intencao;
+        const r = reprocessarPagamento(pendente, depois, revalidarCom({ data: '2026-12-09' }, new Date('2026-12-09T21:30:00Z')));
+        expect(r.acao).toBe('sem_disponibilidade');
+        expect(motivos(r.intencao)).toContain('mp-1:antecedencia_insuficiente');
+    });
+
+    it('enquanto há pendência, outro pagamento aprovado não confirma nem cria outra reserva', () => {
+        const pendente = processarPagamento(nova(), aviso(), depois, FALHAS['revalidação que lança erro']).intencao;
+        const r = processarPagamento(pendente, aviso({ idExterno: 'mp-2', atualizadoEm: t(2) }), depois, livre);
+        expect(r.acao).toBe('conciliar');
+        expect(r.intencao).toMatchObject({ estado: 'pago_a_processar', pagamentoPendente: 'mp-1', reserva: null });
+        expect(motivos(r.intencao)).toContain('mp-2:pagamento_duplicado');
+        expect(r.intencao.pagamentos['mp-2'].estado).toBe('aprovado');
+    });
+
+    it('estorno ou reversão do pagamento pendente não o confirma depois', () => {
+        const pendente = processarPagamento(nova(), aviso(), depois, FALHAS['revalidação que lança erro']).intencao;
+        for (const estado of ['estornado', 'recusado']) {
+            const r = processarPagamento(pendente, aviso({ estado, atualizadoEm: t(2) }), depois, livre);
+            expect(r.acao).toBe('conciliar');
+            expect(r.intencao.estado).toBe('pago_a_processar');
+            expect(reprocessarPagamento(r.intencao, depois, livre)).toEqual({ acao: 'rejeitada', intencao: r.intencao });
+        }
+    });
+
+    it('só pagamento aprovado e verificado entra em processamento pendente', () => {
+        for (const estado of ['pendente', 'recusado', 'estornado']) {
+            const r = processarPagamento(nova(), aviso({ estado }), depois, FALHAS['revalidação que lança erro']);
+            expect(r.intencao.estado).toBe('aberta');
+        }
+        const naoVerificado = processarPagamento(nova(), aviso({ verificadoNoServidor: false }), depois, FALHAS['revalidação que lança erro']);
+        expect(naoVerificado.acao).toBe('rejeitada');
+        expect(reprocessarPagamento(nova(), depois, livre).acao).toBe('rejeitada');
+        expect(reprocessarPagamento(nova(), new Date('x'), livre).acao).toBe('rejeitada');
+    });
+
+    it('a integridade exige a coerência do estado de processamento pendente', () => {
+        const ok = processarPagamento(nova(), aviso(), depois, undefined).intencao;
+        expect(intencaoIntegra(ok)).toBe(true);
+        expect(intencaoIntegra({ ...ok, pagamentoPendente: null })).toBe(false);
+        expect(intencaoIntegra({ ...ok, pagamentoPendente: 'outro-pg' })).toBe(false);
+        expect(intencaoIntegra({ ...ok, reserva: { posicoes: [0, 1], confirmadaEm: depois.toISOString() } })).toBe(false);
+        expect(intencaoIntegra({ ...ok, estorno: { idExterno: 'mp-1', estado: 'manual_pendente', valorCentavos: 20000, integral: true } })).toBe(false);
+        expect(intencaoIntegra({ ...nova(), pagamentoPendente: 'mp-1' })).toBe(false);
+        expect(ESTADOS_INTENCAO).toContain('pago_a_processar');
+    });
+});
+
+// C05: ocorrências recorrentes e encerramento.
+describe('C05: ocorrências financeiras recorrentes', () => {
+    const cheia = revalidarCom({ reservas: [0, 1, 2].map(p => ocupada('20:00', p)) });
+    const abertas = r => r.ocorrencias.filter(c => c.encerradaEm === null).map(c => `${c.idExterno}:${c.motivo}`);
+
+    it('uma ocorrência encerrada não impede uma nova, legítima, do mesmo pagamento e motivo; o histórico fica', () => {
+        const confirmada = sequencia({});
+        const duplicado = aplicar(confirmada, { idExterno: 'mp-2', atualizadoEm: t(2) }).intencao;
+        const fechada = encerrarOcorrencia(duplicado, 'mp-2', 'pagamento_duplicado', new Date('2026-12-09T16:00:00Z'));
+        expect(fechada.ocorrencias[0]).toMatchObject({ motivo: 'pagamento_duplicado', encerradaEm: '2026-12-09T16:00:00.000Z' });
+        expect(abertas(fechada)).toEqual([]);
+        // O pagamento mp-2 é estornado e depois aprovado de novo: evento novo, nova ocorrência.
+        const estornado = aplicar(fechada, { idExterno: 'mp-2', estado: 'estornado', atualizadoEm: t(3) }).intencao;
+        const outraVez = aplicar(estornado, { idExterno: 'mp-2', atualizadoEm: t(4) }).intencao;
+        expect(outraVez.ocorrencias.map(c => c.motivo)).toEqual(['pagamento_duplicado', 'estorno_ou_contestacao', 'reaprovado_apos_estorno']);
+        // Mesmo motivo de novo, depois de encerrado: pagamento que nunca foi visto (mp-3) duas vezes.
+        const mp3 = aplicar(confirmada, { idExterno: 'mp-3', atualizadoEm: t(2) }).intencao;
+        const mp3Fechada = encerrarOcorrencia(mp3, 'mp-3', 'pagamento_duplicado', depois);
+        const semPagamento = { ...mp3Fechada, pagamentos: Object.fromEntries(Object.entries(mp3Fechada.pagamentos).filter(([id]) => id !== 'mp-3')) };
+        const recorrente = aplicar(semPagamento, { idExterno: 'mp-3', atualizadoEm: t(5) }).intencao;
+        expect(recorrente.ocorrencias.map(c => [c.motivo, c.encerradaEm !== null])).toEqual([['pagamento_duplicado', true], ['pagamento_duplicado', false]]);
+    });
+
+    it('notificação duplicada ou mesmo conteúdo não multiplica ocorrências abertas', () => {
+        const confirmada = sequencia({});
+        const duplicado = aplicar(confirmada, { idExterno: 'mp-2', atualizadoEm: t(2) }).intencao;
+        expect(aplicar(duplicado, { idExterno: 'mp-2', atualizadoEm: t(2) }).acao).toBe('duplicada');
+        const mesmoConteudo = aplicar(duplicado, { idExterno: 'mp-2', atualizadoEm: t(3) });
+        expect(mesmoConteudo.acao).toBe('registrar');
+        expect(abertas(mesmoConteudo.intencao)).toEqual(['mp-2:pagamento_duplicado']);
+        const alteradoAberto = aplicar(duplicado, { idExterno: 'mp-2', estado: 'pendente', atualizadoEm: t(3) }).intencao;
+        const alteradoDeNovo = aplicar(alteradoAberto, { idExterno: 'mp-2', estado: 'recusado', atualizadoEm: t(4) }).intencao;
+        expect(abertas(alteradoDeNovo).filter(m => m === 'mp-2:pagamento_revertido')).toHaveLength(1);
+    });
+
+    it('o estorno integral fecha só a ocorrência que originou o estorno, não as demais do mesmo pagamento', () => {
+        const semVaga = aplicar(nova(), {}, cheia).intencao;
+        const alterado = aplicar(semVaga, { valorCentavos: 30000, atualizadoEm: t(2) }).intencao; // o provedor muda o valor depois
+        expect(abertas(alterado)).toEqual(['mp-1:sem_disponibilidade', 'mp-1:pagamento_sem_reserva_alterado']);
+        const estornado = aplicar(alterado, { estado: 'estornado', valorCentavos: 20000, atualizadoEm: t(3) }, livre, new Date('2026-12-09T16:00:00Z'));
+        expect(estornado.intencao.estorno).toMatchObject({ estado: 'registrado' });
+        expect(abertas(estornado.intencao)).toEqual(['mp-1:pagamento_sem_reserva_alterado']); // continua para conciliação
+        expect(estornado.intencao.ocorrencias.find(c => c.motivo === 'sem_disponibilidade').encerradaEm).toBe('2026-12-09T16:00:00.000Z');
+    });
+
+    it('encerrar uma ocorrência é preciso: só a aberta indicada, sem apagar nem alterar as outras', () => {
+        const semVaga = aplicar(nova(), {}, cheia).intencao;
+        const comOutra = aplicar(semVaga, { idExterno: 'mp-2', atualizadoEm: t(2) }).intencao;
+        const antes = JSON.stringify(comOutra);
+        const r = encerrarOcorrencia(comOutra, 'mp-2', 'pagamento_duplicado', depois);
+        expect(JSON.stringify(comOutra)).toBe(antes);
+        expect(r.ocorrencias).toHaveLength(2);
+        expect(abertas(r)).toEqual(['mp-1:sem_disponibilidade']);
+        expect(encerrarOcorrencia(r, 'mp-2', 'pagamento_duplicado', depois)).toBe(r); // já encerrada: nada a fazer
+        expect(encerrarOcorrencia(r, 'mp-9', 'pagamento_duplicado', depois)).toBe(r);
+        expect(encerrarOcorrencia(r, 'mp-1', 'sem_disponibilidade', new Date('x'))).toBe(r);
+        expect(intencaoIntegra(r)).toBe(true);
+    });
+});
+
+// C02: situação do pedido, situação financeira atual, histórico, ocorrências e estorno são coisas separadas.
+describe('C02: reversão financeira depois de pagamento sem reserva', () => {
+    const cheia = revalidarCom({ reservas: [0, 1, 2].map(p => ocupada('20:00', p)) });
+    const semVaga = () => aplicar(nova(), {}, cheia).intencao;
+
+    it.each(['recusado', 'pendente'])('aprovado sem reserva que volta a %s mantém o resultado da reserva, o histórico e abre conciliação', estado => {
+        const r = aplicar(semVaga(), { estado, atualizadoEm: t(2) });
+        expect(r.acao).toBe('conciliar');
+        expect(r.intencao).toMatchObject({ estado: 'pago_sem_reserva', reserva: null, pagamentoSemReserva: 'mp-1', estorno: { estado: 'manual_pendente' } });
+        expect(r.intencao.pagamentos['mp-1'].estado).toBe(estado);
+        expect(r.intencao.historico.map(h => h.estado)).toEqual(['aprovado', estado]);
+        expect(motivos(r.intencao)).toEqual(['mp-1:sem_disponibilidade', 'mp-1:pagamento_revertido']);
+        expect(intencaoIntegra(r.intencao)).toBe(true);
+    });
+
+    it('nenhuma reversão ou nova aprovação cria reserva automaticamente', () => {
+        let r = semVaga();
+        let minuto = 2;
+        for (const estado of ['recusado', 'aprovado', 'pendente', 'aprovado', 'estornado', 'aprovado']) {
+            r = aplicar(r, { estado, atualizadoEm: t(minuto++) }, livre).intencao;
+            expect(r).toMatchObject({ estado: 'pago_sem_reserva', reserva: null, pagamentoPrincipal: null, pagamentoSemReserva: 'mp-1' });
+            expect(intencaoIntegra(r)).toBe(true);
+        }
+        expect(r.historico).toHaveLength(7);
+    });
+
+    it('um segundo pagamento aprovado depois da reversão não cria reserva, só ocorrência', () => {
+        const revertida = aplicar(semVaga(), { estado: 'recusado', atualizadoEm: t(2) }).intencao;
+        const r = aplicar(revertida, { idExterno: 'mp-2', atualizadoEm: t(3) }, livre);
+        expect(r.intencao).toMatchObject({ estado: 'pago_sem_reserva', reserva: null });
+        expect(motivos(r.intencao)).toContain('mp-2:pagamento_duplicado');
+    });
+
+    it('a integridade continua recusando combinações incoerentes', () => {
+        const r = semVaga();
+        expect(intencaoIntegra({ ...r, estorno: null })).toBe(false);
+        expect(intencaoIntegra({ ...r, pagamentoSemReserva: 'outro' })).toBe(false);
+        expect(intencaoIntegra({ ...r, reserva: { posicoes: [0, 1], confirmadaEm: depois.toISOString() } })).toBe(false);
+        expect(intencaoIntegra({ ...r, estado: 'confirmada' })).toBe(false);
     });
 });

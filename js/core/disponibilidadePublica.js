@@ -81,19 +81,24 @@ function fontesCompletas(e) {
 const ocupaLinha = r => r.tipo !== 'roomservice'
     && (r.bloqueado || r.somenteHospedes || (!r.canceladoEm && (r.nomes !== '' || r.paxs > 0 || r.chd > 0)));
 
-/** Motivo pelo qual o pedido não pode ser atendido, antes de olhar a ocupação. */
-function situacaoDoPedido(e) {
+/**
+ * Diagnóstico do pedido, antes de olhar a ocupação. `causa` só existe quando o problema é técnico
+ * (configuração inválida, relógio inválido, fontes incompletas): não é um veredito comercial.
+ * @returns {{situacao: string, causa: 'configuracao'|'relogio'|'fontes'|null}}
+ */
+function diagnosticar(e) {
     const { config, data, adultos, criancas, agora } = e;
-    if (validarConfiguracaoPublica(config).length) return 'indisponivel';
-    if (!config.ativo) return 'desativado';
+    if (validarConfiguracaoPublica(config).length) return { situacao: 'indisponivel', causa: 'configuracao' };
+    if (!(agora instanceof Date) || Number.isNaN(agora.getTime())) return { situacao: 'indisponivel', causa: 'relogio' };
+    if (!config.ativo) return { situacao: 'desativado', causa: null };
     if (!ehData(data) || !Number.isInteger(adultos) || adultos < 1
-        || !Number.isInteger(criancas) || criancas < 0) return 'dados_invalidos';
-    if (!(agora instanceof Date) || Number.isNaN(agora.getTime())) return 'indisponivel';
-    if (adultos + criancas > config.maximoPessoas) return 'atendimento_manual';
+        || !Number.isInteger(criancas) || criancas < 0) return { situacao: 'dados_invalidos', causa: null };
+    if (adultos + criancas > config.maximoPessoas) return { situacao: 'atendimento_manual', causa: null };
     const dias = (Date.parse(data) - Date.parse(relogioSaoPaulo(agora).hoje)) / 86400000;
-    if (dias < 0 || dias > config.antecedenciaMaximaDias) return 'fora_do_periodo';
-    return fontesCompletas(e) ? 'ok' : 'indisponivel';
+    if (dias < 0 || dias > config.antecedenciaMaximaDias) return { situacao: 'fora_do_periodo', causa: null };
+    return fontesCompletas(e) ? { situacao: 'ok', causa: null } : { situacao: 'indisponivel', causa: 'fontes' };
 }
+const situacaoDoPedido = e => diagnosticar(e).situacao;
 
 /** Primeira sequência de linhas livres: o bloqueio de grupo ocupa as linhas seguintes. */
 function sequenciaLivre(ocupadas, total, quantidade) {
@@ -143,15 +148,32 @@ export function planejarReservaPublica(entrada, horario) {
 }
 
 /**
- * Nova verificação feita depois do pagamento verificado (RO-13, P3): mesmo plano, mais o
- * motivo quando não há linhas: 'antecedencia' (prazo mínimo vencido) ou 'capacidade'
- * (nenhuma sequência livre). O servidor a executa sob o lock da data; uso interno.
- * @returns {{situacao: string, posicoes: number[]|null, motivo: string|null}}
+ * Nova verificação feita depois do pagamento verificado (RO-13, P3). O servidor a executa sob o
+ * lock da data; uso interno. Nunca lança e distingue, em `situacao` e `motivo`:
+ * - 'ok' (motivo null): há linhas livres;
+ * - 'indisponivel' com motivo 'capacidade' (nenhuma sequência livre) ou 'antecedencia' (prazo mínimo vencido):
+ *   indisponibilidade comercial comprovada;
+ * - qualquer outra situação do pedido ('desativado', 'fora_do_periodo', 'atendimento_manual',
+ *   'dados_invalidos', 'fora_da_configuracao') com motivo 'regra_comercial': o pedido já não vale;
+ * - 'falha_tecnica' com motivo 'tecnica' e `causa` ('configuracao' | 'relogio' | 'fontes' | 'entrada'):
+ *   configuração, relógio ou fontes inválidos ou incompletos. Isso NÃO prova indisponibilidade:
+ *   quem chama não deve confirmar a reserva, nem estornar, nem perder o pagamento verificado.
+ * @returns {{situacao: string, posicoes: number[]|null, motivo: string|null, causa?: string}}
  */
 export function revalidarReservaPublica(entrada, horario) {
-    const plano = planejarReservaPublica(entrada, horario);
-    if (plano.situacao !== 'indisponivel') return { ...plano, motivo: null };
-    return { ...plano, motivo: antecedenciaSuficiente(entrada, horario) ? 'capacidade' : 'antecedencia' };
+    const tecnica = causa => ({ situacao: 'falha_tecnica', posicoes: null, motivo: 'tecnica', causa });
+    try {
+        if (!ehObjeto(entrada)) return tecnica('entrada');
+        const { situacao, causa } = diagnosticar(entrada);
+        if (causa) return tecnica(causa);
+        if (situacao !== 'ok') return { situacao, posicoes: null, motivo: 'regra_comercial' };
+        if (!entrada.config.horarios.includes(horario)) return { situacao: 'fora_da_configuracao', posicoes: null, motivo: 'regra_comercial' };
+        if (!antecedenciaSuficiente(entrada, horario)) return { situacao: 'indisponivel', posicoes: null, motivo: 'antecedencia' };
+        const posicoes = posicoesNoHorario(entrada, horario);
+        return posicoes ? { situacao: 'ok', posicoes, motivo: null } : { situacao: 'indisponivel', posicoes: null, motivo: 'capacidade' };
+    } catch {
+        return tecnica('entrada');
+    }
 }
 
 /**

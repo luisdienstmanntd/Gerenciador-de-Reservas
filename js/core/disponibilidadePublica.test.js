@@ -176,8 +176,67 @@ describe('ocupação existente e prioridade dos hóspedes', () => {
         expect(revalidar(entrada(), '20:00')).toEqual({ situacao: 'ok', posicoes: [0], motivo: null });
         expect(revalidar(entrada({ reservas: tres() }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null, motivo: 'capacidade' });
         expect(revalidar(entrada({ agora: SP('2026-12-10T18:30:00') }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null, motivo: 'antecedencia' });
-        expect(revalidar(entrada({ config: PADRAO }), '20:00').motivo).toBeNull();
+        expect(revalidar(entrada({ config: PADRAO }), '20:00')).toEqual({ situacao: 'desativado', posicoes: null, motivo: 'regra_comercial' });
         expect(planejar(entrada(), '20:00')).toEqual({ situacao: 'ok', posicoes: [0] });
+    });
+});
+
+describe('C03: a revalidação separa indisponibilidade comercial de falha técnica', () => {
+    const tres = () => [0, 1, 2].map(p => linha(p));
+    const TECNICA = { situacao: 'falha_tecnica', posicoes: null, motivo: 'tecnica' };
+
+    it('capacidade real e antecedência vencida continuam sendo indisponibilidade comercial', () => {
+        expect(revalidar(entrada({ reservas: tres() }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null, motivo: 'capacidade' });
+        expect(revalidar(entrada({ agora: SP('2026-12-10T18:30:00') }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null, motivo: 'antecedencia' });
+    });
+
+    it.each([
+        ['serviço desativado', { config: ativa({ ativo: false }) }, '20:00', 'desativado'],
+        ['horário fora da configuração', {}, '19:00', 'fora_da_configuracao'],
+        ['grupo acima do limite', { criancas: 3 }, '20:00', 'atendimento_manual'],
+        ['data fora do período', { data: '2027-01-20' }, '20:00', 'fora_do_periodo'],
+        ['data inválida', { data: '2026-12-32' }, '20:00', 'dados_invalidos']
+    ])('%s é incompatibilidade com a regra comercial, não falha técnica', (_, mudancas, horario, situacao) => {
+        expect(revalidar(entrada(mudancas), horario)).toEqual({ situacao, posicoes: null, motivo: 'regra_comercial' });
+    });
+
+    it.each([
+        ['configuração com campo desconhecido', { config: ativa({ campoDesconhecido: 1 }) }, 'configuracao'],
+        ['configuração ausente', { config: undefined }, 'configuracao'],
+        ['configuração com valor inválido', { config: ativa({ maximoPessoas: 0 }) }, 'configuracao'],
+        ['relógio inválido', { agora: new Date('x') }, 'relogio'],
+        ['relógio ausente', { agora: undefined }, 'relogio'],
+        ['relógio em texto', { agora: '2026-12-09T12:00:00-03:00' }, 'relogio'],
+        ['reservas ausentes', { reservas: undefined }, 'fontes'],
+        ['reserva nula', { reservas: [null] }, 'fontes'],
+        ['grade de horários vazia', { horariosPadrao: [] }, 'fontes'],
+        ['linhas extras ausentes', { linhasExtras: undefined }, 'fontes'],
+        ['configuração interna não carregada', { configCarregada: false }, 'fontes'],
+        ['bloqueios semanais ausentes', { bloqueiosSemanais: undefined }, 'fontes'],
+        ['linha duplicada na fonte', { reservas: [linha(0), linha(0, { id: 'outra' })] }, 'fontes']
+    ])('%s é falha técnica e nunca prova indisponibilidade', (_, mudancas, causa) => {
+        const r = revalidar(entrada(mudancas), '20:00');
+        expect(r).toEqual({ ...TECNICA, causa });
+        expect(r.situacao).not.toBe('indisponivel');
+        expect(r.motivo).not.toBe('capacidade');
+        expect(r.motivo).not.toBe('antecedencia');
+    });
+
+    it.each([[undefined], [null], ['texto'], [42], [[]]])('entrada %j não lança e é falha técnica', entradaInvalida => {
+        expect(() => revalidar(entradaInvalida, '20:00')).not.toThrow();
+        expect(revalidar(entradaInvalida, '20:00')).toMatchObject(TECNICA);
+    });
+
+    it('não lança nem quando a leitura de um dado interno falha', () => {
+        const armadilha = entrada();
+        Object.defineProperty(armadilha, 'reservas', { get() { throw new Error('fonte fora'); } });
+        expect(() => revalidar(armadilha, '20:00')).not.toThrow();
+        expect(revalidar(armadilha, '20:00')).toMatchObject(TECNICA);
+    });
+
+    it('o planejamento e a consulta públicos continuam falhando fechado, sem expor a causa', () => {
+        expect(planejar(entrada({ reservas: undefined }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null });
+        expect(consultar(entrada({ agora: new Date('x') })).situacao).toBe('indisponivel');
     });
 });
 

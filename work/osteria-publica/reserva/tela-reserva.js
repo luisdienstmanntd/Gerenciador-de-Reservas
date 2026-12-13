@@ -34,7 +34,8 @@ export function criarTelaDaReserva(documento, {
     /** { chave, reserva, esperado, enviado, aplicado, ocupado, consultando, ultimaConsulta, timer, tentativa, semHorario } */
     let sessao = null;
 
-    const viva = s => s !== null && sessao === s;
+    // Sem o documento (página descarregada) a sessão não existe mais: respostas tardias não tocam em nada.
+    const viva = s => s !== null && sessao === s && $('acompanhamento') !== null;
     const metodoEscolhido = () => documento.querySelector('#metodos input:checked')?.value ?? null;
     const avisar = (s, texto) => { if (viva(s)) $('aviso-operacao').textContent = texto; };
     const encerrar = () => {

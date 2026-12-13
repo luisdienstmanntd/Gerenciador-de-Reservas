@@ -8,8 +8,11 @@
  * (ou um pagamento pendente) não altera a disponibilidade.
  *
  * A intenção de pagamento é independente da reserva e guarda três informações separadas:
- * - `estado`: 'aberta' (sem pagamento aprovado e válido), 'confirmada' (reserva efetuada) ou
- *   'pago_sem_reserva' (pagamento aprovado sem validade comercial ou sem disponibilidade);
+ * - `estado`: 'aberta' (sem pagamento aprovado e válido), 'confirmada' (reserva efetuada),
+ *   'pago_sem_reserva' (pagamento aprovado sem validade comercial ou sem disponibilidade comprovada)
+ *   ou 'pago_a_processar' (pagamento aprovado e verificado, mas a revalidação falhou por motivo
+ *   técnico: nada foi decidido, o pagamento fica registrado e a ocorrência 'revalidacao_pendente'
+ *   aberta até o reprocessamento; uma falha técnica nunca prova indisponibilidade);
  * - `pagamentos` e `historico`: situação financeira por pagamento do provedor e tudo o que foi
  *   recebido (o histórico só cresce);
  * - `ocorrencias`: o que uma pessoa precisa resolver. Nada é estornado nem cancelado
@@ -19,6 +22,9 @@
  * Regras para o servidor:
  * - a notificação só vale depois de o servidor consultar o pagamento no provedor
  *   (`verificadoNoServidor`); o corpo do webhook e a página de retorno não bastam;
+ * - uma falha técnica da revalidação não perde o pagamento verificado (A03): a intenção passa a
+ *   'pago_a_processar' e `reprocessarPagamento` (ou o reenvio do mesmo aviso) a retoma. A
+ *   durabilidade real desse registro e do reprocessamento (outbox, jobs) é de F4/F5a; aqui é só o contrato;
  * - o registro financeiro verificado deve ser durável e recuperável independentemente da
  *   transação que tenta criar a reserva (A01–A06, N2);
  * - a verificação de validade comercial e disponibilidade (`revalidar`) roda sob o lock da
@@ -29,7 +35,7 @@ import { normalizarTelefoneE164 } from './telefonePublico.js';
 import { ehData, ehHorario, ehObjeto } from './configuracaoPublica.js';
 import { planejarReservaPublica, posicoesConsecutivas, linhasPublicas, ehInstante } from './disponibilidadePublica.js';
 
-export const ESTADOS_INTENCAO = Object.freeze(['aberta', 'confirmada', 'pago_sem_reserva']);
+export const ESTADOS_INTENCAO = Object.freeze(['aberta', 'confirmada', 'pago_sem_reserva', 'pago_a_processar']);
 export const ESTADOS_PAGAMENTO = Object.freeze(['pendente', 'aprovado', 'recusado', 'estornado']);
 export const METODOS_PAGAMENTO = Object.freeze(['cartao_credito', 'pix']);
 
@@ -107,6 +113,7 @@ export function criarIntencaoPagamento({ id, chaveIdempotencia, horario, entrada
         reserva: null,
         pagamentoPrincipal: null,
         pagamentoSemReserva: null,
+        pagamentoPendente: null,
         estorno: null,
         pagamentos: {},
         historico: [],
@@ -131,18 +138,23 @@ export function intencaoIntegra(r) {
     if (Object.keys(r).some(c => !CAMPOS.includes(c))) return false;
     const existe = id => typeof id === 'string' && Object.hasOwn(r.pagamentos, id);
     if (r.estado === 'confirmada') {
-        return existe(r.pagamentoPrincipal) && r.pagamentoSemReserva === null && r.estorno === null
+        return (r.pagamentoPendente ?? null) === null && existe(r.pagamentoPrincipal) && r.pagamentoSemReserva === null && r.estorno === null
             && ehObjeto(r.reserva) && ehInstante(r.reserva.confirmadaEm)
             && posicoesConsecutivas(r.reserva.posicoes) && r.reserva.posicoes.length === linhasPublicas(r.adultos);
     }
     if (r.reserva !== null || r.pagamentoPrincipal !== null) return false;
+    const pendente = r.pagamentoPendente ?? null;
+    if (r.estado === 'pago_a_processar') {
+        return existe(pendente) && r.pagamentoSemReserva === null && r.estorno === null;
+    }
+    if (pendente !== null) return false;
     if (r.estado === 'aberta') return r.pagamentoSemReserva === null && r.estorno === null;
     return existe(r.pagamentoSemReserva) && ehObjeto(r.estorno) && r.estorno.idExterno === r.pagamentoSemReserva
         && ['manual_pendente', 'registrado'].includes(r.estorno.estado) && r.estorno.integral === true
         && Number.isInteger(r.estorno.valorCentavos);
 }
 const CAMPOS = ['id', 'chaveIdempotencia', 'data', 'horario', 'adultos', 'criancas', 'valorCentavos', 'moeda', 'criadaEm',
-    'estado', 'reserva', 'pagamentoPrincipal', 'pagamentoSemReserva', 'estorno', 'pagamentos', 'historico', 'ocorrencias'];
+    'estado', 'reserva', 'pagamentoPrincipal', 'pagamentoSemReserva', 'pagamentoPendente', 'estorno', 'pagamentos', 'historico', 'ocorrencias'];
 
 const avisoValido = (aviso, intencao) => ehObjeto(aviso) && aviso.verificadoNoServidor === true
     && aviso.referencia === intencao.id
@@ -161,6 +173,7 @@ function impedimento(intencao, aviso, anterior) {
     const { pagamentoPrincipal: principal, pagamentoSemReserva: semReserva } = intencao;
     if (principal === aviso.idExterno) return 'pagamento_principal_alterado';
     if (semReserva === aviso.idExterno) return 'pagamento_sem_reserva_alterado';
+    if (intencao.pagamentoPendente && intencao.pagamentoPendente !== aviso.idExterno) return 'pagamento_duplicado';
     if (principal !== null) {
         return intencao.pagamentos[principal].estado === 'estornado' ? 'pagamento_apos_estorno' : 'pagamento_duplicado';
     }
@@ -169,35 +182,119 @@ function impedimento(intencao, aviso, anterior) {
     return null;
 }
 
-/** Plano devolvido por `revalidar`, ou null se a resposta não for confiável (falha fechada). */
+const SITUACOES_COMERCIAIS = ['desativado', 'dados_invalidos', 'atendimento_manual', 'fora_do_periodo', 'fora_da_configuracao'];
+
+/**
+ * Resultado de `revalidar` já conferido: 'ok' com posições coerentes, 'indisponivel' com motivo
+ * comprovado ('capacidade' ou 'antecedencia') ou outra situação comercial. Qualquer outra coisa
+ * (ausente, 'falha_tecnica', situação desconhecida, posições incoerentes) é incerteza: devolve null.
+ */
 function planoConfiavel(plano, intencao) {
     if (!ehObjeto(plano) || typeof plano.situacao !== 'string') return null;
-    if (plano.situacao !== 'ok') return plano;
-    return posicoesConsecutivas(plano.posicoes) && plano.posicoes.length === linhasPublicas(intencao.adultos) ? plano : null;
+    if (plano.situacao === 'ok') {
+        return posicoesConsecutivas(plano.posicoes) && plano.posicoes.length === linhasPublicas(intencao.adultos) ? plano : null;
+    }
+    if (plano.situacao === 'indisponivel') return ['capacidade', 'antecedencia'].includes(plano.motivo) ? plano : null;
+    return SITUACOES_COMERCIAIS.includes(plano.situacao) ? plano : null;
 }
 
 const motivoSemReserva = plano => (plano.situacao !== 'indisponivel' ? 'validade_comercial'
     : plano.motivo === 'antecedencia' ? 'antecedencia_insuficiente' : 'sem_disponibilidade');
+/** Motivos que originam o estorno do pagamento sem reserva. */
+const MOTIVOS_SEM_RESERVA = ['sem_disponibilidade', 'antecedencia_insuficiente', 'validade_comercial'];
+
+const aberta = c => c.encerradaEm === null;
+/** Abre uma ocorrência, a menos que o mesmo pagamento já tenha a mesma ainda aberta; as encerradas ficam no histórico. */
+const abrirOcorrencia = (ocorrencias, idExterno, motivo, quando) => (ocorrencias.some(c => aberta(c) && c.idExterno === idExterno && c.motivo === motivo)
+    ? ocorrencias : [...ocorrencias, { idExterno, motivo, abertaEm: quando, encerradaEm: null }]);
+const fecharOcorrencias = (ocorrencias, idExterno, motivos, quando) => ocorrencias.map(c => (aberta(c) && c.idExterno === idExterno
+    && motivos.includes(c.motivo) ? { ...c, encerradaEm: quando } : c));
+
+/**
+ * Encerra (sem apagar) a ocorrência aberta de um pagamento e motivo, depois de uma pessoa resolvê-la.
+ * Devolve a mesma intenção se não houver ocorrência aberta correspondente ou se o relógio for inválido.
+ */
+export function encerrarOcorrencia(intencao, idExterno, motivo, agora) {
+    if (!intencaoIntegra(intencao) || !ehRelogio(agora)) return intencao;
+    if (!intencao.ocorrencias.some(c => aberta(c) && c.idExterno === idExterno && c.motivo === motivo)) return intencao;
+    return { ...intencao, ocorrencias: fecharOcorrencias(intencao.ocorrencias, idExterno, [motivo], agora.toISOString()) };
+}
+
+/**
+ * Decide a reserva de um pagamento aprovado e registrado em `base`. Não grava nada fora do retorno.
+ * Revalidação ausente, lançando erro, incoerente ou com falha técnica não decide nada: o pagamento
+ * continua registrado e a intenção fica 'pago_a_processar' com a ocorrência 'revalidacao_pendente'.
+ */
+function decidirReserva(base, idExterno, agora, revalidar) {
+    const quando = agora.toISOString();
+    let plano;
+    try { plano = typeof revalidar === 'function' ? planoConfiavel(revalidar(), base) : null; } catch { plano = null; }
+    if (plano === null) {
+        return {
+            intencao: {
+                ...base, estado: 'pago_a_processar', pagamentoPendente: idExterno,
+                ocorrencias: abrirOcorrencia(base.ocorrencias, idExterno, 'revalidacao_pendente', quando)
+            },
+            acao: 'processamento_pendente'
+        };
+    }
+    const resolvida = { pagamentoPendente: null, ocorrencias: fecharOcorrencias(base.ocorrencias, idExterno, ['revalidacao_pendente'], quando) };
+    if (plano.situacao === 'ok') {
+        return {
+            intencao: {
+                ...base, ...resolvida, estado: 'confirmada', pagamentoPrincipal: idExterno,
+                reserva: { posicoes: [...plano.posicoes], confirmadaEm: quando }
+            },
+            acao: 'confirmar'
+        };
+    }
+    return {
+        intencao: {
+            ...base, ...resolvida, estado: 'pago_sem_reserva', pagamentoSemReserva: idExterno,
+            estorno: { idExterno, estado: 'manual_pendente', valorCentavos: base.pagamentos[idExterno].valorCentavos, integral: true },
+            ocorrencias: abrirOcorrencia(resolvida.ocorrencias, idExterno, motivoSemReserva(plano), quando)
+        },
+        acao: 'sem_disponibilidade'
+    };
+}
+
+/**
+ * Reprocessamento controlado de um pagamento aprovado e registrado cuja revalidação falhou
+ * tecnicamente. Só atua em 'pago_a_processar' com o pagamento ainda aprovado; nos demais casos devolve
+ * `rejeitada` sem alterar nada. Se a revalidação comprovar disponibilidade, cria uma única reserva;
+ * se comprovar indisponibilidade comercial, abre a ocorrência e o estorno manual; se continuar
+ * falhando, mantém a pendência.
+ * @returns {{intencao: Object, acao: 'confirmar'|'sem_disponibilidade'|'processamento_pendente'|'rejeitada'}}
+ */
+export function reprocessarPagamento(intencao, agora, revalidar) {
+    if (!intencaoIntegra(intencao) || !ehRelogio(agora) || intencao.estado !== 'pago_a_processar') return { intencao, acao: 'rejeitada' };
+    const id = intencao.pagamentoPendente;
+    if (intencao.pagamentos[id].estado !== 'aprovado') return { intencao, acao: 'rejeitada' };
+    return decidirReserva(intencao, id, agora, revalidar);
+}
 
 /**
  * Efeito de uma notificação verificada. `aviso.atualizadoEm` é a data da última alteração
  * informada pelo provedor e ordena os avisos de um mesmo pagamento. `agora` é o momento do
  * processamento. `revalidar()` devolve o resultado de `revalidarReservaPublica` calculado com
  * as fontes do momento (sob lock, no servidor real); só é chamada para um pagamento aprovado
- * novo. Se faltar, lançar erro ou devolver algo incoerente, nada é gravado (`rejeitada`) e a
- * notificação pode ser reenviada.
+ * novo. Se faltar, lançar erro, devolver algo incoerente ou falha técnica, o pagamento aprovado
+ * continua registrado e a intenção fica 'pago_a_processar' (`processamento_pendente`), sem decidir a
+ * reserva nem estornar; o reenvio do mesmo aviso ou `reprocessarPagamento` a retoma.
  *
  * Só são lembrados avisos aceitos; um aviso recusado pode ser reenviado corrigido.
  * Uma reserva efetuada nunca deixa de existir por aqui, e um pagamento já tratado nunca gera
  * uma segunda reserva.
  *
- * @returns {{intencao: Object, acao: 'confirmar'|'sem_disponibilidade'|'aguardar'|'conciliar'|'registrar'|'duplicada'|'desatualizada'|'rejeitada'}}
+ * @returns {{intencao: Object, acao: 'confirmar'|'sem_disponibilidade'|'processamento_pendente'|'aguardar'|'conciliar'|'registrar'|'duplicada'|'desatualizada'|'rejeitada'}}
  */
 export function processarPagamento(intencao, aviso, agora, revalidar) {
     if (!intencaoIntegra(intencao) || !avisoValido(aviso, intencao) || !ehRelogio(agora)) {
         return { intencao, acao: 'rejeitada' };
     }
-    if (intencao.historico.some(h => mesmaVersao(h, aviso))) return { intencao, acao: 'duplicada' };
+    const retomada = intencao.estado === 'pago_a_processar' && intencao.pagamentoPendente === aviso.idExterno && aviso.estado === 'aprovado';
+    // A deduplicação não impede a recuperação de um pagamento já registrado e ainda não processado.
+    if (intencao.historico.some(h => mesmaVersao(h, aviso))) return retomada ? reprocessarPagamento(intencao, agora, revalidar) : { intencao, acao: 'duplicada' };
 
     const { idExterno, estado, valorCentavos, moeda, atualizadoEm } = aviso;
     const anterior = Object.hasOwn(intencao.pagamentos, idExterno) ? intencao.pagamentos[idExterno] : null;
@@ -211,16 +308,13 @@ export function processarPagamento(intencao, aviso, agora, revalidar) {
         ...comHistorico,
         pagamentos: { ...intencao.pagamentos, [idExterno]: { estado, valorCentavos, moeda, atualizadoEm } }
     };
-    const abrir = (base, motivo) => {
-        const aberta = base.ocorrencias.some(c => c.idExterno === idExterno && c.motivo === motivo);
-        const ocorrencias = aberta ? base.ocorrencias
-            : [...base.ocorrencias, { idExterno, motivo, abertaEm: agora.toISOString(), encerradaEm: null }];
-        return { ...base, ocorrencias };
-    };
+    const abrir = (base, motivo) => ({ ...base, ocorrencias: abrirOcorrencia(base.ocorrencias, idExterno, motivo, agora.toISOString()) });
     const conciliar = motivo => ({ intencao: abrir(nova, motivo), acao: 'conciliar' });
     const mesmoConteudo = anterior && anterior.estado === estado
         && anterior.valorCentavos === valorCentavos && anterior.moeda === moeda;
-    if (mesmoConteudo) return { intencao: nova, acao: 'registrar' };
+    if (mesmoConteudo) {
+        return retomada && nova.pagamentos[idExterno].estado === 'aprovado' ? reprocessarPagamento(nova, agora, revalidar) : { intencao: nova, acao: 'registrar' };
+    }
 
     if (estado === 'estornado') {
         // Estorno integral do pagamento sem reserva é o desfecho esperado (P1): fecha, não abre.
@@ -230,7 +324,8 @@ export function processarPagamento(intencao, aviso, agora, revalidar) {
             return {
                 intencao: {
                     ...nova, estorno: { ...intencao.estorno, estado: 'registrado', concluidoEm: fim },
-                    ocorrencias: nova.ocorrencias.map(c => (c.idExterno === idExterno && !c.encerradaEm ? { ...c, encerradaEm: fim } : c))
+                    // Só a ocorrência que originou o estorno é encerrada; as demais continuam para conciliação.
+                    ocorrencias: fecharOcorrencias(nova.ocorrencias, idExterno, MOTIVOS_SEM_RESERVA, fim)
                 },
                 acao: 'registrar'
             };
@@ -240,25 +335,7 @@ export function processarPagamento(intencao, aviso, agora, revalidar) {
     if (estado === 'aprovado') {
         const motivo = impedimento(intencao, aviso, anterior);
         if (motivo !== null) return conciliar(motivo);
-        let plano;
-        try { plano = typeof revalidar === 'function' ? planoConfiavel(revalidar(), intencao) : null; } catch { plano = null; }
-        if (plano === null) return { intencao, acao: 'rejeitada' };
-        if (plano.situacao === 'ok') {
-            return {
-                intencao: {
-                    ...nova, estado: 'confirmada', pagamentoPrincipal: idExterno,
-                    reserva: { posicoes: [...plano.posicoes], confirmadaEm: agora.toISOString() }
-                },
-                acao: 'confirmar'
-            };
-        }
-        return {
-            intencao: abrir({
-                ...nova, estado: 'pago_sem_reserva', pagamentoSemReserva: idExterno,
-                estorno: { idExterno, estado: 'manual_pendente', valorCentavos, integral: true }
-            }, motivoSemReserva(plano)),
-            acao: 'sem_disponibilidade'
-        };
+        return decidirReserva(nova, idExterno, agora, revalidar);
     }
     // pendente ou recusado
     if (anterior?.estado === 'aprovado' || anterior?.estado === 'estornado') return conciliar('pagamento_revertido');
