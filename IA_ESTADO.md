@@ -2,7 +2,7 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2026-12-11 (America/Sao_Paulo) por Codex. Este arquivo não contém o hash do commit que o grava; obtenha-o no Git.
+- Última atualização: 2026-12-12 (America/Sao_Paulo) por Claude; PR #34 sincronizado com a main `48ef895d4d0d0c5420e9f95b03a796ea7053c767` (PR #33 integrado).
 - Como atualizar: ver "Atualização obrigatória" em `AGENTS.md`. Edite só o que mudou e o seu bloco em "Registro por agente".
 
 ## 1. Objetivo do projeto
@@ -51,7 +51,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. F2.1b.1 integrada pelo PR #28; proposta F2.1b.2 integrada pelo PR #30 com D1–D9 aprovadas. F2.1b.2a integrada pelo PR #31 (merge `33f542f7b9c61a5a52499d61783dd3fde759132e`) e X6 integrada pelo PR #32. **F2.1b.2b (replay e comparação nominal de catálogo, só em PostgreSQL descartável) em andamento no PR #34 (Claude, draft)**: aguarda revisão independente e autorização de integração. F4.1 não autorizada.
+Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. F2.1b.1 integrada pelo PR #28; proposta F2.1b.2 integrada pelo PR #30 com D1–D9 aprovadas. F2.1b.2a integrada pelo PR #31, X6 pelo PR #32 e a consolidação documental RO-13 (P1–P11, ajustes A01–A06) pelo PR #33 (main `48ef895d4d0d0c5420e9f95b03a796ea7053c767`). **F2.1b.2b (replay e comparação nominal de catálogo, só em PostgreSQL descartável) em andamento no PR #34 (Claude, draft)**, com as correções B01–B03 da revisão independente em execução; aguarda nova revisão e autorização de integração. Nenhuma implementação funcional da RO-13 e F4.1 não autorizadas.
 
 ### Caminho prioritário até o MVP Sandbox
 
@@ -78,7 +78,7 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; proposta F2.1b.2 integrada; X6 e 2a em 
 
 ## 8. Último SHA confirmado da main
 
-`e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2` (merge do PR #32, X6), informado pelo proprietário e conferido na API em 2026-12-12: Quality 48907968014 com `isolated-checks`, `installation-windows` e `regressions` aprovados e `vitest` com as 29 falhas conhecidas (794 testes, 765 aprovados); PostgreSQL harness 48907967958 aprovado. Reconfirme antes de agir. Anteriores: `e0a6767e8a877020524d9e684674698f89954269` (PR #30) e `64bc197b2e5d510af8c7dff44254b92606dabbea` (PR #28).
+`33f542f7b9c61a5a52499d61783dd3fde759132e` (merge do PR #31, com PR #32/X6 já integrado na ancestralidade), conferido no GitHub em 2026-12-12. CI homologada pelo proprietário; preserve o baseline conhecido de 794 testes, 765 aprovados e 29 falhas conhecidas. Reconfirme a main antes de qualquer nova integração. Anteriores: `e0d367b00c8be5b0bcd326ad930fd8b3771fe8e2` (PR #32) e `e0a6767e8a877020524d9e684674698f89954269` (PR #30).
 
 ## 9. PRs ativos (conferidos em 2026-12-11)
 
@@ -87,21 +87,22 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; proposta F2.1b.2 integrada; X6 e 2a em 
 | #10 | `fix/f1-5a-audit-observations-blocks` | draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407` | Codex | Homologação parcial; merge não autorizado. |
 | #28 | `docs/f2-1b1-metadata-draft` | integrado em `64bc197` | Codex | F2.1b.1 documental, com ressalvas. |
 | #30 | `claude/f2-1b2-proposta` | integrado em `e0a6767` | Claude | Proposta F2.1b.2; decisões D1–D9 aprovadas. |
-| #31 | `claude/f2-1b2a-normalizador` | integrado em `33f542f` | Claude | Etapa 2a (normalizador, manifesto, pareamento textual); correções R01–R07 e reforço da R07 revisados e aprovados. |
+| #31 | `claude/f2-1b2a-normalizador` | integrado na main `33f542f` | Claude | F2.1b.2a, normalizador/manifesto/pareamento; histórico no productlog e checkpoint do Claude. |
 | #34 | `claude/f2-1b2b-replay-catalogo` | draft; head deve ser conferido no GitHub | Claude | Etapa 2b (replay local em PostgreSQL descartável, captura de catálogo, comparação nominal); aguarda revisão independente. |
 | #32 | `codex/f2-1b2-x6-replay-shared` | integrado em `e0d367b` | Codex | X6: extração compartilhada do replay do harness. |
+| #33 | `claude/regra-sem-retencao` | integrado em `48ef895` | Claude (transferência do Codex, autorizada pelo proprietário) | RO-13 P1–P11 e ajustes A01–A06, exclusivamente documentais; head aprovado `bc0d12b`, árvore idêntica à auditada. |
 
 PRs #25, #26 e #29 foram integrados; #5 está fechado.
 
 ## 10. Responsáveis atuais e intercambialidade
 
-O proprietário decide autorizações e aprovações. Claude e Codex podem assumir qualquer fase mediante autorização do proprietário. Em 2026-12-11, Claude responde pelo PR #31 (2a) e Codex pela X6 no PR #32, em frente independente. Nenhuma edição no branch do Claude ou em `scripts/f2-1b2/`.
+O proprietário decide autorizações e aprovações. Em 2026-12-12 o proprietário autorizou o Claude a assumir as atividades do Codex, temporariamente indisponível; o Claude responde pelo PR #34 (F2.1b.2b). Preservar os registros dos PRs #31, #32 e #33.
 
 Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch, PR ou arquivos reservados a outro agente ativo.
 
 ## 11. Estado dos testes
 
-- Main `e0a6767`: execução 48897758227, três checks obrigatórios aprovados; Vitest 794 testes, 765 aprovados, 29 falhas conhecidas; detector sem adições, remoções ou erros alterados. O job `pg-harness` não foi acionado para a alteração documental.
+- Main `48ef895`: PRs #31, #32 e #33 integrados. Baseline conhecido Vitest: 794 testes, 765 aprovados e 29 falhas conhecidas (confirmado na CI do PR #33 em `bc0d12b`: `regressions`, `isolated-checks` e `installation-windows` aprovados).
 - PR #32, código SHA `640e62be2ae9405bedb00c0d3faa5f902ec14310`: Quality 48906044222 com `installation-windows`, `isolated-checks` e `regressions` aprovados; Vitest 794/765/29, igual ao baseline; detector sem `added`, `removed` ou `changedErrors`. Harness PostgreSQL 48906044232 aprovado: experimentos 20/20, autotestes 29/29, replay 20/20 em PostgreSQL 17.12, 13 tabelas e limpeza comprovada. Quatro novos casos/subtestes contados no harness; dois testes reais verificam consulta ao catálogo com conexão aberta e limpeza mesmo após falha do gancho.
 - Main `d9b4dc1` (anterior): checks obrigatórios aprovados; manifesto de 709 testes, 680 aprovados e 29 falhas conhecidas.
 - PR #17, SHA revisado `acd4edb`: execução 48402544229, checks obrigatórios aprovados.
@@ -134,7 +135,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 - Repositório público: relatórios privados completos e detalhes exploráveis não são publicados; coleta é reproduzível de forma somente leitura (`docs/auditoria-supabase-reproducao-somente-leitura.md`).
 - Correções do plano F2 não serão implementadas sem aprovação por fatia.
 - Home sem conexão ou com falha (2026-12-09): manter os últimos dados válidos do dia com aviso de desatualização; nunca usá-los como confirmação de disponibilidade (PL-2026-12-09-002).
-- Reserva pública (2026-12-09): regras RO-01 a RO-12 (PL-2026-12-09-005); estorno (RO-09) pendente.
+- Reserva pública: RO-01 a RO-12 permanecem no histórico; RO-13 P1–P11 e correções documentais A01–A06 estão integrados (PR #33). Estorno integral inicialmente manual; retenção administrativa dos dados da intenção será definida separadamente.
 - Página pública (2026-12-09): abertura com a imagem do conceito e animação minimalista da assinatura (PL-2026-12-09-007).
 - Complementares (PL-2026-12-09-006): crianças contam no limite e não ocupam linha; 4 adultos exigem 2 linhas seguidas; telefones internacionais em E.164; só dados sintéticos no Sandbox.
 
@@ -153,9 +154,9 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-1. (Claude, PR #34) Revisão independente e autorização de integração da F2.1b.2b; manter draft, sem merge automático. Checkpoint: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidência privada append-only: `revisao/f2-1b2b-replay-catalogo-claude-20261212` (repositório privado).
-2. X6 (PR #32) e 2a (PR #31) integradas. F2.1b.2c-parcial, F2.1b.3 e F4.1 não iniciadas e dependem de autorização própria.
-3. F2.1b.3 e F4.1 permanecem bloqueadas; preservar PR #10 e o PR #33 (responsável: Codex).
+1. (Claude, PR #34) Correções B01–B03 e sincronização com a main `48ef895` concluídas na branch; aguardar revisão independente do ChatGPT e autorização expressa do proprietário para integração; manter draft, sem merge. Checkpoint: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidência privada append-only no repositório privado (revisão anterior preservada).
+2. RO-13 integrada (PR #33); nenhuma implementação funcional autorizada. F2.1b.2c-parcial, F2.1b.3 e F4.1 não iniciadas e dependem de autorização própria.
+3. Preservar o PR #10 e a main homologada; não reabrir o PR #33.
 
 ## 17. Links
 

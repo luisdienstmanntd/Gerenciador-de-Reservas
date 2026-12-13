@@ -1,5 +1,7 @@
 # Página pública da Osteria Di Lucca (F3.0c.1 a F3.0c.3, protótipo)
 
+> **Regra vigente RO-13 — decisões P1–P11 aprovadas pelo proprietário.** Reserva só após pagamento verificado e revalidação transacional da capacidade; pagamento pendente não ocupa mesa. Não há cronômetro comercial. A pré-verificação antes do pagamento é obrigatória e não retém disponibilidade. O aviso de risco ao cliente vem antes do pagamento. Sem disponibilidade após pagamento aprovado: ocorrência financeira, aviso imediato na página, atendimento humano e estorno integral inicialmente manual. Só cartão de crédito e PIX. F7 retirada sem renumeração; F5a é requisito de proteção transacional das operações internas que afetam capacidade, e F5b é complementar e adiável. Intenções pendentes só podem aparecer no painel financeiro autorizado. O conteúdo histórico abaixo fica preservado e é superado onde divergir. Esta atualização é exclusivamente documental; nada foi implementado.
+
 Protótipo navegável. **Não é publicado**: `firebase.json` ignora `work/**`, e `landing.test.js` falha se isso mudar. Não há banco, pagamento nem envio de dados. "Reservar mesa" abre `reserva.html`, uma demonstração com dados sintéticos.
 
 ## Como executar em qualquer computador
