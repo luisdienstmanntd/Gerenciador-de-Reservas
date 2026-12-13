@@ -139,11 +139,18 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
         /** Depois de uma reserva encerrada, refaz o caminho com os mesmos dados. */
         const outra = async () => {
             await pagina.click('#nova-reserva');
+            await pagina.fill('#data', data);
             await pagina.click('#consultar');
             await pagina.waitForSelector('#horarios', { state: 'visible' });
-            await pagina.locator('#horarios-lista label', { hasText: '22:00' }).click();
+            await pagina.locator('#horarios-lista label:has(input:not([disabled]))').first().click();
             await pagina.click('#continuar');
-            await pagina.click('#etapa-dados [type="submit"]');
+            if (await pagina.isVisible('#nomeCompleto')) {
+                await pagina.fill('#nomeCompleto', 'Pessoa Fictícia');
+                await pagina.fill('#whatsapp', '+1 202 555 0147');
+                await pagina.fill('#email', 'ficticia@exemplo.com');
+                await pagina.press('#email', 'Enter');
+                await pagina.waitForSelector('#etapa-revisao', { state: 'visible' });
+            }
             await irAoPagamento();
         };
         confere(await pagina.evaluate(() => document.querySelectorAll('#avisos-revisao li').length === 3), nome + ': avisos da revisão');
