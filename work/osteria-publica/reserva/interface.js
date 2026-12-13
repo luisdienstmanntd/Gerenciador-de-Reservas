@@ -6,7 +6,7 @@
 import * as Estado from './estado.js';
 import { errosDoCliente, mensagemDaConsulta, regrasValidas, respostaValida, visaoValida } from './validacao.js';
 import { criarTelaDaReserva, identidadeAleatoria } from './tela-reserva.js';
-import { normalizarDadosCliente } from '../../../js/core/contratoReservaPublica.js';
+import { normalizarDadosCliente, AVISOS_ANTES_DO_PAGAMENTO } from '../../../js/core/contratoReservaPublica.js';
 import { ehData } from '../../../js/core/configuracaoPublica.js';
 
 const CAMPOS = ['nomeCompleto', 'whatsapp', 'email', 'observacoes'];
@@ -51,7 +51,6 @@ export async function iniciarReserva(documento, {
     let horariosNaTela = null;
     let regras;
     let enviada = null;             // chave de um pedido enviado e ainda sem resultado conhecido
-    const abandonadas = new Set();  // chaves cuja desistência ainda não foi confirmada
     let tela;
 
     /** Executa a chamada com prazo; erro lançado na hora também vira rejeição. */
@@ -106,6 +105,7 @@ export async function iniciarReserva(documento, {
     }
 
     function desenhar() {
+        if ($('etapa-' + Estado.ETAPAS[0]) === null) return; // página já descartada: uma resposta em voo não tem onde desenhar
         for (const etapa of Estado.ETAPAS) {
             $('etapa-' + etapa).hidden = estado.etapa !== etapa;
             const marcador = $('marcador-' + etapa);
@@ -132,52 +132,17 @@ export async function iniciarReserva(documento, {
         const falha = enviada
             ? 'Não foi possível concluir. Ao tentar de novo, primeiro conferimos o que já foi feito.'
             : 'Não foi possível concluir. Tente novamente.';
-        $('resultado').textContent = { conferindo: 'Conferindo a disponibilidade…', processando: 'Separando a mesa…' }[estado.envio]
+        $('resultado').textContent = { conferindo: 'Conferindo a disponibilidade…', processando: 'Preparando o pagamento…' }[estado.envio]
             || (estado.aviso === 'falha_conferencia' ? falha : '');
     }
 
-    /**
-     * Desiste dos pedidos abandonados, um de cada vez e uma chamada por chave: quem pede enquanto outra
-     * liberação corre recebe a mesma promessa. Só é "cancelado" o que o servidor confirmou; devolve se não
-     * restou nenhum. Enquanto restar, nenhuma reserva nova pode ser pedida.
-     */
-    let liberacao = null;
-    function liberarAbandonadas() {
-        liberacao ??= (async () => {
-            if (abandonadas.size) $('aviso-pedido').textContent = 'Cancelando o pedido anterior…';
-            let liberou = false;
-            try {
-                while (abandonadas.size) {
-                    const chave = abandonadas.values().next().value;
-                    const resposta = await comLimite(() => pagamento.desistir(chave));
-                    if (!['ok', 'abandonada'].includes(resposta?.situacao)) throw new Error('Desistência não aceita');
-                    abandonadas.delete(chave);
-                    liberou = true;
-                }
-            } catch {
-                // O que falhou fica na lista; a próxima operação tenta de novo.
-            }
-            if (abandonadas.size) $('aviso-pedido').textContent = 'Ainda não foi possível cancelar o pedido anterior. Vamos tentar de novo.';
-            else if (liberou) $('aviso-pedido').textContent = 'O pedido anterior foi cancelado; se havia mesa separada, ela foi liberada.';
-            return abandonadas.size === 0;
-        })().finally(() => { liberacao = null; });
-        return liberacao;
-    }
-
     function atualizar(novo) {
-        // Alterar ou deixar um pedido já enviado exige desistir dele de forma explícita.
-        const abandonou = enviada !== null && (novo.tentativa.chave !== enviada
-            || (estado.etapa === 'revisao' && novo.etapa !== 'revisao'));
-        if (abandonou) {
-            abandonadas.add(enviada);
-            enviada = null;
-            novo = Estado.descartarPedido(novo);
-        }
+        // Mudar o pedido troca a chave. A intenção já enviada fica sem pagamento no servidor: nada a liberar (RO-13).
+        if (enviada !== null && novo.tentativa.chave !== enviada) enviada = null;
         const mudouDeEtapa = novo.etapa !== estado.etapa;
         estado = novo;
         desenhar();
-        if (mudouDeEtapa) $('titulo-' + estado.etapa).focus();
-        if (abandonou) liberarAbandonadas();
+        if (mudouDeEtapa) $('titulo-' + estado.etapa)?.focus();
     }
 
     async function consultar() {
@@ -191,8 +156,6 @@ export async function iniciarReserva(documento, {
         atualizar(Estado.iniciarConsulta(estado));
         const { numero } = estado.consulta;
         try {
-            // Só consulta horários: se o pedido anterior ainda não foi liberado, a mesa dele aparece ocupada.
-            if (abandonadas.size) await liberarAbandonadas();
             const resposta = await consultarAdaptador();
             atualizar(Estado.receberConsulta(estado, numero, resposta));
         } catch {
@@ -213,11 +176,9 @@ export async function iniciarReserva(documento, {
             if (enviada === chave) {
                 const anterior = await consultarPedido();
                 if (!vigente()) return;
-                if (anterior?.situacao === 'ok') return acompanhar(chave, anterior.reserva, esperadoDoPedido());
+                if (anterior?.situacao === 'ok') return acompanhar(chave, anterior.intencao, esperadoDoPedido());
                 if (anterior?.situacao !== 'inexistente') throw new Error('Resultado desconhecido');
             }
-            // Nenhuma reserva temporária nova enquanto a anterior não foi confirmadamente liberada.
-            if (abandonadas.size && !(await liberarAbandonadas())) throw new Error('Pedido anterior ainda não liberado');
             const resposta = await consultarAdaptador();
             atualizar(Estado.concluirConferencia(estado, numero, resposta));
             if (!vigente()) return;
@@ -230,7 +191,7 @@ export async function iniciarReserva(documento, {
                 resultado = await consultarPedido(); // sem resposta não quer dizer que falhou
             }
             if (!vigente()) return;
-            if (resultado?.situacao === 'ok') return acompanhar(chave, resultado.reserva, esperadoDoPedido(dados.pedido));
+            if (resultado?.situacao === 'ok') return acompanhar(chave, resultado.intencao, esperadoDoPedido(dados.pedido));
             if (resultado?.situacao === 'indisponivel') {
                 enviada = null;
                 return atualizar(Estado.perderHorario(estado, numero));
@@ -241,17 +202,16 @@ export async function iniciarReserva(documento, {
         }
     }
 
-    /** O que a reserva devolvida tem de ser: o que foi pedido, pelo sinal vigente. */
+    /** O que a intenção devolvida tem de ser: o que foi pedido, pelo sinal vigente. */
     const esperadoDoPedido = (pedido = { ...estado.mesa, horario: estado.horario }) => ({
         data: pedido.data, horario: pedido.horario, adultos: pedido.adultos, criancas: pedido.criancas, valorCentavos: regras.sinalCentavos
     });
 
     function acompanhar(chave, reserva, esperado) {
-        // Uma resposta de outra reserva, ou fora do contrato, não abre o acompanhamento: o pedido segue sem resultado conhecido.
+        // Uma resposta de outra intenção, ou fora do contrato, não abre o acompanhamento: o pedido segue sem resultado conhecido.
         if (!visaoValida(reserva, esperado)) throw new Error('Resposta inválida');
         enviada = null;
         estado = { ...estado, envio: 'parado', aviso: null };
-        $('aviso-pedido').textContent = '';
         $('fluxo').hidden = true;
         tela.abrir(chave, reserva);
     }
@@ -273,7 +233,7 @@ export async function iniciarReserva(documento, {
     $('data').min = regras.dataMinima;
     $('data').max = regras.dataMaxima;
     $('sinal').textContent = moeda(regras.sinalCentavos);
-    $('prazo').textContent = `${regras.prazoPagamentoMinutos} minutos`;
+    $('avisos-revisao').replaceChildren(...AVISOS_ANTES_DO_PAGAMENTO.map(texto => Object.assign(documento.createElement('li'), { textContent: texto })));
 
     for (const evento of ['input', 'change']) {
         $('data').addEventListener(evento, () => atualizar(Estado.alterarMesa(estado, 'data', $('data').value)));

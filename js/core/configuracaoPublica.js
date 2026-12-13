@@ -1,7 +1,7 @@
 /**
  * Configuração das reservas feitas pelo público (futura API).
  *
- * Único lugar com os valores comerciais aprovados pelo proprietário (RO-01 a RO-08).
+ * Único lugar com os valores comerciais aprovados pelo proprietário (RO-01 a RO-07 e RO-09 a RO-13; RO-08, prazo de pagamento, foi substituída pela RO-13).
  * Futuramente esta configuração será administrada; quem a ler deve validá-la antes.
  * Módulo puro. Não guarde credenciais aqui: o arquivo é público.
  */
@@ -15,7 +15,6 @@ export const CONFIGURACAO_PUBLICA_PADRAO = Object.freeze({
     antecedenciaMaximaDias: 30,
     maximoPessoas: 4,                   // adultos + crianças; acima disso, atendimento manual
     sinalCentavos: 20000,               // por reserva, não por pessoa
-    prazoPagamentoMinutos: 15,
     linhasExtrasLiberadas: Object.freeze({}) // { 'AAAA-MM-DD': { 'HH:MM': quantidade } }
 });
 
@@ -41,7 +40,6 @@ export function validarConfiguracaoPublica(config) {
         antecedenciaMaximaDias: v => inteiroEntre(v, 0, 365),
         maximoPessoas: v => inteiroEntre(v, 1, 20),
         sinalCentavos: v => inteiroEntre(v, 1, 10000000),
-        prazoPagamentoMinutos: v => inteiroEntre(v, 1, 1440),
         linhasExtrasLiberadas: v => ehObjeto(v) && Object.entries(v).every(([data, porHorario]) =>
             ehData(data) && ehObjeto(porHorario) && Object.entries(porHorario).every(
                 ([horario, n]) => ehHorario(horario) && inteiroEntre(n, 0, 20)))

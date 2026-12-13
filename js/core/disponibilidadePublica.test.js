@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CONFIGURACAO_PUBLICA_PADRAO as PADRAO, validarConfiguracaoPublica, ehData } from './configuracaoPublica.js';
-import { consultarDisponibilidadePublica as consultar, planejarReservaPublica as planejar } from './disponibilidadePublica.js';
+import { consultarDisponibilidadePublica as consultar, planejarReservaPublica as planejar, revalidarReservaPublica as revalidar } from './disponibilidadePublica.js';
 
 const HORARIOS = ['20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00'];
 const ativa = (mudancas = {}) => ({ ...PADRAO, ativo: true, ...mudancas });
@@ -9,7 +9,7 @@ const DATA = '2026-12-10'; // quinta-feira
 const entrada = (mudancas = {}) => ({
     config: ativa(), data: DATA, adultos: 2, criancas: 0, agora: SP('2026-12-09T12:00:00'),
     reservas: [], horariosPadrao: HORARIOS, linhasExtras: {},
-    bloqueiosSemanais: {}, semeada: false, configCarregada: true, reservasTemporarias: [], ...mudancas
+    bloqueiosSemanais: {}, semeada: false, configCarregada: true, ...mudancas
 });
 const linha = (posicao, mudancas = {}) => ({
     id: 'r' + posicao, data: DATA, originalBase: '20:00', horario: '20:00', posicao, nomes: 'Pessoa', tipo: 'externo',
@@ -21,7 +21,7 @@ describe('configuração pública', () => {
     it('reflete as regras aprovadas e nasce desativada', () => {
         expect(PADRAO).toEqual({
             ativo: false, horarios: HORARIOS, antecedenciaMinimaMinutos: 120, antecedenciaMaximaDias: 30,
-            maximoPessoas: 4, sinalCentavos: 20000, prazoPagamentoMinutos: 15, linhasExtrasLiberadas: {}
+            maximoPessoas: 4, sinalCentavos: 20000, linhasExtrasLiberadas: {}
         });
         expect(validarConfiguracaoPublica(PADRAO)).toEqual([]);
         expect(Object.isFrozen(PADRAO) && Object.isFrozen(PADRAO.horarios)).toBe(true);
@@ -164,19 +164,83 @@ describe('ocupação existente e prioridade dos hóspedes', () => {
         expect(livre(entrada({ reservas: [linha(0), linha(1)], linhasExtras: { '20:00': -1 } }))).toBe(false);
     });
 
-    it('reserva temporária segura as linhas apenas enquanto pendente e no prazo', () => {
-        const temp = mudancas => ({ data: DATA, horario: '20:00', posicoes: [0, 1, 2], estado: 'aguardando_pagamento', expiraEm: '2026-12-09T15:15:00Z', ...mudancas });
-        const com = (t, agora = SP('2026-12-09T12:00:00')) => livre(entrada({ agora, reservasTemporarias: [t] }));
-        expect(com(temp())).toBe(false);
-        expect(com(temp(), SP('2026-12-09T12:15:00'))).toBe(true);
-        for (const estado of ['expirada', 'cancelada', 'confirmada']) expect(com(temp({ estado }))).toBe(true);
-        expect(com(temp({ horario: '21:00' }))).toBe(true);
+    it('RO-13: nada segura linhas antes do pagamento; fontes de retenção são ignoradas', () => {
+        const antes = consultar(entrada());
+        const legado = { data: DATA, horario: '20:00', posicoes: [0, 1, 2], estado: 'aguardando_pagamento', expiraEm: '2026-12-09T15:15:00Z' };
+        expect(consultar(entrada({ reservasTemporarias: [legado] }))).toEqual(antes);
+        expect(livre(entrada({ reservasTemporarias: [legado] }))).toBe(true);
+        expect(JSON.stringify(consultar(entrada()))).not.toMatch(/temporar|prazo|expira|separad/i);
+    });
+
+    it('o planejamento informa o motivo da indisponibilidade na confirmação', () => {
+        expect(revalidar(entrada(), '20:00')).toEqual({ situacao: 'ok', posicoes: [0], motivo: null });
+        expect(revalidar(entrada({ reservas: tres() }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null, motivo: 'capacidade' });
+        expect(revalidar(entrada({ agora: SP('2026-12-10T18:30:00') }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null, motivo: 'antecedencia' });
+        expect(revalidar(entrada({ config: PADRAO }), '20:00')).toEqual({ situacao: 'desativado', posicoes: null, motivo: 'regra_comercial' });
+        expect(planejar(entrada(), '20:00')).toEqual({ situacao: 'ok', posicoes: [0] });
+    });
+});
+
+describe('C03: a revalidação separa indisponibilidade comercial de falha técnica', () => {
+    const tres = () => [0, 1, 2].map(p => linha(p));
+    const TECNICA = { situacao: 'falha_tecnica', posicoes: null, motivo: 'tecnica' };
+
+    it('capacidade real e antecedência vencida continuam sendo indisponibilidade comercial', () => {
+        expect(revalidar(entrada({ reservas: tres() }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null, motivo: 'capacidade' });
+        expect(revalidar(entrada({ agora: SP('2026-12-10T18:30:00') }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null, motivo: 'antecedencia' });
+    });
+
+    it.each([
+        ['serviço desativado', { config: ativa({ ativo: false }) }, '20:00', 'desativado'],
+        ['horário fora da configuração', {}, '19:00', 'fora_da_configuracao'],
+        ['grupo acima do limite', { criancas: 3 }, '20:00', 'atendimento_manual'],
+        ['data fora do período', { data: '2027-01-20' }, '20:00', 'fora_do_periodo'],
+        ['data inválida', { data: '2026-12-32' }, '20:00', 'dados_invalidos']
+    ])('%s é incompatibilidade com a regra comercial, não falha técnica', (_, mudancas, horario, situacao) => {
+        expect(revalidar(entrada(mudancas), horario)).toEqual({ situacao, posicoes: null, motivo: 'regra_comercial' });
+    });
+
+    it.each([
+        ['configuração com campo desconhecido', { config: ativa({ campoDesconhecido: 1 }) }, 'configuracao'],
+        ['configuração ausente', { config: undefined }, 'configuracao'],
+        ['configuração com valor inválido', { config: ativa({ maximoPessoas: 0 }) }, 'configuracao'],
+        ['relógio inválido', { agora: new Date('x') }, 'relogio'],
+        ['relógio ausente', { agora: undefined }, 'relogio'],
+        ['relógio em texto', { agora: '2026-12-09T12:00:00-03:00' }, 'relogio'],
+        ['reservas ausentes', { reservas: undefined }, 'fontes'],
+        ['reserva nula', { reservas: [null] }, 'fontes'],
+        ['grade de horários vazia', { horariosPadrao: [] }, 'fontes'],
+        ['linhas extras ausentes', { linhasExtras: undefined }, 'fontes'],
+        ['configuração interna não carregada', { configCarregada: false }, 'fontes'],
+        ['bloqueios semanais ausentes', { bloqueiosSemanais: undefined }, 'fontes'],
+        ['linha duplicada na fonte', { reservas: [linha(0), linha(0, { id: 'outra' })] }, 'fontes']
+    ])('%s é falha técnica e nunca prova indisponibilidade', (_, mudancas, causa) => {
+        const r = revalidar(entrada(mudancas), '20:00');
+        expect(r).toEqual({ ...TECNICA, causa });
+        expect(r.situacao).not.toBe('indisponivel');
+        expect(r.motivo).not.toBe('capacidade');
+        expect(r.motivo).not.toBe('antecedencia');
+    });
+
+    it.each([[undefined], [null], ['texto'], [42], [[]]])('entrada %j não lança e é falha técnica', entradaInvalida => {
+        expect(() => revalidar(entradaInvalida, '20:00')).not.toThrow();
+        expect(revalidar(entradaInvalida, '20:00')).toMatchObject(TECNICA);
+    });
+
+    it('não lança nem quando a leitura de um dado interno falha', () => {
+        const armadilha = entrada();
+        Object.defineProperty(armadilha, 'reservas', { get() { throw new Error('fonte fora'); } });
+        expect(() => revalidar(armadilha, '20:00')).not.toThrow();
+        expect(revalidar(armadilha, '20:00')).toMatchObject(TECNICA);
+    });
+
+    it('o planejamento e a consulta públicos continuam falhando fechado, sem expor a causa', () => {
+        expect(planejar(entrada({ reservas: undefined }), '20:00')).toEqual({ situacao: 'indisponivel', posicoes: null });
+        expect(consultar(entrada({ agora: new Date('x') })).situacao).toBe('indisponivel');
     });
 });
 
 describe('falha fechada e privacidade', () => {
-    const TEMP = { data: DATA, horario: '20:00', posicoes: [0], estado: 'aguardando_pagamento', expiraEm: '2026-12-09T15:15:00Z' };
-
     it.each([
         ['sem reservas', { reservas: undefined }],
         ['reserva nula', { reservas: [null] }],
@@ -198,7 +262,6 @@ describe('falha fechada e privacidade', () => {
         ['bloqueio semanal como texto', { bloqueiosSemanais: { 4: { '20:00': '2' } } }],
         ['bloqueio semanal negativo', { bloqueiosSemanais: { 4: { '20:00': -1 } } }],
         ['bloqueio semanal em horário inválido', { bloqueiosSemanais: { 4: { '8h': 1 } } }],
-        ['sem temporárias', { reservasTemporarias: undefined }],
         ['relógio inválido', { agora: new Date('x') }],
         ['reserva sem identificador', { reservas: [linha(0, { id: '' })] }],
         ['reserva de outra data', { reservas: [linha(0, { data: '2026-12-11' })] }],
@@ -217,21 +280,12 @@ describe('falha fechada e privacidade', () => {
         ['reserva cancelamento ausente', { reservas: [linha(0, { canceladoEm: undefined })] }],
         ['reserva cancelamento inválido', { reservas: [linha(0, { canceladoEm: 'ontem' })] }],
         ['duas donas na mesma linha', { reservas: [linha(0), linha(0, { id: 'outra' })] }],
-        ['temporária de outra data', { reservasTemporarias: [{ ...TEMP, data: '2026-12-11' }] }],
-        ['temporária sem horário', { reservasTemporarias: [{ ...TEMP, horario: undefined }] }],
-        ['temporária sem posições', { reservasTemporarias: [{ ...TEMP, posicoes: [] }] }],
-        ['temporária com posições repetidas', { reservasTemporarias: [{ ...TEMP, posicoes: [0, 0] }] }],
-        ['temporária com posições separadas', { reservasTemporarias: [{ ...TEMP, posicoes: [0, 2] }] }],
-        ['temporária com posição acima do limite', { reservasTemporarias: [{ ...TEMP, posicoes: [50] }] }],
-        ['temporária com estado desconhecido', { reservasTemporarias: [{ ...TEMP, estado: 'paga' }] }],
-        ['temporária sem expiração', { reservasTemporarias: [{ ...TEMP, expiraEm: undefined }] }],
-        ['temporária com expiração sem fuso', { reservasTemporarias: [{ ...TEMP, expiraEm: '2026-12-09T15:15:00' }] }]
     ])('não vira vaga: %s', (_, mudanca) => {
         expect(consultar(entrada(mudanca))).toMatchObject({ situacao: 'indisponivel', horarios: [] });
     });
 
     it('os registros bem formados de referência são aceitos', () => {
-        expect(consultar(entrada({ reservas: [linha(0)], reservasTemporarias: [TEMP] })).situacao).toBe('ok');
+        expect(consultar(entrada({ reservas: [linha(0)], reservasTemporarias: [] })).situacao).toBe('ok');
         expect(consultar(entrada({ semeada: true, bloqueiosSemanais: undefined })).situacao).toBe('ok');
     });
 

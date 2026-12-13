@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 794,
+  "expectedTotal": 889,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -1788,274 +1788,6 @@
       "name": "dados do cliente recusa entrada ausente"
     },
     {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária calcula as linhas, cobra R$ 200 por reserva e vence 15 minutos após a criação"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária ignora posições informadas por quem chama"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária passa a segurar as linhas na consulta seguinte"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com identificacao_invalida: sem chave"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com identificacao_invalida: chave curta"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com identificacao_invalida: identificador vazio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com identificacao_invalida: identificador com espaço"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com desativado: reservas desativadas"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com indisponivel: configuração inválida"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com atendimento_manual: cinco pessoas"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com dados_invalidos: sem adulto"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com fora_do_periodo: 31 dias"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com indisponivel: menos de 120 minutos"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com fora_da_configuracao: horário fora"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com indisponivel: sem linhas seguidas"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa com indisponivel: sem entrada"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária recusa chamada sem argumentos"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com posições repetidas"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com posições separadas"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com linhas a menos"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com linhas a mais"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com valor zero"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com valor fracionado"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com moeda"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com expira antes de criar"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com expiração inválida"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com estado desconhecido"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com data inválida"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com sem histórico"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com confirmada sem pagamento"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com principal inexistente"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com sem chave"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com principal sem confirmação"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com pagamento em estado desconhecido"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com pagamento sem valor"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com pagamento sem data"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com histórico corrompido"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária não age sobre reserva com conciliação corrompida"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "reserva temporária expira no instante exato; cancelar só vale antes do pagamento"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento confirma o aviso verificado e guarda o histórico"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso sem verificação sem registrar, permitindo reenvio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso verificação como texto sem registrar, permitindo reenvio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso de outra reserva sem registrar, permitindo reenvio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso sem pagamento sem registrar, permitindo reenvio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso estado do provedor sem tradução sem registrar, permitindo reenvio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso valor como texto sem registrar, permitindo reenvio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso valor negativo sem registrar, permitindo reenvio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso moeda inválida sem registrar, permitindo reenvio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso sem data de atualização sem registrar, permitindo reenvio"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento rejeita aviso ausente e relógio inválido"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento trata a notificação repetida sem efeito"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento pendente e recusado aguardam sem estender o prazo"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento correção posterior do mesmo pagamento recusado é aceita"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento valor divergente não confirma, e a correção do provedor confirma"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento aviso divergente depois do prazo também expira a reserva"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento aprovado após expiração ou cancelamento vai para conciliação"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento aprovado seguido de estorno mantém a reserva e o histórico"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento novo pagamento após estorno não reconfirma nem substitui o principal"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento segundo pagamento e o estorno dele não afetam o principal"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento reversão para pendente depois de aprovado só abre conciliação"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento reversão para recusado depois de aprovado só abre conciliação"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento valor alterado no pagamento principal abre conciliação"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento aviso fora de ordem é registrado sem mudar a situação financeira"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento reaprovação depois de estorno não confirma sozinha"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento não repete a mesma conciliação"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento nenhuma combinação posterior tira a confirmação nem apaga histórico"
-    },
-    {
-      "file": "js/core/contratoReservaPublica.test.js",
-      "name": "transições de pagamento não altera a reserva recebida"
-    },
-    {
       "file": "js/core/disponibilidadePublica.test.js",
       "name": "configuração pública reflete as regras aprovadas e nasce desativada"
     },
@@ -2261,10 +1993,6 @@
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
-      "name": "ocupação existente e prioridade dos hóspedes reserva temporária segura as linhas apenas enquanto pendente e no prazo"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
       "name": "falha fechada e privacidade não vira vaga: sem reservas"
     },
     {
@@ -2345,10 +2073,6 @@
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: sem temporárias"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
       "name": "falha fechada e privacidade não vira vaga: relógio inválido"
     },
     {
@@ -2418,42 +2142,6 @@
     {
       "file": "js/core/disponibilidadePublica.test.js",
       "name": "falha fechada e privacidade não vira vaga: duas donas na mesma linha"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária de outra data"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária sem horário"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária sem posições"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária com posições repetidas"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária com posições separadas"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária com posição acima do limite"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária com estado desconhecido"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária sem expiração"
-    },
-    {
-      "file": "js/core/disponibilidadePublica.test.js",
-      "name": "falha fechada e privacidade não vira vaga: temporária com expiração sem fuso"
     },
     {
       "file": "js/core/disponibilidadePublica.test.js",
@@ -2840,280 +2528,8 @@
       "name": "isolamento da demonstração a interface não conhece o simulador nem os registros internos"
     },
     {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela separa a mesa e mostra contagem, sinal e identificador"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela a contagem vem do instante de expiração, mesmo após a aba ficar parada"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela o relógio da página não decreta a expiração: pergunta ao servidor"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela ao voltar à página consulta o servidor e mostra o prazo encerrado"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela pagar deixa pendente, sem confirmar pela resposta do pedido"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela clique duplicado em pagar pede uma única cobrança"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela enquanto uma operação roda, outra não começa"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela a confirmação só aparece quando o servidor confirma"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela recusado permite pagar de novo no mesmo prazo"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela consulta sozinha enquanto aguarda o provedor"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela sem resposta ao separar, consulta antes e não cria outra"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela sem resposta nem consulta, repetir consulta primeiro e não separa duas vezes"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela sem resposta ao pagar, avisa que pode não ter falhado e consulta"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela alterar um pedido de resultado desconhecido cancela o anterior e usa outra chave"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela se o servidor não tiver mais a linha, volta à escolha do horário"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela desistir pede confirmação e libera a mesa"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela pagamento depois do prazo aparece como pendência, sem confirmar"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela pagamento em duplicidade fica visível na reserva confirmada"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela horário tomado pela recepção: pagamento fica em conferência, sem pagar de novo"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela o aviso de falha na consulta some quando a consulta volta"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela os controles da demonstração fazem o papel do provedor e do relógio"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela resposta atrasada não desfaz uma situação mais nova"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela avisa antes de recarregar só enquanto a mesa está separada"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela fazer outra reserva volta ao começo e usa uma chave nova"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "reserva temporária no servidor simulado cria com sinal de R$ 200 e prazo de 15 minutos, sem expor posições nem dados"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "reserva temporária no servidor simulado a mesma chave devolve a mesma reserva, sem separar outra linha"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "reserva temporária no servidor simulado a mesma chave com conteúdo diferente é rejeitada"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "reserva temporária no servidor simulado protege a linha: depois de separada, ninguém mais a recebe"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "reserva temporária no servidor simulado dois pedidos simultâneos pela última linha: só um a separa"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "reserva temporária no servidor simulado dados do cliente inválidos não separam mesa"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "reserva temporária no servidor simulado desistir libera a linha"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "reserva temporária no servidor simulado desistência que chega antes do pedido impede a reserva atrasada"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "reserva temporária no servidor simulado expira no instante exato, libera a linha e não aceita nova cobrança"
-    },
-    {
       "file": "work/osteria-publica/reserva/servidor.test.js",
       "name": "respostas perdidas a operação acontece mesmo sem resposta, e a consulta a revela"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado pedir o pagamento não confirma: fica pendente até o aviso do provedor"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado pedir o pagamento duas vezes mantém uma única cobrança"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado aprovação confirma a reserva e ocupa a linha de forma definitiva"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado confirmada não é desfeita por desistência"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado recusa mantém o prazo e permite uma nova cobrança"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado aviso repetido é reconhecido e não muda nada"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado aviso antigo, fora de ordem, não desfaz a confirmação"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado expiração durante pagamento pendente libera a linha e mantém a cobrança visível"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado pagamento depois do prazo não confirma e abre conciliação"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado pagamento depois da desistência abre conciliação"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado um segundo pagamento aprovado aparece como duplicidade"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado se a linha foi tomada por fora, a aprovação não confirma e abre conciliação"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "pagamento no servidor simulado sem cobrança não há aviso, e chave desconhecida não existe"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P1: cada pagamento pedido pelo visitante tem identidade própria; repetir sem resposta usa a mesma"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P1: a identidade só é renovada por recusa dessa tentativa, não pela recusa de uma anterior"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela indisponível encerra a chave: a nova tentativa depois usa outra chave"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P2: desistência não confirmada impede um novo pedido até ser confirmada"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P2: liberações simultâneas da mesma chave viram uma chamada, e pedir não é cancelar"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P3: sessões de acompanhamento isoladas consulta antiga que falha depois da abertura da nova reserva não altera a nova tela"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P3: sessões de acompanhamento isoladas operação antiga que termina depois não libera nem avisa a operação da nova reserva"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P3 (continuação): o que a sessão antiga não pode tocar resposta antiga bem-sucedida não é repassada como a reserva atual"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P3 (continuação): o que a sessão antiga não pode tocar operação antiga que termina depois de a página voltar ao início não deixa erro nem mensagem"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P4: acompanhamento financeiro depois do encerramento reserva encerrada com cobrança recusada continua sendo conferida e mostra a aprovação tardia"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P4: acompanhamento financeiro depois do encerramento reserva encerrada com pagamento aprovado explica que a conciliação é do servidor"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P4: acompanhamento financeiro depois do encerramento estorno posterior aparece sem desfazer a confirmação"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P4: acompanhamento financeiro depois do encerramento todo motivo de conciliação conhecido tem texto próprio, nunca o genérico"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada aceita uma resposta coerente com o pedido"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada recusa reserva de outra identidade, data, horário, grupo ou valor"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada recusa campos ausentes, fora de formato ou incoerentes"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada aceita as combinações legítimas, inclusive ocorrência financeira depois da confirmação"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada a evolução entre duas respostas nunca volta atrás"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada o pedido que devolve outra reserva não abre o acompanhamento"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada o pedido que devolve outro valor de sinal não abre o acompanhamento"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada consulta que confirma outra reserva é ignorada, sem mudar a tela"
-    },
-    {
-      "file": "work/osteria-publica/reserva/reserva.test.js",
-      "name": "reserva temporária na tela P5: respostas do servidor conferidas contra a reserva esperada resposta que desfaz uma confirmação já recebida é ignorada"
     },
     {
       "file": "work/osteria-publica/reserva/servidor.test.js",
@@ -3129,15 +2545,7 @@
     },
     {
       "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) nova tentativa após a recusa é uma ação explícita, com identidade própria"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
       "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) tentativa nova não cobra enquanto houver cobrança pendente"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) aprovação tardia de tentativa recusada, com a linha já tomada, bloqueia qualquer nova cobrança"
     },
     {
       "file": "work/osteria-publica/reserva/servidor.test.js",
@@ -3145,39 +2553,1011 @@
     },
     {
       "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) pagamento aprovado sem mesa não permite nova cobrança nem desistência"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) depois do prazo, uma tentativa antiga não cobra e a aprovação tardia vira ocorrência"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) pagamento estornado continua visível como estornado, com a ocorrência, sem desfazer a confirmação"
-    },
-    {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
       "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) com mais de uma cobrança, o estorno continua visível mesmo que a última tenha sido recusada"
     },
     {
-      "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "contrato de idempotência: o que a chave guarda indisponível fica registrado sob a chave: repetir devolve o mesmo, mesmo com a linha liberada depois"
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C02: reversão financeira depois de pagamento sem reserva a integridade continua recusando combinações incoerentes"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C02: reversão financeira depois de pagamento sem reserva aprovado sem reserva que volta a pendente mantém o resultado da reserva, o histórico e abre conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C02: reversão financeira depois de pagamento sem reserva aprovado sem reserva que volta a recusado mantém o resultado da reserva, o histórico e abre conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C02: reversão financeira depois de pagamento sem reserva nenhuma reversão ou nova aprovação cria reserva automaticamente"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C02: reversão financeira depois de pagamento sem reserva um segundo pagamento aprovado depois da reversão não cria reserva, só ocorrência"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado a deduplicação não impede a recuperação: o mesmo aviso reenviado com as fontes de volta confirma uma única reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado a integridade exige a coerência do estado de processamento pendente"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado antecedência vencida na recuperação é ocorrência comercial, não falha técnica"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado configuração inválida de verdade: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado enquanto há pendência, outro pagamento aprovado não confirma nem cria outra reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado estorno ou reversão do pagamento pendente não o confirma depois"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado falha técnica declarada: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado fontes incompletas de verdade: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado indisponível sem motivo: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado o mesmo aviso reenviado, com as fontes ainda fora, mantém a pendência sem duplicar ocorrência"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado o reprocessamento controlado confirma quando a disponibilidade se comprova"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado posições em número errado: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado posições repetidas: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado relógio inválido de verdade: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado resposta sem situação: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado revalidação que lança erro: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado se a recuperação comprova indisponibilidade comercial: ocorrência, estorno manual e nenhuma reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado sem função de revalidação: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado situação desconhecida: o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem perder o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado só pagamento aprovado e verificado entra em processamento pendente"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado uma falha técnica nunca vira indisponibilidade: sem ocorrência de falta de vaga nem estorno"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C05: ocorrências financeiras recorrentes encerrar uma ocorrência é preciso: só a aberta indicada, sem apagar nem alterar as outras"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C05: ocorrências financeiras recorrentes notificação duplicada ou mesmo conteúdo não multiplica ocorrências abertas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C05: ocorrências financeiras recorrentes o estorno integral fecha só a ocorrência que originou o estorno, não as demais do mesmo pagamento"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C05: ocorrências financeiras recorrentes uma ocorrência encerrada não impede uma nova, legítima, do mesmo pagamento e motivo; o histórico fica"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação aprovado seguido de estorno mantém a reserva e o histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação nenhuma combinação posterior tira a confirmação nem apaga histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação novo pagamento após estorno não reconfirma nem substitui o principal"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação não altera a intenção recebida"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação não repete a mesma ocorrência"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação reaprovação depois de estorno não confirma sozinha"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação reversão para pendente depois de aprovado só abre ocorrência"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação reversão para recusado depois de aprovado só abre ocorrência"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação segundo pagamento e o estorno dele não afetam o principal"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "depois da confirmação valor alterado no pagamento principal abre ocorrência"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) cobra R$ 200 por reserva, não guarda linhas, prazo nem dados pessoais"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com confirmada com posições erradas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com confirmada sem pagamento"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com data inválida"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com estado desconhecido"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com estado revogado"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com histórico corrompido"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com linhas gravadas antes do pagamento"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com moeda"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com método desconhecido"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com ocorrências corrompidas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com pagamento em estado desconhecido"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com pagamento principal sem reserva confirmada"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com pagamento sem data"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com pagamento sem valor"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com pago sem reserva sem estorno"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com pago sem reserva sem pagamento"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com prazo"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com principal inexistente"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com reserva sem pagamento"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com sem chave"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com sem histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com valor fracionado"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não age sobre intenção com valor zero"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) não ocupa disponibilidade: várias intenções abertas não mudam a consulta (teste 1)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa chamada sem argumentos"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com atendimento_manual: cinco pessoas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com dados_invalidos: sem adulto"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com desativado: reservas desativadas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com fora_da_configuracao: horário fora"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com fora_do_periodo: 31 dias"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com identificacao_invalida: chave curta"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com identificacao_invalida: identificador com espaço"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com identificacao_invalida: identificador vazio"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com identificacao_invalida: sem chave"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com indisponivel: configuração com o prazo revogado"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com indisponivel: configuração inválida"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com indisponivel: menos de 120 minutos"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com indisponivel: sem entrada"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa com indisponivel: sem linhas seguidas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "intenção de pagamento (não é reserva) recusa criar a intenção quando o pedido já não tem horário"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva a correção posterior do mesmo pagamento recusado é aceita e confirma uma única reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva aprovado com disponibilidade cria uma única reserva e guarda o histórico (teste 3)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva aprovado sem disponibilidade não cria reserva: abre ocorrência financeira e estorno manual (teste 4)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva bloqueios, linhas extras e grupos continuam valendo na confirmação (teste 15)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva disponibilidade que muda entre a pré-verificação e a confirmação vale pela confirmação (teste 6)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva distingue antecedência vencida e perda de validade comercial na confirmação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva dois pagamentos disputando a última disponibilidade: só o primeiro a revalidar confirma (teste 5)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva estorno integral registrado fecha a ocorrência sem apagar histórico"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva estorno parcial do pagamento sem reserva continua em ocorrência"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva eventos fora de ordem são registrados sem mudar a situação financeira (teste 10)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva notificação repetida não cria outra reserva nem outra ocorrência (testes 7 e 8)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva pendente e recusado não criam reserva nem estendem nada (testes 1 e 2)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso ausente e relógio inválido"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso de outra intenção sem registrar, permitindo reenvio (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso estado do provedor sem tradução sem registrar, permitindo reenvio (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso moeda inválida sem registrar, permitindo reenvio (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso sem data de atualização sem registrar, permitindo reenvio (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso sem pagamento sem registrar, permitindo reenvio (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso sem verificação sem registrar, permitindo reenvio (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso valor como texto sem registrar, permitindo reenvio (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso valor negativo sem registrar, permitindo reenvio (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva rejeita aviso verificação como texto sem registrar, permitindo reenvio (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva segundo pagamento aprovado da mesma intenção nunca gera segunda reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva só revalida quando há um pagamento aprovado novo"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pagamento verificado e confirmação da reserva valor ou moeda incompatível não confirma e a correção do provedor confirma (teste 9)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pré-verificação e avisos obrigatórios define os avisos que a página deve exibir antes do pagamento"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pré-verificação e avisos obrigatórios informa a disponibilidade do momento sem garanti-la nem expor linhas"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pré-verificação e avisos obrigatórios repassa a situação atendimento_manual e nunca declara disponível"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pré-verificação e avisos obrigatórios repassa a situação desativado e nunca declara disponível"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pré-verificação e avisos obrigatórios repassa a situação fora_da_configuracao e nunca declara disponível"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pré-verificação e avisos obrigatórios repassa a situação fora_do_periodo e nunca declara disponível"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "pré-verificação e avisos obrigatórios repassa a situação indisponivel e nunca declara disponível"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica bloqueios semanais ausentes é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica capacidade real e antecedência vencida continuam sendo indisponibilidade comercial"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica configuração ausente é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica configuração com campo desconhecido é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica configuração com valor inválido é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica configuração interna não carregada é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica data fora do período é incompatibilidade com a regra comercial, não falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica data inválida é incompatibilidade com a regra comercial, não falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica entrada \"texto\" não lança e é falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica entrada 42 não lança e é falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica entrada [] não lança e é falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica entrada null não lança e é falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica entrada undefined não lança e é falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica grade de horários vazia é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica grupo acima do limite é incompatibilidade com a regra comercial, não falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica horário fora da configuração é incompatibilidade com a regra comercial, não falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica linha duplicada na fonte é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica linhas extras ausentes é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica não lança nem quando a leitura de um dado interno falha"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica o planejamento e a consulta públicos continuam falhando fechado, sem expor a causa"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica relógio ausente é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica relógio em texto é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica relógio inválido é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica reserva nula é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica reservas ausentes é falha técnica e nunca prova indisponibilidade"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "C03: a revalidação separa indisponibilidade comercial de falha técnica serviço desativado é incompatibilidade com a regra comercial, não falha técnica"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes RO-13: nada segura linhas antes do pagamento; fontes de retenção são ignoradas"
+    },
+    {
+      "file": "js/core/disponibilidadePublica.test.js",
+      "name": "ocupação existente e prioridade dos hóspedes o planejamento informa o motivo da indisponibilidade na confirmação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) C01: acompanhamento financeiro depois da confirmação a conferência é lenta, serial e para quando a sessão termina"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) C01: acompanhamento financeiro depois da confirmação a sessão antiga não consulta nem altera a nova intenção"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) C01: acompanhamento financeiro depois da confirmação estorno depois da confirmação aparece sem interação, e a reserva continua confirmada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) C01: acompanhamento financeiro depois da confirmação pagamento duplicado posterior aparece sem interação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) C01: acompanhamento financeiro depois da confirmação reversão de um pagamento aprovado aparece sem interação e não apaga a reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) C02 e C04: os novos estados financeiros na tela C02: o histórico financeiro aparece quando há mais de uma situação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) C02 e C04: os novos estados financeiros na tela C02: pagamento aprovado sem reserva que depois volta a recusado é mostrado, sem erro e sem criar reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) C02 e C04: os novos estados financeiros na tela C04: a recuperação que comprova indisponibilidade leva ao pagamento sem reserva e ao estorno manual"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) C02 e C04: os novos estados financeiros na tela C04: pagamento aprovado com a revalidação fora do ar fica registrado, sem estorno, e a tela recupera sozinha"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P1: a identidade só é renovada por recusa dessa tentativa, não pela recusa de uma anterior"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P1: cada pagamento pedido pelo visitante tem identidade própria; repetir sem resposta usa a mesma"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P3 (continuação): o que a sessão antiga não pode tocar operação antiga que termina depois de a página voltar ao início não deixa erro nem mensagem"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P3 (continuação): o que a sessão antiga não pode tocar resposta antiga bem-sucedida não é repassada como a intenção atual"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P3: sessões de acompanhamento isoladas consulta antiga que falha depois da abertura da nova intenção não altera a nova tela"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P3: sessões de acompanhamento isoladas operação antiga que termina depois não libera nem avisa a operação da nova intenção"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P4: acompanhamento financeiro depois de um pagamento sem reserva cobrança recusada continua sendo conferida e mostra a aprovação tardia sem reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P4: acompanhamento financeiro depois de um pagamento sem reserva pagamento aprovado sem reserva explica que a conciliação é do servidor e não promete estorno automático"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P4: acompanhamento financeiro depois de um pagamento sem reserva todo motivo de ocorrência conhecido tem texto próprio, nunca o genérico"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P5: respostas do servidor conferidas contra a intenção esperada a evolução entre duas respostas nunca volta atrás"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P5: respostas do servidor conferidas contra a intenção esperada aceita as combinações legítimas, inclusive ocorrência financeira depois da confirmação"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P5: respostas do servidor conferidas contra a intenção esperada aceita uma resposta coerente com o pedido"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P5: respostas do servidor conferidas contra a intenção esperada consulta que confirma outra intenção é ignorada, sem mudar a tela"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P5: respostas do servidor conferidas contra a intenção esperada o pedido que devolve outra intenção não abre o acompanhamento (identidade incompatível, teste 9)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P5: respostas do servidor conferidas contra a intenção esperada o pedido que devolve outro valor de sinal (valor incompatível) não abre o acompanhamento (teste 9)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P5: respostas do servidor conferidas contra a intenção esperada recusa campos ausentes, fora de formato, incoerentes ou do modelo revogado"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P5: respostas do servidor conferidas contra a intenção esperada recusa intenção de outra identidade, data, horário, grupo ou valor"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) P5: respostas do servidor conferidas contra a intenção esperada resposta que desfaz uma reserva já confirmada é ignorada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) a disponibilidade pode mudar entre a pré-verificação e o pagamento: sem horário, nada é cobrado (teste 6)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) a reserva só aparece quando o servidor a confirma, depois do pagamento verificado (teste 3)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) alterar um pedido de resultado desconhecido usa outra chave, sem reter nem cancelar nada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) ao voltar à página (aba visível ou página restaurada), consulta o servidor e mostra o que mudou"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) aprovado sem disponibilidade: aviso imediato, atendimento humano, nenhuma reserva (teste 4)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) avisa antes de recarregar só enquanto há pagamento pendente ou estorno a acompanhar"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) cartao_credito: pagamento pendente não reserva mesa nem muda a disponibilidade (teste 1)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) clique duplicado em pagar pede uma única cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) consulta sozinha enquanto o pagamento está pendente"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) depois da revisão há pagamento, não mesa separada: sem prazo e sem alterar a disponibilidade"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) dois visitantes pagam pela última linha: a primeira transação verificada confirma, a outra vira ocorrência (teste 5)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) estorno posterior aparece sem desfazer a confirmação e a conciliação é do servidor"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) evento fora de ordem não desfaz a confirmação nem cria ocorrência (teste 10)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) fazer outra reserva volta ao começo e usa uma chave nova"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) notificação duplicada e reprocessamento não repetem a reserva nem a ocorrência (testes 7 e 8)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) não há contagem regressiva, prazo, mesa separada, expiração nem desistência em nenhum estado (teste 12)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) o aviso de falha na consulta some quando a consulta volta"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) o servidor simulado também exige a ciência dos avisos: sem ela, nada é cobrado"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) os avisos obrigatórios aparecem antes do pagamento e o pagamento depende deles (teste 13)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) os controles da demonstração fazem o papel do provedor e da recepção"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) os controles registram o pagamento sem disponibilidade e o estorno integral manual"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) pagamento em duplicidade fica visível na reserva confirmada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) pagamento recusado não cria reserva e permite tentar de novo (teste 2)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) pix: pagamento pendente não reserva mesa nem muda a disponibilidade (teste 1)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) recarregar a página não reserva nada, não mostra estado antigo e não usa armazenamento (teste 11)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) resposta atrasada não desfaz uma situação mais nova"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) se o servidor informar que o horário acabou, volta à escolha do horário e a chave não é reaproveitada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) sem resposta ao criar a intenção, consulta antes e não cria outra"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) sem resposta ao pagar, avisa que pode não ter falhado e consulta"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "pagamento sem reserva temporária na tela (RO-13) sem resposta nem consulta, repetir consulta primeiro e não cria duas intenções"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "preservação dos fluxos internos e do isolamento do protótipo (RO-13, teste 14) a configuração e o motor públicos não trazem mais prazo, retenção nem reserva temporária"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "preservação dos fluxos internos e do isolamento do protótipo (RO-13, teste 14) nenhum arquivo do protótipo mantém contagem regressiva, mesa separada ou desistência"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "preservação dos fluxos internos e do isolamento do protótipo (RO-13, teste 14) o protótipo só importa módulos puros de js/core, nunca os fluxos internos, o banco ou a rede"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "preservação dos fluxos internos e do isolamento do protótipo (RO-13, teste 14) o sistema interno não conhece o protótipo nem o novo fluxo de pagamento"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "textos das novas situações financeiras (C02 e C04) pagamento aprovado ainda sem decisão: sem promessa de estorno, sem dizer indisponível, com atendimento"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "textos das novas situações financeiras (C02 e C04) pago sem reserva que voltou a pendente não diz que o pagamento está aprovado"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "textos das novas situações financeiras (C02 e C04) pago sem reserva que voltou a recusado não diz que o pagamento está aprovado"
+    },
+    {
+      "file": "work/osteria-publica/reserva/reserva.test.js",
+      "name": "textos das novas situações financeiras (C02 e C04) reserva confirmada cujo pagamento mudou depois continua confirmada e explica a conferência"
     },
     {
       "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "contrato de idempotência: o que a chave guarda a mesma chave com outro conteúdo, depois de indisponível, é divergente; e a chave não vira reserva"
+      "name": "C02: coerência entre o servidor e a validação da página a página continua recusando respostas incoerentes sobre pagamento sem reserva"
     },
     {
       "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "contrato de idempotência: o que a chave guarda recusa por dados inválidos não prende a chave"
+      "name": "C02: coerência entre o servidor e a validação da página aprovado sem reserva que volta a pendente: o servidor separa resultado, situação financeira, histórico, ocorrências e estorno, e a página aceita"
     },
     {
       "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "contrato de idempotência: o que a chave guarda desistir de uma chave que só recebeu indisponível a marca como abandonada"
+      "name": "C02: coerência entre o servidor e a validação da página aprovado sem reserva que volta a recusado: o servidor separa resultado, situação financeira, histórico, ocorrências e estorno, e a página aceita"
     },
     {
       "file": "work/osteria-publica/reserva/servidor.test.js",
-      "name": "contrato de idempotência: o que a chave guarda a mesma chave nunca cria duas reservas, nem em pedidos simultâneos"
+      "name": "C02: coerência entre o servidor e a validação da página nenhuma reversão ou reaprovação cria reserva, e as respostas seguem coerentes para a página"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "C04: falha técnica na revalidação não perde o pagamento aprovado com as fontes de volta, o reprocessamento cria uma única reserva e é idempotente"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "C04: falha técnica na revalidação não perde o pagamento aprovado falha técnica não é indisponibilidade: fonte incompleta nunca gera estorno nem ocorrência de falta de vaga"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "C04: falha técnica na revalidação não perde o pagamento aprovado o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem ocupar disponibilidade"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "C04: falha técnica na revalidação não perde o pagamento aprovado o reenvio do mesmo aviso do provedor também recupera o pagamento registrado"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "C04: falha técnica na revalidação não perde o pagamento aprovado protege contra cobrança duplicada durante a pendência"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "C04: falha técnica na revalidação não perde o pagamento aprovado se a recuperação comprova indisponibilidade comercial: ocorrência e estorno manual, sem reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado a antecedência mínima é conferida de novo na confirmação (P3)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado a disponibilidade pode mudar entre a pré-verificação e a confirmação (teste 6)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado aprovado com disponibilidade cria uma única reserva e ocupa a linha (teste 3)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado aprovado sem disponibilidade: ocorrência financeira, sem reserva, estorno manual (teste 4)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado aprovação que chega antes de um pendente mais antigo confirma uma vez só (teste 10)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado as respostas nunca expõem linhas, chave nem dados pessoais"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado aviso antigo, fora de ordem, não desfaz a confirmação (teste 10)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado dois pagamentos disputando a última linha: só o primeiro verificado confirma (teste 5)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado estorno de reserva confirmada é ocorrência e não desfaz a reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado estorno manual simulado: fecha a ocorrência e continua sem reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado notificação duplicada e reprocessamento não criam outra reserva nem outra ocorrência (testes 7 e 8)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado recusado não cria reserva e permite uma nova tentativa (teste 2)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado sem cobrança não há aviso, e chave desconhecida não existe"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "confirmação depois do pagamento verificado um segundo pagamento aprovado aparece como duplicidade e não cria outra reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "identidade de cada tentativa de pagamento (revisão do PR #23, P1) aprovação tardia de tentativa recusada, com a linha tomada, vira pagamento sem reserva e bloqueia nova cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento por cartão de crédito e PIX cartao_credito: pedir o pagamento deixa pendente, sem reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento por cartão de crédito e PIX exige o aviso ciente e um método válido, e não cobra sem eles"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento por cartão de crédito e PIX pedir o pagamento duas vezes mantém uma única cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento por cartão de crédito e PIX pix: pedir o pagamento deixa pendente, sem reserva"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pagamento por cartão de crédito e PIX refaz a pré-verificação ao pagar: horário sem disponibilidade não gera cobrança"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pré-verificação e intenção de pagamento a intenção não ocupa disponibilidade: nem aberta, nem com pagamento pendente (teste 1)"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pré-verificação e intenção de pagamento a mesma chave com conteúdo diferente é rejeitada"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pré-verificação e intenção de pagamento a mesma chave devolve a mesma intenção, sem criar outra"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pré-verificação e intenção de pagamento a pré-verificação é informativa: sem garantia, sem retenção e com os avisos obrigatórios"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pré-verificação e intenção de pagamento cria a intenção com sinal de R$ 200, sem prazo, linhas nem dados do cliente"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pré-verificação e intenção de pagamento dados do cliente inválidos não criam intenção"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pré-verificação e intenção de pagamento não existe desistência nem prazo: a intenção aberta fica como está"
+    },
+    {
+      "file": "work/osteria-publica/reserva/servidor.test.js",
+      "name": "pré-verificação e intenção de pagamento pedido que já não tem horário não cria intenção nem prende a chave"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda moeda diferente: o reprocessamento não decide a reserva e a divergência vai para conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda moeda diferente: reenviar o aviso antigo não confirma a reserva com o pagamento alterado"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda o aviso corrigido (valor e moeda corretos, mais novo) retoma e confirma uma única reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda pagamento pendente inexistente em pagamentos não é reprocessado"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda pagamento que deixou de estar aprovado também não é reprocessado (reversão)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda valor diferente: o reprocessamento não decide a reserva e a divergência vai para conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda valor diferente: reenviar o aviso antigo não confirma a reserva com o pagamento alterado"
     }
   ],
   "failures": [
@@ -3415,12 +3795,12 @@
     }
   ],
   "reconciliation": {
-    "baseCommit": "d9b4dc1e82c61356bf16d5bc52bdc4a870d92cdb",
-    "resolved": [],
-    "addedTests": 85,
-    "removedTests": 0,
+    "baseCommit": "0bd3b5733e7b3619e9c11eec1d095e3dc0a9c60e",
+    "resolved": 0,
+    "addedTests": 251,
+    "removedTests": 156,
     "ignoredTests": 0,
     "newFailures": 0,
-    "evidence": "docs/checkpoints/CP-F3.0C3-CLAUDE-20261209.md"
+    "evidence": "docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md"
   }
 }

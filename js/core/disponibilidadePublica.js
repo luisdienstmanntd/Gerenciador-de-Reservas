@@ -2,8 +2,10 @@
  * Disponibilidade para o público. Contrato puro para a futura API, que roda no servidor:
  * recebe os registros internos e devolve apenas horário e "disponível ou não".
  *
- * É uma consulta, não uma garantia: a reserva só existe depois que uma transação no
- * banco refizer a verificação e gravar. Por isso o retorno traz `garantida: false`.
+ * É uma consulta, não uma garantia (RO-13): nada é retido nem separado antes do pagamento.
+ * A reserva só existe depois de pagamento verificado e de uma transação no banco que refaça
+ * a verificação e grave. Por isso o retorno traz `garantida: false`. Pagamentos pendentes
+ * e intenções de pagamento não são fonte desta consulta e não reduzem a disponibilidade.
  *
  * Falha fechada: um único dado ausente, malformado ou incoerente torna a data indisponível.
  */
@@ -22,17 +24,9 @@ function relogioSaoPaulo(agora) {
     return { ms, hoje: new Date(ms).toISOString().slice(0, 10) };
 }
 
-/**
- * Só a pendente e dentro do prazo segura linhas aqui (no instante exato, já está livre).
- * Confirmada precisa estar em `reservas`, gravada na mesma transação; assim um
- * cancelamento interno libera a vaga.
- */
-const seguraLinhas = (t, agora) => t.estado === 'aguardando_pagamento' && Date.parse(t.expiraEm) > agora.getTime();
-
 /** Maior posição aceita em um registro; muito acima de qualquer grade real. */
 const POSICAO_MAXIMA = 49;
 const TIPOS = ['hospede', 'externo', 'passante', 'roomservice', 'cortesia'];
-const ESTADOS_TEMPORARIA = ['aguardando_pagamento', 'confirmada', 'expirada', 'cancelada'];
 
 const inteiroEntre = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 export const ehInstante = v => typeof v === 'string'
@@ -56,9 +50,6 @@ const reservaValida = (r, data) => ehObjeto(r)
     && TIPOS.includes(r.tipo)
     && (r.canceladoEm === null || ehInstante(r.canceladoEm));
 
-const temporariaValida = (t, data) => ehObjeto(t) && t.data === data && ehHorario(t.horario)
-    && posicoesConsecutivas(t.posicoes) && ESTADOS_TEMPORARIA.includes(t.estado) && ehInstante(t.expiraEm);
-
 /** O banco não permite dois donos ativos na mesma linha; se aparecer, a fonte está errada. */
 function semLinhaDuplicada(reservas) {
     const chaves = reservas.filter(r => r.tipo !== 'roomservice' && !r.canceladoEm && linhaPreenchida(r))
@@ -80,8 +71,7 @@ function fontesCompletas(e) {
         && e.configCarregada === true && typeof e.semeada === 'boolean'
         && (e.semeada || bloqueiosSemanaisValidos(e.bloqueiosSemanais))
         && Array.isArray(e.reservas) && e.reservas.every(r => reservaValida(r, data))
-        && semLinhaDuplicada(e.reservas)
-        && Array.isArray(e.reservasTemporarias) && e.reservasTemporarias.every(t => temporariaValida(t, data));
+        && semLinhaDuplicada(e.reservas);
 }
 
 /**
@@ -91,19 +81,24 @@ function fontesCompletas(e) {
 const ocupaLinha = r => r.tipo !== 'roomservice'
     && (r.bloqueado || r.somenteHospedes || (!r.canceladoEm && (r.nomes !== '' || r.paxs > 0 || r.chd > 0)));
 
-/** Motivo pelo qual o pedido não pode ser atendido, antes de olhar a ocupação. */
-function situacaoDoPedido(e) {
+/**
+ * Diagnóstico do pedido, antes de olhar a ocupação. `causa` só existe quando o problema é técnico
+ * (configuração inválida, relógio inválido, fontes incompletas): não é um veredito comercial.
+ * @returns {{situacao: string, causa: 'configuracao'|'relogio'|'fontes'|null}}
+ */
+function diagnosticar(e) {
     const { config, data, adultos, criancas, agora } = e;
-    if (validarConfiguracaoPublica(config).length) return 'indisponivel';
-    if (!config.ativo) return 'desativado';
+    if (validarConfiguracaoPublica(config).length) return { situacao: 'indisponivel', causa: 'configuracao' };
+    if (!(agora instanceof Date) || Number.isNaN(agora.getTime())) return { situacao: 'indisponivel', causa: 'relogio' };
+    if (!config.ativo) return { situacao: 'desativado', causa: null };
     if (!ehData(data) || !Number.isInteger(adultos) || adultos < 1
-        || !Number.isInteger(criancas) || criancas < 0) return 'dados_invalidos';
-    if (!(agora instanceof Date) || Number.isNaN(agora.getTime())) return 'indisponivel';
-    if (adultos + criancas > config.maximoPessoas) return 'atendimento_manual';
+        || !Number.isInteger(criancas) || criancas < 0) return { situacao: 'dados_invalidos', causa: null };
+    if (adultos + criancas > config.maximoPessoas) return { situacao: 'atendimento_manual', causa: null };
     const dias = (Date.parse(data) - Date.parse(relogioSaoPaulo(agora).hoje)) / 86400000;
-    if (dias < 0 || dias > config.antecedenciaMaximaDias) return 'fora_do_periodo';
-    return fontesCompletas(e) ? 'ok' : 'indisponivel';
+    if (dias < 0 || dias > config.antecedenciaMaximaDias) return { situacao: 'fora_do_periodo', causa: null };
+    return fontesCompletas(e) ? { situacao: 'ok', causa: null } : { situacao: 'indisponivel', causa: 'fontes' };
 }
+const situacaoDoPedido = e => diagnosticar(e).situacao;
 
 /** Primeira sequência de linhas livres: o bloqueio de grupo ocupa as linhas seguintes. */
 function sequenciaLivre(ocupadas, total, quantidade) {
@@ -114,11 +109,16 @@ function sequenciaLivre(ocupadas, total, quantidade) {
     return null;
 }
 
+/** Antecedência mínima entre o instante da verificação e o horário (RO-02), em São Paulo. */
+function antecedenciaSuficiente(e, horario) {
+    const { config, data, agora } = e;
+    return Date.parse(`${data}T${horario}:00Z`) - relogioSaoPaulo(agora).ms >= config.antecedenciaMinimaMinutos * 60000;
+}
+
 function posicoesNoHorario(e, horario) {
     const { config, data, adultos, agora } = e;
     const relogio = relogioSaoPaulo(agora);
-    const antecedencia = Date.parse(`${data}T${horario}:00Z`) - relogio.ms;
-    if (antecedencia < config.antecedenciaMinimaMinutos * 60000) return null;
+    if (!antecedenciaSuficiente(e, horario)) return null;
 
     const doBloco = e.reservas.filter(r => r.originalBase === horario && ocupaLinha(r))
         .map(r => (linhaPreenchida(r) ? r : { ...r, bloqueado: true }));
@@ -127,9 +127,6 @@ function posicoesNoHorario(e, horario) {
         semeada: e.semeada, configCarregada: e.configCarregada
     });
     const ocupadas = ocupacaoDoBloco(doBloco, pendentes[horario]);
-    e.reservasTemporarias
-        .filter(t => t.horario === horario && seguraLinhas(t, agora))
-        .forEach(t => t.posicoes.forEach(p => ocupadas.add(p)));
 
     // Extras da recepção só aparecem se liberadas; linhas removidas valem sempre.
     const extras = Math.min(e.linhasExtras[horario] || 0, config.linhasExtrasLiberadas[data]?.[horario] || 0);
@@ -138,7 +135,7 @@ function posicoesNoHorario(e, horario) {
 }
 
 /**
- * Uso interno do servidor, antes de criar a reserva temporária. Não expor `posicoes`.
+ * Uso interno do servidor, na pré-verificação. Não expor `posicoes`.
  * @returns {{situacao: string, posicoes: number[]|null}}
  */
 export function planejarReservaPublica(entrada, horario) {
@@ -151,11 +148,40 @@ export function planejarReservaPublica(entrada, horario) {
 }
 
 /**
+ * Nova verificação feita depois do pagamento verificado (RO-13, P3). O servidor a executa sob o
+ * lock da data; uso interno. Nunca lança e distingue, em `situacao` e `motivo`:
+ * - 'ok' (motivo null): há linhas livres;
+ * - 'indisponivel' com motivo 'capacidade' (nenhuma sequência livre) ou 'antecedencia' (prazo mínimo vencido):
+ *   indisponibilidade comercial comprovada;
+ * - qualquer outra situação do pedido ('desativado', 'fora_do_periodo', 'atendimento_manual',
+ *   'dados_invalidos', 'fora_da_configuracao') com motivo 'regra_comercial': o pedido já não vale;
+ * - 'falha_tecnica' com motivo 'tecnica' e `causa` ('configuracao' | 'relogio' | 'fontes' | 'entrada'):
+ *   configuração, relógio ou fontes inválidos ou incompletos. Isso NÃO prova indisponibilidade:
+ *   quem chama não deve confirmar a reserva, nem estornar, nem perder o pagamento verificado.
+ * @returns {{situacao: string, posicoes: number[]|null, motivo: string|null, causa?: string}}
+ */
+export function revalidarReservaPublica(entrada, horario) {
+    const tecnica = causa => ({ situacao: 'falha_tecnica', posicoes: null, motivo: 'tecnica', causa });
+    try {
+        if (!ehObjeto(entrada)) return tecnica('entrada');
+        const { situacao, causa } = diagnosticar(entrada);
+        if (causa) return tecnica(causa);
+        if (situacao !== 'ok') return { situacao, posicoes: null, motivo: 'regra_comercial' };
+        if (!entrada.config.horarios.includes(horario)) return { situacao: 'fora_da_configuracao', posicoes: null, motivo: 'regra_comercial' };
+        if (!antecedenciaSuficiente(entrada, horario)) return { situacao: 'indisponivel', posicoes: null, motivo: 'antecedencia' };
+        const posicoes = posicoesNoHorario(entrada, horario);
+        return posicoes ? { situacao: 'ok', posicoes, motivo: null } : { situacao: 'indisponivel', posicoes: null, motivo: 'capacidade' };
+    } catch {
+        return tecnica('entrada');
+    }
+}
+
+/**
  * Resposta pública. Nenhum dado de reservas ou clientes sai daqui.
  *
  * @param {Object} entrada - config, data, adultos, criancas, agora (Date) e as fontes internas
  *   da data: reservas, horariosPadrao, linhasExtras, bloqueiosSemanais, semeada,
- *   configCarregada e reservasTemporarias.
+ *   configCarregada.
  * @returns {{situacao: string, data: string|null, horarios: Array<{horario: string, disponivel: boolean}>, garantida: false}}
  */
 export function consultarDisponibilidadePublica(entrada) {
