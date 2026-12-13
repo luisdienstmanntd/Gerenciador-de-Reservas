@@ -1271,6 +1271,87 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
             expect(titulo(t)).toBe('Reserva confirmada');
         });
     });
+
+    describe('C01: acompanhamento financeiro depois da confirmação', () => {
+        const ritmo = () => { let tique = 0; return { intervaloMs: 1, agora: () => meioDia().getTime() + (tique += 10) }; };
+        const esperar = async t => { for (let i = 0; i < 8; i++) await passar(); return t; };
+        /** Cria a reserva e a confirma, contando as consultas de situação que a página faz. */
+        async function confirmada() {
+            const contagem = { consultas: 0, emCurso: 0, maximoEmCurso: 0, chaves: [] };
+            const t = await naPagina({
+                ...ritmo(),
+                pagamento: s => ({
+                    consultar: async c => {
+                        contagem.consultas++; contagem.chaves.push(c);
+                        contagem.maximoEmCurso = Math.max(contagem.maximoEmCurso, ++contagem.emCurso);
+                        try { return await s.pagamento.consultar(c); } finally { contagem.emCurso--; }
+                    }
+                })
+            });
+            await pagar(t);
+            t.servidor.controles.aprovar(chave(t));
+            await clicar(t, 'atualizar-situacao');
+            expect(titulo(t)).toBe('Reserva confirmada');
+            return { t, contagem };
+        }
+
+        it('estorno depois da confirmação aparece sem interação, e a reserva continua confirmada', async () => {
+            const { t } = await confirmada();
+            t.servidor.controles.estornarManual(chave(t));
+            await esperar(t);
+            expect(titulo(t)).toBe('Reserva confirmada');
+            expect(t.$('ocorrencias').textContent).toContain('estornado ou contestado');
+            expect(t.$('res-pagamento').textContent).toBe('Cartão de crédito, estornado');
+            expect((await intencaoNoServidor(t)).estado).toBe('confirmada');
+            expect(await livre(t)).toBe(false); // nada foi liberado
+        });
+
+        it('pagamento duplicado posterior aparece sem interação', async () => {
+            const { t } = await confirmada();
+            t.servidor.controles.pagarEmDuplicidade(chave(t));
+            await esperar(t);
+            expect(titulo(t)).toBe('Reserva confirmada');
+            expect(t.$('ocorrencias').textContent).toContain('duplicidade');
+        });
+
+        it('reversão de um pagamento aprovado aparece sem interação e não apaga a reserva', async () => {
+            const { t } = await confirmada();
+            t.servidor.controles.avisarCobranca(chave(t), 0, 'recusado');
+            await esperar(t);
+            expect(titulo(t)).toBe('Reserva confirmada');
+            expect(t.$('ocorrencias').textContent).toContain('voltou a outra situação');
+            expect((await intencaoNoServidor(t)).estado).toBe('confirmada');
+        });
+
+        it('a conferência é lenta, serial e para quando a sessão termina', async () => {
+            const { t, contagem } = await confirmada();
+            await passar();
+            Object.assign(contagem, { consultas: 0, maximoEmCurso: 0 }); // só o que a página faz sozinha daqui em diante
+            await esperar(t);
+            expect(contagem.consultas).toBeGreaterThan(1); // continuou conferindo sozinha
+            expect(contagem.maximoEmCurso).toBe(1);        // nunca duas consultas ao mesmo tempo
+            await clicar(t, 'nova-reserva');
+            const depois = contagem.consultas;
+            await esperar(t);
+            expect(contagem.consultas).toBe(depois);       // timer limpo ao encerrar
+        });
+
+        it('a sessão antiga não consulta nem altera a nova intenção', async () => {
+            const { t, contagem } = await confirmada();
+            const antiga = chave(t);
+            await clicar(t, 'nova-reserva');
+            await t.ateRevisao(CLIENTE, '22:00');
+            await clicar(t, 'concluir');
+            const nova = chave(t);
+            expect(nova).not.toBe(antiga);
+            const depois = contagem.chaves.length;
+            t.servidor.controles.estornarManual(antiga);   // o aviso é da intenção A
+            await esperar(t);
+            expect(contagem.chaves.slice(depois).every(c => c === nova)).toBe(true);
+            expect(titulo(t)).toBe('Pagamento do sinal');
+            expect(t.$('ocorrencias').children.length).toBe(0);
+        });
+    });
 });
 
 describe('preservação dos fluxos internos e do isolamento do protótipo (RO-13, teste 14)', () => {

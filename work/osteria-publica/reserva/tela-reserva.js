@@ -12,7 +12,7 @@ import { visaoValida, transicaoValida, esperadoDe } from './validacao.js';
 import { AVISOS_ANTES_DO_PAGAMENTO } from '../../../js/core/contratoReservaPublica.js';
 
 const SEM_CONSULTA = 'Não foi possível conferir a situação agora. Isso não muda a reserva.';
-/** Quanto mais devagar se confere uma intenção sem reserva, que só espera aviso tardio do provedor. */
+/** Quanto mais devagar se confere uma intenção que já não está em andamento (confirmada ou sem reserva). */
 const FATOR_ENCERRADA = 5;
 /** Recusas do servidor que não são falha: a tela explica e nada foi cobrado. */
 const RECUSAS = {
@@ -124,14 +124,22 @@ export function criarTelaDaReserva(documento, {
         }
     }
 
+    /**
+     * Enquanto a sessão estiver ativa e houver cobrança, a página continua conferindo o servidor: um estorno,
+     * um pagamento em duplicidade ou uma reversão podem chegar depois da confirmação. Uma intenção que
+     * não está mais em andamento (reserva confirmada, sem reserva) é conferida mais devagar. Nenhuma
+     * alteração financeira desfaz sozinha uma reserva confirmada; a tela só mostra o que o servidor informa.
+     */
+    /** Conferência automática (temporizador, volta à aba): não empilha consultas na mesma sessão. */
+    const conferirSeLivre = (atual = sessao) => { if (viva(atual) && !atual.consultando) atualizarSituacao(atual); };
+
     function passo(atual) {
         if (!viva(atual)) return;
-        const { estado, estorno, pagamento: { situacao, quantidade } } = atual.reserva;
-        const emAndamento = situacao === 'pendente';
-        // Sem reserva, mas com cobrança já feita: ainda pode chegar aprovação tardia, estorno ou conciliação.
-        const tardia = !emAndamento && estado !== 'confirmada' && quantidade > 0 && estorno !== 'registrado';
-        const espera = tardia ? intervaloMs * FATOR_ENCERRADA : intervaloMs;
-        if (!atual.consultando && (emAndamento || tardia) && agora() - atual.ultimaConsulta >= espera) atualizarSituacao(atual);
+        const { pagamento: { situacao, quantidade }, estado } = atual.reserva;
+        if (quantidade === 0) return;
+        const emAndamento = situacao === 'pendente' || estado === 'pago_a_processar';
+        const espera = emAndamento ? intervaloMs : intervaloMs * FATOR_ENCERRADA;
+        if (agora() - atual.ultimaConsulta >= espera) conferirSeLivre(atual);
     }
 
     for (const controle of [$('aviso-ciente'), ...documento.querySelectorAll('#metodos input')]) {
@@ -155,8 +163,8 @@ export function criarTelaDaReserva(documento, {
         aoMudar(null);
         aoReiniciar();
     });
-    documento.addEventListener('visibilitychange', () => { if (documento.visibilityState !== 'hidden') atualizarSituacao(); });
-    janela.addEventListener('pageshow', () => atualizarSituacao());
+    documento.addEventListener('visibilitychange', () => { if (documento.visibilityState !== 'hidden') conferirSeLivre(); });
+    janela.addEventListener('pageshow', () => conferirSeLivre());
     // Recarregar apaga a demonstração (nada é guardado): o navegador pergunta enquanto há pagamento em andamento ou estorno a acompanhar.
     janela.addEventListener('beforeunload', evento => {
         const r = sessao?.reserva;
