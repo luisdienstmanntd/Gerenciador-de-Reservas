@@ -105,6 +105,7 @@ export async function iniciarReserva(documento, {
     }
 
     function desenhar() {
+        if ($('etapa-' + Estado.ETAPAS[0]) === null) return; // página já descartada: uma resposta em voo não tem onde desenhar
         for (const etapa of Estado.ETAPAS) {
             $('etapa-' + etapa).hidden = estado.etapa !== etapa;
             const marcador = $('marcador-' + etapa);
@@ -141,7 +142,7 @@ export async function iniciarReserva(documento, {
         const mudouDeEtapa = novo.etapa !== estado.etapa;
         estado = novo;
         desenhar();
-        if (mudouDeEtapa) $('titulo-' + estado.etapa).focus();
+        if (mudouDeEtapa) $('titulo-' + estado.etapa)?.focus();
     }
 
     async function consultar() {
