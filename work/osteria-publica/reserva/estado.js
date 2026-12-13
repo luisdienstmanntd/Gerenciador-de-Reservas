@@ -81,7 +81,7 @@ export function irPara(e, etapa) {
     return podeIr(e, etapa) ? { ...e, etapa, envio: 'parado', aviso: null } : e;
 }
 
-/** Antes de concluir, a disponibilidade é conferida de novo. Um clique por vez. */
+/** Pré-verificação antes do pagamento: a disponibilidade é conferida de novo (informativa, sem reter nada). Um clique por vez. */
 export function iniciarConferencia(e, gerarChave) {
     if (e.etapa !== 'revisao' || e.envio !== 'parado' || !podeIr(e, 'revisao')) return e;
     const tentativa = { numero: e.tentativa.numero + 1, chave: e.tentativa.chave ?? gerarChave() };
@@ -102,7 +102,7 @@ export function concluirConferencia(e, numero, resposta) {
     };
 }
 
-/** O servidor não tinha mais a linha ao separar: nada foi criado; é preciso consultar de novo. */
+/** O servidor informou que o horário já não está disponível: nenhuma intenção foi criada; é preciso consultar de novo. */
 export function perderHorario(e, numero) {
     if (!tentativaVigente(e, numero)) return e;
     return {
@@ -113,7 +113,7 @@ export function perderHorario(e, numero) {
 
 export const descartarPedido = e => ({ ...e, tentativa: novoPedido(e) });
 
-/** Depois de uma reserva encerrada: mantém mesa e dados, esquece horário e chave. */
+/** Depois de uma reserva ou pagamento encerrado: mantém mesa e dados, esquece horário e chave. */
 export function novaReserva(e) {
     return {
         ...e, etapa: 'mesa', envio: 'parado', aviso: null, horario: null,
