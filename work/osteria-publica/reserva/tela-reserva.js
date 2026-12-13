@@ -62,8 +62,13 @@ export function criarTelaDaReserva(documento, {
         $('pagamento-form').hidden = !pagavel;
         $('pagar').hidden = !pagavel;
         $('pagar').disabled = sessao.ocupado || !$('aviso-ciente').checked || metodoEscolhido() === null;
-        $('atendimento').hidden = !tela.semReserva;
-        $('nova-reserva').hidden = !(reserva.estado !== 'aberta' || sessao.semHorario);
+        $('atendimento').hidden = !tela.comAtendimento;
+        // Histórico financeiro: só quando houve mais de uma situação (ex.: pendente, aprovado, estornado).
+        const historico = (reserva.historico ?? []).map(h => NOME_PAGAMENTO[h]);
+        $('historico-pagamento').hidden = historico.length < 2;
+        $('historico-pagamento').textContent = historico.length < 2 ? '' : `Histórico do pagamento: ${historico.join(', ')}.`;
+        // Com pagamento aprovado ainda sem decisão, não se abre outra reserva: a atual precisa ser resolvida.
+        $('nova-reserva').hidden = !((reserva.estado !== 'aberta' && reserva.estado !== 'pago_a_processar') || sessao.semHorario);
     }
 
     /**
@@ -166,10 +171,10 @@ export function criarTelaDaReserva(documento, {
     });
     documento.addEventListener('visibilitychange', () => { if (documento.visibilityState !== 'hidden') conferirSeLivre(); });
     janela.addEventListener('pageshow', () => conferirSeLivre());
-    // Recarregar apaga a demonstração (nada é guardado): o navegador pergunta enquanto há pagamento em andamento ou estorno a acompanhar.
+    // Recarregar apaga a demonstração (nada é guardado): o navegador pergunta enquanto há pagamento em andamento, aprovado e não processado ou estorno a acompanhar.
     janela.addEventListener('beforeunload', evento => {
         const r = sessao?.reserva;
-        if (r && (r.pagamento.situacao === 'pendente' || r.estorno === 'manual_pendente')) evento.preventDefault();
+        if (r && (r.pagamento.situacao === 'pendente' || r.estado === 'pago_a_processar' || r.estorno === 'manual_pendente')) evento.preventDefault();
     });
 
     return Object.freeze({

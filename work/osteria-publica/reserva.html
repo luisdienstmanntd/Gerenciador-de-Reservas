@@ -112,6 +112,7 @@
             <h2 id="titulo-acompanhamento" tabindex="-1"></h2>
             <p class="situacao" id="situacao-texto" role="status"></p>
             <ul class="ocorrencias" id="ocorrencias"></ul>
+            <p class="dica" id="historico-pagamento" hidden></p>
             <dl class="resumo">
                 <div><dt>Pedido</dt><dd id="res-id"></dd></div>
                 <div><dt>Data</dt><dd id="res-data"></dd></div>
@@ -153,6 +154,8 @@
                 <button type="button" data-controle="avisoAtrasado">Enviar aviso antigo</button>
                 <button type="button" data-controle="ocuparPelaRecepcao">Outro atendimento ocupa o horário</button>
                 <button type="button" data-controle="estornarManual">Registrar estorno integral manual</button>
+                <button type="button" data-controle="falharRevalidacao">Falha técnica na conferência (liga/desliga)</button>
+                <button type="button" data-controle="reprocessar">Reprocessar a confirmação</button>
             </div>
             <p class="mensagem" id="controle-resultado" role="status"></p>
         </aside>

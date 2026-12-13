@@ -12,7 +12,7 @@
  * `controles` existe apenas na demonstração: faz o papel do provedor, do relógio e da recepção.
  */
 import {
-    normalizarDadosCliente, criarIntencaoPagamento, preVerificarReserva, processarPagamento,
+    normalizarDadosCliente, criarIntencaoPagamento, preVerificarReserva, processarPagamento, reprocessarPagamento,
     AVISOS_ANTES_DO_PAGAMENTO, METODOS_PAGAMENTO
 } from '../../../js/core/contratoReservaPublica.js';
 import { revalidarReservaPublica } from '../../../js/core/disponibilidadePublica.js';
@@ -30,6 +30,7 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
     const pedidos = new Map(); // chave de idempotência → registro
     const internas = [];       // linhas ocupadas de forma definitiva (reservas efetuadas e recepção)
     const perder = new Set();
+    let fontesFora = false;    // demonstração: a revalidação falha tecnicamente (C04)
 
     const linha = (data, horario, posicao, id) => ({
         id: `${id}-${posicao}`, data, horario, originalBase: horario, posicao, paxs: 2, chd: 0,
@@ -40,15 +41,22 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
     const disponibilidade = criarAdaptadorSimulado({ agora: relogio, atrasoMs, falhar, falhasAoCarregar, ajustar: comOcupacao });
     const entradaDe = ({ data, adultos, criancas }) => comOcupacao(entradaSintetica({ data, adultos, criancas }, relogio()));
 
-    /** O que a página pode saber: nada de linhas, chave ou dados do cliente. */
+    /**
+     * O que a página pode saber: nada de linhas, chave ou dados do cliente. Mantém separados o resultado
+     * da tentativa de reserva (`estado`), a situação financeira atual do pagamento que importa
+     * (`pagamento`), o histórico financeiro recebido (`historico`), as ocorrências e a situação do estorno.
+     */
     function visao(registro) {
         const { intencao, cobrancas, metodos } = registro;
         const { id, estado, data, horario, adultos, criancas, valorCentavos, pagamentos } = intencao;
         const estados = Object.values(pagamentos).map(p => p.estado);
-        const situacao = ['aprovado', 'estornado'].find(e => estados.includes(e)) ?? pagamentos[cobrancas.at(-1)]?.estado ?? 'nenhum';
+        const alvo = intencao.pagamentoPrincipal ?? intencao.pagamentoSemReserva ?? intencao.pagamentoPendente;
+        const situacao = pagamentos[alvo]?.estado
+            ?? ['aprovado', 'estornado'].find(e => estados.includes(e)) ?? pagamentos[cobrancas.at(-1)]?.estado ?? 'nenhum';
         return {
             id, estado, data, horario, adultos, criancas, valorCentavos,
-            pagamento: { situacao, metodo: metodos.get(cobrancas.at(-1)) ?? null, quantidade: cobrancas.length },
+            pagamento: { situacao, metodo: metodos.get(alvo ?? cobrancas.at(-1)) ?? null, quantidade: cobrancas.length },
+            historico: intencao.historico.map(h => h.estado),
             ocorrencias: intencao.ocorrencias.map(c => c.motivo),
             estorno: intencao.estorno?.estado ?? null
         };
@@ -93,13 +101,26 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
      * comercial e disponibilidade acontece aqui, no momento do processamento, e só o contrato
      * decide se a reserva passa a existir.
      */
-    function aplicar(registro, aviso) {
-        const { intencao: antes } = registro;
-        const revalidar = () => revalidarReservaPublica(entradaDe(antes), antes.horario);
-        const { intencao, acao } = processarPagamento(antes, aviso, relogio(), revalidar);
+    /** Fontes da revalidação: com `fontesFora` simulam uma falha técnica, que nunca é tratada como falta de vaga. */
+    const revalidacaoDe = antes => () => {
+        if (fontesFora) throw new Error('Fontes da revalidação indisponíveis');
+        return revalidarReservaPublica(entradaDe(antes), antes.horario);
+    };
+    const gravar = (registro, intencao, acao) => {
         if (acao === 'confirmar') internas.push(...intencao.reserva.posicoes.map(p => linha(intencao.data, intencao.horario, p, intencao.id)));
         registro.intencao = intencao;
         return acao;
+    };
+    function aplicar(registro, aviso) {
+        const { intencao: antes } = registro;
+        const { intencao, acao } = processarPagamento(antes, aviso, relogio(), revalidacaoDe(antes));
+        return gravar(registro, intencao, acao);
+    }
+    /** Reprocessamento controlado (em produção, um processo do servidor; aqui, um botão da demonstração). */
+    function reprocessar(registro) {
+        const { intencao: antes } = registro;
+        const { intencao, acao } = reprocessarPagamento(antes, relogio(), revalidacaoDe(antes));
+        return gravar(registro, intencao, acao);
     }
     function avisar(registro, idExterno, estado, atualizadoEm = new Date(relogio().getTime() + ++sequencia).toISOString()) {
         const { id, valorCentavos, moeda } = registro.intencao;
@@ -166,6 +187,10 @@ export function criarServidorSimulado({ agora = () => new Date(), atrasoMs = 400
             const id = r.intencao.pagamentoSemReserva ?? r.intencao.pagamentoPrincipal ?? r.cobrancas.at(-1);
             return avisar(r, id, 'estornado');
         }),
+        /** Liga ou desliga uma falha técnica nas fontes da revalidação (não é falta de vaga). */
+        falharRevalidacao: ligado => { fontesFora = ligado === true; },
+        /** Tenta de novo a confirmação de um pagamento aprovado e registrado, mas ainda não processado. */
+        reprocessar: chave => (pedidos.has(chave) ? reprocessar(pedidos.get(chave)) : 'sem_cobranca'),
         /** Adianta só o relógio do servidor, para provar a antecedência na confirmação; não há prazo de pagamento. */
         adiantar: minutos => { adiantado += minutos * 60000; },
         /** A recepção ocupa o que o sistema interno ainda vê como livre (ou outro pagante chegou antes). */

@@ -7,6 +7,7 @@ import { ORIENTACAO_ATENDIMENTO } from '../../../js/core/contratoReservaPublica.
 
 const OCORRENCIAS = {
     sem_disponibilidade: 'O horário foi ocupado antes da confirmação.',
+    revalidacao_pendente: 'Pagamento aprovado e registrado; falta conferir a disponibilidade, o que ainda não foi possível.',
     antecedencia_insuficiente: 'Na confirmação, o horário já não respeitava a antecedência mínima.',
     validade_comercial: 'Na confirmação, o pedido já não era válido pelas regras da casa.',
     pagamento_duplicado: 'Há um pagamento em duplicidade.',
@@ -31,18 +32,34 @@ export const NOME_METODO = Object.freeze({ cartao_credito: 'Cartão de crédito'
 
 export function telaDaReserva({ estado, pagamento: { situacao }, ocorrencias, estorno }) {
     const base = {
-        podePagar: false, pendente: false, semReserva: false,
+        podePagar: false, pendente: false, semReserva: false, comAtendimento: false,
         ocorrencias: ocorrencias.map(m => `${OCORRENCIAS[m] ?? 'Há uma ocorrência financeira.'} Pendente de conciliação; não há estorno automático.`)
     };
+    const aprovadoOuEstornado = ['aprovado', 'estornado'].includes(situacao);
     if (estado === 'confirmada') {
         return {
             ...base, titulo: 'Reserva confirmada',
             texto: 'Pagamento verificado e disponibilidade conferida de novo pelo servidor. Confirmação fictícia: nenhuma mesa foi reservada de verdade e nada foi cobrado.'
+                + (situacao !== 'aprovado' ? ` Depois da confirmação, o pagamento mudou de situação (${NOME_PAGAMENTO[situacao].toLowerCase()}). A reserva foi mantida e o atendimento vai conferir.` : '')
                 + (ocorrencias.length ? CONCILIACAO : '')
         };
     }
+    if (estado === 'pago_a_processar') {
+        return {
+            ...base, comAtendimento: true, titulo: 'Pagamento aprovado, confirmando a reserva',
+            texto: 'Seu pagamento foi aprovado e está registrado. Ainda não foi possível conferir a disponibilidade com segurança, e isso não significa que o horário esteja indisponível. '
+                + 'A reserva será efetuada assim que a conferência for concluída. Não pague de novo. Se preferir, fale agora com o atendimento.' + CONCILIACAO
+        };
+    }
     if (estado === 'pago_sem_reserva') {
-        return { ...base, semReserva: true, titulo: 'Pagamento aprovado, reserva não efetuada', texto: ORIENTACAO_ATENDIMENTO + (ESTORNO[estorno] ?? '') + CONCILIACAO };
+        if (!aprovadoOuEstornado) {
+            return {
+                ...base, semReserva: true, comAtendimento: true, titulo: 'Reserva não efetuada; pagamento em conferência',
+                texto: `O horário não estava mais disponível e a reserva não foi efetuada. Depois da aprovação, o pagamento voltou para "${NOME_PAGAMENTO[situacao].toLowerCase()}" `
+                    + 'e o atendimento vai conferir. Não pague de novo e fale com o atendimento se precisar.' + CONCILIACAO
+            };
+        }
+        return { ...base, semReserva: true, comAtendimento: true, titulo: 'Pagamento aprovado, reserva não efetuada', texto: ORIENTACAO_ATENDIMENTO + (ESTORNO[estorno] ?? '') + CONCILIACAO };
     }
     if (situacao === 'pendente') {
         return {

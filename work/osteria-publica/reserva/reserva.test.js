@@ -1352,6 +1352,105 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
             expect(t.$('ocorrencias').children.length).toBe(0);
         });
     });
+
+    describe('C02 e C04: os novos estados financeiros na tela', () => {
+        const ritmo = () => { let tique = 0; return { intervaloMs: 1, agora: () => meioDia().getTime() + (tique += 10) }; };
+        const esperar = async () => { for (let i = 0; i < 8; i++) await passar(); };
+
+        it('C04: pagamento aprovado com a revalidação fora do ar fica registrado, sem estorno, e a tela recupera sozinha', async () => {
+            const t = await naPagina(ritmo());
+            await pagar(t);
+            t.servidor.controles.falharRevalidacao(true);
+            t.servidor.controles.aprovar(chave(t));
+            await esperar();
+            expect(titulo(t)).toBe('Pagamento aprovado, confirmando a reserva');
+            expect(t.$('situacao-texto').textContent).toContain('isso não significa que o horário esteja indisponível');
+            expect(t.$('situacao-texto').textContent).toContain('Não pague de novo');
+            expect(t.$('res-pagamento').textContent).toBe('Cartão de crédito, aprovado');
+            expect([t.$('pagar').hidden, t.$('pagamento-form').hidden, t.$('atendimento').hidden, t.$('nova-reserva').hidden]).toEqual([true, true, false, true]);
+            expect(t.$('ocorrencias').textContent).toContain('conferir a disponibilidade');
+            expect(t.$('situacao-texto').textContent).not.toMatch(/estorno/i);
+            expect(await livre(t)).toBe(true);
+            const evento = new t.janela.Event('beforeunload', { cancelable: true });
+            t.janela.dispatchEvent(evento);
+            expect(evento.defaultPrevented).toBe(true); // há pagamento aprovado ainda não processado
+            t.servidor.controles.falharRevalidacao(false);
+            t.servidor.controles.reprocessar(chave(t));
+            await esperar();
+            expect(titulo(t)).toBe('Reserva confirmada');
+            expect(t.$('nova-reserva').hidden).toBe(false);
+            expect(await livre(t)).toBe(false);
+        });
+
+        it('C04: a recuperação que comprova indisponibilidade leva ao pagamento sem reserva e ao estorno manual', async () => {
+            const t = await naPagina(ritmo());
+            await pagar(t);
+            t.servidor.controles.falharRevalidacao(true);
+            t.servidor.controles.aprovar(chave(t));
+            await esperar();
+            t.servidor.controles.ocuparPelaRecepcao(dia(2), '21:30');
+            t.servidor.controles.falharRevalidacao(false);
+            t.servidor.controles.reprocessar(chave(t));
+            await esperar();
+            expect(titulo(t)).toBe('Pagamento aprovado, reserva não efetuada');
+            expect(t.$('atendimento').hidden).toBe(false);
+            expect(t.$('situacao-texto').textContent).toContain('estorno');
+        });
+
+        it('C02: pagamento aprovado sem reserva que depois volta a recusado é mostrado, sem erro e sem criar reserva', async () => {
+            const t = await naPagina(ritmo());
+            await pagar(t);
+            t.servidor.controles.ocuparPelaRecepcao(dia(2), '21:30');
+            t.servidor.controles.aprovar(chave(t));
+            await esperar();
+            expect(titulo(t)).toBe('Pagamento aprovado, reserva não efetuada');
+            t.servidor.controles.avisarCobranca(chave(t), 0, 'recusado');
+            await esperar();
+            expect(titulo(t)).toBe('Reserva não efetuada; pagamento em conferência');
+            expect(t.$('aviso-operacao').textContent).toBe('');            // a resposta foi aceita, não "inválida"
+            expect(t.$('res-pagamento').textContent).toBe('Cartão de crédito, recusado');
+            expect(t.$('ocorrencias').textContent).toContain('voltou a outra situação');
+            expect(t.$('situacao-texto').textContent).toContain('Não pague de novo');
+            expect(t.$('pagar').hidden).toBe(true);
+            expect((await intencaoNoServidor(t)).estado).toBe('pago_sem_reserva');
+            t.servidor.controles.avisarCobranca(chave(t), 0, 'aprovado'); // a reaprovação não cria reserva
+            await esperar();
+            expect(titulo(t)).toBe('Pagamento aprovado, reserva não efetuada');
+            expect((await intencaoNoServidor(t)).estado).toBe('pago_sem_reserva');
+        });
+
+        it('C02: o histórico financeiro aparece quando há mais de uma situação', async () => {
+            const t = await naPagina(ritmo());
+            await pagar(t);
+            t.servidor.controles.aprovar(chave(t));
+            await esperar();
+            expect(t.$('historico-pagamento').hidden).toBe(false);
+            expect(t.$('historico-pagamento').textContent).toBe('Histórico do pagamento: Pendente, Aprovado.');
+            t.servidor.controles.avisarCobranca(chave(t), 0, 'estornado');
+            await esperar();
+            expect(t.$('historico-pagamento').textContent).toBe('Histórico do pagamento: Pendente, Aprovado, Estornado.');
+        });
+    });
+});
+
+describe('textos das novas situações financeiras (C02 e C04)', () => {
+    const base = { ocorrencias: [], estorno: null };
+    it('pagamento aprovado ainda sem decisão: sem promessa de estorno, sem dizer indisponível, com atendimento', () => {
+        const tela = telaDaReserva({ ...base, estado: 'pago_a_processar', pagamento: { situacao: 'aprovado' }, ocorrencias: ['revalidacao_pendente'] });
+        expect(tela).toMatchObject({ titulo: 'Pagamento aprovado, confirmando a reserva', podePagar: false, semReserva: false, comAtendimento: true });
+        expect(tela.texto).not.toMatch(/estorn|não está mais disponível|reserva não foi efetuada/i);
+    });
+    it.each(['recusado', 'pendente'])('pago sem reserva que voltou a %s não diz que o pagamento está aprovado', situacao => {
+        const tela = telaDaReserva({ ...base, estado: 'pago_sem_reserva', pagamento: { situacao }, ocorrencias: ['sem_disponibilidade', 'pagamento_revertido'], estorno: 'manual_pendente' });
+        expect(tela.titulo).toBe('Reserva não efetuada; pagamento em conferência');
+        expect(tela.texto).not.toContain('Seu pagamento foi aprovado');
+        expect(tela).toMatchObject({ semReserva: true, comAtendimento: true, podePagar: false });
+    });
+    it('reserva confirmada cujo pagamento mudou depois continua confirmada e explica a conferência', () => {
+        const tela = telaDaReserva({ ...base, estado: 'confirmada', pagamento: { situacao: 'estornado' }, ocorrencias: ['estorno_ou_contestacao'] });
+        expect(tela.titulo).toBe('Reserva confirmada');
+        expect(tela.texto).toContain('A reserva foi mantida');
+    });
 });
 
 describe('preservação dos fluxos internos e do isolamento do protótipo (RO-13, teste 14)', () => {

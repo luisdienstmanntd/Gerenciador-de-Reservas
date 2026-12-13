@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { criarServidorSimulado } from './servidor-simulado.js';
 import { somarDias } from './adaptador-disponibilidade-simulado.js';
+import { visaoValida, transicaoValida } from './validacao.js';
 import { AVISOS_ANTES_DO_PAGAMENTO } from '../../../js/core/contratoReservaPublica.js';
 
 // RO-13: sem reserva temporária. A concorrência abaixo é simulação de contrato em memória:
@@ -361,5 +362,128 @@ describe('identidade de cada tentativa de pagamento (revisão do PR #23, P1)', (
         s.controles.avisarCobranca(CHAVE, 1, 'recusado');
         const intencao = await ver(s);
         expect([intencao.estado, intencao.pagamento.situacao, intencao.pagamento.quantidade]).toEqual(['confirmada', 'estornado', 2]);
+    });
+});
+
+describe('C02: coerência entre o servidor e a validação da página', () => {
+    const semVaga = async () => {
+        const s = await comCobranca();
+        s.controles.ocuparPelaRecepcao(DIA, '20:30');
+        s.controles.aprovar(CHAVE);
+        return s;
+    };
+
+    it.each(['recusado', 'pendente'])('aprovado sem reserva que volta a %s: o servidor separa resultado, situação financeira, histórico, ocorrências e estorno, e a página aceita', async estado => {
+        const s = await semVaga();
+        const antes = await ver(s);
+        expect(visaoValida(antes)).toBe(true);
+        s.controles.avisarCobranca(CHAVE, 0, estado);
+        const depois = await ver(s);
+        expect(depois.estado).toBe('pago_sem_reserva');          // resultado da tentativa de reserva
+        expect(depois.pagamento.situacao).toBe(estado);          // situação financeira atual
+        expect(depois.historico).toEqual(['pendente', 'aprovado', estado]); // histórico financeiro
+        expect(depois.ocorrencias).toEqual(['sem_disponibilidade', 'pagamento_revertido']);
+        expect(depois.estorno).toBe('manual_pendente');          // situação do estorno
+        expect(visaoValida(depois, { id: antes.id })).toBe(true);
+        expect(transicaoValida(antes, depois)).toBe(true);
+    });
+
+    it('nenhuma reversão ou reaprovação cria reserva, e as respostas seguem coerentes para a página', async () => {
+        const s = await semVaga();
+        let anterior = await ver(s);
+        for (const estado of ['recusado', 'aprovado', 'pendente', 'aprovado', 'estornado', 'aprovado']) {
+            s.controles.avisarCobranca(CHAVE, 0, estado);
+            const atual = await ver(s);
+            expect(atual.estado, estado).toBe('pago_sem_reserva');
+            expect(visaoValida(atual), estado).toBe(true);
+            expect(transicaoValida(anterior, atual), estado).toBe(true);
+            anterior = atual;
+        }
+        expect(await livre(s)).toBe(false); // só a recepção ocupou a linha: nenhuma reserva nova
+    });
+
+    it('a página continua recusando respostas incoerentes sobre pagamento sem reserva', async () => {
+        const base = await ver(await semVaga());
+        expect(visaoValida({ ...base, pagamento: { ...base.pagamento, situacao: 'recusado' } })).toBe(false); // sem a ocorrência de reversão
+        expect(visaoValida({ ...base, pagamento: { situacao: 'nenhum', metodo: null, quantidade: 0 } })).toBe(false);
+        expect(visaoValida({ ...base, estorno: null })).toBe(false);
+        expect(visaoValida({ ...base, ocorrencias: ['pagamento_revertido'] })).toBe(false);
+        expect(visaoValida({ ...base, historico: ['aprovado', 'banana'] })).toBe(false);
+        expect(visaoValida({ ...base, historico: [] })).toBe(false);
+    });
+});
+
+describe('C04: falha técnica na revalidação não perde o pagamento aprovado', () => {
+    const FORA = true;
+    /** Pagamento aprovado com as fontes da revalidação fora do ar. */
+    async function comFalha() {
+        const s = await comCobranca();
+        s.controles.falharRevalidacao(FORA);
+        s.controles.aprovar(CHAVE);
+        return s;
+    }
+
+    it('o pagamento fica registrado como aprovado, sem reserva, sem estorno e sem ocupar disponibilidade', async () => {
+        const s = await comFalha();
+        const v = await ver(s);
+        expect(v).toMatchObject({ estado: 'pago_a_processar', estorno: null });
+        expect(v.pagamento).toMatchObject({ situacao: 'aprovado', quantidade: 1 });
+        expect(v.historico).toEqual(['pendente', 'aprovado']);
+        expect(v.ocorrencias).toEqual(['revalidacao_pendente']);
+        expect(visaoValida(v)).toBe(true);
+        expect(await livre(s)).toBe(true); // nenhuma reserva foi criada
+    });
+
+    it('protege contra cobrança duplicada durante a pendência', async () => {
+        const s = await comFalha();
+        expect((await s.pagamento.pagar(CHAVE, T2, CARTAO)).situacao).toBe('nao_permitido');
+        expect((await ver(s)).pagamento.quantidade).toBe(1);
+        s.controles.pagarEmDuplicidade(CHAVE); // o provedor ainda cobra de novo: vira duplicidade, nunca reserva
+        const v = await ver(s);
+        expect(v.estado).toBe('pago_a_processar');
+        expect(v.ocorrencias).toContain('pagamento_duplicado');
+    });
+
+    it('com as fontes de volta, o reprocessamento cria uma única reserva e é idempotente', async () => {
+        const s = await comFalha();
+        expect(s.controles.reprocessar(CHAVE)).toBe('processamento_pendente'); // ainda fora do ar
+        s.controles.falharRevalidacao(false);
+        expect(s.controles.reprocessar(CHAVE)).toBe('confirmar');
+        const v = await ver(s);
+        expect(v).toMatchObject({ estado: 'confirmada' });
+        expect(v.ocorrencias).toEqual(['revalidacao_pendente']); // preservada no histórico, encerrada
+        expect(await livre(s)).toBe(false);
+        expect(s.controles.reprocessar(CHAVE)).toBe('rejeitada');
+        expect(s.controles.repetirAviso(CHAVE)).toBe('duplicada');
+        expect((await ver(s)).estado).toBe('confirmada');
+        const antes = await s.disponibilidade.consultarDisponibilidade({ data: DIA, adultos: 1, criancas: 0 });
+        s.controles.repetirAviso(CHAVE);
+        expect(await s.disponibilidade.consultarDisponibilidade({ data: DIA, adultos: 1, criancas: 0 })).toEqual(antes);
+    });
+
+    it('o reenvio do mesmo aviso do provedor também recupera o pagamento registrado', async () => {
+        const s = await comFalha();
+        s.controles.falharRevalidacao(false);
+        expect(s.controles.repetirAviso(CHAVE)).toBe('confirmar');
+        expect((await ver(s)).estado).toBe('confirmada');
+    });
+
+    it('se a recuperação comprova indisponibilidade comercial: ocorrência e estorno manual, sem reserva', async () => {
+        const s = await comFalha();
+        s.controles.ocuparPelaRecepcao(DIA, '20:30');
+        s.controles.falharRevalidacao(false);
+        expect(s.controles.reprocessar(CHAVE)).toBe('sem_disponibilidade');
+        const v = await ver(s);
+        expect(v).toMatchObject({ estado: 'pago_sem_reserva', estorno: 'manual_pendente' });
+        expect(v.ocorrencias).toEqual(['revalidacao_pendente', 'sem_disponibilidade']);
+        expect(visaoValida(v)).toBe(true);
+    });
+
+    it('falha técnica não é indisponibilidade: fonte incompleta nunca gera estorno nem ocorrência de falta de vaga', async () => {
+        const s = await comFalha();
+        const v = await ver(s);
+        expect(v.ocorrencias).not.toContain('sem_disponibilidade');
+        expect(v.estorno).toBeNull();
+        expect(v.estado).not.toBe('pago_sem_reserva');
     });
 });
