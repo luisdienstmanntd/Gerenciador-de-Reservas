@@ -154,6 +154,8 @@ describe('intenção de pagamento (não é reserva)', () => {
         ['pago sem reserva sem pagamento', { estado: 'pago_sem_reserva' }],
         ['pago sem reserva sem estorno', { estado: 'pago_sem_reserva', pagamentoSemReserva: 'mp-1',
             pagamentos: { 'mp-1': { estado: 'aprovado', valorCentavos: 20000, moeda: 'BRL', atualizadoEm: t(1) } } }],
+        ['pagamento principal sem reserva confirmada', { pagamentoPrincipal: 'mp-1',
+            pagamentos: { 'mp-1': { estado: 'aprovado', valorCentavos: 20000, moeda: 'BRL', atualizadoEm: t(1) } } }],
         ['sem chave', { chaveIdempotencia: '' }], ['método desconhecido', { metodo: 'boleto' }],
         ['pagamento em estado desconhecido', { pagamentos: { 'mp-1': { estado: 'pago', valorCentavos: 20000, atualizadoEm: t(1) } } }],
         ['pagamento sem valor', { pagamentos: { 'mp-1': { estado: 'aprovado', atualizadoEm: t(1) } } }],
@@ -189,6 +191,16 @@ describe('pagamento verificado e confirmação da reserva', () => {
         processarPagamento(confirmada, aviso({ atualizadoEm: t(3) }), depois, rv); // duplicada
         processarPagamento(confirmada, aviso({ atualizadoEm: t(4) }), depois, rv); // mesmo conteúdo
         expect(rv.chamadas).toBe(1);
+    });
+
+    it('a correção posterior do mesmo pagamento recusado é aceita e confirma uma única reserva', () => {
+        const recusado = sequencia({ estado: 'recusado' });
+        expect(recusado).toMatchObject({ estado: 'aberta', reserva: null });
+        const corrigido = aplicar(recusado, { atualizadoEm: t(2) });
+        expect(corrigido.acao).toBe('confirmar');
+        expect(corrigido.intencao).toMatchObject({ estado: 'confirmada', pagamentoPrincipal: 'mp-1', pagamentos: { 'mp-1': { estado: 'aprovado' } } });
+        expect(corrigido.intencao.historico.map(h => h.estado)).toEqual(['recusado', 'aprovado']);
+        expect(aplicar(corrigido.intencao, { atualizadoEm: t(2) }).acao).toBe('duplicada');
     });
 
     it('pendente e recusado não criam reserva nem estendem nada (testes 1 e 2)', () => {

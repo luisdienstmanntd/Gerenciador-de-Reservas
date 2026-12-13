@@ -896,6 +896,21 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
         expect(t.$('aviso-operacao').textContent).toBe('');
     });
 
+    it('ao voltar à página (aba visível ou página restaurada), consulta o servidor e mostra o que mudou', async () => {
+        const t = await naPagina();
+        await pagar(t);
+        t.servidor.controles.aprovar(chave(t));
+        expect(titulo(t)).toBe('Pagamento pendente');
+        t.janela.dispatchEvent(new t.janela.Event('pageshow'));
+        await passar();
+        expect(titulo(t)).toBe('Reserva confirmada');
+        t.servidor.controles.estornarManual(chave(t));
+        t.d.dispatchEvent(new t.janela.Event('visibilitychange'));
+        await passar();
+        expect(t.$('ocorrencias').textContent).toContain('estornado ou contestado');
+        expect(titulo(t)).toBe('Reserva confirmada');
+    });
+
     it('os controles da demonstração fazem o papel do provedor e da recepção', async () => {
         let painel = () => {};
         const t = await montar({ aoMudarReserva: r => painel(r) });
