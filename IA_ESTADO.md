@@ -154,7 +154,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-1. (Claude, PR #34) Correções B01–B03 e sincronização com a main `48ef895` concluídas na branch; aguardar revisão independente do ChatGPT e autorização expressa do proprietário para integração; manter draft, sem merge. Checkpoint: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidência privada append-only no repositório privado (revisão anterior preservada).
+1. (Claude, PR #34) Correções B01–B03 e sincronização com a main `48ef895` implementadas e testadas na branch (reprodução das evidências em PostgreSQL descartável pendente: imagem inacessível no ambiente local; ver checkpoint); aguardar revisão independente do ChatGPT e autorização expressa do proprietário para integração; manter draft, sem merge. Checkpoint: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidência privada append-only no repositório privado (revisão anterior preservada).
 2. RO-13 integrada (PR #33); nenhuma implementação funcional autorizada. F2.1b.2c-parcial, F2.1b.3 e F4.1 não iniciadas e dependem de autorização própria.
 3. Preservar o PR #10 e a main homologada; não reabrir o PR #33.
 
@@ -176,7 +176,7 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 - F2.1b.2a: implementada no PR draft da branch `claude/f2-1b2a-normalizador` (normalizador, manifesto, pareamento; testes sintéticos; sem SQL, sem Supabase, sem harness). Checkpoint: `docs/checkpoints/CP-F2.1B2A-CLAUDE-20261211.md`. Revisões privadas `c726c14` e `revisao/f2-1b2a-correcoes-claude-20261212`. Correções R01–R07 aplicadas; testes diferenciais em PostgreSQL 17 descartável (workflow não obrigatório). 2b não iniciada.
-- F2.1b.2b: implementada no PR #34 (draft), branch `claude/f2-1b2b-replay-catalogo`: `scripts/f2-1b2/{catalogo-captura,catalogo-comparacao,replay-catalogo}.mjs`, fixtures e testes sintéticos; consome a função compartilhada da X6 sem alterar harness. Evidência privada: `revisao/f2-1b2b-replay-catalogo-claude-20261212`. Sem Supabase, sem SQL histórico.
+- F2.1b.2b: implementada no PR #34 (draft), branch `claude/f2-1b2b-replay-catalogo`: `scripts/f2-1b2/{catalogo-captura,catalogo-comparacao,replay-catalogo}.mjs`, fixtures e testes sintéticos; consome a função compartilhada da X6 sem alterar harness. Evidência privada: `revisao/f2-1b2b-replay-catalogo-claude-20261212`. Correções B01–B03 aplicadas (ver checkpoint). Sem Supabase, sem SQL histórico.
 - F2.1b.2 (histórico): proposta documental integrada pelo PR #30 em `docs/F2.1b.2-proposta-pareamento-baseline.md`, branch `claude/f2-1b2-proposta`, revisão 3 (decisões D1–D9 aprovadas), aguardando revisão independente e autorização de integração; 2a/2b não iniciam antes dessa integração, e 2b depende da integração da X6 (Codex). Checkpoint: `docs/checkpoints/CP-F2.1B2-PROPOSTA-CLAUDE-20261211.md`. PR #30 em draft.
 
 ### Codex
