@@ -1198,3 +1198,11 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 - Data: 2026-12-12. Responsável: Claude. PR #31 (draft). Revisão do ChatGPT no SHA `bbfcdab56b6b25357a446609a51d1c8ae998f255`: correções favoráveis; resta proteção do destino.
 - Validação do destino e de seus ancestrais (realpath, `.git` por marcador sem depender de `git`, symlinks de destino e de arquivos de saída, `O_NOFOLLOW`); 34 testes; classificações e evidências privadas inalteradas (resultado reproduzido byte a byte). Sem Supabase, SQL histórico, harness, migrations, PR #33 ou merge.
+
+## PL-2026-12-12-012 — RO-13 A01–A06 e sincronização documental do PR #33
+
+- Data: 2026-12-12. Responsável: Codex, após revisão do ChatGPT no SHA `a61aac5c2abca02901db1f9b2997e7e5944e72d0`. PR #33 permanece draft; branch `claude/regra-sem-retencao`.
+- Corrigido N5 para estorno integral inicialmente manual; A6 esclarece que índice único/lock não bastam e que operações internas devem participar da proteção compartilhada F5a; N2 limita a classificação de indisponibilidade à constraint `reservas_posicao_ativa_unica`, trata demais `23505` como integridade e preserva confirmação financeira/ocorrência idempotente recuperáveis após rollback; I4 exige ocorrência financeira rastreável e encerrável sem apagar histórico; seção 2 explicita pré-verificação e aviso obrigatório antes do pagamento; matriz F5a inclui mudanças de capacidade, linhas extras e configurações de disponibilidade.
+- Sincronização por merge da main `33f542f7b9c61a5a52499d61783dd3fde759132e` para a branch de trabalho, sem rebase ou force push. Registros da integração dos PRs #31 e #32, incluindo `IA_ESTADO.md`, histórico anterior do `productlog.md` e checkpoints, preservados a partir da árvore atual da main; checkpoint original do Claude preservado.
+- Escopo somente documental; commit com `[skip ci]`. Nenhum teste/CI, código, migration, harness, workflow, SQL, consulta Supabase, deploy ou integração do PR #33. F2.1b.2b sob responsabilidade do Claude não foi alterada.
+- Próxima ação: revisão independente final do SHA; aguardar aceite do ChatGPT, mantendo o PR em draft.
