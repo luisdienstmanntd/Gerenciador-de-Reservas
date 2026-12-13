@@ -102,7 +102,7 @@ describe('pré-verificação e intenção de pagamento', () => {
         const s = novo();
         await pedir(s);
         expect(s.pagamento.desistir).toBeUndefined();
-        s.controles.adiantar(24 * 60);
+        s.controles.adiantar(6 * 60); // 18h: ainda há antecedência para as 20h30
         expect((await ver(s)).estado).toBe('aberta');
         expect(await livre(s)).toBe(true);
     });

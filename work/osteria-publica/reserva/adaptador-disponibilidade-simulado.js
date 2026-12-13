@@ -48,8 +48,7 @@ export function fontesSinteticas(data, hoje) {
         // Mesmo desenho dos bloqueios antecipados de quinta a sábado.
         bloqueiosSemanais: { 4: { '20:30': 1 }, 5: { '20:30': 1 }, 6: { '20:30': 1 } },
         semeada: dias === CENARIOS.linhas,
-        configCarregada: true,
-        reservasTemporarias: []
+        configCarregada: true
     };
 }
 
@@ -70,15 +69,15 @@ export function entradaSintetica({ data, adultos, criancas }, agora) {
     return { ...fontesSinteticas(data, hoje), config: configuracaoEm(hoje), data, adultos, criancas, agora };
 }
 
-/** `ajustar` permite ao servidor simulado somar o que ele próprio já ocupou. */
+/** `ajustar` permite ao servidor simulado somar o que ele próprio já ocupou (só reservas confirmadas). */
 export function criarAdaptadorSimulado({ agora = () => new Date(), atrasoMs = 400, falhar = false, falhasAoCarregar = 0, ajustar = entrada => entrada } = {}) {
     let falhasRestantes = falhasAoCarregar;
     return Object.freeze({
         async obterRegras() {
             if (falhasRestantes-- > 0) throw new Error('Falha simulada');
             const hoje = hojeEm(agora());
-            const { maximoPessoas, sinalCentavos, prazoPagamentoMinutos, antecedenciaMaximaDias } = configuracaoEm(hoje);
-            return { maximoPessoas, sinalCentavos, prazoPagamentoMinutos, dataMinima: hoje, dataMaxima: somarDias(hoje, antecedenciaMaximaDias) };
+            const { maximoPessoas, sinalCentavos, antecedenciaMaximaDias } = configuracaoEm(hoje);
+            return { maximoPessoas, sinalCentavos, dataMinima: hoje, dataMaxima: somarDias(hoje, antecedenciaMaximaDias) };
         },
         async consultarDisponibilidade(pedido) {
             await esperar(atrasoMs);
