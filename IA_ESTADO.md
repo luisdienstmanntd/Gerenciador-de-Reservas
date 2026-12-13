@@ -72,7 +72,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 - F2.1b.1 — PR #28 integrado em `64bc197`; coleta sanitizada e parecer do Claude preservados conforme os registros anteriores. Esse aceite documental não aprova baseline semântico ou de segurança.
 - F2.1b.2 — proposta D1–D9 integrada pelo PR #30 em `e0a6767`; 2a integrada pelo PR #31 (`33f542f`); X6 pelo PR #32; 2b no PR #34 (draft, em revisão); 2c-parcial, F2.1b.3 e F4.1 não iniciadas.
 
-- RO-13 F3 — PR #35 draft (`claude/ro13-f3-implementacao`): motor, contrato de pagamento, servidor simulado e protótipo sem retenção; testes 801 (772 aprovados, 29 falhas conhecidas idênticas); manifesto do baseline atualizado 794→801 (ver checkpoint). Checkpoint: `docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md`.
+- RO-13 F3 — PR #35 draft (`claude/ro13-f3-implementacao`): motor, contrato de pagamento, servidor simulado e protótipo sem retenção; correções C01–C05 aplicadas na mesma branch; testes 882 (853 aprovados, 29 falhas conhecidas idênticas); manifesto do baseline 794→882 e mapa das 156 identidades removidas no checkpoint. Checkpoint: `docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md`.
 
 ## 7. Fatias pendentes
 
@@ -156,7 +156,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-0. (Claude, PR #35) RO-13 F3 concluída em draft: aguardar CI e revisão independente do ChatGPT; integração só com autorização específica do proprietário. Não publicar o protótipo; não iniciar F2.1b.2c, F2.1b.3, F4.1 ou F5a; evidências privadas da F2.1b.2b seguem pendentes.
+0. (Claude, PR #35) RO-13 F3 + correções C01–C05 concluídas em draft: aguardar CI do novo head e revisão independente do ChatGPT; integração só com autorização específica do proprietário. Não publicar o protótipo; não iniciar F2.1b.2c, F2.1b.3, F4.1 ou F5a; evidências privadas da F2.1b.2b seguem pendentes.
 1. (Claude, PR #34) Correções B01–B03 e sincronização com a main `48ef895` implementadas e testadas na branch (reprodução das evidências em PostgreSQL descartável pendente: imagem inacessível no ambiente local; ver checkpoint); aguardar revisão independente do ChatGPT e autorização expressa do proprietário para integração; manter draft, sem merge. Checkpoint: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidência privada append-only no repositório privado (revisão anterior preservada).
 2. RO-13 integrada (PR #33); nenhuma implementação funcional autorizada. F2.1b.2c-parcial, F2.1b.3 e F4.1 não iniciadas e dependem de autorização própria.
 3. Preservar o PR #10 e a main homologada; não reabrir o PR #33.

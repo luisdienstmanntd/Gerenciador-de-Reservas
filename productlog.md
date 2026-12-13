@@ -1224,3 +1224,10 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 - Resultado (2026-12-13): fatias a (motor/contrato), b (servidor simulado) e c (interface) implementadas, com testes de contrato e do servidor escritos antes das implementações. Vitest completo 801 testes, 772 aprovados, 29 falhas idênticas ao baseline; manifesto do baseline atualizado (156 identidades removidas e 163 adicionadas nos quatro arquivos de teste reescritos; justificativa no checkpoint). Homologação visual em Chromium sem falhas de axe; capturas novas em `work/osteria-publica/capturas/`. PR #35 em draft; aguarda CI e revisão independente; sem merge/deploy.
 
+## PL-2026-12-13-015 — PR #35: correções C01–C05 e homologação final da RO-13
+
+- Data: 2026-12-13. Responsável: Claude (autorização expressa do proprietário após revisão independente do head `a49cb0e32d6aac8a70e3aca2dd147cc5aa48e73b`). Mesma branch `claude/ro13-f3-implementacao`; main de referência `0bd3b5733e7b3619e9c11eec1d095e3dc0a9c60e`.
+- Escopo: C01 acompanhamento financeiro depois da confirmação; C02 coerência dos estados financeiros; C03 revalidação que distingue falta de capacidade, regra comercial e falha técnica; C04 pagamento aprovado preservado quando a revalidação falha; C05 ocorrências recorrentes; auditoria de cobertura das 156 identidades removidas.
+- Método: cada problema reproduzido por teste antes da correção (evidências no checkpoint), menor correção, testes relacionados.
+- Resultado: suíte completa 882 testes, 853 aprovados e as mesmas 29 falhas do baseline; manifesto regenerado (794→882); mapa A/B/C: 38 revogadas, 115 renomeadas, 3 restauradas. Homologação visual em Chromium sem falhas. Sem Mercado Pago, migrations, Supabase hospedado, merge ou deploy; PR #10 intocado; F2.1b.2c, F2.1b.3, F4 e F5a não iniciadas.
+- Limitação: durabilidade real do pagamento aprovado e da conciliação é F4/F5a. Detalhes, SHA final e CI: `docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md` e `docs/checkpoints/CP-RO13-F3-C01-C05-MAPA-TESTES.md`.
