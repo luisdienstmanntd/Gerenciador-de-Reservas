@@ -2,7 +2,7 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2026-12-13 (America/Sao_Paulo) por Claude; main homologada `0bd3b5733e7b3619e9c11eec1d095e3dc0a9c60e`; RO-13 F3 no PR #35 (draft).
+- Última atualização: 2026-12-13 (America/Sao_Paulo) por Claude; main homologada `5a46b159d8536ba3939d1b7535566f4f800649bb` (PRs #34 e #35 integrados; CI pós-merge: `regressions`, `isolated-checks` e `installation-windows` aprovados; baseline 889/860/29); reprodução privada da F2.1b.2b em PR draft (branch `claude/f2-1b2b-reproducao-privada-20261213`).
 - Como atualizar: ver "Atualização obrigatória" em `AGENTS.md`. Edite só o que mudou e o seu bloco em "Registro por agente".
 
 ## 1. Objetivo do projeto
@@ -70,9 +70,9 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 
 - F1.5A — PR #10 draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
 - F2.1b.1 — PR #28 integrado em `64bc197`; coleta sanitizada e parecer do Claude preservados conforme os registros anteriores. Esse aceite documental não aprova baseline semântico ou de segurança.
-- F2.1b.2 — proposta D1–D9 integrada pelo PR #30 em `e0a6767`; 2a integrada pelo PR #31 (`33f542f`); X6 pelo PR #32; 2b no PR #34 (draft, em revisão); 2c-parcial, F2.1b.3 e F4.1 não iniciadas.
+- F2.1b.2 — proposta D1–D9 integrada pelo PR #30 em `e0a6767`; 2a integrada pelo PR #31 (`33f542f`); X6 pelo PR #32; 2b integrada pelo PR #34 (`0bd3b57`); reprodução privada executada em 2026-12-13 (ver §16); 2c-parcial, F2.1b.3 e F4.1 não iniciadas.
 
-- RO-13 F3 — PR #35 draft (`claude/ro13-f3-implementacao`): motor, contrato de pagamento, servidor simulado e protótipo sem retenção; correções C01–C05 aplicadas na mesma branch; testes 889 (860 aprovados, 29 falhas conhecidas idênticas); manifesto do baseline 794→889 e mapa das 156 identidades removidas no checkpoint. Checkpoint: `docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md`.
+- RO-13 F3 — PR #35 INTEGRADO (main `5a46b159d8536ba3939d1b7535566f4f800649bb`; CI pós-merge aprovada nos três checks obrigatórios; sem deploy nem Mercado Pago; garantias transacionais reais ainda dependem de F4/F5a): motor, contrato de pagamento, servidor simulado e protótipo sem retenção; correções C01–C05 aplicadas na mesma branch; testes 889 (860 aprovados, 29 falhas conhecidas idênticas); manifesto do baseline 794→889 e mapa das 156 identidades removidas no checkpoint. Checkpoint: `docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md`.
 
 ## 7. Fatias pendentes
 
@@ -90,7 +90,8 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; proposta F2.1b.2 integrada; X6 e 2a em 
 | #28 | `docs/f2-1b1-metadata-draft` | integrado em `64bc197` | Codex | F2.1b.1 documental, com ressalvas. |
 | #30 | `claude/f2-1b2-proposta` | integrado em `e0a6767` | Claude | Proposta F2.1b.2; decisões D1–D9 aprovadas. |
 | #31 | `claude/f2-1b2a-normalizador` | integrado na main `33f542f` | Claude | F2.1b.2a, normalizador/manifesto/pareamento; histórico no productlog e checkpoint do Claude. |
-| #34 | `claude/f2-1b2b-replay-catalogo` | draft; head deve ser conferido no GitHub | Claude | Etapa 2b (replay local em PostgreSQL descartável, captura de catálogo, comparação nominal); aguarda revisão independente. |
+| #34 | `claude/f2-1b2b-replay-catalogo` | integrado em `0bd3b57` | Claude | Etapa 2b (replay local em PostgreSQL descartável, captura de catálogo, comparação nominal); correções B01–B03 incluídas. |
+| #35 | `claude/ro13-f3-implementacao` | integrado em `5a46b15` | Claude | RO-13 F3 + correções C01–C05; head `e2ec759`. |
 | #32 | `codex/f2-1b2-x6-replay-shared` | integrado em `e0d367b` | Codex | X6: extração compartilhada do replay do harness. |
 | #33 | `claude/regra-sem-retencao` | integrado em `48ef895` | Claude (transferência do Codex, autorizada pelo proprietário) | RO-13 P1–P11 e ajustes A01–A06, exclusivamente documentais; head aprovado `bc0d12b`, árvore idêntica à auditada. |
 
@@ -156,8 +157,8 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-0. (Claude, PR #35) RO-13 F3 + correções C01–C05 concluídas em draft: aguardar CI do novo head e revisão independente do ChatGPT; integração só com autorização específica do proprietário. Não publicar o protótipo; não iniciar F2.1b.2c, F2.1b.3, F4.1 ou F5a; evidências privadas da F2.1b.2b seguem pendentes.
-1. (Claude, PR #34) Correções B01–B03 e sincronização com a main `48ef895` implementadas e testadas na branch (reprodução das evidências em PostgreSQL descartável pendente: imagem inacessível no ambiente local; ver checkpoint); aguardar revisão independente do ChatGPT e autorização expressa do proprietário para integração; manter draft, sem merge. Checkpoint: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidência privada append-only no repositório privado (revisão anterior preservada).
+0. (Claude, PR draft `claude/f2-1b2b-reproducao-privada-20261213`) Reprodução privada da F2.1b.2b CONCLUÍDA em 2026-12-13 (duas execuções determinísticas, limpeza comprovada; checkpoint `docs/checkpoints/CP-F2.1B2B-REPRODUCAO-CLAUDE-20261213.md`): aguardar revisão independente do ChatGPT e autorização expressa do proprietário. Não iniciar F2.1b.2c, F2.1b.3, F4.1 ou F5a; não publicar o protótipo RO-13.
+1. (PR #34, integrado) Correções B01–B03 na main. A reprodução que estava pendente por bloqueio de imagem foi feita em 2026-12-13 (item 0). Checkpoint anterior: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidências privadas append-only (revisões anteriores preservadas).
 2. RO-13 integrada (PR #33); nenhuma implementação funcional autorizada. F2.1b.2c-parcial, F2.1b.3 e F4.1 não iniciadas e dependem de autorização própria.
 3. Preservar o PR #10 e a main homologada; não reabrir o PR #33.
 
@@ -180,7 +181,7 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - F1.5C.2 concluída (PR #17 integrado).
 - Atividades anteriores (continuidade, F0.2, F0.2B) concluídas e integradas.
 - F2.1b.2a: implementada no PR draft da branch `claude/f2-1b2a-normalizador` (normalizador, manifesto, pareamento; testes sintéticos; sem SQL, sem Supabase, sem harness). Checkpoint: `docs/checkpoints/CP-F2.1B2A-CLAUDE-20261211.md`. Revisões privadas `c726c14` e `revisao/f2-1b2a-correcoes-claude-20261212`. Correções R01–R07 aplicadas; testes diferenciais em PostgreSQL 17 descartável (workflow não obrigatório). 2b não iniciada.
-- F2.1b.2b: implementada no PR #34 (draft), branch `claude/f2-1b2b-replay-catalogo`: `scripts/f2-1b2/{catalogo-captura,catalogo-comparacao,replay-catalogo}.mjs`, fixtures e testes sintéticos; consome a função compartilhada da X6 sem alterar harness. Evidência privada: `revisao/f2-1b2b-replay-catalogo-claude-20261212`. Correções B01–B03 aplicadas (ver checkpoint). Sem Supabase, sem SQL histórico.
+- F2.1b.2b: implementada e integrada (PR #34), branch `claude/f2-1b2b-replay-catalogo`: `scripts/f2-1b2/{catalogo-captura,catalogo-comparacao,replay-catalogo}.mjs`, fixtures e testes sintéticos; consome a função compartilhada da X6 sem alterar harness. Evidência privada anterior: `revisao/f2-1b2b-replay-catalogo-claude-20261212`; reprodução final: branch privada `revisao/f2-1b2b-reproducao-final-claude-20261213` (commit `fa0dfe3e53e5765fc5281555b62fe71e84b37a4c`). Correções B01–B03 aplicadas. Sem Supabase, sem SQL histórico.
 - F2.1b.2 (histórico): proposta documental integrada pelo PR #30 em `docs/F2.1b.2-proposta-pareamento-baseline.md`, branch `claude/f2-1b2-proposta`, revisão 3 (decisões D1–D9 aprovadas), aguardando revisão independente e autorização de integração; 2a/2b não iniciam antes dessa integração, e 2b depende da integração da X6 (Codex). Checkpoint: `docs/checkpoints/CP-F2.1B2-PROPOSTA-CLAUDE-20261211.md`. PR #30 em draft.
 
 ### Codex
