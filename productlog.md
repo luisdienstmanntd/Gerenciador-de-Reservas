@@ -1206,3 +1206,10 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Sincronização por merge da main `33f542f7b9c61a5a52499d61783dd3fde759132e` para a branch de trabalho, sem rebase ou force push. Registros da integração dos PRs #31 e #32, incluindo `IA_ESTADO.md`, histórico anterior do `productlog.md` e checkpoints, preservados a partir da árvore atual da main; checkpoint original do Claude preservado.
 - Escopo somente documental; commit com `[skip ci]`. Nenhum teste/CI, código, migration, harness, workflow, SQL, consulta Supabase, deploy ou integração do PR #33. F2.1b.2b sob responsabilidade do Claude não foi alterada.
 - Próxima ação: revisão independente final do SHA; aguardar aceite do ChatGPT, mantendo o PR em draft.
+
+## PL-2026-12-12-013 — F2.1b.2b: replay e comparação nominal de catálogo (PR #34, draft)
+
+- Data: 2026-12-12. Responsável: Claude. Base: main homologada `33f542f7b9c61a5a52499d61783dd3fde759132e` (PR #31 e PR #32 integrados). Autorização do proprietário: F2.1b.2b exclusivamente em PostgreSQL descartável.
+- Entrega: captura do catálogo após replay completo (consumindo a função compartilhada da X6, sem duplicar o laço nem alterar o harness), comparação nominal por categoria com a coleta hospedada privada, saída privada em diretório externo, testes sintéticos (sem Docker e com PostgreSQL 17 descartável). Execução real: 20/20 migrations, limpeza comprovada; 290 itens nominalmente iguais, 2 atributos divergentes, 101 só na coleta, 0 só no replay, 88 inconclusivos (stubs). Evidência detalhada apenas no repositório privado (revisão append-only). Checkpoint: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`.
+- Correções B01–B03 (auditoria do ChatGPT): insumos só se listados e com hash conferido; identidades duplicadas inconclusivas e contabilizadas; proveniência com commit informado x verificado. Reprodução em PostgreSQL descartável pendente (imagem inacessível localmente). Identificador renomeado de 012 para 013 na sincronização com a main (012 pertence ao PR #33).
+- Sem Supabase hospedado, sem SQL histórico, sem alterar migrations, harness, PR #10 ou PR #33; sem merge. Nenhuma equivalência declarada.
