@@ -17,31 +17,33 @@ python3 -m http.server 8000 --bind 127.0.0.1   # no Windows: py -m http.server 8
 
 Sirva sempre a **raiz do repositório** (a reserva importa os contratos de `js/core`) e abra <http://127.0.0.1:8000/work/osteria-publica/>. Para os testes: Node 24, `npm ci` e `npx vitest run work/`. A animação roda uma vez por sessão; para ver de novo, use uma aba anônima. Capturas em `capturas/`.
 
-## Reserva simulada (F3.0c.2 e F3.0c.3)
+## Reserva simulada (RO-13: sem reserva temporária)
 
-Sua mesa → Seus dados → Revisão → mesa separada por 15 minutos → pagamento simulado do sinal de R$ 200 → confirmação fictícia, recusa, desistência ou expiração. O painel "Controles da demonstração" faz o papel do provedor de pagamento, do relógio e da recepção.
+**Regra:** o cliente paga, o pagamento é verificado, a disponibilidade é revalidada e somente então a reserva é efetuada. Não existe reserva temporária: nenhuma mesa é separada, não há prazo nem cronômetro, e um pagamento pendente não reduz a disponibilidade.
+
+Fluxo: Sua mesa (consulta não vinculante) → Seus dados → Revisão (pré-verificação de disponibilidade e antecedência, com os avisos obrigatórios) → Pagamento do sinal de R$ 200 (marcar "li e entendi", escolher cartão de crédito ou PIX, ambos simulados) → pendente / recusado / aprovado → **Reserva confirmada** (uma só, de forma idempotente) ou, se o horário foi ocupado durante o pagamento, **Pagamento aprovado, reserva não efetuada**: ocorrência financeira, aviso imediato, orientação de atendimento humano e estorno integral manual (simulado). O painel "Controles da demonstração" faz o papel do provedor de pagamento, da recepção e do relógio do servidor.
 
 | Parte | Arquivo |
 |---|---|
 | Formulário | `reserva/interface.js`, `reserva.html`, `reserva/reserva.css` |
 | Estado e validação | `reserva/estado.js`, `reserva/validacao.js` |
-| Tela da reserva temporária | `reserva/tela-reserva.js`, `reserva/acompanhamento.js` |
+| Tela do pedido e do pagamento | `reserva/tela-reserva.js`, `reserva/acompanhamento.js` |
 | Servidor e provedor simulados | `reserva/servidor-simulado.js` |
 | Disponibilidade sintética | `reserva/adaptador-disponibilidade-simulado.js` |
 | Botões da demonstração | `reserva/controles-demo.js` |
-| Regras e contrato de reserva | `js/core/` (F3.0b), sem cópia nem alteração |
+| Regras e contrato de pagamento | `js/core/disponibilidadePublica.js`, `js/core/contratoReservaPublica.js`, `js/core/configuracaoPublica.js` |
 
 **Contrato com a futura API** (o que a página usa; trocar em `reserva/principal.js`):
 
 - `disponibilidade.obterRegras()` e `consultarDisponibilidade({ data, adultos, criancas })`
-- `pagamento.iniciar({ chaveIdempotencia, pedido, cliente })`, `consultar(chave)`, `pagar(chave, tentativa)`, `desistir(chave)` (a `tentativa` identifica cada ação de pagar; ver `docs/F3.0c3-contrato-idempotencia.md`)
-- respostas com `situacao` e, quando houver, `reserva` { id, estado, expiraEm, agoraServidor, pagamento, ocorrencias, … }, sem linhas, chave ou dados pessoais
+- `pagamento.preVerificar(...)`, `iniciar({ chaveIdempotencia, pedido, cliente })`, `consultar(chave)`, `pagar(chave, tentativa, { metodo, avisoCiente })`
+- respostas com `situacao` e, quando houver, `intencao` { id, estado, data, horario, adultos, criancas, valorCentavos, pagamento, ocorrencias, estorno }, sem linhas, chave ou dados pessoais
 
 A política `connect-src 'none'` de `reserva.html` terá de liberar apenas o endereço da API.
 
-**Regras que valem na simulação:** a mesma chave devolve a mesma reserva; com conteúdo diferente é rejeitada; desistir de uma chave desconhecida impede que um pedido atrasado a crie; há no máximo uma cobrança em aberto e repetir a mesma tentativa de pagamento não cobra de novo; a confirmação só vem do estado do servidor, depois de revalidar as linhas; sem resposta, a página consulta antes de repetir; alterar um pedido já enviado desiste dele, e nenhuma reserva nova é pedida antes de a desistência ser confirmada; pagamento tardio, duplicado, estornado ou sem linha vira pendência de conciliação, sem estorno automático, e a página confere cada resposta contra a reserva esperada. A contagem vem de `expiraEm`, corrigida pelo relógio do servidor; chegar a zero na tela só dispara uma consulta.
+**Regras que valem na simulação:** a mesma chave devolve o mesmo pedido; com conteúdo diferente é rejeitada; o pagamento só é aceito depois do aviso obrigatório e de nova pré-verificação (se o horário já não estiver livre, nada é cobrado); repetir a mesma tentativa não cobra de novo; a confirmação só vem do servidor, depois de pagamento aprovado e revalidação de antecedência e capacidade; notificação duplicada, fora de ordem, de valor/moeda/identidade diferente, tardia ou em duplicidade não cria segunda reserva e vira ocorrência para conciliação; a primeira transação válida vence a última disponibilidade; sem resposta, a página consulta antes de repetir.
 
-**Cenários sintéticos** (dias a partir de hoje): +3 casa lotada; +4 bloqueios internos e linhas só para hóspedes; +6 quatro adultos não cabem às 21h30 e há linha extra liberada às 23h. Na URL: `?simular=falha`, `lenta`, `sem-regras` e `sem-resposta` (perde a primeira resposta ao separar e ao pagar).
+**Cenários sintéticos** (dias a partir de hoje): +3 casa lotada; +4 bloqueios internos e linhas só para hóspedes; +6 quatro adultos não cabem às 21h30 e há linha extra liberada às 23h. Na URL: `?simular=falha`, `lenta`, `sem-regras` e `sem-resposta`.
 
 ## Ativos
 
@@ -73,21 +75,21 @@ As fotografias definitivas e o logotipo oficial serão fornecidos depois. Ao tro
 1. Fotografias definitivas (abertura e três pratos) e logotipo oficial. A marca completa tem ainda o escudo e "Italian senses", não reproduzidos.
 2. Confirmar que o link do Canva é o cardápio público. Ele não pôde ser aberto neste ambiente.
 3. Contatos e redes da Osteria. Até lá, grupos grandes são encaminhados ao site do hotel.
-4. Estorno, privacidade e retenção de dados, antes de qualquer reserva real.
-5. Como o visitante recuperará a reserva depois de recarregar a página na versão real.
+4. Estorno (hoje manual), privacidade e retenção de dados, antes de qualquer reserva real.
+5. Como o visitante recuperará o pedido depois de recarregar a página na versão real.
 
 Os horários seguem os aprovados (20h às 23h), independentemente do que mostrem sites de terceiros.
 
 ## Limitações
 
 - Homologado só no Chrome com telas emuladas; falta conferir em aparelhos reais, Safari e leitor de tela.
-- Servidor, pagamento e relógio são simulados em memória, dentro da própria página: recarregar apaga a reserva (o navegador avisa antes). Isso não demonstra concorrência entre navegadores.
-- A "revalidação das linhas" é uma checagem em memória; a real exigirá transação no banco.
-- O sistema interno não enxerga reservas temporárias (pendência da F3.0b).
+- Servidor, pagamento e relógio são simulados em memória, dentro da própria página: recarregar apaga o pedido (o navegador avisa antes se há pagamento pendente ou estorno manual a fazer). Isso não demonstra concorrência entre navegadores nem garantias de banco (F4/F5a).
+- Nenhum Mercado Pago real nem Sandbox: cartão e PIX são só simulação visual; o estorno integral é manual e simulado.
+- A revalidação é uma checagem em memória; a real exigirá transação no banco.
 - Telefone estrangeiro é aceito aqui, mas a tela interna atual não o aceita (pendência da F3.0b).
 - `noindex` ligado enquanto for protótipo.
 
 ## Validação
 
 - `npx vitest run work/` (página, reserva, isolamento).
-- `NODE_PATH=<node_modules com playwright e axe-core> node work/osteria-publica/ferramentas/homologar.cjs` (usa `/usr/bin/google-chrome`, porta 8766, percorre a página e a reserva e regrava `capturas/`).
+- `NODE_PATH=<node_modules com playwright e axe-core> node work/osteria-publica/ferramentas/homologar.cjs` (usa o Chromium do Playwright, ou `CHROME_PATH`; porta 8766, percorre a página e a reserva e regrava `capturas/`).

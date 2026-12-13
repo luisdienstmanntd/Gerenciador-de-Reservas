@@ -1221,3 +1221,6 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Método: testes escritos antes de cada alteração funcional; fatias pequenas com checkpoint; 29 falhas conhecidas do baseline preservadas, detector não alterado.
 - Fora de escopo (limites do proprietário): Mercado Pago real ou Sandbox, migrations, Supabase hospedado, permissões, workflows, infraestrutura, PR #10, F2.1b.2c, F2.1b.3, F4.1, F5a, evidências privadas da F2.1b.2b (reprodução continua pendente), publicação do protótipo, merge e deploy. Concorrência é simulação de contrato; proteção transacional real pertence a F4/F5a.
 - Estado: WIP. Entrega, SHA final, testes e capturas serão registrados no checkpoint `docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md`.
+
+- Resultado (2026-12-13): fatias a (motor/contrato), b (servidor simulado) e c (interface) implementadas, com testes de contrato e do servidor escritos antes das implementações. Vitest completo 801 testes, 772 aprovados, 29 falhas idênticas ao baseline; manifesto do baseline atualizado (156 identidades removidas e 163 adicionadas nos quatro arquivos de teste reescritos; justificativa no checkpoint). Homologação visual em Chromium sem falhas de axe; capturas novas em `work/osteria-publica/capturas/`. PR #35 em draft; aguarda CI e revisão independente; sem merge/deploy.
+
