@@ -18,7 +18,7 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
         fs.createReadStream(f).pipe(r);
     });
     await new Promise(r => servidor.listen(8766, '127.0.0.1', r));
-    const navegador = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+    const navegador = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
     const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
     async function abrir(opcoes, url = BASE) {
@@ -97,7 +97,7 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
             await pagina.evaluate(axe);
             (await pagina.evaluate(() => window.axe.run(document))).violations.forEach(v => falhas.push(`${nome} ${etapa}: axe ${v.id} ${v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ')}`));
             confere(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nome} ${etapa}: rolagem horizontal`);
-            if (nome === 'desktop' || nome === 'celular' || (nome === 'tablet' && etapa === '4-contagem')) {
+            if (nome === 'desktop' || nome === 'celular' || (nome === 'tablet' && etapa === '4-pagamento-avisos')) {
                 await pagina.screenshot({ path: `${SAIDA}/reserva-${etapa}-${nome}.jpg`, type: 'jpeg', quality: 75, fullPage: true });
             }
         };
@@ -126,9 +126,15 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
         await capturar('3-revisao');
         const titulo = texto => pagina.waitForFunction(t => document.getElementById('titulo-acompanhamento').textContent === t, texto);
         const controle = c => pagina.click(`[data-controle="${c}"]`);
-        const separar = async () => {
+        const irAoPagamento = async () => {
             await pagina.click('#concluir');
-            await titulo('Mesa separada');
+            await titulo('Pagamento do sinal');
+        };
+        /** O visitante lê os avisos, escolhe a forma de pagamento e paga. */
+        const pagar = async forma => {
+            await pagina.check('#aviso-ciente');
+            await pagina.locator('#metodos label', { hasText: forma }).click();
+            await pagina.click('#pagar');
         };
         /** Depois de uma reserva encerrada, refaz o caminho com os mesmos dados. */
         const outra = async () => {
@@ -138,15 +144,15 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
             await pagina.locator('#horarios-lista label', { hasText: '22:00' }).click();
             await pagina.click('#continuar');
             await pagina.click('#etapa-dados [type="submit"]');
-            await separar();
+            await irAoPagamento();
         };
-        await separar();
-        const inicial = await pagina.textContent('#contagem');
-        confere(/^(15:00|14:5\d)$/.test(inicial), `${nome}: contagem inicial ${inicial}`);
-        await pagina.waitForTimeout(1600);
-        confere((await pagina.textContent('#contagem')) < inicial, nome + ': contagem parada');
-        await capturar('4-contagem');
-        await pagina.click('#pagar');
+        confere(await pagina.evaluate(() => document.querySelectorAll('#avisos-revisao li').length === 3), nome + ': avisos da revisão');
+        await irAoPagamento();
+        // RO-13: nenhuma contagem, prazo nem mesa separada em nenhuma tela.
+        confere(await pagina.evaluate(() => !document.querySelector('[role="timer"]') && !/prazo|mesa separada|expir|cronômetro/i.test(document.body.innerText)), nome + ': texto de retenção na tela');
+        confere(await pagina.isDisabled('#pagar'), nome + ': pagar liberado sem ler os avisos');
+        await capturar('4-pagamento-avisos');
+        await pagar('Cartão de crédito');
         await titulo('Pagamento pendente');
         await capturar('5-pagamento-pendente');
         await controle('recusar');
@@ -160,26 +166,21 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
         await controle('pagarEmDuplicidade');
         await pagina.waitForFunction(() => document.getElementById('ocorrencias').textContent.includes('duplicidade'));
         await outra();
-        await pagina.click('#desistir');
-        await pagina.waitForSelector('#confirmar-desistencia', { state: 'visible' });
-        await capturar('8-desistencia');
-        await pagina.click('#desistir-sim');
-        await titulo('Reserva cancelada');
-        await outra();
-        await pagina.click('[data-minutos="15"]');
-        await titulo('Prazo encerrado');
-        await capturar('9-expirada');
-        await outra();
-        await pagina.click('#pagar');
+        await pagar('PIX');
         await titulo('Pagamento pendente');
-        await pagina.click('[data-minutos="15"]');
-        await titulo('Prazo encerrado');
+        await controle('ocuparPelaRecepcao');
         await controle('aprovar');
-        await pagina.waitForFunction(() => document.getElementById('ocorrencias').textContent.includes('após o prazo'));
-        await capturar('10-pago-apos-prazo');
+        await titulo('Pagamento aprovado, reserva não efetuada');
+        confere(await pagina.isVisible('#atendimento'), nome + ': orientação de atendimento humano ausente');
+        await capturar('8-sem-disponibilidade');
+        await controle('estornarManual');
+        await pagina.waitForFunction(() => document.getElementById('situacao-texto').textContent.includes('Estorno integral registrado'));
+        await capturar('9-estorno-registrado');
         await outra();
+        await pagar('PIX');
+        await titulo('Pagamento pendente');
         confere(await pagina.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && !location.search && !document.cookie), nome + ': algo foi guardado');
-        // Com a mesa separada, recarregar pede confirmação; aceitando, a demonstração recomeça vazia.
+        // Com um pagamento pendente, recarregar pede confirmação; aceitando, a demonstração recomeça vazia (nada foi reservado).
         let perguntou = false;
         pagina.once('dialog', d => { perguntou = d.type() === 'beforeunload'; d.accept(); });
         await pagina.reload({ waitUntil: 'load' });
@@ -221,13 +222,15 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
         await pagina.click('#etapa-dados [type="submit"]');
         await pagina.click('#concluir');
         await pagina.waitForSelector('#acompanhamento', { state: 'visible' });
+        await pagina.check('#aviso-ciente');
+        await pagina.locator('#metodos label', { hasText: 'PIX' }).click();
         await pagina.click('#pagar');
         await pagina.waitForFunction(() => document.getElementById('aviso-operacao').textContent.includes('não significa'));
         // O aviso vem primeiro; a situação chega com a consulta seguinte.
         await pagina.waitForFunction(() => document.getElementById('titulo-acompanhamento').textContent === 'Pagamento pendente', null, { timeout: 5000 });
         await contexto.close();
     }
-    console.log('reserva: etapas, contagem, pagamento, desistência, expiração e conciliação em quatro telas');
+    console.log('reserva: etapas, avisos, pagamento por cartão e PIX, confirmação, pagamento sem disponibilidade e estorno manual simulado em quatro telas');
 
     // animação
     {

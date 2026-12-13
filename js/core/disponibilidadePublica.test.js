@@ -30,7 +30,7 @@ describe('configuração pública', () => {
     it.each([
         ['ativo', 'sim'], ['horarios', []], ['horarios', ['25:00']], ['horarios', ['20:00', '20:00']],
         ['antecedenciaMinimaMinutos', -1], ['antecedenciaMaximaDias', 1.5], ['maximoPessoas', 0],
-        ['sinalCentavos', 199.5], ['sinalCentavos', 0], ['prazoPagamentoMinutos', 15],
+        ['sinalCentavos', 199.5], ['sinalCentavos', 0], ['prazoPagamentoMinutos', 0],
         ['linhasExtrasLiberadas', null], ['linhasExtrasLiberadas', { '2026-02-30': {} }],
         ['linhasExtrasLiberadas', { [DATA]: { '20:00': -1 } }], ['campoDesconhecido', 1]
     ])('recusa %s = %j e não oferece vaga', (campo, valor) => {
