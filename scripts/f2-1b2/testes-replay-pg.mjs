@@ -8,7 +8,9 @@ import { execFileSync } from 'node:child_process';
 import { principal } from './replay-catalogo.mjs';
 import { montarFixture, MIGRATIONS_SINTETICAS } from './fixtures-catalogo.mjs';
 
-const args = f => ['--coleta', f.coleta, '--pareamento', f.pareamento, '--modo-privado', '--saida', f.saida, '--migracoes', f.dirMig, '--commit', 'cccc'];
+const args = f => ['--coleta', f.coleta, '--pareamento', f.pareamento, '--modo-privado', '--saida', f.saida, '--migracoes', f.dirMig, '--commit', 'c'.repeat(40)];
+// Commit sintético: a proveniência real é coberta em testes-catalogo (B03); aqui o git é injetado.
+const git = { head: () => 'c'.repeat(40), resolver: () => 'c'.repeat(40), alteracoes: () => [] };
 const silenciar = async fn => { const log = console.log; console.log = () => {}; try { return await fn(); } finally { console.log = log; } };
 const restos = id => execFileSync('docker', ['ps', '-aq', '--filter', `label=osteria.run=${id}`], { encoding: 'utf8' }).trim();
 const redes = id => execFileSync('docker', ['network', 'ls', '-q', '--filter', `label=osteria.run=${id}`], { encoding: 'utf8' }).trim();
@@ -16,7 +18,7 @@ const redes = id => execFileSync('docker', ['network', 'ls', '-q', '--filter', `
 test('replay real completo: captura depois de TODAS as migrations, compara, sinaliza stubs e comprova a limpeza', async () => {
     const f = montarFixture();
     try {
-        const r = await silenciar(() => principal(args(f)));
+        const r = await silenciar(() => principal(args(f), { git }));
         assert.equal(r.status, 'concluido', JSON.stringify(r.resultado.replay.migrations));
         assert.equal(r.resultado.replay.migrations.every(m => m.resultado === 'aplicada'), true);
         assert.match(r.resultado.proveniencia.servidor_replay, /^PostgreSQL 17\./);
@@ -43,7 +45,7 @@ test('replay real completo: captura depois de TODAS as migrations, compara, sina
 test('replay real parcial: captura recusada, nada comparado, limpeza comprovada', async () => {
     const f = montarFixture({ migrations: { ...MIGRATIONS_SINTETICAS, '20260101000002_quebrada.sql': 'create table public.sint_c (;\n' } });
     try {
-        const r = await silenciar(() => principal(args(f)));
+        const r = await silenciar(() => principal(args(f), { git }));
         assert.equal(r.status, 'replay_incompleto'); assert.equal(r.codigoSaida, 21);
         assert.deepEqual(r.resultado.replay.migrations.map(m => m.resultado), ['aplicada', 'aplicada', 'falhou']);
         assert.equal(r.resultado.replay.captura, 'nao_executada');
@@ -57,8 +59,8 @@ test('replay real parcial: captura recusada, nada comparado, limpeza comprovada'
 test('replay real: duas execuções independentes produzem resultado.json idêntico', async () => {
     const f = montarFixture(), g = montarFixture();
     try {
-        await silenciar(() => principal(args(f)));
-        await silenciar(() => principal(args(g)));
+        await silenciar(() => principal(args(f), { git }));
+        await silenciar(() => principal(args(g), { git }));
         const a = readFileSync(join(f.saida, 'resultado.json'), 'utf8').replaceAll(f.raiz, 'X');
         const b = readFileSync(join(g.saida, 'resultado.json'), 'utf8').replaceAll(g.raiz, 'X');
         assert.equal(a, b);
