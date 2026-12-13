@@ -268,9 +268,20 @@ function decidirReserva(base, idExterno, agora, revalidar) {
  */
 export function reprocessarPagamento(intencao, agora, revalidar) {
     if (!intencaoIntegra(intencao) || !ehRelogio(agora) || intencao.estado !== 'pago_a_processar') return { intencao, acao: 'rejeitada' };
+    if (!pagamentoReprocessavel(intencao)) return { intencao, acao: 'rejeitada' };
+    return decidirReserva(intencao, intencao.pagamentoPendente, agora, revalidar);
+}
+
+/**
+ * O pagamento registrado agora (não o do aviso que chegou) precisa pertencer à intenção, continuar
+ * aprovado e ter valor e moeda iguais aos da intenção. Se mudou depois do registro, a divergência já
+ * foi enviada à conciliação e a reserva não é decidida por cima dele.
+ */
+function pagamentoReprocessavel(intencao) {
     const id = intencao.pagamentoPendente;
-    if (intencao.pagamentos[id].estado !== 'aprovado') return { intencao, acao: 'rejeitada' };
-    return decidirReserva(intencao, id, agora, revalidar);
+    if (typeof id !== 'string' || !Object.hasOwn(intencao.pagamentos, id)) return false;
+    const p = intencao.pagamentos[id];
+    return p.estado === 'aprovado' && p.valorCentavos === intencao.valorCentavos && p.moeda === intencao.moeda;
 }
 
 /**
@@ -294,7 +305,7 @@ export function processarPagamento(intencao, aviso, agora, revalidar) {
     }
     const retomada = intencao.estado === 'pago_a_processar' && intencao.pagamentoPendente === aviso.idExterno && aviso.estado === 'aprovado';
     // A deduplicação não impede a recuperação de um pagamento já registrado e ainda não processado.
-    if (intencao.historico.some(h => mesmaVersao(h, aviso))) return retomada ? reprocessarPagamento(intencao, agora, revalidar) : { intencao, acao: 'duplicada' };
+    if (intencao.historico.some(h => mesmaVersao(h, aviso))) return retomada && pagamentoReprocessavel(intencao) ? reprocessarPagamento(intencao, agora, revalidar) : { intencao, acao: 'duplicada' };
 
     const { idExterno, estado, valorCentavos, moeda, atualizadoEm } = aviso;
     const anterior = Object.hasOwn(intencao.pagamentos, idExterno) ? intencao.pagamentos[idExterno] : null;

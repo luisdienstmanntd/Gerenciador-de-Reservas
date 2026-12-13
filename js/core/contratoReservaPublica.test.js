@@ -583,6 +583,58 @@ describe('C04: falha técnica na revalidação preserva o pagamento aprovado', (
         expect(intencaoIntegra({ ...nova(), pagamentoPendente: 'mp-1' })).toBe(false);
         expect(ESTADOS_INTENCAO).toContain('pago_a_processar');
     });
+    describe('pagamento a processar que depois muda de valor ou moeda', () => {
+        const falha = () => { throw new Error('banco fora'); };
+        const pendente = () => processarPagamento(nova(), aviso(), depois, falha).intencao;
+        const MUDANCAS = {
+            'valor diferente': { valorCentavos: 15000, atualizadoEm: t(5) },
+            'moeda diferente': { moeda: 'USD', atualizadoEm: t(5) }
+        };
+
+        it.each(Object.entries(MUDANCAS))('%s: o reprocessamento não decide a reserva e a divergência vai para conciliação', (_, mudanca) => {
+            const alterado = aplicar(pendente(), mudanca, falha).intencao;
+            expect(alterado.estado).toBe('pago_a_processar');
+            expect(motivos(alterado)).toContain('mp-1:valor_divergente');
+            const chamadas = contador();
+            const r = reprocessarPagamento(alterado, depois, chamadas);
+            expect(r.acao).toBe('rejeitada');
+            expect(chamadas.chamadas).toBe(0);              // nem consulta disponibilidade
+            expect(r.intencao).toEqual(alterado);            // registro financeiro intacto
+            expect(r.intencao.reserva).toBeNull();
+            expect(r.intencao.pagamentoPrincipal).toBeNull();
+        });
+
+        it.each(Object.entries(MUDANCAS))('%s: reenviar o aviso antigo não confirma a reserva com o pagamento alterado', (_, mudanca) => {
+            const alterado = aplicar(pendente(), mudanca, falha).intencao;
+            const antes = JSON.stringify(alterado);
+            const r = processarPagamento(alterado, aviso(), depois, livre); // aviso antigo, valor e moeda corretos
+            expect(['duplicada', 'desatualizada', 'conciliar']).toContain(r.acao);
+            expect(r.intencao.estado).toBe('pago_a_processar');
+            expect(r.intencao.reserva).toBeNull();
+            expect(r.intencao.pagamentoPrincipal).toBeNull();
+            expect(intencaoIntegra(r.intencao)).toBe(true);
+            expect(r.intencao.historico.length).toBeGreaterThanOrEqual(JSON.parse(antes).historico.length); // histórico só cresce
+        });
+
+        it('o aviso corrigido (valor e moeda corretos, mais novo) retoma e confirma uma única reserva', () => {
+            const alterado = aplicar(pendente(), MUDANCAS['valor diferente'], falha).intencao;
+            const r = aplicar(alterado, { atualizadoEm: t(8) }, livre);
+            expect(r.acao).toBe('confirmar');
+            expect(r.intencao.estado).toBe('confirmada');
+            expect(r.intencao.pagamentoPrincipal).toBe('mp-1');
+        });
+
+        it('pagamento que deixou de estar aprovado também não é reprocessado (reversão)', () => {
+            const revertido = aplicar(pendente(), { estado: 'recusado', atualizadoEm: t(5) }, falha).intencao;
+            expect(reprocessarPagamento(revertido, depois, livre).acao).toBe('rejeitada');
+            expect(processarPagamento(revertido, aviso(), depois, livre).intencao.reserva).toBeNull();
+        });
+
+        it('pagamento pendente inexistente em pagamentos não é reprocessado', () => {
+            const r = { ...pendente(), pagamentoPendente: 'mp-x' };
+            expect(reprocessarPagamento(r, depois, livre).acao).toBe('rejeitada');
+        });
+    });
 });
 
 // C05: ocorrências recorrentes e encerramento.

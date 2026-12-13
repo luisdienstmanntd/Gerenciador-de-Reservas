@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sourceCommit": "8d05d15a867fd9ef72291b41baccda3c31a93073",
-  "expectedTotal": 882,
+  "expectedTotal": 889,
   "tests": [
     {
       "file": "qa-analytics-audit.test.js",
@@ -3530,6 +3530,34 @@
     {
       "file": "work/osteria-publica/reserva/servidor.test.js",
       "name": "pré-verificação e intenção de pagamento pedido que já não tem horário não cria intenção nem prende a chave"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda moeda diferente: o reprocessamento não decide a reserva e a divergência vai para conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda moeda diferente: reenviar o aviso antigo não confirma a reserva com o pagamento alterado"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda o aviso corrigido (valor e moeda corretos, mais novo) retoma e confirma uma única reserva"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda pagamento pendente inexistente em pagamentos não é reprocessado"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda pagamento que deixou de estar aprovado também não é reprocessado (reversão)"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda valor diferente: o reprocessamento não decide a reserva e a divergência vai para conciliação"
+    },
+    {
+      "file": "js/core/contratoReservaPublica.test.js",
+      "name": "C04: falha técnica na revalidação preserva o pagamento aprovado pagamento a processar que depois muda de valor ou moeda valor diferente: reenviar o aviso antigo não confirma a reserva com o pagamento alterado"
     }
   ],
   "failures": [
@@ -3769,7 +3797,7 @@
   "reconciliation": {
     "baseCommit": "0bd3b5733e7b3619e9c11eec1d095e3dc0a9c60e",
     "resolved": 0,
-    "addedTests": 244,
+    "addedTests": 251,
     "removedTests": 156,
     "ignoredTests": 0,
     "newFailures": 0,
