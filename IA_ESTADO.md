@@ -2,7 +2,7 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2026-12-14 (America/Sao_Paulo) por Claude; main homologada `68124ba0b01b095e7231013d700c99876009d479` (PRs #35 e #36 integrados; CI pós-merge: `regressions`, `isolated-checks` e `installation-windows` aprovados; vitest vermelho esperado; baseline 889/860/29 preservado); F2.1b.2c (reconciliação documental parcial) em PR draft (branch `claude/f2-1b2c-reconciliacao-documental-20261214`).
+- Última atualização: 2026-12-14 (America/Sao_Paulo) por Claude; main homologada `6838d5c190b3906a291f990e3cad1a4e6caf45e9` (PR #37 integrado; CI pós-merge: `regressions`, `isolated-checks` e `installation-windows` aprovados; vitest vermelho esperado; baseline 889/860/29 preservado); revisão estratégica do banco descartável em PR draft (proposta, sem efeito normativo; roadmap vigente inalterado).
 - Como atualizar: ver "Atualização obrigatória" em `AGENTS.md`. Edite só o que mudou e o seu bloco em "Registro por agente".
 
 ## 1. Objetivo do projeto
@@ -93,7 +93,8 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; F2.1b.2 integrada até 2b e reproduçã
 | #34 | `claude/f2-1b2b-replay-catalogo` | integrado em `0bd3b57` | Claude | Etapa 2b (replay local em PostgreSQL descartável, captura de catálogo, comparação nominal); correções B01–B03 incluídas. |
 | #35 | `claude/ro13-f3-implementacao` | integrado em `5a46b15` | Claude | RO-13 F3 + correções C01–C05; head `e2ec759`. |
 | #36 | `claude/f2-1b2b-reproducao-privada-20261213` | integrado em `68124ba` | Claude | Reprodução privada da F2.1b.2b (documental, sanitizada); head `582b378`. |
-| a abrir | `claude/f2-1b2c-reconciliacao-documental-20261214` | draft | Claude | F2.1b.2c: reconciliação documental parcial e caminho crítico; aguarda revisão e autorização. |
+| #37 | `claude/f2-1b2c-reconciliacao-documental-20261214` | integrado em `6838d5c` | Claude | F2.1b.2c: reconciliação parcial E1 aceita documentalmente; paralelizações e mudanças de roadmap NÃO aprovadas; F2.5 segue gate da API pública. |
+| a abrir | `claude/revisao-estrategica-banco-descartavel-20261214` | draft | Claude | Proposta de revisão estratégica (banco descartável); aguarda auditoria do ChatGPT e decisão do proprietário. |
 | #32 | `codex/f2-1b2-x6-replay-shared` | integrado em `e0d367b` | Codex | X6: extração compartilhada do replay do harness. |
 | #33 | `claude/regra-sem-retencao` | integrado em `48ef895` | Claude (transferência do Codex, autorizada pelo proprietário) | RO-13 P1–P11 e ajustes A01–A06, exclusivamente documentais; head aprovado `bc0d12b`, árvore idêntica à auditada. |
 
@@ -159,7 +160,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-0. (Claude, PR draft `claude/f2-1b2c-reconciliacao-documental-20261214`) F2.1b.2c concluída em 2026-12-14 (revisão privada append-only no commit `d7a92c7c35b2da2d0b8c567159d72b381cdbf10c`; checkpoint `docs/checkpoints/CP-F2.1B2C-CLAUDE-20261214.md`): aguardar revisão independente do ChatGPT, decisões do proprietário (seção 9 do relatório) e autorização expressa. Não iniciar F2.1b.3, F4.1, F4.2 ou F5a; não publicar o protótipo RO-13.
+0. (Claude, PR draft `claude/revisao-estrategica-banco-descartavel-20261214`) Proposta de revisão estratégica concluída em 2026-12-14 (`docs/REV-ESTRATEGICA-banco-descartavel.md`; checkpoint `docs/checkpoints/CP-REV-ESTRATEGICA-CLAUDE-20261214.md`): aguardar auditoria independente do ChatGPT e decisão do proprietário. F2.1b.2c integrada (PR #37). Não iniciar F2.1b.3, F4.1, F4.2 ou F5a; sem reset, novo projeto, consulta ao hospedado ou migration.
 1. (PR #34, integrado) Correções B01–B03 na main. A reprodução privada foi feita em 2026-12-13 e integrada pelo PR #36. Checkpoint anterior: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidências privadas append-only (revisões anteriores preservadas).
 2. RO-13 integrada (PRs #33 e #35; funcional concluída no protótipo isolado; garantias transacionais reais dependem de F4/F5a). F2.1b.3 e F4 não iniciadas e dependem de autorização própria.
 3. Preservar o PR #10 e a main homologada; não reabrir o PR #33.
@@ -178,6 +179,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
+- Revisão estratégica (banco descartável): PR draft, branch `claude/revisao-estrategica-banco-descartavel-20261214`; proposta C→B, 19 pendências reclassificadas; sem efeito normativo. Checkpoint: `docs/checkpoints/CP-REV-ESTRATEGICA-CLAUDE-20261214.md`.
 - F2.1b.2c: PR draft, branch `claude/f2-1b2c-reconciliacao-documental-20261214`; relatório sanitizado `docs/F2.1b.2c-reconciliacao-parcial-e-caminho-critico.md`; revisão privada `d7a92c7c35b2da2d0b8c567159d72b381cdbf10c`; 19 pendências (P0 2, P1 6, P2 4, P3 3, P? 4). Checkpoint: `docs/checkpoints/CP-F2.1B2C-CLAUDE-20261214.md`. Sem Supabase, SQL histórico, replay, migrations, merge ou deploy.
 - F2.1b.2b reprodução final concluída e integrada (PR #36); checkpoint `docs/checkpoints/CP-F2.1B2B-REPRODUCAO-CLAUDE-20261213.md`.
 - RO-13 F3: PR #35 (integrado), branch `claude/ro13-f3-implementacao`; protótipo isolado sem reserva temporária; testes e capturas no checkpoint `docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md`. Sem Supabase, migrations, Mercado Pago, merge ou deploy.

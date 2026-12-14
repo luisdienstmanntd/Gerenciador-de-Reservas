@@ -1246,3 +1246,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Resultado: reconciliação parcial com teto E1 (nominal); 101 itens exclusivos do hospedado agrupados em seis causas sem presumir origem; 2 divergentes explicados de modo coerente por uma coluna a mais antes delas (inferência); 139 itens influenciados por stubs contêm os 88 inconclusivos; 19 pendências (P0 2, P1 6, P2 4, P3 3, P? 4); caminho crítico, paralelizações propostas, critérios de entrada da F2.1b.3 e decisões do proprietário.
 - Evidência detalhada: repositório privado, commit `d7a92c7c35b2da2d0b8c567159d72b381cdbf10c`. Registro sanitizado: `docs/F2.1b.2c-reconciliacao-parcial-e-caminho-critico.md` e `docs/checkpoints/CP-F2.1B2C-CLAUDE-20261214.md`.
 - Limites: sem Supabase hospedado, SQL histórico, replay, migrations, código, ferramentas, harness, detector, baseline, workflows, deploy ou Mercado Pago; F2.1b.3, F4.1, F4.2 e F5a não iniciadas.
+
+## PL-2026-12-14-018 — Revisão estratégica: banco de dados descartável (proposta)
+
+- Data: 2026-12-14. Responsável: Claude (autorização do proprietário para análise e proposta documental). Base: main `6838d5c190b3906a291f990e3cad1a4e6caf45e9`. Declaração do proprietário: sistema em desenvolvimento, dados atuais de teste.
+- Proposta: alternativa C (reconstrução local descartável) concluindo em B (novo projeto hospedado, atual preservado como referência); manter as 20 migrations e acrescentar deltas; incorporar o status de recepção (usado pelo aplicativo); decidir os demais itens só do hospedado sem descartá-los por ausência; 19 pendências reclassificadas (M 2, R 7, C 6, S 4); F2.1c obsoleta; F2.5 mantida como gate da API pública.
+- Registro: `docs/REV-ESTRATEGICA-banco-descartavel.md` e `docs/checkpoints/CP-REV-ESTRATEGICA-CLAUDE-20261214.md`. Roadmap vigente inalterado; nenhuma operação destrutiva, consulta ao hospedado, migration, código ou deploy.
