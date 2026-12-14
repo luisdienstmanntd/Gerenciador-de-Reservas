@@ -2,7 +2,7 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2026-12-14 (America/Sao_Paulo) por Claude; main homologada `2fb15ec1a47955bcf01f0783ab2e4bc1ab76e3a6` (PR #39 integrado, S1 homologada; CI pós-merge run 49197628139: `regressions`, `isolated-checks` e `installation-windows` aprovados; vitest vermelho esperado; baseline 889/860/29 preservado; detector sem diferenças); **S2.1 (especificação independente da nova base) em PR draft #40, revisão 3 (A01–A14 e B01–B08 incorporadas; decisões S2-D11..D21), exclusivamente documental; EEP candidata, não congelada; S2.2 e demais fatias não autorizadas**.
+- Última atualização: 2026-12-14 (America/Sao_Paulo) por Claude; **main homologada `94cbe26d0981b874cb282e6022234a2dfa16f136`** (PR #40 integrado pelo ChatGPT com autorização do proprietário; head `97c40ea…`; CI pós-merge run 49362248685: `installation-windows`, `isolated-checks`, `regressions` com sucesso; vitest vermelho esperado; baseline 889/860/29; detector vazio; testedCommit `94cbe26…`; `Protecao-main` ativa). **S2.1 encerrada e EEP congelada** (hashes `66674a17f4a0fb248e389cf81d676f17af00fc74a7131979ad281d3050c775f4` e `7b6abbff4999b9b05b8628b855c5e24afedc80341643a2df55a4ebc24bda8d4c`; decisões S2-D01..D21, A/B/C ratificadas; ressalva normativa: nenhuma concessão ao BI antes de E-01 e do risco residual, V02/V03 pela interpretação mais restritiva). **S2.2 executada em PR draft** (branch `claude/s2-2-reconstrucao-historica-20261214`): 20/20 migrations reconstruídas duas vezes em PostgreSQL 17 descartável com stubs; aguarda auditoria independente e decisão do proprietário. Checkpoint: `docs/checkpoints/CP-S2.2-CLAUDE-20261214.md`.
 - Como atualizar: ver "Atualização obrigatória" em `AGENTS.md`. Edite só o que mudou e o seu bloco em "Registro por agente".
 
 ## 1. Objetivo do projeto
@@ -88,7 +88,7 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; F2.1b.2 integrada até 2b e reproduçã
 
 ## 8. Último SHA confirmado da main
 
-`2fb15ec1a47955bcf01f0783ab2e4bc1ab76e3a6` (merge do PR #39; head integrado `0c95004aae2d5d0daca11ff97e0595c48e04f181`), conferido no GitHub em 2026-12-14. CI pós-merge (run 49197628139, commit testado `2fb15ec…`): `regressions`, `isolated-checks` e `installation-windows` com sucesso; vitest vermelho esperado; detector sem `added`, `resolved`, `removed`, `ignored` e `changedErrors`. Baseline 889 testes, 860 aprovados e 29 falhas conhecidas, **referência atual e não limite permanente**. Reconfirme a main antes de qualquer nova integração. Anteriores: `8e2c99d9d5859b55596b30416788d9ae883a4290` (PR #38), `6838d5c190b3906a291f990e3cad1a4e6caf45e9` (PR #37), `68124ba0b01b095e7231013d700c99876009d479` (PR #36), `5a46b159d8536ba3939d1b7535566f4f800649bb` (PR #35).
+`94cbe26d0981b874cb282e6022234a2dfa16f136` (merge do PR #40; head integrado `97c40ea57202bdca541b32bbd56a6e2b09f8dbf9`), conferido no GitHub em 2026-12-14. CI pós-merge (run 49362248685, commit testado `94cbe26…`): `regressions`, `isolated-checks` e `installation-windows` com sucesso; vitest vermelho esperado; detector sem diferenças. Baseline 889 testes, 860 aprovados e 29 falhas conhecidas. Anterior: `2fb15ec1a47955bcf01f0783ab2e4bc1ab76e3a6` (PR #39, run 49197628139).
 
 ## 9. PRs ativos (conferidos em 2026-12-14)
 
@@ -104,7 +104,7 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; F2.1b.2 integrada até 2b e reproduçã
 | #37 | `claude/f2-1b2c-reconciliacao-documental-20261214` | integrado em `6838d5c` | Claude | F2.1b.2c: reconciliação parcial E1 aceita documentalmente; paralelizações e mudanças de roadmap NÃO aprovadas; F2.5 segue gate da API pública. |
 | #38 | `claude/revisao-estrategica-banco-descartavel-20261214` | integrado em `8e2c99d` | Claude | Revisão estratégica (banco descartável): estratégia C → B, D1–D6, A01–A07, B01–B05; head `46cddc6`. |
 | #39 | `claude/s1-requisitos-nova-base-20261214` | integrado em `2fb15ec` | Claude | S1: requisitos da nova base, EEP preliminar, matriz de acesso, decisões ratificadas; head `0c95004`. |
-| #40 | `claude/s2-1-especificacao-eep-20261214` | draft | Claude | S2.1 revisão 3 + ajustes de encerramento C01–C06 (BI sem SELECT em V01/V04/V05, `tipo_cliente` nulável por natureza, vínculo de auditoria completo, degradação de agendador não autorizada, título corrigido, ordem de implementação): EEP candidata (arquitetura de perfis por funções, protocolo transacional com reconfirmação de origem, J01 executável sem DEFINER+COMMIT, máquina de estados, `natureza`, auditoria vinculada à operação, idempotência por conteúdo, contratos de BI), rastreabilidade (94 linhas), tabelas A01–A14, B01–B08 e C01–C06, exceções X-01..X-11 e checklist da S2.2; aguarda a auditoria final (head e hashes no PR e no checkpoint; EEP **não congelada**). |
+| #40 | `claude/s2-1-especificacao-eep-20261214` | integrado em `94cbe26` (head `97c40ea…`) | Claude | S2.1 encerrada; EEP congelada pelo proprietário (hashes no cabeçalho). |
 | #32 | `codex/f2-1b2-x6-replay-shared` | integrado em `e0d367b` | Codex | X6: extração compartilhada do replay do harness. |
 | #33 | `claude/regra-sem-retencao` | integrado em `48ef895` | Claude (transferência do Codex, autorizada pelo proprietário) | RO-13 P1–P11 e ajustes A01–A06, exclusivamente documentais; head aprovado `bc0d12b`, árvore idêntica à auditada. |
 
@@ -172,7 +172,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-0. (Claude, PR draft #40 `claude/s2-1-especificacao-eep-20261214`) S2.1 revisão 3 e ajustes de encerramento C01–C06 concluídos em 2026-12-14 como especificação candidata (A01–A14 e B01–B08 corrigidas; decisões S2-D11..D21 registradas): aguardar a auditoria independente do ChatGPT, a aprovação do SHA-256 da EEP e a autorização expressa do proprietário (S2.2). Checklist da S2.2 em `docs/S2.1-relatorio.md` §9 (não exige E-01, E-06..E-09, E-14..E-16); checkpoint `docs/checkpoints/CP-S2.1-CLAUDE-20261214.md`. Não iniciar S2.2, F4.1, F4.2 ou F5a; sem consulta ao hospedado, migration, captura de catálogo ou projeto novo.
+0. (Claude, PR draft da S2.2, branch `claude/s2-2-reconstrucao-historica-20261214`) S2.2 executada (20/20 migrations, duas reconstruções, `docs/S2.2-relatorio.md`): aguardar a auditoria independente do ChatGPT e a decisão/autorização expressa do proprietário. **Não iniciar a S2.3.** Checklist de entrada na S2.3 no relatório §15.
 1. (PR #34, integrado) Correções B01–B03 na main. A reprodução privada foi feita em 2026-12-13 e integrada pelo PR #36. Checkpoint anterior: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidências privadas append-only (revisões anteriores preservadas).
 2. RO-13 integrada (PRs #33 e #35; funcional concluída no protótipo isolado; garantias transacionais reais dependem de F4/F5a). F2.1b.3 e F4 não iniciadas e dependem de autorização própria.
 3. Preservar o PR #10 e a main homologada; não reabrir o PR #33.
@@ -191,6 +191,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
+- S2.2 (reconstrução histórica local): PR draft, branch `claude/s2-2-reconstrucao-historica-20261214`; `docs/S2.2-relatorio.md`, `docs/S2.2-manifesto-migrations.json`; checkpoint `docs/checkpoints/CP-S2.2-CLAUDE-20261214.md`. S2.1 encerrada: PR #40 integrado, EEP congelada.
 - S2.1 (especificação independente da nova base): PR draft, branch `claude/s2-1-especificacao-eep-20261214`; `docs/S2.1-EEP.md`, `docs/S2.1-rastreabilidade.md`, `docs/S2.1-relatorio.md`, `docs/S2.1-EEP.sha256`. Checkpoint: `docs/checkpoints/CP-S2.1-CLAUDE-20261214.md`. Sem Supabase, catálogo, migrations, SQL histórico, código, testes, workflows, merge ou deploy.
 - S1 (requisitos da nova base): **integrada pelo PR #39** (main `2fb15ec`); documentos `docs/S1-requisitos-nova-base.md` e `docs/S1-EEP-rastreabilidade.md`; detalhe privado no commit `35859aa9504ba682b8df0ca0e26b5c6c4f0c078a` (publicado também na branch privada da F2.1b.2c, em fast-forward, explicado e verificado em `docs/S1-requisitos-nova-base.md` §9.1). Checkpoint: `docs/checkpoints/CP-S1-CLAUDE-20261214.md`.
 - Revisão estratégica (banco descartável, revisão 2 com D1–D6 e A01–A07, B01–B05): **integrada pelo PR #38** (head `46cddc6`, main `8e2c99d`), branch `claude/revisao-estrategica-banco-descartavel-20261214`; estratégia C→B aprovada, 19 pendências reclassificadas. Checkpoint: `docs/checkpoints/CP-REV-ESTRATEGICA-CLAUDE-20261214.md`.

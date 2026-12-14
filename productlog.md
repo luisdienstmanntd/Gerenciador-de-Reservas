@@ -1301,3 +1301,6 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 ### PL-2026-12-14-027 — S2.1: ajustes de encerramento C01–C06 (PR #40)
 - Ajustes exclusivamente documentais na EEP candidata (BI sem SELECT em V01/V04/V05; `tipo_cliente` condicional; vínculo de auditoria; agendador sem degradação autorizada; título; ordem de implementação). Sem código, banco, migrations, testes ou workflows; EEP não congelada.
+
+### PL-2026-12-14-028 — S2.2: reconstrução histórica local das 20 migrations
+- Pós-merge do PR #40 (main `94cbe26…`, EEP congelada, S2.1 encerrada) registrado. Reconstrução das 20 migrations duas vezes em PostgreSQL 17 descartável com stubs (20/20, ressalva de atomicidade em 1 arquivo); migrations, harness, testes, workflows e EEP intactos; sem hospedado. Aguarda auditoria independente.
