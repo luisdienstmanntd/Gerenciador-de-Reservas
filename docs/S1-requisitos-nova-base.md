@@ -107,7 +107,7 @@ Quatro camadas **distintas**, nenhuma substitui as outras:
 ### 4.2 Histórico de reservas, exclusão e eliminação legal (C01)
 - **Preservar o histórico das reservas reais futuras:** o fluxo operacional usa **cancelamento lógico** (data/instante de cancelamento), **correção auditada** (motivo, usuário, antes/depois) e **restauração**. Não há exclusão física operacional por nenhum perfil, nem pela gerência.
 - **Eliminação legalmente necessária de dados pessoais** (pedido do titular, obrigação legal) é um **processo excepcional distinto**, não uma permissão de perfil: depende da **política de retenção e eliminação de dados pessoais aprovada** (D-S1-7), preferindo **anonimização/minimização** dos campos pessoais, preservando o registro operacional e financeiro que a lei exigir manter, com registro auditável do pedido, da decisão e da execução, e sem uso de privilégio de perfil operacional.
-- **Privilégios excessivos de exclusão (D02):** o aplicativo atual possui a função de exclusão de reserva (`js/core/database.js`, `.delete()` em reservas) e de recriação a partir do log, e a migration existente `20260709140241_grants_authenticated.sql` concede `delete` ao papel autenticado em hóspedes, mesas, reservas, **log de auditoria**, configuração do dia e notificações. **A remoção desses privilégios é obrigatória antes da homologação definitiva da S2**, por migration incremental (as migrations históricas ficam preservadas). **O log deve ficar protegido contra exclusão e alteração indevidas** (inserção só pelo servidor, F2.4b). Se retirar a exclusão exigir adequar o aplicativo, planeja-se na **S2.4** uma **adequação funcional restrita, com autorização separada** (substituir a exclusão física por cancelamento lógico e correções auditadas); essa adequação **não** está autorizada agora. Uma exceção temporária durante a S2 só vale como registro com prazo; **não constitui conformidade definitiva** e **não pode ser transportada, silenciosamente, para o novo ambiente hospedado** (seção 11).
+- **Privilégios excessivos de exclusão (D02):** o aplicativo atual possui a função de exclusão de reserva (`js/core/database.js`, `.delete()` em reservas) e de recriação a partir do log, e a migration existente `20260709140241_grants_authenticated.sql` concede `delete` ao papel autenticado em hóspedes, mesas, reservas, configuração do dia e notificações. **Correção editorial (S2.1):** para o **log de auditoria**, a migration posterior `20261103120000_log_auditoria.sql` já **revoga `update` e `delete`** do papel autenticado e do anônimo; o risco remanescente sobre o log é a função privilegiada de limpeza de logs antigos (`limpar_logs_antigos`), executável pelo papel autenticado e **não usada pelo aplicativo**, cujo `EXECUTE` deve ser revogado. **A remoção desses privilégios é obrigatória antes da homologação definitiva da S2**, por migration incremental (as migrations históricas ficam preservadas). **O log deve ficar protegido contra exclusão e alteração indevidas** (inserção só pelo servidor, F2.4b). Se retirar a exclusão exigir adequar o aplicativo, planeja-se na **S2.4** uma **adequação funcional restrita, com autorização separada** (substituir a exclusão física por cancelamento lógico e correções auditadas); essa adequação **não** está autorizada agora. Uma exceção temporária durante a S2 só vale como registro com prazo; **não constitui conformidade definitiva** e **não pode ser transportada, silenciosamente, para o novo ambiente hospedado** (seção 11).
 
 ### 4.3 Acesso anônimo e o heartbeat (C02, D03; D-S1-6 ratificada)
 - **Leitura do estado atual (2026-12-14, via API do GitHub, somente leitura):** o workflow `Supabase Heartbeat` está **`disabled_inactivity`**; as execuções recentes listadas terminam em **falha** (as cinco mais recentes são de setembro de 2026; o `IA_ESTADO.md` registra 21 execuções disponíveis, todas em falha). O arquivo do workflow escreve e **apaga** registros da tabela de pulso por chamada anônima (a migration existente `20260710120000_heartbeat.sql` concede `select`, `insert` e `delete` ao anônimo nessa tabela), com URL e chave publicável embutidas (o identificador do projeto não é reproduzido aqui).
@@ -117,7 +117,7 @@ Quatro camadas **distintas**, nenhuma substitui as outras:
 
 ## 5. Checklist objetivo de entrada na S2 (revisão 3)
 Entrada **na S2** (não implica autorização das fatias; cada fatia exige autorização específica do proprietário):
-- [ ] PR #39 integrado pelo proprietário/ChatGPT após a auditoria final (S1 encerrada).
+- [x] PR #39 integrado pelo ChatGPT, com autorização do proprietário (S1 encerrada; main `2fb15ec1a47955bcf01f0783ab2e4bc1ab76e3a6`; ver `docs/S2.1-relatorio.md`).
 - [x] **D-S1-1 a D-S1-7 ratificadas** (seção 6), com os detalhes indefinidos listados; os que a EEP exige são respondidos **antes do congelamento da S2.1** (seção 12).
 - [ ] Classificação dos 13 itens conforme as decisões ratificadas (seção 3) e fase-limite, responsável e critério de encerramento dos itens adiados (seção 10.1).
 - [ ] EEP preliminar (`docs/S1-EEP-rastreabilidade.md`) com o **protocolo de independência** (seção 5 da EEP) aceito: especificação congelada **antes** da implementação e da captura E2, revisão por hash.
@@ -128,6 +128,7 @@ Entrada **na S2** (não implica autorização das fatias; cada fatia exige autor
 - [ ] Autorização expressa por fatia (seção 10), com escopo e critério de saída.
 
 ## 6. Decisões ratificadas pelo proprietário (2026-12-14)
+**Nota (S2.1):** vários detalhes listados como indefinidos foram resolvidos pelas decisões complementares S2-D01 a S2-D10 (`docs/S2.1-relatorio.md`, seção 2); permanecem indefinidos os itens E-01 a E-09 de `docs/S2.1-EEP.md` (seção 10).
 Registro fiel do que o proprietário ratificou. **Detalhes operacionais não mencionados abaixo continuam indefinidos e não são presumidos.**
 
 | Decisão | Ratificado | Indefinido / não presumido |
@@ -160,7 +161,7 @@ Registro: `IA_ESTADO.md` (§3, §4 e §16), `docs/F4-F7-proposta-motor-transacio
 | Demais | Inalteradas em relação à revisão estratégica. |
 
 ## 8. Limitações
-Sem definições, valores padrão, predicados, privilégios e corpos do hospedado; inferências marcadas como tais; a aplicação histórica do status de recepção só tem evidência textual; a funcionalidade dos grupos B e C não está comprovada; a matriz de acesso é proposta e depende de decisões; o escopo de metadados está apenas proposto.
+Sem definições, valores padrão, predicados, privilégios e corpos do hospedado; inferências marcadas como tais; a aplicação histórica do status de recepção só tem evidência textual; a funcionalidade dos grupos B e C não está comprovada; a matriz de acesso (seção 4) fixa princípios ratificados e, em seus detalhes, foi consolidada na S2.1 (`docs/S2.1-EEP.md` seção 8); o escopo de metadados (D-S1-5) está apenas proposto e **não** foi executado.
 
 ## 9. Ajustes da auditoria independente (C01–C08 e D01–D05)
 | Ajuste | Tratamento | Onde |

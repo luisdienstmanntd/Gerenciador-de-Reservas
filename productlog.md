@@ -1283,3 +1283,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - PR #39 (documental) atualizado: sete decisões do proprietário registradas (D-S1-1 a D-S1-7) com os detalhes ainda indefinidos; Power BI decidido durante a S2 (D01); remoção obrigatória dos privilégios de exclusão e proteção do log antes da homologação da S2 (D02); remoção do acesso anônimo ao pulso por migration incremental (D03); esclarecimento RLS × vistas (D04); garantias adicionais e resumo do escopo da S2.1.
 - Registro: `docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`, `docs/checkpoints/CP-S1-CLAUDE-20261214.md`, `IA_ESTADO.md`.
 - Limites: somente documentação; S2 e fatias não autorizadas; sem Supabase, SQL histórico, migrations, código, workflow, merge, deploy ou alteração do baseline.
+
+### PL-2026-12-14-024 — S2.1: especificação independente da nova base (candidata)
+- PR #39 (S1) integrado na main `2fb15ec1a47955bcf01f0783ab2e4bc1ab76e3a6`; CI pós-merge run 49197628139 com os três checks obrigatórios aprovados e baseline 889/860/29.
+- Decisões complementares S2-D01 a S2-D10 registradas. EEP candidata (`docs/S2.1-EEP.md`), rastreabilidade (`docs/S2.1-rastreabilidade.md`), relatório com exceções temporárias e checklist da S2.2 (`docs/S2.1-relatorio.md`) e hash (`docs/S2.1-EEP.sha256`). Achado: a migration de auditoria já revoga `update` e `delete` do log; o risco remanescente é a função de limpeza de logs executável pelo autenticado (corrigido o texto da S1).
+- Limites: somente documentação; sem Supabase, catálogo, SQL histórico, migrations, código, testes, workflows, merge ou deploy; S2.2 em diante e F4/F5a não iniciadas.
