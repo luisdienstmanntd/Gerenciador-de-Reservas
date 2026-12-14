@@ -13,7 +13,7 @@ Documento **somente de proposta**, sem efeito normativo. Revisão 2 (2026-12-14)
 | A coleta ampla de metadados (X2/X3) deixa de ser *pré-requisito de equivalência*. | Critérios de segurança, privacidade, concorrência e integridade financeira; reprodutibilidade integral antes da ativação comercial. |
 | A "fonte de verdade" pode ser definida pelo repositório, não pelo hospedado. | A preservação do histórico de reservas **reais futuras**. |
 
-Ressalva obrigatória: descartar dados fictícios **não** autoriza descartar objetos só porque faltam nas migrations locais (seção 3.4). A declaração deve ficar registrada pelo proprietário (inclusive que não há dados pessoais reais no banco atual), pois o relatório F2.1b.1 já classificou como provável dado pessoal a cópia de backup existente no hospedado.
+Ressalva obrigatória: descartar dados fictícios **não** autoriza descartar objetos só porque faltam nas migrations locais (seção 3.4). **Alcance da declaração do proprietário:** ela afirma que **não há reservas operacionais reais** e que **não há necessidade de preservar os registros de teste**; ela **não** comprova a inexistência de dados pessoais reais, que podem ter sido digitados em testes (seção 7.1). O relatório F2.1b.1 já classificou como provável dado pessoal a cópia de backup existente no hospedado; **esse risco permanece até tratamento e descarte seguros, devidamente comprovados** (não presumidos).
 
 ## 1. Auditoria do trabalho existente
 
@@ -109,7 +109,7 @@ Classes: **M** mantida · **R** reformulada · **C** candidata a encerramento me
 | PEN-05 Status de recepção sem arquivo local | **C** | Requisito confirmado pelo código; encerra com migration de delta testada. |
 | PEN-06 F2.0 Auth | **S** | Substituída por checklist de Auth versionado e verificado no projeto novo antes de F6; mantém-se se o projeto atual continuar. |
 | PEN-07 F2.2 privilégios | **R** | Deixa de corrigir o existente; vira "privilégios explícitos desde o baseline" com teste de negação. |
-| PEN-08 X3 schema de cópia de backup | **C** | Existe só no projeto antigo; não é recriado em B/C. Encerra com a declaração de dados de teste e a decisão de descarte do projeto antigo; em A exigiria exclusão. |
+| PEN-08 X3 schema de cópia de backup | **C** | Existe só no projeto antigo; não é recriado em B/C. **Não** encerra apenas com a declaração do proprietário (ela não prova a ausência de dados pessoais, seção 7.1): encerra com o tratamento e o descarte seguros do ambiente antigo, comprovados e autorizados expressamente; até lá o risco permanece e as salvaguardas da 7.1 valem. Em A exigiria exclusão. |
 | PEN-09 F2.5 separação público/administrativo | **M** | Gate obrigatório da API pública, conforme a decisão do proprietário. |
 | PEN-10 F2.3 vistas e Power BI | **R** | Vistas nascem com `security_invoker` e papel de BI dedicado; inventário do consumo continua necessário. |
 | PEN-11 F2.1b.3 ensaio de recuperação | **R** | Divide-se: (a) reconstrução do zero em CI (rotina, substitui a restauração hospedada); (b) restauração de backup/PITR da produção futura, antes da ativação (F13). |
@@ -135,9 +135,9 @@ Resumo (revisão 2): M 2, R 8, C 6, S 3 (total 19). **X2:** não mais necessári
 ### 5.2 Novo caminho crítico e gates
 1. **S0** Aprovação desta estratégia (gate de entrada: revisão do ChatGPT + decisão do proprietário, incluindo a declaração de dados de teste).
 2. **S1** Decisão item a item dos 13 itens (saída: lista de requisitos aprovada).
-3. **S2** Baseline local: deltas aprovados, captura E2, privilégios explícitos, CI "reconstruir do zero" (saída: catálogo reconstruído conforme a especificação independente do esquema pretendido, seção 7.2; 889/860/29 como referência atual, sem novas regressões).
+3. **S2** Baseline local: deltas aprovados, captura E2, privilégios explícitos, CI "reconstruir do zero" e E3 da base existente (saída: catálogo reconstruído conforme a especificação independente do esquema pretendido, seção 7.2; 889/860/29 como referência atual, sem novas regressões).
 4. **F4.1/F4.2/F5a** sobre o baseline (entrada: S2 e autorização por fatia).
-5. **Provisionamento hospedado (adiado, D3):** novo projeto, aplicar a cadeia, checklist 7.3, comparar com a EEP (entrada: S2 validada, autorização expressa de criação e decisão de plano; o projeto atual segue intacto, D4).
+5. **Provisionamento hospedado (adiado, D3):** só **depois de concluídas e validadas localmente a S2, a F4.1, a F4.2 e a F5a**: novo projeto, aplicar a cadeia, checklist 7.3, comparar com a EEP. Exige autorizações **específicas e separadas** para criar o projeto, contratar/definir o plano e aplicar a cadeia; o projeto atual segue intacto (D4).
 6. **F2.5** (gate da API pública) → **F6** → **F8/F9** (Sandbox) → **F10** → **F11** → **F12**. Ativação (F13) exige ainda restauração de backup/PITR testada.
 
 ### 5.3 Simplificações, paralelização e economia
@@ -182,7 +182,9 @@ Problema: comparar o esquema reconstruído com um "pretendido" **derivado dele m
 4. Níveis separados:
    - **E2 local:** captura de definições do banco *reconstruído* comparada com a EEP; discrepâncias são achados (corrigir a migration ou a EEP, nunca ajustar um para casar com o outro sem registro).
    - **E2 hospedado:** definições do projeto atual (só após autorização separada, seção 8) comparadas com a EEP **apenas como informação**: cada diferença é classificada (incorporar, descartar, substituir, adiar), nunca forçada a igualar.
-   - **E3 funcional:** testes de invariantes (concorrência, idempotência, privilégios/RLS por papel, vazamento por Realtime/vistas, integridade financeira) sobre o banco reconstruído; não deriva do E2.
+   - **E3 funcional:** testes de invariantes sobre o banco reconstruído; não deriva do E2. Dois escopos, sem dependência circular:
+     - **E3 da S2 (base existente):** invariantes dos requisitos que já existem na base: privilégios e RLS por papel, unicidade de posição ativa, gatilhos de notificação e de integridade de reservas, cancelamento e desfazer, log de auditoria, vistas e Realtime sem vazamento. **Não depende** de objetos da F4.
+     - **E3 da F4.1/F4.2/F5a (novos):** idempotência de pagamento e de avisos, concorrência de capacidade após o pagamento, conciliação, integridade financeira e proteção transacional das operações internas. São criados **junto com** essas fatias, sobre a base já validada na S2, e **não** são condição de encerramento da S2.
 5. A EEP é revisada por auditoria independente antes da S2 e versionada; a captura estendida do harness (definições) é ferramenta da S2.
 
 ### 7.3 Configurações versionáveis localmente × hospedadas — A07
@@ -242,9 +244,9 @@ Texto proposto, para aprovação futura e aplicação em PR próprio sobre `IA_E
 | F2.1b.3 | Plano/ensaio de recuperação depois da reconciliação | Reformulada: (a) reconstrução do zero em CI; (b) restauração de backup/PITR antes da F13 |
 | F2.1c | Alinhar histórico hospedado por metadados | Obsoleta com C→B (histórico novo nasce limpo) |
 | Nova S1 | — | Decisão dos 13 itens (seção 8) |
-| Nova S2 | — | Baseline local: deltas aprovados, captura E2 contra a EEP, privilégios/RLS explícitos, CI de reconstrução do zero, E3 |
+| Nova S2 | — | Baseline local: deltas aprovados, captura E2 contra a EEP, privilégios/RLS explícitos, CI de reconstrução do zero, E3 da base existente (o E3 financeiro e de concorrência entra com F4.1/F4.2/F5a) |
 | F4.1 | Depende da reconciliação F2 e autorização | Depende de S2 encerrada e autorização específica |
-| Provisionamento hospedado | — | Novo projeto **somente após** a S2 validada e autorização expressa (D3); antigo intacto (D4) |
+| Provisionamento hospedado | — | Novo projeto **somente após** S2, F4.1, F4.2 e F5a concluídas e validadas localmente, com autorizações específicas e separadas para criação, contratação e aplicação da cadeia (D3); antigo intacto (D4) |
 | F2.5 | Gate da API pública | **Mantida** como gate obrigatório da API pública |
 | RO-13, 20 migrations, histórico do GitHub | Vigentes | **Preservados** |
 
