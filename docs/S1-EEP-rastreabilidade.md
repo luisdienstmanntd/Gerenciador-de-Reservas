@@ -17,7 +17,7 @@ Documento da S1 (documental). Segue a seção 7.2 da revisão estratégica (`doc
 | Log de auditoria (reservas_log) | reserva (opcional, sem FK para sobreviver a exclusões), ação em lista ampliada (CRIAR, EDITAR, EXCLUIR, DESBLOQUEAR, CANCELAR, RESTAURAR, OBSERVAR, NOSHOW, CONFIG, RECRIAR, LOGIN, LOGOUT), usuário, usuário-id, dados antes/depois, **criado em gerado no servidor** | M, T `log.test.js`, `no-show.test.js` | [C]; imutabilidade e geração no servidor dependem da F2.4b [D] |
 | Notificações | texto, reserva (opcional, sem FK), lidos por (lista), criado em, evento da reserva para unicidade | C, M inicial e integridade, T `notificacao.test.js`, `qa-listener.test.js` | [C] para o conjunto atual; colunas adicionais hospedadas [D/E] |
 | Cortesia, pagamento direto | tipo cortesia ocupa lugar como passante; pagamento direto como valor do campo | M, D productlog, T `scripts/teste-*cortesia*`, `teste-pagamento-direto.mjs` | [C] |
-| Heartbeat | tabela de pulso aceitando acesso anônimo intencionalmente (a migration concede `select`, `insert` e `delete` ao anônimo); workflow `disabled_inactivity`, execuções em falha; tratamento proposto em S1 §4.3 (D-S1-6) | M, D F0.2, leitura do estado do workflow | [D] D-S1-6 |
+| Heartbeat | a migration histórica concede `select`, `insert` e `delete` ao anônimo na tabela de pulso; workflow `disabled_inactivity`, execuções em falha. **Decisão ratificada (D-S1-6): sem acesso anônimo na base homologada**; remoção por migration incremental antes da homologação da S2 (D03); workflow antigo intocado; mecanismo, se necessário, no provisionamento | M, D F0.2, leitura do estado do workflow | [C] decisão; mecanismo [D] |
 | Intenção/pagamento/idempotência (F4.1) | **fora da S1/S2**; modelo RO-13 | D RO-13, F4-F7 §9 | não especificado aqui |
 
 ## 2. Funções, gatilhos, vistas, Realtime, privilégios
@@ -29,9 +29,9 @@ Documento da S1 (documental). Segue a seção 7.2 da revisão estratégica (`doc
 | Gatilhos | atualizar `atualizado_em`; classificar fora da grade; limpar bloqueios da reserva (comportamento exato a especificar, [E]); notificar nova reserva (uma por reserva); identificar evento da notificação; criar log com horário do servidor | M, T | [C] nomes e eventos; **corpos [E]** (E2) |
 | Limpeza de logs antigos | função privilegiada **sem agendamento nem exclusão automática** até haver política de retenção aprovada | M, D IA_ESTADO §13 | [D] retenção |
 | Vistas de BI | consultas por dia, dia da semana, detalhado, tempo real e log; acesso só pelo papel de BI, sem dados pessoais; **a forma de controle (com ou sem `security_invoker`, privilégios sobre vistas e tabelas subjacentes) é definida na S2.4 conforme `docs/S1-requisitos-nova-base.md` seção 4.1; `security_invoker` não é presumido suficiente** | M, T `scripts/teste-qualidade-bi.mjs`, `teste-view-cortesia.cjs` | [C] contrato; [D] papel de BI (F2.3b) |
-| Vista de pagamentos por dia | S1-08 a S1-12 | P | [D] D-S1-3 |
+| Vista de pagamentos por dia | S1-08 a S1-12; indicadores existentes preservados; dependência do Power BI identificada e decisão sobre os contratos **durante a S2, antes do seu encerramento** (D01); novos indicadores financeiros na F10 | P | [D] D-S1-3 |
 | Realtime | publicação das tabelas usadas pela tela (reservas, configuração do dia, notificações) com REPLICA IDENTITY adequada; **sem tabelas financeiras** | M, T `qa-listener.test.js`, D RO-13 | [C] lista; propriedades [E]; **não há teste de catálogo hoje** |
-| RLS e privilégios | quatro camadas distintas (RLS, privilégios por papel e coluna, vistas/`security_invoker`, papel de BI — S1 §4.1); privilégios mínimos conforme a matriz (S1 §4); sem TRUNCATE/TRIGGER/REFERENCES para papéis de API; **sem exclusão física pelos perfis operacionais** (exceção temporária registrada enquanto o aplicativo depender dela, S1 §4.2); anônimo sem acesso a tabelas, **exceto o pulso** (documentado, S1 §4.3); teste de privilégios efetivos incluindo relações subjacentes das vistas | D F2-plano, F0.2B, S1 §4 | [D] matriz |
+| RLS e privilégios | quatro camadas distintas (RLS, privilégios por papel e coluna, vistas/`security_invoker`, papel de BI — S1 §4.1); privilégios mínimos conforme a matriz (S1 §4); sem TRUNCATE/TRIGGER/REFERENCES para papéis de API; **sem exclusão física pelos perfis operacionais** (exceção temporária só com registro e prazo, nunca conformidade definitiva, S1 §4.2 e §11); **anônimo sem acesso a nenhuma tabela** (D-S1-6, S1 §4.3); **remoção obrigatória dos privilégios de exclusão e proteção do log antes da homologação da S2** (D02); teste de privilégios efetivos incluindo relações subjacentes das vistas | D F2-plano, F0.2B, S1 §4 | [D] matriz |
 | Controle de RLS explícito | teste de catálogo no CI (substitui a função de evento, S1-13) | S1 §2 | [C] intenção |
 | Extensões | declaradas explicitamente quando usadas; nenhuma dependência nova (RO-13 eliminou a de exclusão por intervalo) | D RO-13 | [C] |
 
@@ -50,7 +50,7 @@ Documento da S1 (documental). Segue a seção 7.2 da revisão estratégica (`doc
 | Cancelamento e desfazer | cancelado em, bloqueios limpos, restauração | cancelar/desfazer | `database.cancelamento.test.js`, `service.fluxos.test.js`, `scripts/test-integridade-sql.mjs` | sem exclusão física por perfis operacionais |
 | Histórico e auditoria | log, ações ampliadas, horário do servidor | aba Log | `log.test.js`, `qa-audit.test.js`, `scripts/test-integridade-sql.mjs` | inserção só pelo servidor (F2.4b), imutabilidade, privilégio por perfil |
 | Realtime | publicação e identidade de réplica | atualização ao vivo | `qa-listener.test.js` | **teste de catálogo** da publicação; intenções financeiras fora dela |
-| Dashboard e BI | vistas de BI | dashboards, Power BI | `qa-dashboard.test.js`, `qa-analytics-audit.test.js`, `scripts/teste-qualidade-bi.mjs` | contrato de colunas; `security_invoker`; papel de BI; sem pessoais |
+| Dashboard e BI | vistas de BI | dashboards, Power BI | `qa-dashboard.test.js`, `qa-analytics-audit.test.js`, `scripts/teste-qualidade-bi.mjs` | contrato de colunas; privilégios efetivos e relações subjacentes (S1 §4.1); papel de BI; sem pessoais |
 | RO-13 (sem retenção temporária) | **nenhum objeto de retenção** | fluxo público futuro | `contratoReservaPublica.test.js`, `servidor.test.js`, `reserva.test.js` (protótipo isolado) | F4.1/F4.2: E3 financeiro e de concorrência (fora da S2) |
 | RLS e privilégios mínimos | todas as tabelas/vistas | segurança | nenhum no catálogo hoje | **matriz de negação** por papel; todas as tabelas com RLS |
 
@@ -68,3 +68,13 @@ Objetivo: a comparação E2 só prova alguma coisa se o resultado esperado **nã
 4. **Quem faz o quê:** quem implementa não aprova a emenda; a auditoria independente (ChatGPT) revisa a especificação e o relatório E2; o proprietário ratifica decisões de negócio.
 5. **E2 hospedado** permanece apenas informativo e **depende de autorização específica** (nenhuma consulta ao hospedado é autorizada).
 
+## 6. Requisitos de teste adicionais ratificados (planejamento; nada implementado)
+| Requisito | Teste adicional (fatia) |
+|---|---|
+| Fechamento automático à meia-noite (`America/Sao_Paulo`), idempotente | reexecução não duplica log, notificação nem altera o resultado (S2.3/S2.6) |
+| Chegada × fechamento automático | concorrência: chegada registrada antes do fechamento nunca vira `no_show`; resultado determinístico e auditado (S2.6) |
+| Uma notificação por reserva | unicidade sob concorrência (S2.3/S2.6) |
+| Resolução da notificação sem efeito financeiro | negação: nenhum gatilho, função ou privilégio liga resolução a pagamento, retenção ou estorno (S2.4/S2.6) |
+| Concorrência das reservas existentes | S2.6; a concorrência **financeira** fica nas F4.1, F4.2 e F5a |
+| Sem exclusão operacional, log protegido, sem anônimo | matriz de negação por papel (S2.4) |
+| Exceções temporárias | registro vazio ao encerrar a S2; nenhuma transportada ao hospedado (S1 §11) |

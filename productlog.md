@@ -1278,3 +1278,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Atualizado o PR #39 (documental): matriz de acesso revisada (sem exclusão física; status de pagamento, dados financeiros, conciliação e estorno separados), camadas de controle de acesso (RLS, privilégios, `security_invoker`, papel de BI), tratamento do heartbeat e do acesso anônimo, protocolo de independência da EEP, itens adiados com fase-limite, decisões D-S1-1 a D-S1-7 como propostas para ratificação e divisão incremental da S2 (S2.1 a S2.7).
 - Registro: `docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`, `docs/checkpoints/CP-S1-CLAUDE-20261214.md`, `IA_ESTADO.md`.
 - Limites: somente documentação e leitura; sem Supabase, SQL histórico, migrations, código, workflow, merge, deploy ou alteração do baseline; S2, F4.1, F4.2 e F5a não iniciadas.
+
+### PL-2026-12-14-023 — S1 revisão 3: decisões ratificadas e ajustes D01–D05
+- PR #39 (documental) atualizado: sete decisões do proprietário registradas (D-S1-1 a D-S1-7) com os detalhes ainda indefinidos; Power BI decidido durante a S2 (D01); remoção obrigatória dos privilégios de exclusão e proteção do log antes da homologação da S2 (D02); remoção do acesso anônimo ao pulso por migration incremental (D03); esclarecimento RLS × vistas (D04); garantias adicionais e resumo do escopo da S2.1.
+- Registro: `docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`, `docs/checkpoints/CP-S1-CLAUDE-20261214.md`, `IA_ESTADO.md`.
+- Limites: somente documentação; S2 e fatias não autorizadas; sem Supabase, SQL histórico, migrations, código, workflow, merge, deploy ou alteração do baseline.
