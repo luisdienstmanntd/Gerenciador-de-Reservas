@@ -1298,3 +1298,6 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Revisão documental final: rotina de no-show executável sem procedimento DEFINER com COMMIT; protocolo de travas com reconfirmação da origem e marcador de sessão apenas diagnóstico; auditoria vinculada à operação; idempotência por conteúdo; operações complementares com contrato; horário desativado e tipo de cliente histórico; BI detalhado sem privilégio até inventário.
 - Decisões incorporadas: ocupação efetiva única por mesa, linhas extras com limite técnico, pendência de chegada sem cronômetro, arquitetura de segurança E, privacidade do BI. Rastreabilidade ampliada para 91 linhas; EEP candidata, **não congelada**.
 - Limites: somente documentação; sem Supabase, catálogo, SQL histórico, migrations, código, testes, workflows, merge ou deploy; sem migração de dados legados; S2.2 em diante e F4/F5a não iniciadas.
+
+### PL-2026-12-14-027 — S2.1: ajustes de encerramento C01–C06 (PR #40)
+- Ajustes exclusivamente documentais na EEP candidata (BI sem SELECT em V01/V04/V05; `tipo_cliente` condicional; vínculo de auditoria; agendador sem degradação autorizada; título; ordem de implementação). Sem código, banco, migrations, testes ou workflows; EEP não congelada.
