@@ -1304,3 +1304,6 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 ### PL-2026-12-14-028 — S2.2: reconstrução histórica local das 20 migrations
 - Pós-merge do PR #40 (main `94cbe26…`, EEP congelada, S2.1 encerrada) registrado. Reconstrução das 20 migrations duas vezes em PostgreSQL 17 descartável com stubs (20/20, ressalva de atomicidade em 1 arquivo); migrations, harness, testes, workflows e EEP intactos; sem hospedado. Aguarda auditoria independente.
+
+### PL-2026-12-14-029 — S2.3a: estruturas fundamentais T01, T02, T09, T11
+- Pós-merge do PR #41 registrado (main `8cf6544…`, S2.2 homologada com ressalvas, EEP congelada). Quatro migrations incrementais (colunas preparatórias em hospedes e mesas; perfis_funcionario e horarios_servico fechadas, com semente dos 7 horários), 12 testes de banco, duas reconstruções 24/24. Sem funções, gatilhos, auditoria, hospedado, workflows ou alteração das 20 históricas. Pendente: autorização para ajustar o autoteste do harness (afirma 20 migrations).
