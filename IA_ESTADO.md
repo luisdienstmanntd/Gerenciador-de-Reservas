@@ -2,7 +2,7 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2026-12-14 (America/Sao_Paulo) por Claude; main homologada `8e2c99d9d5859b55596b30416788d9ae883a4290` (PR #38 integrado; CI pós-merge run 49193410844: `regressions`, `isolated-checks` e `installation-windows` aprovados; vitest vermelho esperado; baseline 889/860/29 preservado); **S1 (requisitos da nova base) em PR draft, exclusivamente documental**.
+- Última atualização: 2026-12-14 (America/Sao_Paulo) por Claude; main homologada `8e2c99d9d5859b55596b30416788d9ae883a4290` (PR #38 integrado; CI pós-merge run 49193410844: `regressions`, `isolated-checks` e `installation-windows` aprovados; vitest vermelho esperado; baseline 889/860/29 preservado); **S1 (requisitos da nova base) em PR draft #39, exclusivamente documental; auditoria independente aprovou tecnicamente com ajustes C01–C08, incorporados na revisão 2 (decisões D-S1-1 a D-S1-7 são propostas para ratificação do proprietário)**.
 - Como atualizar: ver "Atualização obrigatória" em `AGENTS.md`. Edite só o que mudou e o seu bloco em "Registro por agente".
 
 ## 1. Objetivo do projeto
@@ -51,7 +51,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. Estratégia **C → B aprovada** (PR #38, integrado em `8e2c99d9d5859b55596b30416788d9ae883a4290`): reconstrução local descartável e, só depois, novo projeto hospedado, com o atual intacto como referência. **S0 encerrada; S1 (definição dos requisitos da nova base) em PR draft** (`docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`). S2, F4.1, F4.2, F5a, provisionamento hospedado, Mercado Pago e migrations não iniciados e não autorizados.
+Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. Estratégia **C → B aprovada** (PR #38, integrado em `8e2c99d9d5859b55596b30416788d9ae883a4290`): reconstrução local descartável e, só depois, novo projeto hospedado, com o atual intacto como referência. **S0 encerrada; S1 (definição dos requisitos da nova base) em PR draft #39** (`docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`). S2, F4.1, F4.2, F5a, provisionamento hospedado, Mercado Pago e migrations não iniciados e não autorizados.
 
 ### Roadmap vigente (S1, 2026-12-14)
 
@@ -74,7 +74,7 @@ F1.1 (PR #8), F1.2/F1.3 (PR #9), F1.4 (PR #11), F1.5C.1 (PR #13), F1.5C.2 (PR #1
 
 - F1.5A — PR #10 draft, head `b868e610c1c9eddb82a4c2dfc28dd23d435db407`; homologação parcial, merge não autorizado.
 - F2.1b.1 — PR #28 integrado em `64bc197`; coleta sanitizada e parecer do Claude preservados conforme os registros anteriores. Esse aceite documental não aprova baseline semântico ou de segurança.
-- F2.1b.2 — proposta D1–D9 integrada pelo PR #30 em `e0a6767`; 2a integrada pelo PR #31 (`33f542f`); X6 pelo PR #32; 2b integrada pelo PR #34 (`0bd3b57`); reprodução privada executada em 2026-12-13 (ver §16); reprodução privada integrada pelo PR #36 (main `68124ba`); F2.1b.2c integrada pelo PR #37 (main `6838d5c`); revisão estratégica em PR draft #38 (ver §16); F2.1b.3 e F4.1 não iniciadas.
+- F2.1b.2 — proposta D1–D9 integrada pelo PR #30 em `e0a6767`; 2a integrada pelo PR #31 (`33f542f`); X6 pelo PR #32; 2b integrada pelo PR #34 (`0bd3b57`); reprodução privada executada em 2026-12-13 (ver §16); reprodução privada integrada pelo PR #36 (main `68124ba`); F2.1b.2c integrada pelo PR #37 (main `6838d5c`); revisão estratégica integrada pelo PR #38 (main `8e2c99d`; ver §16); F2.1b.3 e F4.1 não iniciadas.
 
 - RO-13 F3 — PR #35 INTEGRADO (main `5a46b159d8536ba3939d1b7535566f4f800649bb`; CI pós-merge aprovada nos três checks obrigatórios; sem deploy nem Mercado Pago; garantias transacionais reais ainda dependem de F4/F5a): motor, contrato de pagamento, servidor simulado e protótipo sem retenção; correções C01–C05 aplicadas na mesma branch; testes 889 (860 aprovados, 29 falhas conhecidas idênticas); manifesto do baseline 794→889 e mapa das 156 identidades removidas no checkpoint. Checkpoint: `docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md`.
 
@@ -99,7 +99,7 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; F2.1b.2 integrada até 2b e reproduçã
 | #36 | `claude/f2-1b2b-reproducao-privada-20261213` | integrado em `68124ba` | Claude | Reprodução privada da F2.1b.2b (documental, sanitizada); head `582b378`. |
 | #37 | `claude/f2-1b2c-reconciliacao-documental-20261214` | integrado em `6838d5c` | Claude | F2.1b.2c: reconciliação parcial E1 aceita documentalmente; paralelizações e mudanças de roadmap NÃO aprovadas; F2.5 segue gate da API pública. |
 | #38 | `claude/revisao-estrategica-banco-descartavel-20261214` | integrado em `8e2c99d` | Claude | Revisão estratégica (banco descartável): estratégia C → B, D1–D6, A01–A07, B01–B05; head `46cddc6`. |
-| a abrir | `claude/s1-requisitos-nova-base-20261214` | draft | Claude | S1: requisitos da nova base, EEP preliminar, matriz de acesso e roadmap atualizado; aguarda auditoria do ChatGPT. |
+| #39 | `claude/s1-requisitos-nova-base-20261214` | draft; auditado tecnicamente com ajustes C01–C08 (revisão 2 publicada) | Claude | S1: requisitos da nova base, EEP preliminar, matriz de acesso, divisão incremental da S2 e decisões para ratificação; aguarda nova auditoria e autorização do proprietário. |
 | #32 | `codex/f2-1b2-x6-replay-shared` | integrado em `e0d367b` | Codex | X6: extração compartilhada do replay do harness. |
 | #33 | `claude/regra-sem-retencao` | integrado em `48ef895` | Claude (transferência do Codex, autorizada pelo proprietário) | RO-13 P1–P11 e ajustes A01–A06, exclusivamente documentais; head aprovado `bc0d12b`, árvore idêntica à auditada. |
 
@@ -127,7 +127,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 ## 12. Bloqueios técnicos
 
 - Configuração do Auth do Supabase não verificada (F2.0); crítica para o alcance de usuários externos ao sistema interno.
-- F2.1b.1/2: evidência privada preservada e reproduzida (teto E1, correspondência nominal; sem baseline semântico ou de segurança). A estratégia da F4.1 está em revisão (PR #38): PEN-02 substituída pela decisão de fonte de verdade; pendências reclassificadas (M 2, R 8, C 6, S 3). F2.5 permanece gate obrigatório da API pública. F2.1b.3 reformulada e não iniciada; sem autorização para S1 operacional, S2 ou consultas ao hospedado.
+- F2.1b.1/2: evidência privada preservada e reproduzida (teto E1, correspondência nominal; sem baseline semântico ou de segurança). A estratégia da F4.1 foi aprovada e integrada (PR #38): PEN-02 substituída pela decisão de fonte de verdade; pendências reclassificadas (M 2, R 8, C 6, S 3). F2.5 permanece gate obrigatório da API pública. F2.1b.3 reformulada e não iniciada; sem autorização para S2 ou consultas ao hospedado; a S1 documental está no PR #39.
 - Dívida técnica F3.0d: duas rejeições tardias foram reproduzidas apenas na execução local do arquivo completo após teardown JSDOM; mantida registrada sem ampliar esta atividade. CI pós-merge satisfez as métricas runtime do detector.
 - PR #10: homologação parcial, decisão sobre integridade e autorização específica pendentes; nenhum INSERT de teste hospedado nesta atividade.
 - Falhas de teste conhecidas (29 na main) aguardam decisões de produto (F1.3/F1.5B/F1.5C.x).
@@ -160,12 +160,12 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 15. Autorizações e propostas
 
-- Autorização vigente: somente a S1, exclusivamente documental, em um único PR draft (atualização normativa do roadmap e documentos da S1). Proibidos: consultas ao Supabase hospedado, SQL histórico, alteração ou execução de migrations, alterações funcionais, criação ou exclusão de projetos, reset, deploy, alteração do baseline, merge e início de S2, F4.1, F4.2 ou F5a. Autorizações anteriores estão concluídas e integradas.
+- Autorização vigente: somente a S1, exclusivamente documental, em um único PR draft #39 (atualização normativa do roadmap e documentos da S1), incluindo os ajustes C01–C08 da auditoria independente (2026-12-14): atualizar o mesmo PR, sem outro PR de planejamento, e preparar (sem implementar) a divisão incremental da S2. Proibidos: consultas ao Supabase hospedado, SQL histórico, alteração ou execução de migrations, alterações funcionais, criação ou exclusão de projetos, reset, deploy, alteração do baseline, merge e início de S2, F4.1, F4.2 ou F5a. Autorizações anteriores estão concluídas e integradas.
 - Proibidos: consultar Supabase hospedado; executar SQL histórico recuperado; alterar migrations, PR #10, PR #31 ou evidências privadas; alterar `scripts/f2-1b2/`; iniciar F2.1b.3, F4.1, F4.2 ou F5a; deploy, merge ou alteração de proteções.
 
 ## 16. Próxima atividade exata
 
-0. (Claude, PR draft `claude/s1-requisitos-nova-base-20261214`) S1 concluída em 2026-12-14: 13 itens decididos (incorporar 2, substituir 1, adiar 10; nenhum descartado), EEP preliminar, matriz de acesso proposta, checklist de entrada na S2 e decisões D-S1-1 a D-S1-5 (`docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`; checkpoint `docs/checkpoints/CP-S1-CLAUDE-20261214.md`): aguardar auditoria independente do ChatGPT e decisões do proprietário. Não iniciar S2, F4.1, F4.2 ou F5a; sem consulta ao hospedado, migration ou projeto novo.
+0. (Claude, PR draft `claude/s1-requisitos-nova-base-20261214`) S1 concluída em 2026-12-14: 13 itens decididos (incorporar 2, substituir 1, adiar 10; nenhum descartado), EEP preliminar, matriz de acesso proposta, checklist de entrada na S2 e decisões D-S1-1 a D-S1-7 como propostas para ratificação (revisão 2 após a auditoria C01–C08; divisão incremental da S2 em S2.1–S2.7, não autorizada) (`docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`; checkpoint `docs/checkpoints/CP-S1-CLAUDE-20261214.md`): aguardar auditoria independente do ChatGPT e decisões do proprietário. Não iniciar S2, F4.1, F4.2 ou F5a; sem consulta ao hospedado, migration ou projeto novo.
 1. (PR #34, integrado) Correções B01–B03 na main. A reprodução privada foi feita em 2026-12-13 e integrada pelo PR #36. Checkpoint anterior: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidências privadas append-only (revisões anteriores preservadas).
 2. RO-13 integrada (PRs #33 e #35; funcional concluída no protótipo isolado; garantias transacionais reais dependem de F4/F5a). F2.1b.3 e F4 não iniciadas e dependem de autorização própria.
 3. Preservar o PR #10 e a main homologada; não reabrir o PR #33.
@@ -184,8 +184,8 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- S1 (requisitos da nova base): PR draft, branch `claude/s1-requisitos-nova-base-20261214`; documentos `docs/S1-requisitos-nova-base.md` e `docs/S1-EEP-rastreabilidade.md`; detalhe privado no commit `35859aa9504ba682b8df0ca0e26b5c6c4f0c078a`. Checkpoint: `docs/checkpoints/CP-S1-CLAUDE-20261214.md`. Sem Supabase, SQL histórico, migrations, merge ou deploy.
-- Revisão estratégica (banco descartável, revisão 2 com D1–D6 e A01–A07): PR draft #38, branch `claude/revisao-estrategica-banco-descartavel-20261214`; proposta C→B, 19 pendências reclassificadas; sem efeito normativo. Checkpoint: `docs/checkpoints/CP-REV-ESTRATEGICA-CLAUDE-20261214.md`.
+- S1 (requisitos da nova base): PR draft, branch `claude/s1-requisitos-nova-base-20261214`; documentos `docs/S1-requisitos-nova-base.md` e `docs/S1-EEP-rastreabilidade.md`; detalhe privado no commit `35859aa9504ba682b8df0ca0e26b5c6c4f0c078a` (publicado também na branch privada da F2.1b.2c, em fast-forward, explicado e verificado em `docs/S1-requisitos-nova-base.md` §9.1). Checkpoint: `docs/checkpoints/CP-S1-CLAUDE-20261214.md`. Sem Supabase, SQL histórico, migrations, merge ou deploy.
+- Revisão estratégica (banco descartável, revisão 2 com D1–D6 e A01–A07, B01–B05): **integrada pelo PR #38** (head `46cddc6`, main `8e2c99d`), branch `claude/revisao-estrategica-banco-descartavel-20261214`; estratégia C→B aprovada, 19 pendências reclassificadas. Checkpoint: `docs/checkpoints/CP-REV-ESTRATEGICA-CLAUDE-20261214.md`.
 - F2.1b.2c: integrada (PR #37), branch `claude/f2-1b2c-reconciliacao-documental-20261214`; relatório sanitizado `docs/F2.1b.2c-reconciliacao-parcial-e-caminho-critico.md`; revisão privada `d7a92c7c35b2da2d0b8c567159d72b381cdbf10c`. Checkpoint: `docs/checkpoints/CP-F2.1B2C-CLAUDE-20261214.md`.
 - F2.1b.2b reprodução final concluída e integrada (PR #36); checkpoint `docs/checkpoints/CP-F2.1B2B-REPRODUCAO-CLAUDE-20261213.md`.
 - RO-13 F3: PR #35 (integrado), branch `claude/ro13-f3-implementacao`; protótipo isolado sem reserva temporária; testes e capturas no checkpoint `docs/checkpoints/CP-RO13-F3-IMPLEMENTACAO-CLAUDE-20261213.md`. Sem Supabase, migrations, Mercado Pago, merge ou deploy.

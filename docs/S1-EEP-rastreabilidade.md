@@ -17,7 +17,7 @@ Documento da S1 (documental). Segue a seção 7.2 da revisão estratégica (`doc
 | Log de auditoria (reservas_log) | reserva (opcional, sem FK para sobreviver a exclusões), ação em lista ampliada (CRIAR, EDITAR, EXCLUIR, DESBLOQUEAR, CANCELAR, RESTAURAR, OBSERVAR, NOSHOW, CONFIG, RECRIAR, LOGIN, LOGOUT), usuário, usuário-id, dados antes/depois, **criado em gerado no servidor** | M, T `log.test.js`, `no-show.test.js` | [C]; imutabilidade e geração no servidor dependem da F2.4b [D] |
 | Notificações | texto, reserva (opcional, sem FK), lidos por (lista), criado em, evento da reserva para unicidade | C, M inicial e integridade, T `notificacao.test.js`, `qa-listener.test.js` | [C] para o conjunto atual; colunas adicionais hospedadas [D/E] |
 | Cortesia, pagamento direto | tipo cortesia ocupa lugar como passante; pagamento direto como valor do campo | M, D productlog, T `scripts/teste-*cortesia*`, `teste-pagamento-direto.mjs` | [C] |
-| Heartbeat | tabela de pulso aceitando acesso anônimo intencionalmente | M, D F0.2 | [C] (revisar na F6; workflow desativado) |
+| Heartbeat | tabela de pulso aceitando acesso anônimo intencionalmente (a migration concede `select`, `insert` e `delete` ao anônimo); workflow `disabled_inactivity`, execuções em falha; tratamento proposto em S1 §4.3 (D-S1-6) | M, D F0.2, leitura do estado do workflow | [D] D-S1-6 |
 | Intenção/pagamento/idempotência (F4.1) | **fora da S1/S2**; modelo RO-13 | D RO-13, F4-F7 §9 | não especificado aqui |
 
 ## 2. Funções, gatilhos, vistas, Realtime, privilégios
@@ -28,10 +28,10 @@ Documento da S1 (documental). Segue a seção 7.2 da revisão estratégica (`doc
 | RPC aplicar bloqueios semanais | atômica, idempotente por data | C, M, T | [C] |
 | Gatilhos | atualizar `atualizado_em`; classificar fora da grade; limpar bloqueios da reserva (comportamento exato a especificar, [E]); notificar nova reserva (uma por reserva); identificar evento da notificação; criar log com horário do servidor | M, T | [C] nomes e eventos; **corpos [E]** (E2) |
 | Limpeza de logs antigos | função privilegiada **sem agendamento nem exclusão automática** até haver política de retenção aprovada | M, D IA_ESTADO §13 | [D] retenção |
-| Vistas de BI | consultas por dia, dia da semana, detalhado, tempo real e log, com `security_invoker` e acesso só pelo papel de BI; sem dados pessoais | M, T `scripts/teste-qualidade-bi.mjs`, `teste-view-cortesia.cjs` | [C] contrato; [D] papel de BI (F2.3b) |
+| Vistas de BI | consultas por dia, dia da semana, detalhado, tempo real e log; acesso só pelo papel de BI, sem dados pessoais; **a forma de controle (com ou sem `security_invoker`, privilégios sobre vistas e tabelas subjacentes) é definida na S2.4 conforme `docs/S1-requisitos-nova-base.md` seção 4.1; `security_invoker` não é presumido suficiente** | M, T `scripts/teste-qualidade-bi.mjs`, `teste-view-cortesia.cjs` | [C] contrato; [D] papel de BI (F2.3b) |
 | Vista de pagamentos por dia | S1-08 a S1-12 | P | [D] D-S1-3 |
 | Realtime | publicação das tabelas usadas pela tela (reservas, configuração do dia, notificações) com REPLICA IDENTITY adequada; **sem tabelas financeiras** | M, T `qa-listener.test.js`, D RO-13 | [C] lista; propriedades [E]; **não há teste de catálogo hoje** |
-| RLS e privilégios | RLS em todas as tabelas públicas; privilégios mínimos conforme a matriz (S1 §4); sem TRUNCATE/TRIGGER/REFERENCES para papéis de API; anônimo sem acesso às tabelas (exceto o pulso, se mantido) | D F2-plano, F0.2B, S1 §4 | [D] matriz |
+| RLS e privilégios | quatro camadas distintas (RLS, privilégios por papel e coluna, vistas/`security_invoker`, papel de BI — S1 §4.1); privilégios mínimos conforme a matriz (S1 §4); sem TRUNCATE/TRIGGER/REFERENCES para papéis de API; **sem exclusão física pelos perfis operacionais** (exceção temporária registrada enquanto o aplicativo depender dela, S1 §4.2); anônimo sem acesso a tabelas, **exceto o pulso** (documentado, S1 §4.3); teste de privilégios efetivos incluindo relações subjacentes das vistas | D F2-plano, F0.2B, S1 §4 | [D] matriz |
 | Controle de RLS explícito | teste de catálogo no CI (substitui a função de evento, S1-13) | S1 §2 | [C] intenção |
 | Extensões | declaradas explicitamente quando usadas; nenhuma dependência nova (RO-13 eliminou a de exclusão por intervalo) | D RO-13 | [C] |
 
@@ -58,3 +58,13 @@ Documento da S1 (documental). Segue a seção 7.2 da revisão estratégica (`doc
 - **Completo por evidência:** hóspedes, mesas, configuração, log (contrato), notificações atuais, cortesia, pagamento direto, RPCs e a intenção das vistas de BI.
 - **Depende de decisão do proprietário:** valores do status de recepção (D-S1-1); notificação de no-show (D-S1-2); vista de pagamentos (D-S1-3); matriz de acesso e perfis (D-S1-4); retenção do log.
 - **Depende de evidência adicional (E2):** definição exata do índice de unicidade de posição ativa, corpos de gatilhos e funções, valores padrão e predicados; tipos exatos a fixar na S2. Estes se obtêm da especificação e da captura local, não do hospedado.
+
+## 5. Protocolo de independência da EEP (C04)
+Objetivo: a comparação E2 só prova alguma coisa se o resultado esperado **não** vier do mesmo catálogo que será validado.
+
+1. **Definição verificável antes da implementação, por objeto.** Cada objeto da EEP final (S2.1) traz: identificador; regra de origem (requisito, decisão, teste); definição (atributos, tipos, restrições, valores padrão, predicados de índice, privilégios por papel); e o **teste de aceite** que a comprova. Objeto sem esses campos não pode ser implementado (**gate por objeto**). As linhas hoje marcadas **[E]** (definição exata do índice de posição, corpos de gatilhos e funções, valores padrão e predicados) devem ser resolvidas por especificação de requisitos e testes, **não** por leitura do catálogo da base reconstruída.
+2. **Três atos separados na S2:** (a) **especificação** (S2.1: EEP congelada com hash e revisão independente); (b) **implementação** (S2.2–S2.4: reconstrução, deltas, RLS e privilégios); (c) **comparação E2** (S2.5: captura do catálogo reconstruído e confronto com a EEP congelada). Em (b), diferenças entre a base reconstruída e a EEP são **listadas**, não resolvidas editando a EEP.
+3. **Emenda da EEP após o congelamento:** só com registro de justificativa baseada em requisito ou decisão do proprietário (nunca "porque o catálogo é assim"), revisão independente e novo hash. Divergência sem justificativa é defeito da implementação.
+4. **Quem faz o quê:** quem implementa não aprova a emenda; a auditoria independente (ChatGPT) revisa a especificação e o relatório E2; o proprietário ratifica decisões de negócio.
+5. **E2 hospedado** permanece apenas informativo e **depende de autorização específica** (nenhuma consulta ao hospedado é autorizada).
+

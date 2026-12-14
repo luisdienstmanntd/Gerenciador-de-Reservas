@@ -1273,3 +1273,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Roadmap aplicado documentalmente: S0 → S1 → S2 → F4.1 → F4.2 → F5a → provisionamento hospedado → F2.5/F6 → F8/F9 → F10 → F11 → F12 → F13; F2.5 gate da API pública; registros históricos preservados.
 - Registro: `docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`, `docs/checkpoints/CP-S1-CLAUDE-20261214.md`; detalhe privado no commit `35859aa9504ba682b8df0ca0e26b5c6c4f0c078a`.
 - Limites: sem Supabase, SQL histórico, migrations, código, projetos, reset, deploy, merge ou alteração do baseline; S2, F4.1, F4.2 e F5a não iniciadas.
+
+### PL-2026-12-14-022 — S1 revisão 2: ajustes da auditoria independente (C01–C08)
+- Atualizado o PR #39 (documental): matriz de acesso revisada (sem exclusão física; status de pagamento, dados financeiros, conciliação e estorno separados), camadas de controle de acesso (RLS, privilégios, `security_invoker`, papel de BI), tratamento do heartbeat e do acesso anônimo, protocolo de independência da EEP, itens adiados com fase-limite, decisões D-S1-1 a D-S1-7 como propostas para ratificação e divisão incremental da S2 (S2.1 a S2.7).
+- Registro: `docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`, `docs/checkpoints/CP-S1-CLAUDE-20261214.md`, `IA_ESTADO.md`.
+- Limites: somente documentação e leitura; sem Supabase, SQL histórico, migrations, código, workflow, merge, deploy ou alteração do baseline; S2, F4.1, F4.2 e F5a não iniciadas.
