@@ -1283,3 +1283,21 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - PR #39 (documental) atualizado: sete decisões do proprietário registradas (D-S1-1 a D-S1-7) com os detalhes ainda indefinidos; Power BI decidido durante a S2 (D01); remoção obrigatória dos privilégios de exclusão e proteção do log antes da homologação da S2 (D02); remoção do acesso anônimo ao pulso por migration incremental (D03); esclarecimento RLS × vistas (D04); garantias adicionais e resumo do escopo da S2.1.
 - Registro: `docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`, `docs/checkpoints/CP-S1-CLAUDE-20261214.md`, `IA_ESTADO.md`.
 - Limites: somente documentação; S2 e fatias não autorizadas; sem Supabase, SQL histórico, migrations, código, workflow, merge, deploy ou alteração do baseline.
+
+### PL-2026-12-14-024 — S2.1: especificação independente da nova base (candidata)
+- PR #39 (S1) integrado na main `2fb15ec1a47955bcf01f0783ab2e4bc1ab76e3a6`; CI pós-merge run 49197628139 com os três checks obrigatórios aprovados e baseline 889/860/29.
+- Decisões complementares S2-D01 a S2-D10 registradas. EEP candidata (`docs/S2.1-EEP.md`), rastreabilidade (`docs/S2.1-rastreabilidade.md`), relatório com exceções temporárias e checklist da S2.2 (`docs/S2.1-relatorio.md`) e hash (`docs/S2.1-EEP.sha256`). Achado: a migration de auditoria já revoga `update` e `delete` do log; o risco remanescente é a função de limpeza de logs executável pelo autenticado (corrigido o texto da S1).
+- Limites: somente documentação; sem Supabase, catálogo, SQL histórico, migrations, código, testes, workflows, merge ou deploy; S2.2 em diante e F4/F5a não iniciadas.
+
+### PL-2026-12-14-025 — S2.1 revisão 2: EEP candidata corrigida (PR #40)
+- Revisão documental do PR #40 conforme a auditoria A01–A14 e seis decisões ratificadas (S2-D11 a S2-D16): arquitetura de perfis por funções com tabelas fechadas, protocolo transacional de disponibilidade, rotina de no-show em fases, máquina de estados do atendimento, classificação das linhas de reserva, versão obrigatória, auditoria no servidor, contratos de BI e inventário de consumidores legados.
+- Rastreabilidade ampliada de 43 para 74 linhas; relatório com tabela A01–A14, riscos e exceções revisados; hashes recalculados. EEP candidata, **não congelada**.
+- Limites: somente documentação; sem Supabase, catálogo, SQL histórico, migrations, código, testes, workflows, merge ou deploy; S2.2 em diante e F4/F5a não iniciadas.
+
+### PL-2026-12-14-026 — S2.1 revisão 3: B01–B08 e decisões S2-D17..D21 (PR #40)
+- Revisão documental final: rotina de no-show executável sem procedimento DEFINER com COMMIT; protocolo de travas com reconfirmação da origem e marcador de sessão apenas diagnóstico; auditoria vinculada à operação; idempotência por conteúdo; operações complementares com contrato; horário desativado e tipo de cliente histórico; BI detalhado sem privilégio até inventário.
+- Decisões incorporadas: ocupação efetiva única por mesa, linhas extras com limite técnico, pendência de chegada sem cronômetro, arquitetura de segurança E, privacidade do BI. Rastreabilidade ampliada para 91 linhas; EEP candidata, **não congelada**.
+- Limites: somente documentação; sem Supabase, catálogo, SQL histórico, migrations, código, testes, workflows, merge ou deploy; sem migração de dados legados; S2.2 em diante e F4/F5a não iniciadas.
+
+### PL-2026-12-14-027 — S2.1: ajustes de encerramento C01–C06 (PR #40)
+- Ajustes exclusivamente documentais na EEP candidata (BI sem SELECT em V01/V04/V05; `tipo_cliente` condicional; vínculo de auditoria; agendador sem degradação autorizada; título; ordem de implementação). Sem código, banco, migrations, testes ou workflows; EEP não congelada.
