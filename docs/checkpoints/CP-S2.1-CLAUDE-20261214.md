@@ -18,3 +18,10 @@ Fontes: 20 migrations (leitura), código, testes e documentos; **nenhuma** consu
 
 ## Próxima ação exata
 Auditoria independente do ChatGPT e aprovação do SHA da EEP; respostas do proprietário às pendências; autorização expressa da S2.2. Não avançar automaticamente.
+
+## Revisão 2 (2026-12-14) — mesmo PR #40
+Autorização: revisão exclusivamente documental do PR #40 (A01–A14 da auditoria do ChatGPT sobre o head `7df5953ebae779202ca7cfa9ef2f41b11f00c851`; seis decisões operacionais ratificadas S2-D11..D16). Proibido e **não feito**: congelar a EEP, merge, S2.2+, consulta ao hospedado, catálogo, reconstrução, SQL histórico, migrations, alterações funcionais, testes/workflows, projetos, reset, deploy, baseline, F4/F5a.
+- `docs/S2.1-EEP.md` reescrita (12 tabelas, 5 vistas, 38 IDs de função, 13 gatilhos, 11 índices, RC-01..RC-16, AF-01..AF-12, E-01..E-15): arquitetura de perfis por funções com tabelas fechadas, protocolo transacional (F30), J01 em fases, máquina de estados do atendimento, `natureza` das linhas, versão obrigatória, auditoria só no servidor, contratos de BI, inventário de consumidores legados, separação financeira.
+- `docs/S2.1-rastreabilidade.md`: 74 linhas (43 anteriores ajustadas + 31 novas A01–A14/decisões). `docs/S2.1-relatorio.md`: tabela A01–A14, S2-D11..D16, riscos R-01..R-15, exceções X-01..X-11, pendências do congelamento, checklist. `docs/S2.1-EEP.sha256` recalculado (valores no relatório §7 e no PR).
+- Verificação feita: leitura de código, testes, migrations e scripts (E-02, A12); `sha256sum -c`; `npm run test:f2-1b2`; CI do PR no head publicado (resultado no relatório final ao proprietário). Não executado: qualquer teste novo, S2.2+.
+- Pendências que impedem o congelamento: `docs/S2.1-relatorio.md` §8. Próxima ação: auditoria independente do ChatGPT; **não avançar automaticamente**.

@@ -1288,3 +1288,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - PR #39 (S1) integrado na main `2fb15ec1a47955bcf01f0783ab2e4bc1ab76e3a6`; CI pós-merge run 49197628139 com os três checks obrigatórios aprovados e baseline 889/860/29.
 - Decisões complementares S2-D01 a S2-D10 registradas. EEP candidata (`docs/S2.1-EEP.md`), rastreabilidade (`docs/S2.1-rastreabilidade.md`), relatório com exceções temporárias e checklist da S2.2 (`docs/S2.1-relatorio.md`) e hash (`docs/S2.1-EEP.sha256`). Achado: a migration de auditoria já revoga `update` e `delete` do log; o risco remanescente é a função de limpeza de logs executável pelo autenticado (corrigido o texto da S1).
 - Limites: somente documentação; sem Supabase, catálogo, SQL histórico, migrations, código, testes, workflows, merge ou deploy; S2.2 em diante e F4/F5a não iniciadas.
+
+### PL-2026-12-14-025 — S2.1 revisão 2: EEP candidata corrigida (PR #40)
+- Revisão documental do PR #40 conforme a auditoria A01–A14 e seis decisões ratificadas (S2-D11 a S2-D16): arquitetura de perfis por funções com tabelas fechadas, protocolo transacional de disponibilidade, rotina de no-show em fases, máquina de estados do atendimento, classificação das linhas de reserva, versão obrigatória, auditoria no servidor, contratos de BI e inventário de consumidores legados.
+- Rastreabilidade ampliada de 43 para 74 linhas; relatório com tabela A01–A14, riscos e exceções revisados; hashes recalculados. EEP candidata, **não congelada**.
+- Limites: somente documentação; sem Supabase, catálogo, SQL histórico, migrations, código, testes, workflows, merge ou deploy; S2.2 em diante e F4/F5a não iniciadas.
