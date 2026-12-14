@@ -1265,3 +1265,21 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Data: 2026-12-14. Responsável: Claude. Auditoria final do ChatGPT no head `afc872c4dc1938a05f2fcb4a78c84355bb505732` (run 49184334805; baseline 889/860/29; detector sem `added`, `resolved`, `removed`, `ignored` e `changedErrors`; ruleset da main ativo). Estratégia C→B tecnicamente aprovada.
 - Correções: alcance da declaração do proprietário sobre dados pessoais (risco do ambiente antigo permanece até descarte seguro comprovado); classificação M 2, R 8, C 6, S 3 na descrição do PR; painel corrigido; E3 da S2 distinto do E3 de F4/F5a; provisionamento hospedado só após S2, F4.1, F4.2 e F5a locais, com autorizações específicas separadas.
 - Limites: sem merge, reset, Supabase, SQL histórico, migrations, projetos, código, deploy ou alteração do baseline; S1, S2, F4 e F5 não iniciadas. Próxima atividade pretendida (após integração autorizada): S1 com código, testes, documentação e evidências privadas já existentes.
+
+## PL-2026-12-14-021 — S1: requisitos da nova base de dados (PR draft)
+
+- Data: 2026-12-14. Responsável: Claude (autorização do proprietário). Base: main `8e2c99d9d5859b55596b30416788d9ae883a4290` (PR #38 integrado; CI pós-merge run 49193410844; baseline 889/860/29).
+- Resultado: 13 itens hospedados sem origem local analisados só com evidências existentes; decisões: incorporar 2 (status de recepção), substituir 1 (função de evento por controle explícito de RLS e teste de catálogo), adiar 10 (possível notificação de no-show e vista de pagamentos, dependentes de decisão do proprietário); nenhum descartado. EEP preliminar independente do catálogo, matriz de rastreabilidade, matriz de acesso proposta, checklist de entrada na S2 e decisões D-S1-1 a D-S1-5.
+- Roadmap aplicado documentalmente: S0 → S1 → S2 → F4.1 → F4.2 → F5a → provisionamento hospedado → F2.5/F6 → F8/F9 → F10 → F11 → F12 → F13; F2.5 gate da API pública; registros históricos preservados.
+- Registro: `docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`, `docs/checkpoints/CP-S1-CLAUDE-20261214.md`; detalhe privado no commit `35859aa9504ba682b8df0ca0e26b5c6c4f0c078a`.
+- Limites: sem Supabase, SQL histórico, migrations, código, projetos, reset, deploy, merge ou alteração do baseline; S2, F4.1, F4.2 e F5a não iniciadas.
+
+### PL-2026-12-14-022 — S1 revisão 2: ajustes da auditoria independente (C01–C08)
+- Atualizado o PR #39 (documental): matriz de acesso revisada (sem exclusão física; status de pagamento, dados financeiros, conciliação e estorno separados), camadas de controle de acesso (RLS, privilégios, `security_invoker`, papel de BI), tratamento do heartbeat e do acesso anônimo, protocolo de independência da EEP, itens adiados com fase-limite, decisões D-S1-1 a D-S1-7 como propostas para ratificação e divisão incremental da S2 (S2.1 a S2.7).
+- Registro: `docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`, `docs/checkpoints/CP-S1-CLAUDE-20261214.md`, `IA_ESTADO.md`.
+- Limites: somente documentação e leitura; sem Supabase, SQL histórico, migrations, código, workflow, merge, deploy ou alteração do baseline; S2, F4.1, F4.2 e F5a não iniciadas.
+
+### PL-2026-12-14-023 — S1 revisão 3: decisões ratificadas e ajustes D01–D05
+- PR #39 (documental) atualizado: sete decisões do proprietário registradas (D-S1-1 a D-S1-7) com os detalhes ainda indefinidos; Power BI decidido durante a S2 (D01); remoção obrigatória dos privilégios de exclusão e proteção do log antes da homologação da S2 (D02); remoção do acesso anônimo ao pulso por migration incremental (D03); esclarecimento RLS × vistas (D04); garantias adicionais e resumo do escopo da S2.1.
+- Registro: `docs/S1-requisitos-nova-base.md`, `docs/S1-EEP-rastreabilidade.md`, `docs/checkpoints/CP-S1-CLAUDE-20261214.md`, `IA_ESTADO.md`.
+- Limites: somente documentação; S2 e fatias não autorizadas; sem Supabase, SQL histórico, migrations, código, workflow, merge, deploy ou alteração do baseline.
