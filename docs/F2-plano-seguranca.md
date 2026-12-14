@@ -1,5 +1,7 @@
 # Plano de segurança F2 (proposta; nada implementado)
 
+> **Nota S1 (2026-12-14):** com a estratégia C → B (PR #38), a F2.1b/F2.1c deixam de alinhar o hospedado atual (F2.1c obsoleta; F2.1b.3 reformulada). F2.0, F2.2, F2.3 e F2.4 passam a ser requisitos do baseline local (S2) e do checklist do projeto novo; **a F2.5 permanece gate obrigatório da API pública**. Este plano é preservado como registro histórico; ver `docs/S1-requisitos-nova-base.md` §7.
+
 Status: proposta aguardando revisão do proprietário. Texto sanitizado para repositório público.
 
 ## Princípios

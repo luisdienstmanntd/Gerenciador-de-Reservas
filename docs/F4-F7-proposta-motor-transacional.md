@@ -146,6 +146,8 @@ Revisão final desta proposta. Depois, com autorização específica, F4.0 (harn
 
 ## 9. Roadmap vigente após RO-13 (P1–P11 aprovadas)
 
+> **Nota S1 (2026-12-14, sequência da estratégia C → B, PR #38):** a ordem vigente é S0 → S1 → S2 → F4.1 → F4.2 → F5a → provisionamento hospedado → F2.5/F6 → F8/F9 → F10 → F11 → F12 → F13. A F4.1 passa a depender da S2 (baseline local validado) em vez da reconciliação com o hospedado; o escopo das fatias abaixo não muda. Ver `docs/S1-requisitos-nova-base.md` §7.
+
 Este bloco normativo substitui a sequência histórica da seção 8 onde houver divergência. F7 é retirada sem renumerar as fases seguintes.
 
 | Fase/fatia | Escopo vigente | Necessidade para MVP Sandbox |
