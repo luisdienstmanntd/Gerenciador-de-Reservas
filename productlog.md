@@ -1293,3 +1293,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Revisão documental do PR #40 conforme a auditoria A01–A14 e seis decisões ratificadas (S2-D11 a S2-D16): arquitetura de perfis por funções com tabelas fechadas, protocolo transacional de disponibilidade, rotina de no-show em fases, máquina de estados do atendimento, classificação das linhas de reserva, versão obrigatória, auditoria no servidor, contratos de BI e inventário de consumidores legados.
 - Rastreabilidade ampliada de 43 para 74 linhas; relatório com tabela A01–A14, riscos e exceções revisados; hashes recalculados. EEP candidata, **não congelada**.
 - Limites: somente documentação; sem Supabase, catálogo, SQL histórico, migrations, código, testes, workflows, merge ou deploy; S2.2 em diante e F4/F5a não iniciadas.
+
+### PL-2026-12-14-026 — S2.1 revisão 3: B01–B08 e decisões S2-D17..D21 (PR #40)
+- Revisão documental final: rotina de no-show executável sem procedimento DEFINER com COMMIT; protocolo de travas com reconfirmação da origem e marcador de sessão apenas diagnóstico; auditoria vinculada à operação; idempotência por conteúdo; operações complementares com contrato; horário desativado e tipo de cliente histórico; BI detalhado sem privilégio até inventário.
+- Decisões incorporadas: ocupação efetiva única por mesa, linhas extras com limite técnico, pendência de chegada sem cronômetro, arquitetura de segurança E, privacidade do BI. Rastreabilidade ampliada para 91 linhas; EEP candidata, **não congelada**.
+- Limites: somente documentação; sem Supabase, catálogo, SQL histórico, migrations, código, testes, workflows, merge ou deploy; sem migração de dados legados; S2.2 em diante e F4/F5a não iniciadas.
