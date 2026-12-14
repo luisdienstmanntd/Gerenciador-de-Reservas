@@ -1246,3 +1246,22 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Resultado: reconciliação parcial com teto E1 (nominal); 101 itens exclusivos do hospedado agrupados em seis causas sem presumir origem; 2 divergentes explicados de modo coerente por uma coluna a mais antes delas (inferência); 139 itens influenciados por stubs contêm os 88 inconclusivos; 19 pendências (P0 2, P1 6, P2 4, P3 3, P? 4); caminho crítico, paralelizações propostas, critérios de entrada da F2.1b.3 e decisões do proprietário.
 - Evidência detalhada: repositório privado, commit `d7a92c7c35b2da2d0b8c567159d72b381cdbf10c`. Registro sanitizado: `docs/F2.1b.2c-reconciliacao-parcial-e-caminho-critico.md` e `docs/checkpoints/CP-F2.1B2C-CLAUDE-20261214.md`.
 - Limites: sem Supabase hospedado, SQL histórico, replay, migrations, código, ferramentas, harness, detector, baseline, workflows, deploy ou Mercado Pago; F2.1b.3, F4.1, F4.2 e F5a não iniciadas.
+
+## PL-2026-12-14-018 — Revisão estratégica: banco de dados descartável (proposta)
+
+- Data: 2026-12-14. Responsável: Claude (autorização do proprietário para análise e proposta documental). Base: main `6838d5c190b3906a291f990e3cad1a4e6caf45e9`. Declaração do proprietário: sistema em desenvolvimento, dados atuais de teste.
+- Proposta: alternativa C (reconstrução local descartável) concluindo em B (novo projeto hospedado, atual preservado como referência); manter as 20 migrations e acrescentar deltas; incorporar o status de recepção (usado pelo aplicativo); decidir os demais itens só do hospedado sem descartá-los por ausência; 19 pendências reclassificadas (M 2, R 7, C 6, S 4); F2.1c obsoleta; F2.5 mantida como gate da API pública.
+- Registro: `docs/REV-ESTRATEGICA-banco-descartavel.md` e `docs/checkpoints/CP-REV-ESTRATEGICA-CLAUDE-20261214.md`. Roadmap vigente inalterado; nenhuma operação destrutiva, consulta ao hospedado, migration, código ou deploy.
+
+## PL-2026-12-14-019 — Revisão estratégica: decisões D1–D6 e ajustes A01–A07 (PR #38, revisão 2)
+
+- Data: 2026-12-14. Responsável: Claude. Auditoria independente do ChatGPT no head `a282255815fd10eb080e688cd7ce86d58d6de3c2` (CI run 49183646469; baseline 889/860/29; detector sem `added`, `removed`, `ignored` e `changedErrors`).
+- Decisões do proprietário: C como método concluindo em B (D1, com a ressalva de que a declaração de dados de teste não comprova a inexistência de dados pessoais); investigação estrutural direcionada aos 13 itens, escopo preparado e não executado (D2); novo projeto adiado (D3); projeto atual intacto (D4); matriz mínima de acesso por perfil e BI de leitura (D5); paralelizações documentais não iniciadas (D6).
+- Proposta atualizada: ajustes A01–A07, plano mínimo da S1 e critérios de S1/S2, especificação independente do esquema pretendido, checklist de configuração, proposta normativa do roadmap **não aplicada**. Roadmap vigente inalterado; 20 migrations, RO-13 e F2.5 como gate da API pública preservadas.
+- Limites: sem Supabase, SQL histórico, migrations, reset, projetos, código, deploy, merge ou alteração do baseline; S1 operacional, S2, F4.1, F4.2 e F5a não iniciadas.
+
+## PL-2026-12-14-020 — Revisão estratégica: auditoria final do PR #38 e correções B01–B05
+
+- Data: 2026-12-14. Responsável: Claude. Auditoria final do ChatGPT no head `afc872c4dc1938a05f2fcb4a78c84355bb505732` (run 49184334805; baseline 889/860/29; detector sem `added`, `resolved`, `removed`, `ignored` e `changedErrors`; ruleset da main ativo). Estratégia C→B tecnicamente aprovada.
+- Correções: alcance da declaração do proprietário sobre dados pessoais (risco do ambiente antigo permanece até descarte seguro comprovado); classificação M 2, R 8, C 6, S 3 na descrição do PR; painel corrigido; E3 da S2 distinto do E3 de F4/F5a; provisionamento hospedado só após S2, F4.1, F4.2 e F5a locais, com autorizações específicas separadas.
+- Limites: sem merge, reset, Supabase, SQL histórico, migrations, projetos, código, deploy ou alteração do baseline; S1, S2, F4 e F5 não iniciadas. Próxima atividade pretendida (após integração autorizada): S1 com código, testes, documentação e evidências privadas já existentes.
