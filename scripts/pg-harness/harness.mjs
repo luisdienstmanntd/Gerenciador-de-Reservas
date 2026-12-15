@@ -61,8 +61,19 @@ const nomes = id => ({contenedor: `osteria-pg-${id}`, rede: `osteria-pgnet-${id}
 export function removerExecucao(id) {
     const {contenedor, rede} = nomes(id);
     const erros = [];
+    // H04: a imagem do PostgreSQL declara VOLUME; contêiner iniciado sem `--tmpfs` sobre esse caminho cria um volume anônimo, e
+    // `docker rm -f` não o remove. Só os volumes ANÔNIMOS (nome com 64 hex) montados NESTE contêiner são removidos, por nome exato.
+    const ins = docker(['inspect', '--format', '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}', contenedor], 'inspecionar');
+    const volumes = ins.ok ? ins.stdout.trim().split(/\s+/).filter(v => /^[0-9a-f]{64}$/.test(v)) : [];
     const c = docker(['rm', '-f', contenedor], 'remover');
     if (!c.ok && !/No such container/i.test(c.stderr)) erros.push('contêiner: ' + descreve(c));
+    for (const v of volumes) {
+        const rv = docker(['volume', 'rm', v], 'remover');
+        if (!rv.ok && !/No such volume/i.test(rv.stderr)) erros.push(`volume anônimo ${v.slice(0, 12)}: ${descreve(rv)}`);
+        const e = docker(['volume', 'inspect', v], 'inspecionar');
+        if (e.ok) erros.push(`volume anônimo do contêiner não removido: ${v.slice(0, 12)}`);
+        else if (!/No such volume/i.test(e.stderr)) erros.push(`volume anônimo ${v.slice(0, 12)}: remoção não comprovada`);
+    }
     const n = docker(['network', 'rm', rede], 'remover');
     if (!n.ok && !/not found|No such network/i.test(n.stderr)) erros.push('rede: ' + descreve(n));
     const r = restantesPorExecucao({id});

@@ -4,9 +4,9 @@
   "observacao": "Manifesto da cadeia completa; separado do manifesto histórico da S2.2 (docs/S2.2-manifesto-migrations.json), que permanece inalterado.",
   "manifestoHistoricoS22Sha256": "097321d5c587ad9ff355fa3deec02ea0abf9948570e07ed41111dc0d7d12efbf",
   "hashConjuntoHistorico20": "233f3343c0aae4d9c3459cf329fafcb35618121e707874b6f34be04533a53721",
-  "hashConjuntoCadeia24": "32fee23584209e1219df074a02524db46388ea1425c3ee4e6702b463f3b41be3",
+  "hashConjuntoCadeia24": "56e78ed094b15a785391535051f57d7ae95a7c38527fe15de85fec52b3df1c72",
   "formulaHashConjunto": "sha256 de linhas '<sha256>  <arquivo>' unidas por \\n, na ordem cronológica",
-  "harness": "inalterado (1.1.0)",
+  "harness": "1.1.0 (revisão H01/H04: autoteste distingue histórico de cadeia; remoção de volume anônimo do próprio contêiner)",
   "servidor": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
   "classificacaoReconstrucao": "aprovado_com_ressalvas (24/24 em duas reconstruções; stubs; ressalva de atomicidade histórica em 1 arquivo)",
   "migrations": [
@@ -224,13 +224,13 @@
     {
       "ordem": 22,
       "arquivo": "20261214120100_s2_3a_t02_mesas.sql",
-      "bytes": 1234,
-      "sha256": "e18644dfe558335ba922804636559f861e27a8bf86ca2682f1758ac34db9b2b5",
+      "bytes": 1638,
+      "sha256": "dbe55cf10ee96538c5874a43dc948ced130ec7e32e605813055c487899b9087f",
       "origem": "incremental S2.3a",
       "estadoTransacional": "envolvida_pelo_replay",
       "resultadoReconstrucao1": "aplicada",
       "resultadoReconstrucao2": "aplicada",
-      "justificativa": "Colunas preparatórias (ativa, versao, ultima_operacao_id) em mesas (EEP 5.2). Pré-condição: exatamente as 18 mesas físicas + ROOM (room_service) semeadas."
+      "justificativa": "Colunas preparatórias (ativa, versao, ultima_operacao_id) em mesas (EEP 5.2). Pré-condição (H03): exatamente 19 registros — mesas 1..18 (numerada) e uma única ROOM (room_service); qualquer ausência, tipo incompatível ou registro adicional faz a migration falhar."
     },
     {
       "ordem": 23,
@@ -254,5 +254,14 @@
       "resultadoReconstrucao2": "aplicada",
       "justificativa": "Cria horarios_servico fechada e semeia os 7 horários padrão (3 linhas base, ativos) (EEP 5.12). Leitura direta por authenticated POSTERGADA (estado intermediário)."
     }
-  ]
+  ],
+  "revisaoH01H05": {
+    "headAuditadoAnterior": "bc11c32c4864175000735117b969900b7b48c24a",
+    "hashConjuntoCadeia24Anterior": "32fee23584209e1219df074a02524db46388ea1425c3ee4e6702b463f3b41be3",
+    "t02Anterior": {
+      "bytes": 1234,
+      "sha256": "e18644dfe558335ba922804636559f861e27a8bf86ca2682f1758ac34db9b2b5"
+    },
+    "motivo": "H03: pré-condição de T02 exige exatamente 19 registros (1..18 numerada + ROOM room_service); demais migrations inalteradas"
+  }
 }

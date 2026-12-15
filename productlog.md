@@ -1307,3 +1307,6 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 ### PL-2026-12-14-029 — S2.3a: estruturas fundamentais T01, T02, T09, T11
 - Pós-merge do PR #41 registrado (main `8cf6544…`, S2.2 homologada com ressalvas, EEP congelada). Quatro migrations incrementais (colunas preparatórias em hospedes e mesas; perfis_funcionario e horarios_servico fechadas, com semente dos 7 horários), 12 testes de banco, duas reconstruções 24/24. Sem funções, gatilhos, auditoria, hospedado, workflows ou alteração das 20 históricas. Pendente: autorização para ajustar o autoteste do harness (afirma 20 migrations).
+
+### PL-2026-12-15-030 — S2.3a: revisão H01–H05 (PR #42)
+- Autoteste do harness passou a separar a integridade das 20 históricas (manifesto S2.2) da cadeia completa, com testes negativos; `test:s2-3a` entrou na CI (job não obrigatório); T02 passou a exigir exatamente 19 registros; remoção de volume anônimo do próprio contêiner do harness (causa raiz demonstrada, sem prune); testes de rollback individual, privilégios efetivos e autoelevação. Decisões S2-D22..D26 registradas (G01 futuro incluirá mesas; S2.3b não destrutiva). Nenhuma alteração de EEP, históricas, baseline ou hospedado. Aguarda auditoria independente.

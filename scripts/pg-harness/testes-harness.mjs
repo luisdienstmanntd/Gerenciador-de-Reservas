@@ -1,10 +1,10 @@
 // Testes do PRÓPRIO harness (falhas de infraestrutura, catálogo, isolamento entre execuções, timeouts, limpeza).
 // Uso: npm run test:pg:harness  (requer Docker; usa PostgreSQL descartável)
-import test from 'node:test';
+import test, {after} from 'node:test';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
-import {chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {hostname as os_hostname, tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -20,6 +20,14 @@ const saida = mkdtempSync(path.join(tmpdir(), 'pgh-saida-'));
 const rodar = (script, args = [], env = {}) => spawnSync(NODE, [path.join(DIR, script), ...args], {encoding: 'utf8', timeout: 180000, env: {...process.env, OSTERIA_PG_SAIDA: saida, ...env}});
 const relatorio = nome => JSON.parse(readFileSync(path.join(saida, nome), 'utf8'));
 const pausa = ms => new Promise(r => setTimeout(r, ms));
+// H04: nenhum volume Docker novo pode sobrar ao fim do autoteste (cobre execução normal, falha na criação, falha durante a execução,
+// sinal, timeout, falha de limpeza e reconstruções independentes). Volumes preexistentes são só observados, nunca removidos.
+const volumesDocker = () => new Set(spawnSync('docker', ['volume', 'ls', '-q'], {encoding: 'utf8'}).stdout.split('\n').filter(Boolean));
+const volumesInicio = volumesDocker();
+after(() => {
+    const novos = [...volumesDocker()].filter(v => !volumesInicio.has(v));
+    assert.deepEqual(novos, [], 'o autoteste deixou volume(s) Docker novo(s)');
+});
 const idsNoDocker = () => spawnSync('docker', ['ps', '-a', '--filter', 'label=osteria.f4=harness', '--format', '{{.Label "osteria.run"}}'], {encoding: 'utf8'}).stdout.split('\n').filter(Boolean);
 
 // ---------- P2: comandos com limite de tempo ----------
@@ -103,6 +111,111 @@ test('replay: classificação e detecção de transação própria', () => {
 });
 
 
+// ---------- H01 (S2-D22): integridade das 20 migrations históricas SEPARADA da cadeia incremental completa ----------
+// Referência congelada: docs/S2.2-manifesto-migrations.json (nunca regenerado a partir dos arquivos atuais).
+const RAIZ = path.resolve(DIR, '../..');
+const MIGRACOES = path.join(RAIZ, 'supabase/migrations');
+const MANIFESTO_S22 = JSON.parse(readFileSync(path.join(RAIZ, 'docs/S2.2-manifesto-migrations.json'), 'utf8'));
+const RESSALVAS_AUTORIZADAS = ['20261021005822_corrigir_integridade_reservas_notificacoes.sql'];   // única ressalva transacional ratificada
+const sha256hex = b => createHash('sha256').update(b).digest('hex');
+const hashConjunto = lista => sha256hex(lista.map(x => `${x.sha256}  ${x.arquivo}`).join('\n'));
+const inventario = dir => readdirSync(dir).filter(n => n.endsWith('.sql')).sort().map(arquivo => {
+    const b = readFileSync(path.join(dir, arquivo)); return {arquivo, bytes: b.length, sha256: sha256hex(b)};
+});
+// Funções puras: devolvem a lista de problemas (vazia = íntegro).
+function verificarHistorico(manifesto, atual) {
+    const hist = manifesto.migrations, problemas = [];
+    for (const h of hist) {
+        const x = atual.find(a => a.arquivo === h.arquivo);
+        if (!x) { problemas.push(`histórica removida ou renomeada: ${h.arquivo}`); continue; }
+        if (x.sha256 !== h.sha256) problemas.push(`histórica modificada (SHA-256): ${h.arquivo}`);
+        if (x.bytes !== h.bytes) problemas.push(`histórica modificada (tamanho): ${h.arquivo}`);
+    }
+    const prefixo = atual.slice(0, hist.length).map(a => a.arquivo);
+    if (JSON.stringify(prefixo) !== JSON.stringify(hist.map(h => h.arquivo))) problemas.push('as históricas não são o prefixo, na ordem original, da cadeia');
+    if (hashConjunto(atual.slice(0, hist.length)) !== manifesto.sha256Conjunto) problemas.push('hash do conjunto histórico divergente');
+    return problemas;
+}
+function verificarCadeia({relatorio, atual, autorizadas = RESSALVAS_AUTORIZADAS}) {
+    const problemas = [], ms = relatorio.migrations;
+    if (ms.length !== atual.length) problemas.push(`quantidade: replay ${ms.length} ≠ inventário ${atual.length}`);
+    if (JSON.stringify(ms.map(m => m.arquivo)) !== JSON.stringify(atual.map(a => a.arquivo))) problemas.push('nomes/ordem do replay diferem do inventário');
+    for (const m of ms) {
+        const a = atual.find(x => x.arquivo === m.arquivo);
+        if (a && a.sha256 !== m.sha256) problemas.push(`SHA-256 divergente: ${m.arquivo}`);
+        if (m.resultado !== 'aplicada') problemas.push(`não aplicada: ${m.arquivo}`);
+    }
+    if (relatorio.sha256Conjunto !== hashConjunto(atual)) problemas.push('hash do conjunto completo divergente');
+    const proprias = ms.filter(m => m.transacao === 'propria_no_arquivo').map(m => m.arquivo);
+    for (const f of proprias) if (!autorizadas.includes(f)) problemas.push(`ressalva transacional NOVA não autorizada: ${f}`);
+    if (JSON.stringify(relatorio.ressalvasDeAtomicidade ?? []) !== JSON.stringify(proprias)) problemas.push('ressalvasDeAtomicidade inconsistente com as migrations');
+    if (!['aprovado_integral', 'aprovado_com_ressalvas'].includes(relatorio.status)) problemas.push(`status inesperado: ${relatorio.status}`);
+    return problemas;
+}
+const relatorioSintetico = atual => ({status: 'aprovado_com_ressalvas', sha256Conjunto: hashConjunto(atual),
+    ressalvasDeAtomicidade: RESSALVAS_AUTORIZADAS.filter(f => atual.some(a => a.arquivo === f)),
+    migrations: atual.map(a => ({arquivo: a.arquivo, sha256: a.sha256, resultado: 'aplicada',
+        transacao: RESSALVAS_AUTORIZADAS.includes(a.arquivo) ? 'propria_no_arquivo' : 'envolvida_pelo_replay'}))});
+const copiaTemporaria = () => {   // cópia descartável: os arquivos rastreados nunca são alterados nos testes negativos
+    const d = mkdtempSync(path.join(tmpdir(), 'pgh-cadeia-')); mkdirSync(d, {recursive: true});
+    for (const f of readdirSync(MIGRACOES).filter(n => n.endsWith('.sql'))) copyFileSync(path.join(MIGRACOES, f), path.join(d, f));
+    return d;
+};
+
+test('H01: manifesto S2.2 e árvore atual — as 20 históricas íntegras e prefixo da cadeia', () => {
+    assert.equal(MANIFESTO_S22.migrations.length, 20);
+    assert.deepEqual(verificarHistorico(MANIFESTO_S22, inventario(MIGRACOES)), []);
+});
+
+test('H01 negativos (cópia descartável): histórica removida, modificada, renomeada ou fora de ordem é detectada', () => {
+    let d = copiaTemporaria();
+    try {
+        const primeira = MANIFESTO_S22.migrations[3].arquivo;
+        rmSync(path.join(d, primeira));
+        assert.match(verificarHistorico(MANIFESTO_S22, inventario(d)).join(' | '), /removida ou renomeada/);
+    } finally { rmSync(d, {recursive: true, force: true}); }
+    d = copiaTemporaria();
+    try {
+        const alvo = path.join(d, MANIFESTO_S22.migrations[5].arquivo);
+        writeFileSync(alvo, readFileSync(alvo, 'utf8') + '\n-- alterada\n');
+        const pr = verificarHistorico(MANIFESTO_S22, inventario(d)).join(' | ');
+        assert.match(pr, /modificada \(SHA-256\)/); assert.match(pr, /modificada \(tamanho\)/); assert.match(pr, /conjunto histórico divergente/);
+    } finally { rmSync(d, {recursive: true, force: true}); }
+    d = copiaTemporaria();
+    try {
+        const nome = MANIFESTO_S22.migrations[7].arquivo;
+        renameSync(path.join(d, nome), path.join(d, nome.replace('_', '_x')));
+        assert.match(verificarHistorico(MANIFESTO_S22, inventario(d)).join(' | '), /removida ou renomeada/);
+    } finally { rmSync(d, {recursive: true, force: true}); }
+    const atual = inventario(MIGRACOES), trocada = [...atual];
+    [trocada[2], trocada[3]] = [trocada[3], trocada[2]];
+    assert.match(verificarHistorico(MANIFESTO_S22, trocada).join(' | '), /prefixo, na ordem original/);
+    assert.deepEqual(verificarHistorico(MANIFESTO_S22, atual), []);   // os arquivos reais continuam intactos
+});
+
+test('H01 cadeia: resultado válido com migrations adicionais NÃO falha por passar de 20; negativos do replay são detectados', () => {
+    const real = inventario(MIGRACOES);
+    assert.deepEqual(verificarCadeia({relatorio: relatorioSintetico(real), atual: real}), []);
+    const extra = [...real, ...[1, 2, 3, 4, 5, 6].map(i => ({arquivo: `29990101${String(i).padStart(6, '0')}_sintetica_${i}.sql`, bytes: 10 + i, sha256: sha256hex('sintetica' + i)}))];
+    assert.equal(extra.length, real.length + 6);
+    assert.deepEqual(verificarCadeia({relatorio: relatorioSintetico(extra), atual: extra}), []);
+    const clone = x => JSON.parse(JSON.stringify(x));
+    const casos = {
+        'migration incremental omitida': [r => { r.migrations.pop(); }, /quantidade/],
+        'ordem diferente': [r => { [r.migrations[0], r.migrations[1]] = [r.migrations[1], r.migrations[0]]; }, /nomes\/ordem/],
+        'hash divergente': [r => { r.migrations[4].sha256 = '0'.repeat(64); }, /SHA-256 divergente/],
+        'falha de execução': [r => { r.migrations[10].resultado = 'falhou'; }, /não aplicada/],
+        'nova ressalva inesperada': [r => { r.migrations[r.migrations.length - 1].transacao = 'propria_no_arquivo'; }, /ressalva transacional NOVA/],
+        'conjunto divergente': [r => { r.sha256Conjunto = 'f'.repeat(64); }, /conjunto completo divergente/],
+        'status reprovado': [r => { r.status = 'parcial'; }, /status inesperado/]
+    };
+    for (const [nome, [mut, re]] of Object.entries(casos)) {
+        const r = clone(relatorioSintetico(real)); mut(r);
+        assert.match(verificarCadeia({relatorio: r, atual: real}).join(' | '), re, nome);
+    }
+});
+
+
 test('replay de referência: ordem, hashes, ressalva, modos informativo/estrito e limpeza', () => {
     const rodarReplay = estrito => {
         const destino = mkdtempSync(path.join(tmpdir(), 'pgh-replay-ref-'));
@@ -120,8 +233,12 @@ test('replay de referência: ordem, hashes, ressalva, modos informativo/estrito 
     assert.equal(b.status, a.status);
     assert.equal(a.limpeza.ok, true); assert.equal(a.limpeza.comprovada, true);
     assert.equal(b.limpeza.ok, true); assert.equal(b.limpeza.comprovada, true);
-    assert.equal(a.migrations.length, 20);
-    const arquivos = readdirSync(path.resolve(DIR, '../../supabase/migrations')).filter(n => n.endsWith('.sql')).sort();
+    const atual = inventario(MIGRACOES);                      // H01: inventário REAL da cadeia (sem número fixo)
+    assert.deepEqual(verificarHistorico(MANIFESTO_S22, atual), []);
+    assert.deepEqual(verificarCadeia({relatorio: a, atual}), []);
+    assert.deepEqual(verificarCadeia({relatorio: b, atual}), []);
+    assert.equal(a.migrations.length, atual.length);
+    const arquivos = atual.map(x => x.arquivo);
     assert.deepEqual(a.migrations.map(m => m.arquivo), arquivos);
     const hashes = arquivos.map(arquivo => createHash('sha256').update(
         readFileSync(path.resolve(DIR, '../../supabase/migrations', arquivo))).digest('hex'));
@@ -499,6 +616,37 @@ exec "${real}" "$@"
     assert.ok(sobrou.length >= 1, 'o recurso realmente ficou (por isso a limpeza não podia ser dada como comprovada)');
     for (const id of sobrou) assert.deepEqual(H.limparRecursos({execucao: id}).falhas, []);   // limpeza explícita com o Docker de volta
     assert.deepEqual(idsNoDocker().filter(x => !antes.has(x)), []);
+});
+
+// ---------- H04: volume anônimo da imagem ----------
+test('H04: contêiner com o VOLUME da imagem não deixa volume anônimo após removerExecucao; volume preexistente é preservado', () => {
+    const hex = () => 'hvol' + Math.random().toString(16).slice(2, 8);
+    const id = hex(), idPuro = hex(), controle = `osteria-h04-controle-${hex()}`;
+    const lab = i => ['--label', 'osteria.f4=harness', '--label', `osteria.run=${i}`];
+    const anonimo = nome => JSON.parse(spawnSync('docker', ['inspect', '--format', '{{json .Mounts}}', nome], {encoding: 'utf8'}).stdout)
+        .filter(m => m.Type === 'volume').map(m => m.Name);
+    const existe = v => spawnSync('docker', ['volume', 'inspect', v], {encoding: 'utf8'}).status === 0;
+    let vPuro = [];
+    try {
+        assert.equal(H.comando('docker', ['volume', 'create', '--label', 'osteria.teste=h04-controle', controle]).ok, true);
+        // Causa demonstrada: `docker rm -f` sem `-v` deixa o volume anônimo (comportamento anterior do harness).
+        assert.equal(H.comando('docker', ['run', '-d', '--rm', '--name', `osteria-pg-${idPuro}`, ...lab(idPuro), '--entrypoint', 'sleep', H.IMAGEM.imagem, '300'], {timeoutMs: 60000}).ok, true);
+        vPuro = anonimo(`osteria-pg-${idPuro}`); assert.equal(vPuro.length, 1);
+        assert.equal(H.comando('docker', ['rm', '-f', `osteria-pg-${idPuro}`]).ok, true);
+        assert.equal(existe(vPuro[0]), true, 'sem -v o volume permanece (causa do vazamento)');
+        // Correção: removerExecucao remove o volume anônimo do PRÓPRIO contêiner e comprova.
+        assert.equal(H.comando('docker', ['run', '-d', '--rm', '--name', `osteria-pg-${id}`, ...lab(id), '--entrypoint', 'sleep', H.IMAGEM.imagem, '300'], {timeoutMs: 60000}).ok, true);
+        const v = anonimo(`osteria-pg-${id}`); assert.equal(v.length, 1);
+        const r = H.removerExecucao(id);
+        assert.deepEqual({ok: r.ok, comprovada: r.comprovada, restantes: r.restantes, erros: r.erros}, {ok: true, comprovada: true, restantes: 0, erros: []});
+        assert.equal(existe(v[0]), false);
+        assert.equal(existe(vPuro[0]), true, 'o volume de OUTRO contêiner não é tocado');
+        assert.equal(existe(controle), true, 'volume preexistente preservado');
+    } finally {
+        H.removerExecucao(id); H.removerExecucao(idPuro);
+        for (const v of vPuro) spawnSync('docker', ['volume', 'rm', v]);          // criado por este teste (nome exato)
+        spawnSync('docker', ['volume', 'rm', controle]);
+    }
 });
 
 // ---------- P1.1: órfãos só com morte comprovada ----------

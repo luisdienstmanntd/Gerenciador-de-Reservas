@@ -10,7 +10,7 @@ Escopo autorizado: **exclusivamente a S2.3a** (T01, T02, T09, T11: migrations in
 
 ## Feito
 - 4 migrations incrementais (`supabase/migrations/20261214120000..120300_s2_3a_*.sql`): T01, T02, T09, T11, com pré e pós-condições; T09/T11 nascem fechadas; sem funções, gatilhos nem auditoria simulada.
-- `scripts/s2-3a/testes-s2-3a.mjs` + script `test:s2-3a` (12 testes, 12 aprovados; mutação sem `revoke` detectada).
+- `scripts/s2-3a/testes-s2-3a.mjs` + script `test:s2-3a` (12 testes na entrega original; 15 após a revisão H01–H05; mutação sem `revoke` detectada).
 - Duas reconstruções da cadeia (24/24 cada, `aprovado_com_ressalvas`, hash do conjunto `32fee235…`).
 - `docs/S2.3a-relatorio.md`, `docs/S2.3a-cobertura-parcial-ac.md`, `docs/S2.3a-manifesto-cadeia.json`; `IA_ESTADO.md`, `productlog.md`.
 
@@ -25,3 +25,9 @@ Nenhuma operação em andamento. Docker: 0 contêineres, nenhuma rede do harness
 
 ## Próxima ação exata
 Auditoria independente do ChatGPT e decisão/autorização expressa do proprietário. **Não iniciar a S2.3b.**
+
+## Revisão H01–H05 (mesmo PR #42; novo commit sobre `bc11c32…`, sem reescrita de histórico)
+Autorização restrita; registro das decisões S2-D22..D26 (relatório R2). **S2-D24:** o G01 futuro deverá incluir `mesas`, incrementando `versao` em cada UPDATE (EEP não modificada; G01 não implementado). **S2-D25:** S2.3b não destrutiva; remoção de legado só com auditoria de consumidores, substituto comprovado e autorização específica (S2.3b não iniciada).
+Feito: H01 (autoteste do harness: histórico × cadeia × negativos; 33/33), H02 (`test:s2-3a` e filtros na CI; job continua não obrigatório), H03 (T02 exige exatamente 19 registros; novo hash `dbe55cf1…`), H04 (volume anônimo do próprio contêiner removido por nome exato e comprovado; causa raiz demonstrada; nenhum prune; volume da S2.2 e 11 de origem desconhecida preservados), H05 (rollback individual, privilégios efetivos, autoelevação; 15/15).
+Evidências locais: `test:pg` 20/20; `test:pg:harness` 33/33; `test:s2-3a` 15/15; `test:f2-1b2` 56/56; `test:sql` ok; replay ×2 24/24 `aprovado_com_ressalvas`, hash da cadeia `56e78ed0…`; Vitest 889/860/29. `test:f2-1b2:diferencial` e detector: executados pela CI (ver PR). Hashes congelados conferidos. Docker ao fim: 0 contêineres, 12 volumes preexistentes.
+Próxima ação exata: auditoria independente do ChatGPT e autorização expressa do proprietário. **Não iniciar a S2.3b.**

@@ -35,6 +35,11 @@ async function tentar(sql, params = [], papel = null) {
     return erro;
 }
 const q = async (sql, params = []) => (await c.query(sql, params)).rows;
+// Marca de cada migration confirmada: um objeto característico existe.
+const MARCAS = {'t01': `select 1 from information_schema.columns where table_schema='public' and table_name='hospedes' and column_name='anonimizado_em'`,
+    't02': `select 1 from information_schema.columns where table_schema='public' and table_name='mesas' and column_name='ativa'`,
+    't09': `select 1 where to_regclass('public.perfis_funcionario') is not null`, 't11': `select 1 where to_regclass('public.horarios_servico') is not null`};
+const migrationConfirmada = async f => (await q(MARCAS[f.match(/_(t\d\d)_/)[1]])).length === 1;
 
 // Retrato estrutural do catálogo (sem dados pessoais): colunas, constraints, índices, políticas, RLS, ACL, gatilhos e funções.
 async function retrato() {
@@ -129,6 +134,20 @@ test('03 pré-condições: dado ou estrutura inesperados fazem a migration FALHA
     assert.match(e?.message ?? '', /S2\.3a T02/);
     e = await executar(`alter table public.mesas add column ativa boolean`, t02);
     assert.match(e?.message ?? '', /S2\.3a T02.*já possui/);
+    // H03: a pré-condição exige EXATAMENTE as 19 mesas esperadas
+    e = await executar(`delete from public.mesas where identificador='5'`, t02);                          // mesa física ausente
+    assert.match(e?.message ?? '', /S2\.3a T02.*total=18, conforme o esperado=18/);
+    e = await executar(`update public.mesas set tipo='room_service' where identificador='3'`, t02);       // tipo incompatível (mesa física)
+    assert.match(e?.message ?? '', /S2\.3a T02.*total=19, conforme o esperado=18/);
+    e = await executar(`update public.mesas set tipo='numerada' where identificador='ROOM'`, t02);        // tipo incompatível (ROOM)
+    assert.match(e?.message ?? '', /S2\.3a T02.*total=19, conforme o esperado=18/);
+    e = await executar(`insert into public.mesas(identificador,tipo) values ('19','numerada')`, t02);     // 19 corretas + 1 adicional
+    assert.match(e?.message ?? '', /S2\.3a T02.*total=20, conforme o esperado=19/);
+    e = await executar(`insert into public.mesas(identificador,tipo) values ('EXTRA','room_service')`, t02);
+    assert.match(e?.message ?? '', /S2\.3a T02.*total=20, conforme o esperado=19/);
+    e = await executar(`update public.mesas set identificador='X1' where identificador='1'`, t02);        // identificador inesperado no lugar de uma esperada
+    assert.match(e?.message ?? '', /S2\.3a T02.*conforme o esperado=18/);
+    assert.equal(await executar(`select 1`, t02), null, 'estado original correto: a migration T02 é aceita (desfeita em seguida)');
     e = await executar(`alter table public.hospedes add column versao bigint`, t01);
     assert.match(e?.message ?? '', /S2\.3a T01.*já possui/);
     e = await executar(`drop table auth.users cascade`, t09);
@@ -137,8 +156,27 @@ test('03 pré-condições: dado ou estrutura inesperados fazem a migration FALHA
     snapAposFalhas = await retrato();
 });
 
-test('04 aplicação real das 4 migrations incrementais (transação externa do runner)', async () => {
-    for (const f of NOVAS) await aplicar(f);
+test('04 rollback INDIVIDUAL de cada migration (protocolo do runner) e aplicação sequencial confirmada', async () => {
+    // Para cada migration: estado anterior válido (as anteriores já confirmadas) → begin; migration; falha induzida; rollback → estado idêntico.
+    const dados = async () => ({hospedes: await q(`select id, nome, tipo, apto from public.hospedes order by id`), mesas: await q(`select identificador, tipo from public.mesas order by 1`)});
+    const objetos = async () => (await q(`select c.relname from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r' order by 1`)).map(r => r.relname);
+    let confirmadas = [];
+    for (const f of NOVAS) {
+        const antes = await retrato(), dadosAntes = await dados(), tabelasAntes = await objetos();
+        await c.query('begin');
+        let erro = null;
+        try { await c.query(readFileSync(new URL(f, DIR), 'utf8')); await c.query('select 1/0'); } catch (e) { erro = e; }
+        await c.query('rollback');
+        assert.equal(erro?.code, '22012', f);
+        assert.deepEqual(await retrato(), antes, `${f}: estrutura, ACL, políticas e índices idênticos após o rollback`);
+        assert.deepEqual(await dados(), dadosAntes, `${f}: dados sintéticos idênticos`);
+        assert.deepEqual(await objetos(), tabelasAntes, `${f}: nenhuma tabela remanescente`);
+        assert.deepEqual(await q(`select defaclrole::regrole::text r, defaclnamespace::regnamespace::text n, defaclacl::text a from pg_default_acl order by 1,2`), defaultAclAntes);
+        for (const anterior of confirmadas) assert.ok(await migrationConfirmada(anterior), `${anterior} permaneceu confirmada`);
+        await aplicar(f);                       // aplicação real (begin; sql; commit) e confirmação
+        confirmadas.push(f);
+        assert.ok(await migrationConfirmada(f), `${f} confirmada`);
+    }
     assert.equal((await q(`select count(*)::int n from public.hospedes`))[0].n, 5);
 });
 
@@ -206,6 +244,12 @@ const fechada = async (tabela) => {
     }
 };
 
+test('07b H03 T02 não impõe limite permanente de 18 mesas (F41 poderá cadastrar novas)', async () => {
+    assert.equal(await tentar(`insert into public.mesas(identificador,tipo) values ('19','numerada'),('20','numerada')`), null);
+    assert.equal((await q(`select count(*)::int n from pg_constraint where conrelid='public.mesas'::regclass and pg_get_constraintdef(oid) ~* 'identificador.*(18|19)|count'`))[0].n, 0, 'sem restrição que limite a 18');
+    assert.equal((await q(`select count(*)::int n from pg_trigger where tgrelid='public.mesas'::regclass and not tgisinternal`))[0].n, 0);
+});
+
 test('08 T09 perfis_funcionario: estrutura, restrições e FK', async () => {
     assert.deepEqual(await q(`select column_name, data_type, is_nullable, column_default from information_schema.columns where table_schema='public' and table_name='perfis_funcionario' order by ordinal_position`), [
         {column_name: 'user_id', data_type: 'uuid', is_nullable: 'NO', column_default: null},
@@ -233,13 +277,90 @@ test('08 T09 perfis_funcionario: estrutura, restrições e FK', async () => {
     assert.equal(ativo, true);
 });
 
+// H05 — executa `sql` com papel e contexto de autenticação sintéticos. `preparo` roda antes como proprietário; sempre desfaz.
+async function comoPapel(papel, sub, preparo, sql) {
+    await c.query('begin');
+    let erro = null;
+    try {
+        if (preparo) await c.query(preparo);
+        if (sub) await c.query(`select set_config('request.jwt.claim.sub', '${sub}', true)`);
+        if (papel) await c.query(`set local role ${papel}`);
+        await c.query(sql);
+    } catch (e) { erro = e; }
+    await c.query('rollback');
+    return erro;
+}
+const USR = '22222222-2222-2222-2222-000000000003', OUTRO = '22222222-2222-2222-2222-000000000004';
+const USUARIOS = `insert into auth.users(id,email) values ('${USR}','sintetico-a@invalido.test'),('${OUTRO}','sintetico-b@invalido.test')`;
+
 test('09 T09 fechada: RLS, sem política, sem privilégio direto/PUBLIC, sem autoelevação', async () => {
     await fechada('perfis_funcionario');
-    const U = '22222222-2222-2222-2222-000000000003';
-    for (const papel of ['anon', 'authenticated']) {   // autoelevação: nem o dono do JWT sintético consegue inserir ou alterar o próprio perfil
-        assert.equal((await tentar(`insert into public.perfis_funcionario(user_id,perfil,nome_exibicao) values ('${U}','gerencia','Eu')`, [], papel))?.code, '42501', papel);
-    }
     assert.equal((await q(`select count(*)::int n from pg_proc where pronamespace='public'::regnamespace and proname ilike '%perfil%'`))[0].n, 0, 'sem F10 nesta fatia');
+});
+
+test('09b H05 privilégios EFETIVOS (tabela e coluna, incl. PUBLIC e papel herdeiro) e tentativas concretas em T09 e T11', async () => {
+    for (const tabela of ['perfis_funcionario', 'horarios_servico']) {
+        const cols = (await q(`select attname from pg_attribute where attrelid='public.${tabela}'::regclass and attnum>0 and not attisdropped`)).map(r => r.attname);
+        for (const papel of [...API, 'public']) {
+            for (const priv of PRIVS) {
+                if (tabela === 'horarios_servico' && papel === 'authenticated' && priv === 'SELECT') continue;   // leitura direta postergada (estado intermediário documentado)
+                assert.equal((await q(`select has_table_privilege('${papel}', 'public.${tabela}', '${priv}') v`))[0].v, false, `${tabela}: ${papel} não deve ter ${priv}`);
+            }
+            for (const col of cols) for (const priv of ['SELECT', 'INSERT', 'UPDATE', 'REFERENCES']) {
+                if (tabela === 'horarios_servico' && papel === 'authenticated' && priv === 'SELECT') continue;
+                assert.equal((await q(`select has_column_privilege('${papel}', 'public.${tabela}', '${col}', '${priv}') v`))[0].v, false, `${tabela}.${col}: ${papel} não deve ter ${priv}`);
+            }
+        }
+    }
+    // padrão simulado da plataforma (ALTER DEFAULT PRIVILEGES) + papel herdeiro de authenticated criado/descartado na transação
+    const alvos = {perfis_funcionario: `insert into public.perfis_funcionario(user_id,perfil,nome_exibicao) values ('${USR}','osteria','X')`,
+                   horarios_servico: `insert into public.horarios_servico(horario,linhas_base) values ('19:00',1)`};
+    const dml = {
+        perfis_funcionario: [`select * from public.perfis_funcionario`, alvos.perfis_funcionario, `update public.perfis_funcionario set ativo=false`, `delete from public.perfis_funcionario`, `truncate public.perfis_funcionario`],
+        horarios_servico: [`select * from public.horarios_servico`, alvos.horarios_servico, `update public.horarios_servico set ativo=false`, `delete from public.horarios_servico`, `truncate public.horarios_servico`]};
+    const preparoBase = `${USUARIOS}; create role h05_herdeiro in role authenticated inherit nologin;`;
+    for (const tabela of Object.keys(dml)) for (const papel of [...API, 'h05_herdeiro']) for (const sql of dml[tabela]) {
+        if (tabela === 'horarios_servico' && papel !== 'anon' && papel !== 'service_role' && /^select/.test(sql)) continue;   // authenticated/herdeiro: leitura postergada
+        const e = await comoPapel(papel, USR, preparoBase, sql);
+        assert.equal(e?.code, '42501', `${tabela}: ${papel} deveria ser negado em "${sql.slice(0, 30)}" (obtido ${e?.code})`);
+    }
+    // criação de gatilho e vínculo (FK referenciando a tabela) por papéis de API
+    for (const tabela of Object.keys(dml)) for (const papel of API) {
+        const prep = `create function public.h05_fn() returns trigger language plpgsql as $$ begin return new; end $$; grant execute on function public.h05_fn() to ${papel}; grant create on schema public to ${papel};`;
+        assert.equal((await comoPapel(papel, USR, prep, `create trigger h05_tg before insert on public.${tabela} for each row execute function public.h05_fn()`))?.code, '42501', `${tabela}/${papel} gatilho`);
+    }
+    const pk = {perfis_funcionario: 'user_id', horarios_servico: 'horario'};
+    for (const tabela of Object.keys(dml)) for (const papel of API) {
+        const prep = `grant create on schema public to ${papel};`;
+        const e = await comoPapel(papel, USR, prep, `create table public.h05_filha(x ${tabela === 'perfis_funcionario' ? 'uuid' : 'time'} references public.${tabela}(${pk[tabela]}))`);
+        assert.equal(e?.code, '42501', `${tabela}/${papel} vínculo (FK) exige REFERENCES`);
+    }
+});
+
+test('09c H05 autoelevação: usuário sintético autenticado não cria/altera/ativa/exclui perfis; a negação vem do acesso, não de FK/dado', async () => {
+    const ins = (u, perfil) => `insert into public.perfis_funcionario(user_id,perfil,nome_exibicao) values ('${u}','${perfil}','Sintético')`;
+    // Controle: o MESMO comando, executado pelo proprietário, é aceito → FK, CHECK e dados são válidos; a negação abaixo é proteção de acesso.
+    assert.equal(await comoPapel(null, USR, USUARIOS, ins(USR, 'gerencia')), null, 'controle: inserção válida pelo proprietário');
+    const base = `${USUARIOS}; ${ins(OUTRO, 'recepcao')}; ${ins(USR, 'recepcao')};`;   // perfis pré-existentes (inseridos pelo proprietário)
+    for (const papel of ['anon', 'authenticated']) {
+        const casos = {
+            'criar o próprio perfil': [USUARIOS, ins(USR, 'recepcao')],
+            'criar perfil gerencia': [USUARIOS, ins(USR, 'gerencia')],
+            'alterar o próprio perfil para gerencia': [base, `update public.perfis_funcionario set perfil='gerencia' where user_id='${USR}'`],
+            'ativar o próprio perfil': [`${base} update public.perfis_funcionario set ativo=false where user_id='${USR}';`, `update public.perfis_funcionario set ativo=true where user_id='${USR}'`],
+            'alterar perfil de outro usuário': [base, `update public.perfis_funcionario set perfil='gerencia' where user_id='${OUTRO}'`],
+            'excluir perfil': [base, `delete from public.perfis_funcionario where user_id='${USR}'`],
+            'ler perfis': [base, `select * from public.perfis_funcionario`]
+        };
+        for (const [nome, [prep, sql]] of Object.entries(casos)) {
+            const e = await comoPapel(papel, USR, prep, sql);
+            assert.equal(e?.code, '42501', `${papel}: ${nome} (obtido ${e?.code}: ${e?.message})`);
+            assert.match(e.message, /permission denied/, `${papel}: ${nome} deve ser negado por privilégio, não por FK/dado`);
+        }
+    }
+    assert.equal((await q(`select count(*)::int n from public.perfis_funcionario`))[0].n, 0, 'nenhuma linha persistida; nenhum usuário sintético persistido');
+    assert.equal((await q(`select count(*)::int n from auth.users where id in ('${USR}','${OUTRO}')`))[0].n, 0);
+    // Limite: os STUBS não representam o JWT/Auth hospedado; esta prova é de privilégio de banco com contexto sintético.
 });
 
 test('10 T11 horarios_servico: semente exata, restrições e fechamento', async () => {
