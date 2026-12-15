@@ -1,0 +1,350 @@
+{
+  "atividade": "S2.3e",
+  "commitDeOrigem": "dd424486a343b34546bd6468cec9d8ed933cf7b4",
+  "observacao": "Manifesto da cadeia completa após a S2.3e. As 28 primeiras entradas são idênticas às de docs/S2.3d-manifesto-cadeia.json (integradas, inalteradas); manifestos S2.2, S2.3a, S2.3b, S2.3c e S2.3d permanecem inalterados.",
+  "manifestoHistoricoS22Sha256": "097321d5c587ad9ff355fa3deec02ea0abf9948570e07ed41111dc0d7d12efbf",
+  "hashConjuntoHistorico20": "233f3343c0aae4d9c3459cf329fafcb35618121e707874b6f34be04533a53721",
+  "hashConjuntoCadeia24": "56e78ed094b15a785391535051f57d7ae95a7c38527fe15de85fec52b3df1c72",
+  "hashConjuntoCadeia25": "8fb7feef1b581f31bd08c397678ff7874a3fc5c5dc587cce592e58b5166272b3",
+  "hashConjuntoCadeia26": "8423a990aa165049cb35b9996920c4f0c8714d536a49bf52851b3cede9a883ae",
+  "hashConjuntoCadeia28": "436b3a73354c665c5a283666ca2993e623d89bebc3d16dbc93dcfc507e9a0a54",
+  "hashConjuntoCadeia32": "58febd7e5f1ac18020936fc2a34ed53c2357d88b6d776c4dd1a975c9310a718a",
+  "formulaHashConjunto": "sha256 de linhas '<sha256>  <arquivo>' unidas por \\n, na ordem cronológica",
+  "harness": "1.1.0 (inalterado nesta fatia)",
+  "servidor": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "classificacaoReconstrucao": "a confirmar pelo replay (esperado 32/32 aprovado_com_ressalvas; ressalva histórica de atomicidade em 1 arquivo)",
+  "migrations": [
+    {
+      "ordem": 1,
+      "arquivo": "20260709133321_initial_schema.sql",
+      "bytes": 6075,
+      "sha256": "3e4df38365f518006b961d47b7d39ff24eb4ccf67de0ab609f2685dc7203676e",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 2,
+      "arquivo": "20260709135200_rls_policies.sql",
+      "bytes": 2114,
+      "sha256": "29806ecae4d7e8c9ef226caeb75ddf63cc3a94c1e780bb774f3c2b069a92ea22",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 3,
+      "arquivo": "20260709140241_grants_authenticated.sql",
+      "bytes": 1356,
+      "sha256": "dede0dffcd9e977078c0288008827ccefe1bee332163b83e92b0639e5726942d",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 4,
+      "arquivo": "20260709160000_habilitar_realtime.sql",
+      "bytes": 855,
+      "sha256": "0dfb09877e1405a63f238691c4ad813e6463f8c416832da7c1dd85fb910f5f1e",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 5,
+      "arquivo": "20260709161500_remover_fk_logs_notificacoes.sql",
+      "bytes": 1244,
+      "sha256": "e21beabc6c2385816311e94ba339ba712c39bb9dabefd8a8eb73f2365f593b89",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 6,
+      "arquivo": "20260710120000_heartbeat.sql",
+      "bytes": 1423,
+      "sha256": "56157690fda4aed3a91bd2598548eec308157351a9570dd27f0faf65d5c01ce8",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 7,
+      "arquivo": "20260710130000_views_powerbi.sql",
+      "bytes": 4701,
+      "sha256": "3bbf2acb88828e9ab1ccf0112fb5751388cfc10aa29c70763a609c1cf860b94b",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 8,
+      "arquivo": "20260710140000_bloqueio_automatico.sql",
+      "bytes": 1080,
+      "sha256": "63cec32ccca184f00c9f5c6d64a0c6b7261176618eace80472423901d40cfa75",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 9,
+      "arquivo": "20260710150000_replica_identity_full.sql",
+      "bytes": 1238,
+      "sha256": "206d4bd39e9ae39a3c480fd7379d97fd99cc6725ff17655e4d53a4cffb038892",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 10,
+      "arquivo": "20260710160000_config_sistema.sql",
+      "bytes": 1779,
+      "sha256": "fa964ba17ac3853032d869a49762ff5832184aa7bac5bf2ae5c6a096013fce5d",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 11,
+      "arquivo": "20260711120000_cancelamento_reserva.sql",
+      "bytes": 1333,
+      "sha256": "81edefe36b15be504cc4740a0f17f0cfea3cf3c078ad701070b94636297eda03",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 12,
+      "arquivo": "20260712120000_desfazer_cancelamento.sql",
+      "bytes": 919,
+      "sha256": "141f9953fd02751cce4c8368caaaa2ffd7da8c97b49d05346472ebbb2a8abf3c",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 13,
+      "arquivo": "20260712130000_views_powerbi_cancelamento.sql",
+      "bytes": 4818,
+      "sha256": "8a012a95e30e486c0c2f9d2e1b54774492b93b7d6027075ad383b6d66054e3c9",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 14,
+      "arquivo": "20260716120000_bloqueios_semanais.sql",
+      "bytes": 1476,
+      "sha256": "28056198fd202832a298927560744f9e057b626df202b6a6aabfdee1ac98597a",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 15,
+      "arquivo": "20260717120000_governanca_dados_tempo.sql",
+      "bytes": 6438,
+      "sha256": "96eb64338d071ac9df684c161f3e561d41b1851132be28d471f06fb4a0218833",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 16,
+      "arquivo": "20261021005822_corrigir_integridade_reservas_notificacoes.sql",
+      "bytes": 11290,
+      "sha256": "dda0912ce336fab331a70d5ffacdc4495247645f57924c5f76b2a79338ab7ac1",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "propria_no_arquivo",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 17,
+      "arquivo": "20261103120000_log_auditoria.sql",
+      "bytes": 8729,
+      "sha256": "becd3ff38a75af3c6f934717244091fa969a4089e9cb4697bcfe9d5fefb7d091",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 18,
+      "arquivo": "20261105012710_pagamento_direto.sql",
+      "bytes": 306,
+      "sha256": "40f2dbad94268846c3059c840e4254463d3de5cb6e00ef40208504db96a4ad01",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 19,
+      "arquivo": "20261105014550_tipo_cliente_cortesia.sql",
+      "bytes": 219,
+      "sha256": "529d2a9d4b9d0e3ba21b79f598d18355caf4d9094729d2fc9d9447044787f9e2",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 20,
+      "arquivo": "20261105015614_view_bi_cortesia.sql",
+      "bytes": 1082,
+      "sha256": "c5308d89eae8e44a530f23ab64b338ec8090ca3a7c8143ffeb6a842622a4859e",
+      "origem": "historica (S2.2)",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada"
+    },
+    {
+      "ordem": 21,
+      "arquivo": "20261214120000_s2_3a_t01_hospedes.sql",
+      "bytes": 1156,
+      "sha256": "9ba447d1eb82495bb4171f441fad92ab5b831c6d6d9e9649592530977b792d3d",
+      "origem": "incremental S2.3a",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "Colunas preparatórias (versao, anonimizado_em, ultima_operacao_id) e CHECK de nome não vazio em hospedes (EEP 5.1). Pré-condição: falha se houver nome vazio/nulo, colunas já existentes ou tabela ausente."
+    },
+    {
+      "ordem": 22,
+      "arquivo": "20261214120100_s2_3a_t02_mesas.sql",
+      "bytes": 1638,
+      "sha256": "dbe55cf10ee96538c5874a43dc948ced130ec7e32e605813055c487899b9087f",
+      "origem": "incremental S2.3a",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "Colunas preparatórias (ativa, versao, ultima_operacao_id) em mesas (EEP 5.2). Pré-condição (H03): exatamente 19 registros — mesas 1..18 (numerada) e uma única ROOM (room_service); qualquer ausência, tipo incompatível ou registro adicional faz a migration falhar."
+    },
+    {
+      "ordem": 23,
+      "arquivo": "20261214120200_s2_3a_t09_perfis_funcionario.sql",
+      "bytes": 1775,
+      "sha256": "3a323561a3eba43629eaf0af9be342a892a7e4617c71eab82d668393ba45f4c8",
+      "origem": "incremental S2.3a",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "Cria perfis_funcionario fechada (RLS, sem política, sem privilégio de API; FK RESTRICT para auth.users) (EEP 5.9). Pós-condição verifica fechamento na própria transação."
+    },
+    {
+      "ordem": 24,
+      "arquivo": "20261214120300_s2_3a_t11_horarios_servico.sql",
+      "bytes": 2110,
+      "sha256": "9558517f5ef5c32d3a5521314b28421a5964cca2050a9ddf37c3b2f9a98423ea",
+      "origem": "incremental S2.3a",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "Cria horarios_servico fechada e semeia os 7 horários padrão (3 linhas base, ativos) (EEP 5.12). Leitura direta por authenticated POSTERGADA (estado intermediário)."
+    },
+    {
+      "ordem": 25,
+      "arquivo": "20261215120000_s2_3b_t03_reservas.sql",
+      "bytes": 4734,
+      "sha256": "eebad7770a3e630726e2d92c79920b0a64befc596103db6a1d7a42c2cb9c007a",
+      "origem": "incremental S2.3b",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "Colunas e CHECKs declarativos de T03 (natureza, tipo_cliente, status_recepcao, no_show_em, obs_atendimento, versao, ultima_operacao_id); não destrutiva; exige tabela vazia."
+    },
+    {
+      "ordem": 26,
+      "arquivo": "20261215130000_s2_3c_t03_integridade.sql",
+      "bytes": 7196,
+      "sha256": "81e43b475280b1522ab44347569d9875b510d2d10a396ab28e9810b1b6cafe0e",
+      "origem": "incremental S2.3c",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "Coerência complementar da natureza, CHECKs [Δ], FK hospede_id ON DELETE RESTRICT e índices I01/I03/I09/I10 de T03; não destrutiva; coexiste com o índice legado; exige tabela vazia."
+    },
+    {
+      "ordem": 27,
+      "arquivo": "20261215140000_s2_3d_t04_t08_tabelas_existentes.sql",
+      "bytes": 10246,
+      "sha256": "af3c543f90c5d79ec522bb0038860af4d2d1f56354a400d650845fe68963be56",
+      "origem": "incremental S2.3d",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "T04–T08: colunas/CHECKs/índices em reservas_log, config_dia, config_sistema e notificacoes; função auxiliar linhas_extras_validas; fechamento do heartbeat; não destrutiva; exige tabelas vazias (config_sistema com a linha legada)."
+    },
+    {
+      "ordem": 28,
+      "arquivo": "20261215140100_s2_3d_t10_t12_t13_tabelas_novas.sql",
+      "bytes": 3289,
+      "sha256": "19c8391fb54583397d47ecc9d41aab712f36b0091cd542bb6817b6f3b42232b9",
+      "origem": "incremental S2.3d",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "T10, T12 e T13: tabelas novas fechadas (RLS, sem política, sem privilégio); sem funções, sem P01."
+    },
+    {
+      "ordem": 29,
+      "arquivo": "20261216100000_s2_3e_base_integridade_reservas.sql",
+      "bytes": 14881,
+      "sha256": "033c06c9eda876d206bccded4d70ebb65a68159b5a1a3cf4abc5c206dd3cfd75",
+      "origem": "incremental S2.3e",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "F09/F10, F01, F02, F03, F07, F08, F15, F16, F17: funções utilitárias, controle de versão/atualizado_em, classificação, backstop de bloqueios derivados, linhas da grade, proteção de reserva real e log imutável."
+    },
+    {
+      "ordem": 30,
+      "arquivo": "20261216100100_s2_3e_notificacoes.sql",
+      "bytes": 9291,
+      "sha256": "9fa6249a05a14581883a3ee2cf1077d6d3dfb1683379273f2a35c422e56c8ea3",
+      "origem": "incremental S2.3e",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "A09/F05/F33/F06/F18: lido_por uuid[], marcar_notificacao_lida(uuid) por auth.uid(), leitura por perfil, nova_reserva e função F18 (G09 não ativado: índice legado)."
+    },
+    {
+      "ordem": 31,
+      "arquivo": "20261216100200_s2_3e_leitura_sinais_consultas.sql",
+      "bytes": 12098,
+      "sha256": "6c08a54dc4f3973139f29905bc0c141cd4484bdd70b952e612ed95218f70bcc3",
+      "origem": "incremental S2.3e",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "F38, F32, F39, F40: sinais realtime G12/G13, leitura de reservas por perfil, consultas de execuções e do log (sem auditoria de leitura, sem P01)."
+    },
+    {
+      "ordem": 32,
+      "arquivo": "20261216100300_s2_3e_rotina_f11_nucleo_f30.sql",
+      "bytes": 12955,
+      "sha256": "443ef084bd5859b21c64ee4286919cf285ef7c6564343c615f6877082c63fe86",
+      "origem": "incremental S2.3e",
+      "estadoTransacional": "envolvida_pelo_replay",
+      "resultadoReconstrucao1": "aplicada",
+      "resultadoReconstrucao2": "aplicada",
+      "justificativa": "F11a, F11c e núcleo F30: abertura e registro de falha da rotina (papel mínimo sem credencial), travas determinísticas e travar_reserva."
+    }
+  ]
+}

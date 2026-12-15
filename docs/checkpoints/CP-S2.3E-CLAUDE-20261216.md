@@ -1,0 +1,22 @@
+# CP S2.3e — Claude — 2026-12-16
+
+Branch: `claude/s2-3e-funcoes-independentes-20261215`. Base: main `dd424486a343b34546bd6468cec9d8ed933cf7b4`. Estado: aguardando_aceite (PR draft; auditoria independente e autorização pendentes).
+Escopo autorizado: **exclusivamente a S2.3e** (F01–F03, F05–F10, F15–F18, F32, F33, F38–F40, F11a, F11c, núcleo F30). Não feito: F04, F11b, F12–F14, F19, F31, F20–F29, F34–F37, F41, AF-01–AF-12; alteração das 28 migrations ou da EEP; remoção de legado; hospedado; deploy; merge; S2.4.
+
+## Checkpoint pós-merge do PR #45
+PR #45 (head `bdfba2c14a8c8d2560c183017d84b00564624e40`) integrado; **main homologada `dd424486a343b34546bd6468cec9d8ed933cf7b4`**; CI pós-merge conforme informado: Quality run `49662138052`, PostgreSQL harness run `49662137913`; harness + cumulativos 101/101, diferencial 13/13, reconstrução 28/28 `aprovado_com_ressalvas`; cadeia de 28 `436b3a73…`. S2.3d homologada.
+
+## Feito
+4 migrations (`20261216100000_…` a `20261216100300_…`); `scripts/s2-3e/testes-s2-3e.mjs` + `npm run test:s2-3e` (22/22); passo cumulativo na CI; `docs/S2.3e-relatorio.md`; `docs/S2.3e-manifesto-cadeia.json` (32; hash `58febd7e…`); `IA_ESTADO.md`; `productlog.md` (PL-034).
+
+## Evidências (local)
+`test:pg` 20/20; harness 33/33; S2.3a 15; S2.3b 9; S2.3c 13; S2.3d 11; S2.3e 22; f2-1b2 56/56; diferencial 13/13; `test:sql` ok; replay 32/32 `aprovado_com_ressalvas`; Vitest 889/860/29. CI do head: PR.
+
+## Pendências e riscos
+Relatório §5: índice legado × F18 (G09 não ativado), `lido_por` e aplicativo legado, retenção do log (E-09), F40 sem auditoria de leitura, T12 sem política/publicação, E-07, S2.4, X-01..X-11 abertas.
+
+## Transferência
+Nenhuma operação em andamento. Docker: 0 contêineres; 12 volumes preexistentes preservados; `dockerd` encerrado ao final.
+
+## Próxima ação exata
+Auditoria independente do ChatGPT e autorização expressa. **Não iniciar a S2.4.**
