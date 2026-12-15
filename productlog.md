@@ -1310,3 +1310,6 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 ### PL-2026-12-15-030 — S2.3a: revisão H01–H05 (PR #42)
 - Autoteste do harness passou a separar a integridade das 20 históricas (manifesto S2.2) da cadeia completa, com testes negativos; `test:s2-3a` entrou na CI (job não obrigatório); T02 passou a exigir exatamente 19 registros; remoção de volume anônimo do próprio contêiner do harness (causa raiz demonstrada, sem prune); testes de rollback individual, privilégios efetivos e autoelevação. Decisões S2-D22..D26 registradas (G01 futuro incluirá mesas; S2.3b não destrutiva). Nenhuma alteração de EEP, históricas, baseline ou hospedado. Aguarda auditoria independente.
+
+### PL-2026-12-15-031 — S2.3b: estrutura T03 (reservas)
+- Pós-merge do PR #42 registrado (main `9a44628…`). Uma migration estrutural não destrutiva em `reservas` (natureza, tipo_cliente, status_recepcao, no_show_em, obs_atendimento, versao, ultima_operacao_id e 10 CHECKs declarativos; exige tabela vazia, sem backfill). Testes `test:s2-3b` 9/9 e passo cumulativo na CI. Equivalência com fora_grade_roomservice, derivação do snapshot, índices e remoção de legado ficam para fatias seguintes. Aguarda auditoria independente.
