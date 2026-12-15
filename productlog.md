@@ -1313,3 +1313,6 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 ### PL-2026-12-15-031 — S2.3b: estrutura T03 (reservas)
 - Pós-merge do PR #42 registrado (main `9a44628…`). Uma migration estrutural não destrutiva em `reservas` (natureza, tipo_cliente, status_recepcao, no_show_em, obs_atendimento, versao, ultima_operacao_id e 10 CHECKs declarativos; exige tabela vazia, sem backfill). Testes `test:s2-3b` 9/9 e passo cumulativo na CI. Equivalência com fora_grade_roomservice, derivação do snapshot, índices e remoção de legado ficam para fatias seguintes. Aguarda auditoria independente.
+
+### PL-2026-12-15-032 — S2.3c: integridade estrutural de T03
+- Pós-merge do PR #43 registrado (main `876da5f…`). Uma migration: coerência complementar da natureza (linha vazia não mascara bloqueio), CHECKs de posição/pessoas/cronômetro/origem, FK hospede_id ON DELETE RESTRICT e índices I01/I03/I09/I10, coexistindo com o índice legado (preservado, S2-D25). Testes test:s2-3c 13/13 (inclui concorrência com duas conexões) e passo cumulativo na CI. Room service × tipo_cliente (G02), G07/G11/G01/F14 e E-07 permanecem pendentes. Aguarda auditoria independente.
