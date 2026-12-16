@@ -16,6 +16,7 @@
     "test:s2-3b": "node --test --test-timeout=240000 scripts/s2-3b/testes-s2-3b.mjs",
     "test:s2-3c": "node --test --test-timeout=240000 scripts/s2-3c/testes-s2-3c.mjs",
     "test:s2-3d": "node --test --test-timeout=240000 scripts/s2-3d/testes-s2-3d.mjs",
+    "test:s2-3e": "node --test --test-timeout=300000 scripts/s2-3e/testes-s2-3e.mjs",
     "test:f2-1b2:diferencial": "node --test scripts/f2-1b2/testes-diferenciais.mjs scripts/f2-1b2/testes-replay-pg.mjs scripts/f2-1b2/testes-proveniencia-git.mjs",
     "test:f2-1b2": "node --test scripts/f2-1b2/testes-normalizador.mjs scripts/f2-1b2/testes-pareamento.mjs scripts/f2-1b2/testes-auditoria.mjs scripts/f2-1b2/testes-catalogo.mjs"
   },
