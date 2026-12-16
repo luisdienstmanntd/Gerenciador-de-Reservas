@@ -294,6 +294,17 @@ test('07 F15/G06: linhas por horário (ativo/inativo/avulso) + extras do dia; oc
     assert.equal(await cod(c => c.query(insRes({posicao: 1})), {uid: U.rec, role: 'authenticated'}), null);
     assert.equal(await cod(c => c.query(insRes({posicao: 3})), {uid: U.rec, role: 'authenticated'}), 'RS002');
     const fx = await um(`select prosecdef d, provolatile v from pg_proc where proname='verificar_linhas_grade'`); assert.deepEqual([fx.d, fx.v], [false, 'v']);
+    // H03: grade_bloco (DEFINER) só devolve configuração a quem a matriz 8.3 permite (recepção, Osteria, gerência); contextos internos seguem
+    const gb = (k, role = 'authenticated') => tx(c => um(`select linhas, inativo from public.grade_bloco('${FUT}'::date, '20:00'::time)`), {uid: U[k], role});
+    for (const k of ['ger', 'rec', 'ost']) { const o = await gb(k); assert.equal(o.erro, null, `${k}: ${o.erro?.message}`); assert.deepEqual([o.out.linhas, o.out.inativo], [3, false], k); }
+    for (const k of ['fin', 'sem', 'ina']) assert.equal((await gb(k)).erro?.code, '42501', `${k} não obtém configuração da grade`);
+    assert.equal((await tx(c => um(`select linhas from public.grade_bloco('${FUT}'::date, '20:00'::time)`), {role: 'service_role'})).out.linhas, 3, 'servidor (service_role) e proprietário seguem funcionando');
+    assert.equal(await cod(c => c.query(`select * from public.grade_bloco('${FUT}'::date, '20:00'::time)`), {role: 'anon'}), '42501', 'anon sem EXECUTE');
+    assert.equal(await cod(c => c.query(`select set_config('request.jwt.claims', '{"role":"gerencia"}', true)`).then(() => c.query(`select * from public.grade_bloco('${FUT}'::date, '20:00'::time)`)), {uid: U.sem, role: 'authenticated'}), '42501', 'claim forjado não concede acesso');
+    const ef = await q(`select r, has_function_privilege(r, 'public.grade_bloco(date,time without time zone)', 'EXECUTE') x from unnest(array['anon','authenticated','service_role']) r order by 1`);
+    assert.deepEqual(ef.map(x => [x.r, x.x]), [['anon', false], ['authenticated', true], ['service_role', true]], 'privilégios efetivos inalterados (sem ampliação)');
+    assert.equal((await tx(c => c.query(insRes({posicao: 1})), {uid: U.rec, role: 'authenticated'})).erro, null, 'F15 legítima (recepção) continua funcionando');
+    assert.equal((await tx(c => c.query(insRes({posicao: 1})), {uid: U.fin, role: 'authenticated'})).erro?.code, '42501', 'financeiro não escreve reserva nem lê a grade pelo gatilho');
 });
 
 test('08 F16/G07+G11: reserva real nunca é excluída nem muda de natureza/hóspede-nulo; bloqueio_origem_id imutável; bloqueios removíveis', async () => {
@@ -365,6 +376,21 @@ test('11 F38/G12/G13: sinais sem dado pessoal, chaves por data e de notificaçõ
     assert.deepEqual((await q(`select pubname, tablename from pg_publication_tables order by 1,2`)), snapAntes.publicacao, 'P01 não antecipada');
     assert.equal((await tx(c => c.query(ins('reservas', res())), {uid: U.rec, role: 'authenticated'})).erro, null, 'API insere reserva e o sinal (definer) é gravado sem privilégio em sinais_realtime');
     assert.equal(await cod(c => c.query(`select 1 from public.sinais_realtime`), {uid: U.rec, role: 'authenticated'}), '42501', 'T12 continua fechada (política de leitura é da S2.4)');
+    // H02: chaves em ISO (reservas:AAAA-MM-DD) independentemente de DateStyle; nenhuma chave duplicada para a mesma data
+    for (const estilo of ['ISO, YMD', 'SQL, DMY', 'SQL, MDY', 'German, DMY', 'Postgres, DMY']) {
+        const o = await tx(async c => {
+            await c.query(`set local datestyle = '${estilo}'`); await c.query(`delete from public.sinais_realtime`);
+            const r = res({data: FUT}), b = res({data: FUT, natureza: 'bloqueio_manual', posicao: 1, hospede_id: undefined});
+            await c.query(ins('reservas', r)); await c.query(ins('reservas', b));
+            await c.query(`set local datestyle = 'German, DMY'`); await c.query(`update public.reservas set obs='x' where id='${r.id}'`);
+            await c.query(`set local datestyle = 'SQL, MDY'`); await c.query(`update public.reservas set data='${FUT2}' where id='${r.id}'`);
+            await c.query(`set local datestyle = 'Postgres, DMY'`); await c.query(`delete from public.reservas where id='${b.id}'`);
+            return (await q(`select chave from public.sinais_realtime order by chave`)).map(x => x.chave);
+        });
+        assert.equal(o.erro, null, `${estilo}: ${o.erro?.message}`);
+        assert.deepEqual(o.out, [`reservas:${FUT}`, `reservas:${FUT2}`], `${estilo}: só chaves ISO, sem duplicatas (inserção, alteração, movimentação e exclusão)`);
+        assert.ok(o.out.every(k => /^reservas:\d{4}-\d{2}-\d{2}$/.test(k)));
+    }
 });
 
 test('12 A09/F05/F33: lido_por uuid[]; identidade só de auth.uid(); idempotente; visibilidade por perfil; concorrência preserva leitores; assinatura legada sem EXECUTE', async () => {
@@ -488,10 +514,10 @@ test('15 F32: colunas e linhas por perfil (matriz 8.3), janelas, conflito_mesa, 
     const bloq = res({data: HOJE, natureza: 'bloqueio_manual', posicao: 2, original_base: '21:30', horario: '21:30', hospede_id: undefined});
     const fx = async c => { for (const x of [hoje, dup, roomHoje, curso, fim, aguard, pend, pendRes, futuro, bloq]) await c.query(ins('reservas', x));
         await c.query(`insert into public.notificacoes(texto, reserva_id, tipo_evento, resolvido_em, resolvido_por_id, resolvido_por) values ('r', '${pendRes.id}', 'chegada_sem_cronometro', now(), '${U.ger}', 'Usuário ger')`); };
-    const chamar = async (k, de = PASSADO, ate = FUT, filtro = null) => (await tx(async c => { await fx(c); return ler(de, ate, filtro); }, {uid: U[k], role: 'authenticated'}));
+    const chamar = async (k, de = PASSADO, ate = FUT, filtro = null) => (await tx(async c => { const sub = (await um(`select current_setting('request.jwt.claim.sub', true) s`, [], c)).s; await c.query('reset role'); await c.query(`select set_config('request.jwt.claim.sub', '', true)`); await fx(c); await c.query(`select set_config('request.jwt.claim.sub', $1, true)`, [sub]); await c.query('set local role authenticated'); return ler(de, ate, filtro); }, {uid: U[k], role: 'authenticated'}));
     const idsDe = a => new Set(a.map(x => x.id));
     const K_FIN = ['cancelado_em', 'chd', 'data', 'hospede', 'horario', 'id', 'pagamento', 'paxs', 'status_recepcao'].sort();
-    const K_OST = ['bloqueado', 'cancelado_em', 'chd', 'conflito_mesa', 'data', 'fim_mesa', 'hospede', 'horario', 'id', 'inicio_mesa', 'mesa_identificador', 'natureza', 'obs', 'obs_atendimento', 'original_base', 'paxs', 'posicao', 'somente_hospedes', 'status_recepcao', 'versao'].sort();
+    const K_OST = ['chd', 'conflito_mesa', 'data', 'fim_mesa', 'hospede', 'horario', 'id', 'inicio_mesa', 'mesa_identificador', 'obs', 'obs_atendimento', 'original_base', 'paxs', 'posicao', 'status_recepcao'].sort();
     const K_REC = ['atualizado_em', 'avulsa', 'bloqueado', 'bloqueio_origem_id', 'cancelado_em', 'chd', 'confiavel_para_tempo', 'conflito_mesa', 'criado_em', 'data', 'deposito_retido', 'fim_mesa', 'fora_grade_roomservice', 'hospede', 'hospede_id', 'horario',
         'id', 'inicio_mesa', 'menu_degustacao', 'mesa_identificador', 'natureza', 'no_show_em', 'obs', 'obs_atendimento', 'original_base', 'origem_dados', 'pagamento', 'paxs', 'posicao', 'somente_hospedes', 'status_recepcao', 'tipo_cliente', 'versao'].sort();
     // gerência
@@ -508,7 +534,7 @@ test('15 F32: colunas e linhas por perfil (matriz 8.3), janelas, conflito_mesa, 
     o = await chamar('rec'); assert.equal(o.out.length, 10); assert.deepEqual(chavesDe(o.out)[0], K_REC); assert.equal(porId[hoje.id].pagamento, 'pago');
     assert.equal((await chamar('rec', PASSADO, FUT, 'pendencias_chegada')).erro?.code, '42501', 'filtro só da gerência');
     // financeiro: só reservas reais, sem obs/telefone
-    o = await chamar('fin'); assert.equal(o.out.length, 9, 'bloqueio fora'); assert.deepEqual(chavesDe(o.out)[0], K_FIN); assert.ok(!idsDe(o.out).has(bloq.id));
+    o = await chamar('fin'); assert.equal(o.erro, null, o.erro?.message); assert.equal(o.out.length, 9, 'bloqueio fora'); assert.deepEqual(chavesDe(o.out)[0], K_FIN); assert.ok(!idsDe(o.out).has(bloq.id));
     assert.deepEqual(Object.keys(o.out[0].hospede).sort(), ['apto', 'codigo_reserva', 'id', 'nome', 'tipo']); assert.doesNotMatch(JSON.stringify(o.out), /telefone|obs recepção|deposito/);
     // osteria: hoje+ e em curso; sem dados financeiros
     o = await chamar('ost'); assert.deepEqual(idsDe(o.out), new Set([hoje.id, dup.id, roomHoje.id, bloq.id, futuro.id, curso.id]), 'hoje+ e atendimento em curso; histórico concluído/aguardando/pendência: não');
@@ -562,6 +588,16 @@ test('17 F30: travas na ordem determinística, exclusão mútua, compartilhada×
         // exclusão mútua por dia
         await c.query('begin'); await trav(c, [D1]);
         await c2.query('begin'); let p = H.liquidar(trav(c2, [D1])); assert.equal(await H.esperarBloqueio(obs, c2, p), 'advisory'); await c.query('commit'); await p.p; assert.equal(p.ok, true, p.erro?.message); await c2.query('commit');
+        // H01: identidade da trava independe do DateStyle da sessão: a mesma data disputa a mesma trava; datas diferentes seguem independentes
+        for (const [ea, eb] of [['SQL, DMY', 'German, DMY'], ['ISO, YMD', 'Postgres, MDY']]) {
+            await c.query(`set datestyle = '${ea}'`); await c2.query(`set datestyle = '${eb}'`);
+            await c.query('begin'); await trav(c, [D1]);
+            await c2.query('begin'); await trav(c2, [D2]);   // data diferente: não espera
+            p = H.liquidar(trav(c2, [D1])); assert.equal(await H.esperarBloqueio(obs, c2, p), 'advisory', `${ea} × ${eb}: a mesma data disputa a mesma trava`);
+            await c.query('commit'); await p.p; assert.equal(p.ok, true, p.erro?.message); await c2.query('commit');
+        }
+        await c.query(`reset datestyle`); await c2.query(`reset datestyle`);
+        assert.doesNotMatch((await um(`select prosrc from pg_proc where proname='f30_adquirir_travas'`)).prosrc, /d::text/, 'sem conversão de data dependente da sessão');
         // dias diferentes e global compartilhada: sem bloqueio
         await c.query('begin'); await trav(c, [D1]); await c2.query('begin'); await trav(c2, [D2]); await c.query('commit'); await c2.query('commit');
         // global EXCLUSIVA espera as compartilhadas e vice-versa
@@ -640,6 +676,13 @@ test('18 F11a/F11c: abertura e posse, recuperação, ocupada, nada a fazer (sem 
     }
     ({out} = await tx(async c => { await concl(c); const x = res({...base, status_recepcao: 'chegou'}); await c.query(ins('reservas', x)); await c.query(`insert into public.notificacoes(texto, reserva_id, tipo_evento) values ('p','${x.id}','chegada_sem_cronometro')`); return abrir(c); }));
     assert.equal(out.resultado, 'nada_a_fazer', 'pendência já sinalizada não reabre a rotina');
+    // H04: a elegibilidade é data < dia_operacional(); a referência (anterior) só identifica a execução
+    ({out, erro} = await tx(async c => { await concl(c); await c.query(ins('execucoes_rotina', {rotina: 'fechar_no_shows', referencia: PASSADO, status: 'concluida', posse_ate: new Date().toISOString(), quantidade: 0, quantidade_pendencias: 0, concluido_em: new Date().toISOString()}));
+        await c.query(ins('reservas', res({...base}))); const a = await abrir(c, PASSADO); const e = (await exec(c)).filter(x => x.status === 'em_andamento'); return {a, e}; }));
+    assert.equal(erro, null, erro?.message); assert.equal(out.a.resultado, 'aberta', 'elegível não é ignorado com referência anterior mesmo havendo concluída dessa referência');
+    assert.equal(out.e[0].referencia.toISOString().slice(0, 10), PASSADO, 'a referência continua sendo a identificação da execução');
+    ({out} = await tx(async c => { await c.query(`delete from public.reservas`); await concl(c); const x = res({...base, status_recepcao: 'chegou'}); await c.query(ins('reservas', x)); return abrir(c, PASSADO); }));
+    assert.equal(out.resultado, 'aberta', 'pendência de dia anterior à data operacional também abre, qualquer que seja a referência');
     // 5. F11a não altera reservas, notificações nem log
     ({out} = await tx(async c => { const rb = res(base); await c.query(ins('reservas', rb)); const a = await um(`select count(*)::int n from public.notificacoes`); await abrir(c); return {a, r: await um(`select status_recepcao s, versao::text v from public.reservas where id='${rb.id}'`), n: (await um(`select count(*)::int n from public.notificacoes`)).n, l: (await um(`select count(*)::int n from public.reservas_log`)).n}; }));
     assert.deepEqual([out.r.s, out.r.v, out.n, out.l], ['aguardando', '1', out.a.n, 0]);
@@ -647,8 +690,18 @@ test('18 F11a/F11c: abertura e posse, recuperação, ocupada, nada a fazer (sem 
     for (const d of [null, FUT]) assert.equal((await tx(c => abrir(c, d))).erro?.code, '22023', String(d));
     // 7. F11c
     const falha = async (c, id, tk, det) => (await um(`select public.rotina_registrar_falha($1::uuid,$2::uuid,$3) r`, [id, tk, det], c)).r;
-    ({out, erro} = await tx(async c => { const a = await abrir(c); const longo = 'x'.repeat(900); const r1 = await falha(c, a.execucao_id, a.token, longo); const e = (await exec(c))[0]; const r2 = await falha(c, a.execucao_id, a.token, 'outro'); return {r1, r2, e, e2: (await exec(c))[0], a}; }));
-    assert.equal(erro, null, erro?.message); assert.deepEqual([out.r1, out.r2, out.e.status, out.e.detalhe.length, out.e2.detalhe.length, out.e.concluido_em !== null], [true, true, 'falha', 500, 500, true], 'registra, trunca e é idempotente');
+    ({out, erro} = await tx(async c => { const a = await abrir(c); const longo = 'x'.repeat(900); const r1 = await falha(c, a.execucao_id, a.token, longo); const e = (await exec(c))[0]; const r2 = await falha(c, a.execucao_id, a.token, 'TIMEOUT'); return {r1, r2, e, e2: (await exec(c))[0], a}; }));
+    assert.equal(erro, null, erro?.message); assert.deepEqual([out.r1, out.r2, out.e.status, out.e.detalhe, out.e2.detalhe, out.e.concluido_em !== null], [true, true, 'falha', 'ERRO_NAO_CLASSIFICADO', 'ERRO_NAO_CLASSIFICADO', true], 'registra, não persiste texto livre e é idempotente');
+    // H05: só códigos técnicos controlados; nenhum texto bruto, dado pessoal ou token é persistido
+    for (const [entrada, esperado] of [['TIMEOUT', 'TIMEOUT'], ['DEADLOCK', 'DEADLOCK'], ['SQLSTATE:40001', 'SQLSTATE:40001'], ['SQLSTATE:RS012', 'SQLSTATE:RS012'], [null, 'ERRO_NAO_INFORMADO'],
+        ['erro ao processar maria@exemplo.com cpf 123.456.789-00', 'ERRO_NAO_CLASSIFICADO'], ['Bearer eyJhbGciOiJIUzI1NiJ9.abc.def', 'ERRO_NAO_CLASSIFICADO'], ['SQLSTATE:40001 Maria da Silva', 'ERRO_NAO_CLASSIFICADO'],
+        ['timeout', 'ERRO_NAO_CLASSIFICADO'], ['MARIA', 'ERRO_NAO_CLASSIFICADO'], ['', 'ERRO_NAO_CLASSIFICADO']]) {
+        const o = await tx(async c => { const a = await abrir(c); const ok = await falha(c, a.execucao_id, a.token, entrada); const e = (await exec(c))[0]; return {ok, e, a}; });
+        assert.equal(o.erro, null, `${entrada}: ${o.erro?.message}`); assert.equal(o.out.ok, true); assert.equal(o.out.e.detalhe, esperado, String(entrada)); assert.equal(o.out.e.status, 'falha');
+        assert.ok(!JSON.stringify(o.out.e).includes('@') && !o.out.e.detalhe.includes(o.out.a.token), 'sem dado pessoal nem token');
+    }
+    const tokenComoDetalhe = await tx(async c => { const a = await abrir(c); await falha(c, a.execucao_id, a.token, a.token); return (await exec(c))[0].detalhe; });
+    assert.equal(tokenComoDetalhe.out, 'ERRO_NAO_CLASSIFICADO', 'o token de posse nunca é gravado em detalhe');
     for (const [rotulo, prep] of [['token errado', a => [a.execucao_id, randomUUID()]], ['execução inexistente', a => [randomUUID(), a.token]], ['token de outra execução', a => [a.execucao_id, randomUUID()]]])
         assert.equal((await tx(async c => { const a = await abrir(c); const [i, t] = prep(a); await falha(c, i, t, 'x'); })).erro?.code, 'RS012', rotulo);
     ({out, erro} = await tx(async c => { const a = await abrir(c); await c.query(`update public.execucoes_rotina set posse_ate = now() - interval '1 second'`); const b = await abrir(c); let e = null; try { await c.query('savepoint s'); await falha(c, a.execucao_id, a.token, 'tardia'); } catch (x) { e = x.code; await c.query('rollback to savepoint s'); } return {e, e0: (await exec(c))[0].status, e1: (await exec(c))[1].status, b}; }));
@@ -668,6 +721,14 @@ test('18 F11a/F11c: abertura e posse, recuperação, ocupada, nada a fazer (sem 
         assert.equal(await H.esperarBloqueio(obs, c2, pp), 'advisory'); await c.query('commit'); await pp.p; await c2.query('commit');
         assert.deepEqual([a1.resultado, pp.res.rows[0].resultado], ['aberta', 'ocupada']); assert.equal((await um(`select count(*)::int n from public.execucoes_rotina where status='em_andamento'`)).n, 1);
         assert.equal((await um(`select count(*)::int n from public.execucoes_rotina`)).n, 1);
+        // H04: a posse é avaliada com o instante real APÓS a espera pela trava (não com o início da transação)
+        await c.query(`delete from public.execucoes_rotina`); const velha = randomUUID();
+        await c.query('begin'); await c.query(`select pg_advisory_xact_lock(hashtextextended('rs:rotina:fechar_no_shows', 0))`);
+        await c.query(ins('execucoes_rotina', {id: velha, rotina: 'fechar_no_shows', referencia: HOJE, status: 'em_andamento'}).replace(') values (', ', posse_ate) values (').replace(/\)$/, ", clock_timestamp() + interval '2 seconds')"));
+        await c2.query('begin'); await c2.query('select 1'); const pq = H.liquidar(c2.query(`select * from public.rotina_abrir('${HOJE}')`));
+        assert.equal(await H.esperarBloqueio(obs, c2, pq), 'advisory'); await new Promise(r => setTimeout(r, 3500)); await c.query('commit'); await pq.p; await c2.query('commit');
+        assert.equal(pq.ok, true, pq.erro?.message); assert.equal(pq.res.rows[0].resultado, 'aberta', 'a posse venceu durante a espera: a execução antiga é substituída');
+        assert.equal((await um(`select status from public.execucoes_rotina where id='${velha}'`)).status, 'abandonada');
     } finally { try { await c.query('rollback'); } catch {} try { await c2.query('rollback'); } catch {} await c.query(`delete from public.execucoes_rotina`); await c2.end(); }
     // 10. papel mínimo (B01): só EXECUTE em F11a/F11c, USAGE no esquema; nenhum privilégio de tabela; sem F11b
     const exec_ = (await q(`select p.oid::regprocedure::text f from pg_proc p where p.pronamespace='public'::regnamespace and exists (select 1 from aclexplode(p.proacl) a where a.grantee = 'rotina_no_show'::regrole) order by 1`)).map(x => x.f);   // concessões explícitas (as funções legadas ainda herdam PUBLIC até a S2.4)

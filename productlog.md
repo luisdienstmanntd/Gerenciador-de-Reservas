@@ -1322,3 +1322,6 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 ### PL-2026-12-16-034 — S2.3e: funções independentes de E-07
 - Pós-merge do PR #45 registrado (main `dd424486a343b34546bd6468cec9d8ed933cf7b4`). Quatro migrations não destrutivas (cadeia de 32, hash `58febd7e5f1ac18020936fc2a34ed53c2357d88b6d776c4dd1a975c9310a718a`): funções de base e integridade (F09/F10, F01–F03, F07, F08, F15–F17), notificações (A09 `lido_por` uuid[], F05, F06, F33; F18 sem G09 por causa do índice legado), sinais, leitura e consultas (F38, F32, F39, F40) e rotina/travas (F11a, F11c, núcleo F30, papel `rotina_no_show` sem credencial). Suíte `test:s2-3e` 22/22 integrada à CI cumulativa; sem acesso ao hospedado, sem E-07, sem S2.4. Aguarda auditoria independente.
+
+### PL-2026-12-16-035 — S2.3e: revisão H01–H06 (PR #46)
+- Auditoria independente do PR #46 (SHA `dc9c5af6`) corrigida nas 4 migrations ainda não integradas: trava de dia e chaves de sinal em formato ISO independente de DateStyle, controle de acesso de `grade_bloco`, elegibilidade de F11a por `dia_operacional()` com posse avaliada após as travas, `detalhe` de F11c restrito a códigos técnicos controlados, F32 da Osteria conforme a matriz 8.3 (decisões pendentes registradas). Cadeia de 32 `6f11e904ab5fb34d0854cadf364a3b5e2d21df34552684f83479c5b84f86c8ce`; G09 segue desativado; sem S2.4.

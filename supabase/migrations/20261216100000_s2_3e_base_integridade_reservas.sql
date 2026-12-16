@@ -127,8 +127,15 @@ revoke all on function public.limpar_logs_antigos(int) from public, anon, authen
 create function public.grade_bloco(p_data date, p_bloco time, out linhas integer, out inativo boolean)
 language plpgsql volatile security definer set search_path = ''
 as $$
-declare h record; v_extras integer;
+declare h record; v_extras integer; v_api boolean;
 begin
+  -- Controle de acesso (matriz 8.3: horarios_servico/config_dia só para recepção, Osteria e gerência). Chamadas vindas de papel de API
+  -- (authenticated/anon ou requisição com identidade) exigem perfil ativo permitido; financeiro, sem perfil e inativo recebem 42501.
+  -- Contextos internos (proprietário, service_role, gatilhos dentro de rotinas de servidor) seguem sem perfil.
+  v_api := coalesce(current_setting('role', true), 'none') in ('authenticated', 'anon') or auth.uid() is not null;
+  if v_api and not coalesce(public.perfil_atual() = any (array['recepcao', 'osteria', 'gerencia']), false) then
+    raise exception 'configuração da grade não disponível ao perfil' using errcode = '42501';
+  end if;
   select s.ativo, s.linhas_base into h from public.horarios_servico s where s.horario = p_bloco;
   if not found then linhas := 1; inativo := false;
   elsif h.ativo then linhas := h.linhas_base; inativo := false;

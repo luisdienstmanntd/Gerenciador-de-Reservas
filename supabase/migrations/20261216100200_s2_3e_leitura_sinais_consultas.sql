@@ -25,9 +25,9 @@ as $$
 declare v_chaves text[];
 begin
   if tg_table_name = 'reservas' then
-    if tg_op = 'INSERT' then v_chaves := array['reservas:' || new.data::text];
-    elsif tg_op = 'DELETE' then v_chaves := array['reservas:' || old.data::text];
-    else v_chaves := (select array_agg(distinct 'reservas:' || d::text order by 'reservas:' || d::text) from unnest(array[old.data, new.data]) d);
+    if tg_op = 'INSERT' then v_chaves := array['reservas:' || to_char(new.data, 'YYYY-MM-DD')];
+    elsif tg_op = 'DELETE' then v_chaves := array['reservas:' || to_char(old.data, 'YYYY-MM-DD')];
+    else v_chaves := (select array_agg(distinct 'reservas:' || to_char(d, 'YYYY-MM-DD') order by 'reservas:' || to_char(d, 'YYYY-MM-DD')) from unnest(array[old.data, new.data]) d);
     end if;
   else
     v_chaves := array['notificacoes'];
@@ -92,8 +92,7 @@ begin
       when 'osteria' then jsonb_build_object(
         'id', v.id, 'data', v.data, 'horario', v.horario, 'original_base', v.original_base, 'posicao', v.posicao, 'paxs', v.paxs, 'chd', v.chd,
         'mesa_identificador', v.mesa_identificador, 'status_recepcao', v.status_recepcao, 'inicio_mesa', v.inicio_mesa, 'fim_mesa', v.fim_mesa,
-        'obs', v.obs, 'obs_atendimento', v.obs_atendimento, 'natureza', v.natureza, 'bloqueado', v.bloqueado, 'somente_hospedes', v.somente_hospedes,
-        'cancelado_em', v.cancelado_em, 'versao', v.versao, 'conflito_mesa', v.conflito_mesa,
+        'obs', v.obs, 'obs_atendimento', v.obs_atendimento, 'conflito_mesa', v.conflito_mesa,
         'hospede', jsonb_build_object('nome', v.h_nome, 'apto', v.h_apto, 'tipo', v.h_tipo))
       else jsonb_build_object(
         'id', v.id, 'hospede_id', v.hospede_id, 'mesa_identificador', v.mesa_identificador, 'data', v.data, 'horario', v.horario,

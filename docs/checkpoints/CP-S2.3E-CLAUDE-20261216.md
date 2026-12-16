@@ -7,7 +7,10 @@ Escopo autorizado: **exclusivamente a S2.3e** (F01–F03, F05–F10, F15–F18, 
 PR #45 (head `bdfba2c14a8c8d2560c183017d84b00564624e40`) integrado; **main homologada `dd424486a343b34546bd6468cec9d8ed933cf7b4`**; CI pós-merge conforme informado: Quality run `49662138052`, PostgreSQL harness run `49662137913`; harness + cumulativos 101/101, diferencial 13/13, reconstrução 28/28 `aprovado_com_ressalvas`; cadeia de 28 `436b3a73…`. S2.3d homologada.
 
 ## Feito
-4 migrations (`20261216100000_…` a `20261216100300_…`); `scripts/s2-3e/testes-s2-3e.mjs` + `npm run test:s2-3e` (22/22); passo cumulativo na CI; `docs/S2.3e-relatorio.md`; `docs/S2.3e-manifesto-cadeia.json` (32; hash `58febd7e…`); `IA_ESTADO.md`; `productlog.md` (PL-034).
+4 migrations (`20261216100000_…` a `20261216100300_…`); `scripts/s2-3e/testes-s2-3e.mjs` + `npm run test:s2-3e` (22/22); passo cumulativo na CI; `docs/S2.3e-relatorio.md`; `docs/S2.3e-manifesto-cadeia.json` (32; hash `6f11e904…`); `IA_ESTADO.md`; `productlog.md` (PL-034).
+
+## Revisão H01–H06 (auditoria independente do PR #46; SHA anterior `dc9c5af6bf5c5b838136614d07466a5b876e5cd7`)
+Corrigidas as 4 migrations não integradas: H01 trava de dia e H02 chaves de sinal em ISO (`to_char`), H03 controle de acesso de `grade_bloco`, H04 elegibilidade F11a por `dia_operacional()` e posse por `clock_timestamp()`, H05 `detalhe` de F11c só com códigos controlados, H06 F32 da Osteria conforme a matriz 8.3 (decisões pendentes no relatório §4.1). Cadeia de 32: `6f11e904ab5fb34d0854cadf364a3b5e2d21df34552684f83479c5b84f86c8ce`. G09 segue desativado.
 
 ## Evidências (local)
 `test:pg` 20/20; harness 33/33; S2.3a 15; S2.3b 9; S2.3c 13; S2.3d 11; S2.3e 22; f2-1b2 56/56; diferencial 13/13; `test:sql` ok; replay 32/32 `aprovado_com_ressalvas`; Vitest 889/860/29. CI do head: PR.

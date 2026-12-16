@@ -8,7 +8,7 @@
   "hashConjuntoCadeia25": "8fb7feef1b581f31bd08c397678ff7874a3fc5c5dc587cce592e58b5166272b3",
   "hashConjuntoCadeia26": "8423a990aa165049cb35b9996920c4f0c8714d536a49bf52851b3cede9a883ae",
   "hashConjuntoCadeia28": "436b3a73354c665c5a283666ca2993e623d89bebc3d16dbc93dcfc507e9a0a54",
-  "hashConjuntoCadeia32": "58febd7e5f1ac18020936fc2a34ed53c2357d88b6d776c4dd1a975c9310a718a",
+  "hashConjuntoCadeia32": "6f11e904ab5fb34d0854cadf364a3b5e2d21df34552684f83479c5b84f86c8ce",
   "formulaHashConjunto": "sha256 de linhas '<sha256>  <arquivo>' unidas por \\n, na ordem cronológica",
   "harness": "1.1.0 (inalterado nesta fatia)",
   "servidor": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -305,8 +305,8 @@
     {
       "ordem": 29,
       "arquivo": "20261216100000_s2_3e_base_integridade_reservas.sql",
-      "bytes": 14881,
-      "sha256": "033c06c9eda876d206bccded4d70ebb65a68159b5a1a3cf4abc5c206dd3cfd75",
+      "bytes": 15620,
+      "sha256": "286cdf59db3be430bd9604f24fac76be32f2be1ca8b61177cfd2683c293fc52a",
       "origem": "incremental S2.3e",
       "estadoTransacional": "envolvida_pelo_replay",
       "resultadoReconstrucao1": "aplicada",
@@ -327,8 +327,8 @@
     {
       "ordem": 31,
       "arquivo": "20261216100200_s2_3e_leitura_sinais_consultas.sql",
-      "bytes": 12098,
-      "sha256": "6c08a54dc4f3973139f29905bc0c141cd4484bdd70b952e612ed95218f70bcc3",
+      "bytes": 12016,
+      "sha256": "59f851228b4fe834997cee1ecb4dcd36eea6c1842ffa1db22d22da4be9cca537",
       "origem": "incremental S2.3e",
       "estadoTransacional": "envolvida_pelo_replay",
       "resultadoReconstrucao1": "aplicada",
@@ -338,13 +338,14 @@
     {
       "ordem": 32,
       "arquivo": "20261216100300_s2_3e_rotina_f11_nucleo_f30.sql",
-      "bytes": 12955,
-      "sha256": "443ef084bd5859b21c64ee4286919cf285ef7c6564343c615f6877082c63fe86",
+      "bytes": 14242,
+      "sha256": "97cc4d7fd18ec6608715f012f7c4a7c4713df99f5282ca1adf6a47037b51ca3e",
       "origem": "incremental S2.3e",
       "estadoTransacional": "envolvida_pelo_replay",
       "resultadoReconstrucao1": "aplicada",
       "resultadoReconstrucao2": "aplicada",
       "justificativa": "F11a, F11c e núcleo F30: abertura e registro de falha da rotina (papel mínimo sem credencial), travas determinísticas e travar_reserva."
     }
-  ]
+  ],
+  "revisao": "H01–H06 (auditoria do PR #46): as 4 migrations da S2.3e (ainda não integradas) foram corrigidas no próprio PR; a versão anterior (SHA dc9c5af6bf5c5b838136614d07466a5b876e5cd7) tinha hashConjuntoCadeia32 58febd7e5f1ac18020936fc2a34ed53c2357d88b6d776c4dd1a975c9310a718a."
 }

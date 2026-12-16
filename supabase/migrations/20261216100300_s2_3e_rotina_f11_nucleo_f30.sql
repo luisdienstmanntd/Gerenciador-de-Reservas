@@ -48,7 +48,7 @@ begin
   else perform pg_advisory_xact_lock_shared(hashtextextended('rs:global', 0)); end if;
   -- 2. dias, crescente
   for d in select distinct x1 from unnest(p_dias) x1 where x1 is not null order by 1 loop
-    perform pg_advisory_xact_lock(hashtextextended('rs:dia:' || d::text, 0));
+    perform pg_advisory_xact_lock(hashtextextended('rs:dia:' || to_char(d, 'YYYY-MM-DD'), 0));
   end loop;
   -- 3. mesas físicas, crescente
   for m in select distinct x1 from unnest(p_mesas) x1 where x1 is not null order by 1 loop
@@ -109,12 +109,12 @@ end $$;
 -- resultado: 'aberta' (devolve execucao_id e token), 'ocupada' (execução ativa com posse futura, em curso por F11b ou corrida perdida) ou
 -- 'nada_a_fazer' (zero elegíveis e zero pendências novas e já existe execução concluída da referência: nada é registrado). Há SEMPRE
 -- abertura quando existe elegível ou pendência (sem retorno antecipado). Posse vencida: a execução antiga vira 'abandonada' e a nova a
--- sucede (anterior_id, tentativa + 1). A elegibilidade (6.4) é relativa à referência: data < p_referencia.
+-- sucede (anterior_id, tentativa + 1). A elegibilidade (6.4) é `data < dia_operacional()` (avaliado após as travas); a referência só identifica a execução.
 -- Prazo de posse: 10 minutos (decisão desta fatia; a EEP não fixa o valor; E-06 pode ajustá-lo com o orquestrador).
 create function public.rotina_abrir(p_referencia date) returns table (resultado text, execucao_id uuid, token uuid)
 language plpgsql volatile security definer set search_path = ''
 as $$
-declare v_ativa public.execucoes_rotina; v_anterior uuid := null; v_tentativa integer := 1; v_eleg integer; v_pend integer; v_nova public.execucoes_rotina;
+declare v_ativa public.execucoes_rotina; v_anterior uuid := null; v_tentativa integer := 1; v_eleg integer; v_pend integer; v_nova public.execucoes_rotina; v_agora timestamptz; v_hoje date;
   c_posse constant interval := interval '10 minutes';
 begin
   if current_setting('transaction_isolation') <> 'read committed' then
@@ -124,9 +124,13 @@ begin
     raise exception 'referência inválida' using errcode = '22023';
   end if;
   perform pg_advisory_xact_lock(hashtextextended('rs:rotina:fechar_no_shows', 0));
+  -- Instante real APÓS a espera pela trava (now() é o início da transação e pode estar defasado): posse e dia operacional usam clock_timestamp().
+  v_agora := clock_timestamp();
+  v_hoje := (v_agora at time zone 'America/Sao_Paulo')::date;
+  if p_referencia > v_hoje then raise exception 'referência inválida' using errcode = '22023'; end if;
   select e.* into v_ativa from public.execucoes_rotina e where e.rotina = 'fechar_no_shows' and e.status = 'em_andamento' for update skip locked;
   if found then
-    if v_ativa.posse_ate > now() then
+    if v_ativa.posse_ate > v_agora then
       return query select 'ocupada'::text, null::uuid, null::uuid; return;
     end if;
     update public.execucoes_rotina e set status = 'abandonada', detalhe = 'posse vencida; substituída por nova tentativa' where e.id = v_ativa.id;
@@ -134,12 +138,13 @@ begin
   elsif exists (select 1 from public.execucoes_rotina e where e.rotina = 'fechar_no_shows' and e.status = 'em_andamento') then
     return query select 'ocupada'::text, null::uuid, null::uuid; return;   -- ativa, travada por F11b em curso
   end if;
+  -- Elegibilidade (6.4, única definição): data < dia_operacional(); a referência apenas identifica a execução.
   select count(*) into v_eleg from public.reservas r
-   where r.data < p_referencia and r.natureza = 'reserva' and r.cancelado_em is null and r.status_recepcao = 'aguardando'
+   where r.data < v_hoje and r.natureza = 'reserva' and r.cancelado_em is null and r.status_recepcao = 'aguardando'
      and r.inicio_mesa is null and r.fim_mesa is null and not r.fora_grade_roomservice
      and r.tipo_cliente is distinct from 'roomservice' and r.mesa_identificador is distinct from 'ROOM';
   select count(*) into v_pend from public.reservas r
-   where r.data < p_referencia and r.natureza = 'reserva' and r.cancelado_em is null and r.status_recepcao = 'chegou' and r.inicio_mesa is null
+   where r.data < v_hoje and r.natureza = 'reserva' and r.cancelado_em is null and r.status_recepcao = 'chegou' and r.inicio_mesa is null
      and not r.fora_grade_roomservice and r.tipo_cliente is distinct from 'roomservice'
      and not exists (select 1 from public.notificacoes n where n.reserva_id = r.id and n.tipo_evento = 'chegada_sem_cronometro');
   if v_eleg = 0 and v_pend = 0
@@ -147,8 +152,8 @@ begin
     return query select 'nada_a_fazer'::text, null::uuid, null::uuid; return;
   end if;
   begin
-    insert into public.execucoes_rotina(rotina, referencia, tentativa, status, anterior_id, posse_ate)
-    values ('fechar_no_shows', p_referencia, v_tentativa, 'em_andamento', v_anterior, now() + c_posse) returning * into v_nova;
+    insert into public.execucoes_rotina(rotina, referencia, tentativa, status, anterior_id, iniciado_em, posse_ate)
+    values ('fechar_no_shows', p_referencia, v_tentativa, 'em_andamento', v_anterior, v_agora, v_agora + c_posse) returning * into v_nova;
   exception when unique_violation then
     return query select 'ocupada'::text, null::uuid, null::uuid; return;
   end;
@@ -157,11 +162,13 @@ end $$;
 
 -- F11c — registro de falha (transação própria; persiste porque está FORA da transação de negócio desfeita) -------------------------
 -- Só atualiza se o token confere e a execução está em andamento; repetição idempotente sobre execução já 'falha' do mesmo token; qualquer
--- outro caso: RS012 sem efeito. O detalhe (até 500 caracteres) é de responsabilidade do orquestrador e não deve conter dado pessoal.
+-- outro caso: RS012 sem efeito. T10 não armazena dado pessoal: o texto livre de p_detalhe NUNCA é persistido. Persiste apenas um código
+-- técnico controlado: um dos códigos da lista fechada abaixo, ou 'SQLSTATE:<código>' (padrão do PostgreSQL/RS###); qualquer outro valor vira
+-- 'ERRO_NAO_CLASSIFICADO' (a falha é registrada mesmo assim) e nulo vira 'ERRO_NAO_INFORMADO'. O token jamais é gravado em detalhe.
 create function public.rotina_registrar_falha(p_execucao_id uuid, p_token uuid, p_detalhe text default null) returns boolean
 language plpgsql volatile security definer set search_path = ''
 as $$
-declare v public.execucoes_rotina;
+declare v public.execucoes_rotina; v_codigo text;
 begin
   select e.* into v from public.execucoes_rotina e where e.id = p_execucao_id for update;
   if not found or v.token is distinct from p_token then
@@ -171,7 +178,13 @@ begin
   if v.status <> 'em_andamento' then
     raise exception 'execução não está em andamento' using errcode = 'RS012';
   end if;
-  update public.execucoes_rotina e set status = 'falha', concluido_em = now(), detalhe = left(p_detalhe, 500) where e.id = p_execucao_id;
+  v_codigo := case
+    when p_detalhe is null then 'ERRO_NAO_INFORMADO'
+    when p_detalhe in ('TIMEOUT', 'CONEXAO_PERDIDA', 'DEADLOCK', 'ISOLAMENTO_INVALIDO', 'VERSAO_DIVERGENTE', 'FALHA_NEGOCIO', 'FALHA_INTERNA',
+                       'ORQUESTRADOR_INTERROMPIDO') then p_detalhe
+    when p_detalhe ~ '^SQLSTATE:(RS[0-9]{3}|[0-9]{2}[0-9A-Z]{3})$' then p_detalhe
+    else 'ERRO_NAO_CLASSIFICADO' end;
+  update public.execucoes_rotina e set status = 'falha', concluido_em = clock_timestamp(), detalhe = v_codigo where e.id = p_execucao_id;
   return true;
 end $$;
 
