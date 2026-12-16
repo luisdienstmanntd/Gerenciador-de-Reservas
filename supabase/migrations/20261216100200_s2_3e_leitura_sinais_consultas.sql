@@ -43,6 +43,7 @@ create trigger trg_g13_sinal_notificacoes after insert or update or delete on pu
 -- F32 ------------------------------------------------------------------------------------------------------------------------
 -- Colunas e linhas por perfil (matriz 8.3), listas EXPLÍCITAS (sem select *); nenhum nome de coluna vem do chamador.
 -- Janela (E-04): recepção, financeiro e gerência leem qualquer data; osteria lê hoje+ e, de datas anteriores, só atendimentos em curso.
+-- Osteria: somente reservas reais não canceladas, com `versao` (controle de concorrência de F14a–c); ver docs/S2.3e-adendo-H06.md.
 -- conflito_mesa: outra reserva ativa da mesma data com a mesma mesa física (atribuição antecipada repetida; não aplicável a ROOM).
 -- pendencia_chegada_sem_cronometro (só gerência, E-12): dia anterior, chegou, sem cronômetro, ainda não resolvida por F13.
 create function public.ler_reservas(p_de date, p_ate date, p_filtro text default null) returns jsonb[]
@@ -78,7 +79,9 @@ begin
   ), vis as (
     select * from base b
      where case v_perfil
-             when 'osteria' then (b.data >= v_hoje or (b.inicio_mesa is not null and b.fim_mesa is null))
+             -- Osteria (adendo H06): só reservas reais não canceladas (sem bloqueios nem linhas sem cliente), hoje+ ou atendimento em curso
+             when 'osteria' then (b.natureza = 'reserva' and b.cancelado_em is null
+                                  and (b.data >= v_hoje or (b.inicio_mesa is not null and b.fim_mesa is null)))
              when 'financeiro' then b.natureza = 'reserva'
              else true end
        and (p_filtro is null or b.pendencia)
@@ -92,7 +95,7 @@ begin
       when 'osteria' then jsonb_build_object(
         'id', v.id, 'data', v.data, 'horario', v.horario, 'original_base', v.original_base, 'posicao', v.posicao, 'paxs', v.paxs, 'chd', v.chd,
         'mesa_identificador', v.mesa_identificador, 'status_recepcao', v.status_recepcao, 'inicio_mesa', v.inicio_mesa, 'fim_mesa', v.fim_mesa,
-        'obs', v.obs, 'obs_atendimento', v.obs_atendimento, 'conflito_mesa', v.conflito_mesa,
+        'obs', v.obs, 'obs_atendimento', v.obs_atendimento, 'versao', v.versao, 'conflito_mesa', v.conflito_mesa,
         'hospede', jsonb_build_object('nome', v.h_nome, 'apto', v.h_apto, 'tipo', v.h_tipo))
       else jsonb_build_object(
         'id', v.id, 'hospede_id', v.hospede_id, 'mesa_identificador', v.mesa_identificador, 'data', v.data, 'horario', v.horario,

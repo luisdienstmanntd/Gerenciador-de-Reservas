@@ -301,6 +301,18 @@ test('07 F15/G06: linhas por horário (ativo/inativo/avulso) + extras do dia; oc
     assert.equal((await tx(c => um(`select linhas from public.grade_bloco('${FUT}'::date, '20:00'::time)`), {role: 'service_role'})).out.linhas, 3, 'servidor (service_role) e proprietário seguem funcionando');
     assert.equal(await cod(c => c.query(`select * from public.grade_bloco('${FUT}'::date, '20:00'::time)`), {role: 'anon'}), '42501', 'anon sem EXECUTE');
     assert.equal(await cod(c => c.query(`select set_config('request.jwt.claims', '{"role":"gerencia"}', true)`).then(() => c.query(`select * from public.grade_bloco('${FUT}'::date, '20:00'::time)`)), {uid: U.sem, role: 'authenticated'}), '42501', 'claim forjado não concede acesso');
+    // adendo H06 (item 5): restritiva em todos os contextos de identidade × papel de conexão
+    const gbq = `select * from public.grade_bloco('${FUT}'::date, '20:00'::time)`;
+    const ctx = async (uid, role) => (await tx(async c => { await c.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid ?? '']); if (role) await c.query(`set local role ${role}`); return c.query(gbq); })).erro?.code ?? null;
+    assert.equal(await ctx(null, 'authenticated'), '42501', 'authenticated sem identidade');
+    assert.equal(await ctx('00000000-0000-0000-0000-00000000dead', 'authenticated'), '42501', 'identidade inexistente');
+    assert.equal(await ctx(U.fin, 'service_role'), '42501', 'service_role carregando identidade de financeiro');
+    assert.equal(await ctx(U.ina, 'service_role'), '42501', 'service_role carregando identidade inativa');
+    assert.equal(await ctx(U.ger, 'service_role'), null, 'service_role com identidade de gerência');
+    assert.equal(await ctx(U.fin, null), '42501', 'proprietário (role none) carregando identidade de financeiro');
+    assert.equal(await ctx(null, null), null, 'proprietário sem identidade (migrations/manutenção)');
+    assert.equal(await ctx(U.rec, 'anon'), '42501', 'anon sem EXECUTE mesmo com identidade');
+    assert.equal(await ctx(null, 'service_role'), null, 'service_role sem identidade (servidor)');
     const ef = await q(`select r, has_function_privilege(r, 'public.grade_bloco(date,time without time zone)', 'EXECUTE') x from unnest(array['anon','authenticated','service_role']) r order by 1`);
     assert.deepEqual(ef.map(x => [x.r, x.x]), [['anon', false], ['authenticated', true], ['service_role', true]], 'privilégios efetivos inalterados (sem ampliação)');
     assert.equal((await tx(c => c.query(insRes({posicao: 1})), {uid: U.rec, role: 'authenticated'})).erro, null, 'F15 legítima (recepção) continua funcionando');
@@ -517,7 +529,7 @@ test('15 F32: colunas e linhas por perfil (matriz 8.3), janelas, conflito_mesa, 
     const chamar = async (k, de = PASSADO, ate = FUT, filtro = null) => (await tx(async c => { const sub = (await um(`select current_setting('request.jwt.claim.sub', true) s`, [], c)).s; await c.query('reset role'); await c.query(`select set_config('request.jwt.claim.sub', '', true)`); await fx(c); await c.query(`select set_config('request.jwt.claim.sub', $1, true)`, [sub]); await c.query('set local role authenticated'); return ler(de, ate, filtro); }, {uid: U[k], role: 'authenticated'}));
     const idsDe = a => new Set(a.map(x => x.id));
     const K_FIN = ['cancelado_em', 'chd', 'data', 'hospede', 'horario', 'id', 'pagamento', 'paxs', 'status_recepcao'].sort();
-    const K_OST = ['chd', 'conflito_mesa', 'data', 'fim_mesa', 'hospede', 'horario', 'id', 'inicio_mesa', 'mesa_identificador', 'obs', 'obs_atendimento', 'original_base', 'paxs', 'posicao', 'status_recepcao'].sort();
+    const K_OST = ['chd', 'conflito_mesa', 'data', 'fim_mesa', 'hospede', 'horario', 'id', 'inicio_mesa', 'mesa_identificador', 'obs', 'obs_atendimento', 'original_base', 'paxs', 'posicao', 'status_recepcao', 'versao'].sort();
     const K_REC = ['atualizado_em', 'avulsa', 'bloqueado', 'bloqueio_origem_id', 'cancelado_em', 'chd', 'confiavel_para_tempo', 'conflito_mesa', 'criado_em', 'data', 'deposito_retido', 'fim_mesa', 'fora_grade_roomservice', 'hospede', 'hospede_id', 'horario',
         'id', 'inicio_mesa', 'menu_degustacao', 'mesa_identificador', 'natureza', 'no_show_em', 'obs', 'obs_atendimento', 'original_base', 'origem_dados', 'pagamento', 'paxs', 'posicao', 'somente_hospedes', 'status_recepcao', 'tipo_cliente', 'versao'].sort();
     // gerência
@@ -537,9 +549,24 @@ test('15 F32: colunas e linhas por perfil (matriz 8.3), janelas, conflito_mesa, 
     o = await chamar('fin'); assert.equal(o.erro, null, o.erro?.message); assert.equal(o.out.length, 9, 'bloqueio fora'); assert.deepEqual(chavesDe(o.out)[0], K_FIN); assert.ok(!idsDe(o.out).has(bloq.id));
     assert.deepEqual(Object.keys(o.out[0].hospede).sort(), ['apto', 'codigo_reserva', 'id', 'nome', 'tipo']); assert.doesNotMatch(JSON.stringify(o.out), /telefone|obs recepção|deposito/);
     // osteria: hoje+ e em curso; sem dados financeiros
-    o = await chamar('ost'); assert.deepEqual(idsDe(o.out), new Set([hoje.id, dup.id, roomHoje.id, bloq.id, futuro.id, curso.id]), 'hoje+ e atendimento em curso; histórico concluído/aguardando/pendência: não');
+    o = await chamar('ost'); assert.deepEqual(idsDe(o.out), new Set([hoje.id, dup.id, roomHoje.id, futuro.id, curso.id]), 'reservas reais não canceladas, hoje+ e atendimento em curso (sem bloqueios); histórico concluído/aguardando/pendência: não');
     assert.deepEqual(chavesDe(o.out)[0], K_OST); assert.deepEqual(Object.keys(o.out[0].hospede).sort(), ['apto', 'nome', 'tipo']); assert.doesNotMatch(JSON.stringify(o.out), /pagamento|deposito|avulsa|menu_degustacao|telefone|codigo_reserva/);
     assert.equal(o.out.find(x => x.id === hoje.id).obs, 'obs recepção');
+    // adendo H06: versao disponível (controle de concorrência de F14a–c) e filtro de linhas da Osteria
+    assert.equal(o.out.find(x => x.id === hoje.id).versao, 1); assert.ok(o.out.every(x => typeof x.versao === 'number' || typeof x.versao === 'string'));
+    {
+        const canc = res({data: HOJE, posicao: 3, horario: '20:00', cancelado_em: new Date().toISOString()});
+        const semCli = res({data: HOJE, natureza: 'linha_sem_cliente', posicao: 4, bloqueado: false, hospede_id: undefined});
+        const cursoCanc = res({data: PASSADO, posicao: 5, status_recepcao: 'chegou', inicio_mesa: new Date(Date.now() - 600000).toISOString(), cancelado_em: new Date().toISOString()});
+        const x = await tx(async c => { const sub = (await um(`select current_setting('request.jwt.claim.sub', true) s`, [], c)).s; await c.query('reset role'); await c.query(`select set_config('request.jwt.claim.sub', '', true)`); await fx(c);
+            for (const r of [canc, semCli, cursoCanc]) await c.query(ins('reservas', r)); await c.query(`select set_config('request.jwt.claim.sub', $1, true)`, [sub]); await c.query('set local role authenticated'); return ler(PASSADO, FUT, null); }, {uid: U.ost, role: 'authenticated'});
+        assert.equal(x.erro, null, x.erro?.message); const ids = idsDe(x.out);
+        for (const r of [canc, semCli, cursoCanc, bloq]) assert.ok(!ids.has(r.id), `Osteria não vê ${r.natureza}/${r.cancelado_em ? 'cancelada' : 'ativa'}`);
+        assert.deepEqual(ids, new Set([hoje.id, dup.id, roomHoje.id, futuro.id, curso.id]), 'somente reservas reais não canceladas na janela, incluindo atendimento em curso');
+        const g = await tx(async c => { const sub = (await um(`select current_setting('request.jwt.claim.sub', true) s`, [], c)).s; await c.query('reset role'); await c.query(`select set_config('request.jwt.claim.sub', '', true)`); await fx(c); await c.query(ins('reservas', canc));
+            await c.query(`select set_config('request.jwt.claim.sub', $1, true)`, [sub]); await c.query('set local role authenticated'); return ler(PASSADO, FUT, null); }, {uid: U.rec, role: 'authenticated'});
+        assert.ok(idsDe(g.out).has(canc.id) && idsDe(g.out).has(bloq.id), 'recepção continua vendo canceladas e bloqueios (filtro só da Osteria)');
+    }
     // janela do pedido restringe
     o = await chamar('ger', HOJE, HOJE); assert.equal(o.out.length, 4);
     // erros e identidades sem acesso

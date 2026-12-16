@@ -8,7 +8,7 @@
   "hashConjuntoCadeia25": "8fb7feef1b581f31bd08c397678ff7874a3fc5c5dc587cce592e58b5166272b3",
   "hashConjuntoCadeia26": "8423a990aa165049cb35b9996920c4f0c8714d536a49bf52851b3cede9a883ae",
   "hashConjuntoCadeia28": "436b3a73354c665c5a283666ca2993e623d89bebc3d16dbc93dcfc507e9a0a54",
-  "hashConjuntoCadeia32": "6f11e904ab5fb34d0854cadf364a3b5e2d21df34552684f83479c5b84f86c8ce",
+  "hashConjuntoCadeia32": "b26930a2c52a458920b72fd2fc3354621b89dee36d75ada6ac5d5021218f543f",
   "formulaHashConjunto": "sha256 de linhas '<sha256>  <arquivo>' unidas por \\n, na ordem cronológica",
   "harness": "1.1.0 (inalterado nesta fatia)",
   "servidor": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -327,8 +327,8 @@
     {
       "ordem": 31,
       "arquivo": "20261216100200_s2_3e_leitura_sinais_consultas.sql",
-      "bytes": 12016,
-      "sha256": "59f851228b4fe834997cee1ecb4dcd36eea6c1842ffa1db22d22da4be9cca537",
+      "bytes": 12405,
+      "sha256": "e2ccbe3a8d29f2be902193990814672a7d1195d64667b57039f7f7b997ba5007",
       "origem": "incremental S2.3e",
       "estadoTransacional": "envolvida_pelo_replay",
       "resultadoReconstrucao1": "aplicada",
@@ -347,5 +347,5 @@
       "justificativa": "F11a, F11c e núcleo F30: abertura e registro de falha da rotina (papel mínimo sem credencial), travas determinísticas e travar_reserva."
     }
   ],
-  "revisao": "H01–H06 (auditoria do PR #46): as 4 migrations da S2.3e (ainda não integradas) foram corrigidas no próprio PR; a versão anterior (SHA dc9c5af6bf5c5b838136614d07466a5b876e5cd7) tinha hashConjuntoCadeia32 58febd7e5f1ac18020936fc2a34ed53c2357d88b6d776c4dd1a975c9310a718a."
+  "revisao": "H01–H06 (auditoria do PR #46): as 4 migrations da S2.3e (ainda não integradas) foram corrigidas no próprio PR; a versão anterior (SHA dc9c5af6bf5c5b838136614d07466a5b876e5cd7) tinha hashConjuntoCadeia32 58febd7e5f1ac18020936fc2a34ed53c2357d88b6d776c4dd1a975c9310a718a. Adendo H06 (decisões do proprietário, docs/S2.3e-adendo-H06.md): F32 da Osteria com versao e filtro de reservas reais não canceladas; SHA anterior 105ad98350e6343ea9605a17bd4374604e78692f tinha hashConjuntoCadeia32 6f11e904ab5fb34d0854cadf364a3b5e2d21df34552684f83479c5b84f86c8ce."
 }

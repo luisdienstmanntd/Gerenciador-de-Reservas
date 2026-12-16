@@ -1325,3 +1325,6 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 ### PL-2026-12-16-035 — S2.3e: revisão H01–H06 (PR #46)
 - Auditoria independente do PR #46 (SHA `dc9c5af6`) corrigida nas 4 migrations ainda não integradas: trava de dia e chaves de sinal em formato ISO independente de DateStyle, controle de acesso de `grade_bloco`, elegibilidade de F11a por `dia_operacional()` com posse avaliada após as travas, `detalhe` de F11c restrito a códigos técnicos controlados, F32 da Osteria conforme a matriz 8.3 (decisões pendentes registradas). Cadeia de 32 `6f11e904ab5fb34d0854cadf364a3b5e2d21df34552684f83479c5b84f86c8ce`; G09 segue desativado; sem S2.4.
+
+### PL-2026-12-16-036 — S2.3e: adendo H06 (decisões do proprietário)
+- F32 da Osteria passa a devolver `versao` (necessária às futuras F14a–c) e a listar só reservas reais não canceladas na janela autorizada; restrições de dados pessoais e financeiros preservadas; `grade_bloco` confirmada restritiva em todos os contextos de identidade e papel. Decisões em `docs/S2.3e-adendo-H06.md` (EEP intacta). Cadeia de 32 `b26930a2c52a458920b72fd2fc3354621b89dee36d75ada6ac5d5021218f543f`; sem S2.4.
