@@ -32,10 +32,13 @@ revoke all on table public.vw_log_auditoria, public.vw_reservas_detalhado, publi
   from public, anon, authenticated, service_role;
 
 -- 4. Tabelas de configuração (leitura): mesas, config_dia, config_sistema, horarios_servico -> SELECT para authenticated sob RLS por perfil;
---    service_role só SELECT (escrita só por função/gatilho). T12 sinais_realtime -> SELECT para authenticated sob RLS (4 perfis ativos).
+--    service_role só SELECT nelas (escrita só por função/gatilho). T12 sinais_realtime -> SELECT só para authenticated sob RLS (4 perfis ativos); service_role sem acesso.
 revoke all on table public.mesas, public.config_dia, public.config_sistema, public.horarios_servico, public.sinais_realtime
   from public, anon, authenticated, service_role;
-grant select on table public.mesas, public.config_dia, public.config_sistema, public.horarios_servico, public.sinais_realtime to authenticated, service_role;
+grant select on table public.mesas, public.config_dia, public.config_sistema, public.horarios_servico to authenticated, service_role;
+-- T12 (matriz 8.3): "Servidor API" = "—" (só S para recepção, Osteria, financeiro e gerência): sem concessão explícita ao service_role. O acesso inerente
+-- da plataforma (BYPASSRLS/superusuário do proprietário) não é concessão da migration e não é avaliado aqui (dependente de hospedado).
+grant select on table public.sinais_realtime to authenticated;
 
 -- 5. RLS explícita em todas as tabelas (ligada; FORCE não é aplicado: o proprietário executa as funções DEFINER) --------------------
 do $$
@@ -62,12 +65,11 @@ create policy leitura_perfis_operacionais on public.horarios_servico for select 
 -- T12: leitura só para perfis ativos autorizados (4 perfis); escrita só pelo mecanismo interno (gatilhos DEFINER do proprietário)
 create policy leitura_perfis_ativos on public.sinais_realtime for select to authenticated
   using (public.perfil_atual() in ('recepcao', 'osteria', 'financeiro', 'gerencia'));
--- service_role: leitura das tabelas de configuração (BYPASSRLS na plataforma real; no harness a política abaixo documenta a intenção)
+-- service_role (Servidor API: S em mesas/config_dia/config_sistema/horarios_servico pela matriz 8.3; nenhuma política em sinais_realtime)
 create policy leitura_servico on public.mesas for select to service_role using (true);
 create policy leitura_servico on public.config_dia for select to service_role using (true);
 create policy leitura_servico on public.config_sistema for select to service_role using (true);
 create policy leitura_servico on public.horarios_servico for select to service_role using (true);
-create policy leitura_servico on public.sinais_realtime for select to service_role using (true);
 
 -- 6. Funções: superfície de EXECUTE --------------------------------------------------------------------------------------------------
 -- Funções auxiliares/legadas sem finalidade de API: sem EXECUTE para papéis de API (F04 legada = aplicar_bloqueios_semanais; gatilhos/auxiliares).

@@ -205,7 +205,8 @@ test('04 aplicação sequencial das 2 migrations novas sobre as 32; repetição 
 // ============================================== 05 matriz de privilégios efetivos ==============================================
 const FECHADAS = ['reservas', 'hospedes', 'reservas_log', 'notificacoes', 'heartbeat', 'perfis_funcionario', 'execucoes_rotina', 'chaves_idempotencia',
     'vw_log_auditoria', 'vw_reservas_detalhado', 'vw_reservas_por_dia', 'vw_reservas_por_dia_semana', 'vw_reservas_tempo_real', 'heartbeat_id_seq'];
-const LEITURA = ['mesas', 'config_dia', 'config_sistema', 'horarios_servico', 'sinais_realtime'];
+const LEITURA = ['mesas', 'config_dia', 'config_sistema', 'horarios_servico'];   // Servidor API: S (matriz 8.3)
+const LEITURA_PERFIS = ['sinais_realtime'];                                    // T12: só perfis autenticados; Servidor API "—" (H06)
 const EXEC_ESPERADO = {
     'consultar_execucoes(integer)': ['authenticated'], 'consultar_log(date,date,text,uuid,integer)': ['authenticated'], 'dia_operacional()': ['authenticated', 'service_role'],
     'ler_notificacoes()': ['authenticated'], 'ler_reservas(date,date,text)': ['authenticated'], 'marcar_notificacao_lida(uuid)': ['authenticated'],
@@ -215,11 +216,11 @@ test('05 matriz de privilégios efetivos (AC-SEC-01/02/03/06/07): relações, co
     if (EXPORTAR) writeFileSync(EXPORTAR, JSON.stringify({antes: privAntes, depois: dep}, null, 1));
     for (const [nome, r] of Object.entries(dep.relacoes)) {
         for (const role of [...API, 'rotina_no_show']) {
-            const esperado = LEITURA.includes(nome) && ['authenticated', 'service_role'].includes(role) ? ['select'] : [];
+            const esperado = (LEITURA.includes(nome) && ['authenticated', 'service_role'].includes(role)) || (LEITURA_PERFIS.includes(nome) && role === 'authenticated') ? ['select'] : [];
             assert.deepEqual(r.papeis[role], esperado, `${nome} → ${role}`);
         }
     }
-    assert.ok(FECHADAS.every(n => dep.relacoes[n]) && LEITURA.every(n => dep.relacoes[n]));
+    assert.ok(FECHADAS.every(n => dep.relacoes[n]) && LEITURA.every(n => dep.relacoes[n]) && dep.relacoes.sinais_realtime.papeis.service_role.length === 0, 'H06: service_role sem concessão em sinais_realtime');
     assert.deepEqual(dep.esquema, {anon: {usage: false, create: false}, authenticated: {usage: true, create: false}, service_role: {usage: true, create: false}, rotina_no_show: {usage: true, create: false}});
     assert.deepEqual(dep.funcoes, EXEC_ESPERADO, 'EXECUTE efetivo (inclui PUBLIC por herança)');
     // antes: contraste (a matriz legada era ampla)
@@ -256,6 +257,7 @@ test('05b comportamento real por papel: acesso direto a tabelas/vistas/sequênci
             assert.equal(await cod(x => x.query(sql), {role, uid}), '42501', `${role}: ${sql}`);
     }
     assert.equal(await cod(x => x.query(`select 1 from public.mesas limit 1`), {role: 'anon'}), '42501');
+    assert.equal(await cod(x => x.query(`select 1 from public.sinais_realtime limit 1`), {role: 'service_role'}), '42501', 'H06: service_role não lê sinais_realtime');
     const contar = async (t, role, uid) => (await tx(x => um(`select count(*)::int n from public.${t}`, [], x), {role, uid})).out?.n ?? 'erro';
     const total = Object.fromEntries(await Promise.all(['mesas', 'config_dia', 'config_sistema', 'horarios_servico'].map(async t => [t, (await um(`select count(*)::int n from public.${t}`)).n])));
     assert.ok(total.mesas > 0 && total.config_sistema > 0 && total.horarios_servico > 0 && total.config_dia > 0);
@@ -277,7 +279,7 @@ test('06 RLS (AC-RLS-01): ligada e explícita em toda tabela; políticas exatas;
         'config_sistema|leitura_perfis_operacionais|SELECT|{authenticated}', 'config_sistema|leitura_servico|SELECT|{service_role}',
         'horarios_servico|leitura_perfis_operacionais|SELECT|{authenticated}', 'horarios_servico|leitura_servico|SELECT|{service_role}',
         'mesas|leitura_perfis_operacionais|SELECT|{authenticated}', 'mesas|leitura_servico|SELECT|{service_role}',
-        'sinais_realtime|leitura_perfis_ativos|SELECT|{authenticated}', 'sinais_realtime|leitura_servico|SELECT|{service_role}']);
+        'sinais_realtime|leitura_perfis_ativos|SELECT|{authenticated}']);
     assert.ok(sel.length === 2 && !pol.some(p => /Autenticados|PUBLIC|\{public\}|\{anon\}/.test(p)));
     // backstop: mesmo que alguém reconceda privilégio, a ausência de política mantém o fechamento (rollback ao final)
     for (const tab of ['reservas', 'hospedes', 'reservas_log', 'notificacoes', 'perfis_funcionario', 'execucoes_rotina', 'chaves_idempotencia', 'heartbeat']) {
@@ -429,7 +431,9 @@ test('11 P01/T12 (AC-RT-01..03): publicação exata, REPLICA IDENTITY, chaves ca
     // escrita por clientes negada; a emissão interna continua (DEFINER do proprietário)
     for (const [role, uid] of [['authenticated', U.ger], ['service_role', null]]) for (const sql of [`insert into public.sinais_realtime(chave) values ('reservas:2031-01-01')`, `update public.sinais_realtime set chave = chave`, `delete from public.sinais_realtime`])
         assert.equal(await cod(x => x.query(sql), {role, uid}), '42501', `${role} ${sql}`);
-    assert.equal((await q(`select policyname from pg_policies where tablename='sinais_realtime'`)).length, 2);
+    assert.equal((await q(`select policyname from pg_policies where tablename='sinais_realtime'`)).length, 1, 'H06: só a política dos perfis ativos');
+    for (const sql of [`select 1 from public.sinais_realtime`, `select count(*) from public.sinais_realtime`]) assert.equal(await cod(x => x.query(sql), {role: 'service_role'}), '42501', 'H06: service_role sem SELECT em T12');
+    assert.equal((await um(`select has_table_privilege('service_role','public.sinais_realtime','select') v`)).v, false);
     // limites da validação local: sem wal_level logical não há decodificação/entrega; RLS no Realtime e entrega real = E-14 (hospedado)
     assert.notEqual((await um(`show wal_level`)).wal_level, 'logical');
 });
@@ -562,37 +566,48 @@ test('E3 log legítimo não justifica outra alteração; id/operacao_id/hash/cab
     // alteração após o registro (hash final diverge)
     t = await op1(async x => { await x.query(`update public.hospedes set nome='A2', ultima_operacao_id=$1 where id=$2`, [op, a.id]); await F31(x, op, 'HOSPEDE'); await x.query(`update public.hospedes set nome='A3' where id=$1`, [a.id]); });
     assert.equal(t.erro?.code, 'RS011'); assert.notEqual((await um(`select nome from public.hospedes where id=$1`, [a.id], obsB)).nome, 'A3');
-    // logs forjados à mão (proprietário) com campos divergentes
-    const base = (x, op_, extra) => x.query(ins('reservas_log', {acao: 'HOSPEDE', usuario: 'f', usuario_id: U.ger, perfil: 'gerencia', origem: 'usuario', operacao_id: op_, entidade: 'hospedes', ...extra}));
-    const cab = (x, op_, lista, n = lista.length, der = []) => x.query(`insert into public.reservas_log(acao, usuario, usuario_id, perfil, origem, operacao_id, entidade, entidade_id, dados_depois, estado_hash)
-        values ('HOSPEDE','f',$1,'gerencia','usuario',$2::uuid,'operacao',$2::uuid::text,$3::jsonb, encode(sha256(convert_to($3::jsonb::text,'UTF8')),'hex'))`, [U.ger, op_, JSON.stringify({contagem: n, entidades: lista, derivadas: der})]);
-    const estH = async (x, id) => (await um(`select encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.hospedes t where id = $1`, [id], x)).h;
+    // logs forjados à mão (proprietário): o log base é COMPLETO e correto (dados_antes do ledger, dados_depois = estado final, hash correto, cabeçalho coerente);
+    // cada caso altera UMA condição e exige a mensagem da verificação específica (H02: cada teste isola a condição verificada, sem reprovar por outro campo)
+    const completo = async (x, tabela, id) => { const e = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.${tabela} t where t.id = $1`, [id], x);
+        const ant = (await um(`select estado_antes j from e07_proto.ledger where txid = txid_current() and entidade = $1 and entidade_id = $2`, [tabela, id], x))?.j ?? null; return {...e, ant}; };
+    const logi = async (x, o, id, over = {}) => { const e = await completo(x, 'hospedes', id); const l = {acao: 'HOSPEDE', usuario: 'f', usuario_id: U.ger, perfil: 'gerencia', origem: 'usuario', operacao_id: o, entidade: 'hospedes', entidade_id: id,
+            estado_hash: e.h, dados_antes: JSON.stringify(e.ant), dados_depois: JSON.stringify(e.j), ...(typeof over === 'function' ? over(e) : over)}; await x.query(ins('reservas_log', l)); return {...e, hash: l.estado_hash}; };
+    const cab = (x, o, lista, over = {}, der = []) => { const dd = {contagem: lista.length, entidades: lista, derivadas: der, contagem_derivadas: der.length, ...over};
+        return x.query(`insert into public.reservas_log(acao, usuario, usuario_id, perfil, origem, operacao_id, entidade, entidade_id, dados_depois, estado_hash) values ('HOSPEDE','f',$1,'gerencia','usuario',$2::uuid,'operacao',$2::uuid::text,$3::jsonb, encode(sha256(convert_to($3::jsonb::text,'UTF8')),'hex'))`, [U.ger, o, JSON.stringify(dd)]); };
+    const el = (id, h) => ({entidade: 'hospedes', entidade_id: id, estado_hash: h});
     const alterar = async (x, id, o) => { await x.query(`update public.hospedes set nome = nome || '+', ultima_operacao_id = $1 where id = $2`, [o, id]); };
-    const casos = {
-        'hash divergente': async x => { const o = O(); await alterar(x, a.id, o); await base(x, o, {entidade_id: a.id, estado_hash: 'ff'.repeat(32), dados_antes: null}); await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: 'ff'.repeat(32)}]); },
-        'operacao_id divergente': async x => { const o = O(), o2 = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o2, {entidade_id: a.id, estado_hash: h}); await cab(x, o2, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}]); },
-        'entidade_id divergente': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: b.id, estado_hash: h}); await cab(x, o, [{entidade: 'hospedes', entidade_id: b.id, estado_hash: h}]); },
-        'autor divergente': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h, usuario_id: U.rec, perfil: 'recepcao'}); await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}]); },
-        'perfil incompatível': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h, perfil: 'financeiro'}); await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}]); },
-        'cabeçalho incompleto': async x => { const o = O(); await alterar(x, a.id, o); await alterar(x, b.id, o); const ha = await estH(x, a.id), hb = await estH(x, b.id);
-            await base(x, o, {entidade_id: a.id, estado_hash: ha}); await base(x, o, {entidade_id: b.id, estado_hash: hb}); await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: ha}], 1); },
-        'contagem divergente': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h}); await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}], 2); },
-        'entidade extra no cabeçalho': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h});
-            await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}, {entidade: 'hospedes', entidade_id: b.id, estado_hash: h}], 2); },
-        'log de entidade não alterada': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id), hb = await estH(x, b.id); await base(x, o, {entidade_id: a.id, estado_hash: h}); await base(x, o, {entidade_id: b.id, estado_hash: hb});
-            await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}, {entidade: 'hospedes', entidade_id: b.id, estado_hash: hb}], 2); },
-        'log duplicado': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h}); await base(x, o, {entidade_id: a.id, estado_hash: h}); await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}]); },
-        'sem cabeçalho': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h}); },
-        'cabeçalho duplicado': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h}); const l = [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}]; await cab(x, o, l); await cab(x, o, l); },
-        'dados_antes divergente': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h, dados_antes: '{"x":1}'}); await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}]); },
-        'log de transação anterior': async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h, transacao: 1}); await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}]); }};
-    for (const [nome, fn] of Object.entries(casos)) {
-        const r = await op1(fn); assert.equal(r.erro?.code, 'RS011', `${nome}: ${r.erro?.message}`);
+    const um1 = async (x, o, over = {}, id = a.id) => { await alterar(x, id, o); const e = await logi(x, o, id, over); await cab(x, o, [el(id, e.hash)]); return e; };
+    const casos = {   // [função, regex da mensagem esperada]
+        'hash divergente (log e cabeçalho coerentes entre si)': [async x => { const o = O(); await alterar(x, a.id, o); await logi(x, o, a.id, {estado_hash: 'ff'.repeat(32)}); await cab(x, o, [el(a.id, 'ff'.repeat(32))]); }, /hash do log diverge/],
+        'dados_depois ausente, hash correto': [x => um1(x, O(), {dados_depois: null}), /dados_depois ausente ou divergente/],
+        'dados_depois adulterado (um campo), hash correto': [x => um1(x, O(), e => ({dados_depois: JSON.stringify({...e.j, nome: 'ADULTERADO'})})), /dados_depois ausente ou divergente/],
+        'dados_depois com campo removido, hash correto': [x => um1(x, O(), e => { const j = {...e.j}; delete j.apto; return {dados_depois: JSON.stringify(j)}; }), /dados_depois ausente ou divergente/],
+        'dados_depois com campo extra, hash correto': [x => um1(x, O(), e => ({dados_depois: JSON.stringify({...e.j, extra: 1})})), /dados_depois ausente ou divergente/],
+        'dados_depois de OUTRA entidade, hash correto': [async x => { const o = O(); await alterar(x, a.id, o); const eb = await um(`select to_jsonb(t) j from public.hospedes t where id = $1`, [b.id], x); const e = await logi(x, o, a.id, {dados_depois: JSON.stringify(eb.j)}); await cab(x, o, [el(a.id, e.hash)]); }, /dados_depois ausente ou divergente/],
+        'dados_depois correto mas hash de outro conteúdo': [x => um1(x, O(), {estado_hash: 'ab'.repeat(32)}), /hash do log diverge|cabeçalho diverge/],
+        'operacao_id divergente': [async x => { const o = O(), o2 = O(); await alterar(x, a.id, o); const e = await logi(x, o2, a.id); await cab(x, o2, [el(a.id, e.hash)]); }, /operacao_id do log diverge/],
+        'entidade_id divergente (log de B para alteração de A)': [async x => { const o = O(); await alterar(x, a.id, o); const e = await logi(x, o, b.id); await cab(x, o, [el(b.id, e.hash)]); }, /sem alteração correspondente|sem log de auditoria/],
+        'autor divergente': [x => um1(x, O(), {usuario_id: U.rec, perfil: 'recepcao'}), /autor do log diverge/],
+        'perfil incompatível': [x => um1(x, O(), {perfil: 'financeiro'}), /perfil do log incompatível|logs individuais incoerentes/],
+        'cabeçalho incompleto (omite entidade alterada)': [async x => { const o = O(); await alterar(x, a.id, o); await alterar(x, b.id, o); const ea = await logi(x, o, a.id); await logi(x, o, b.id); await cab(x, o, [el(a.id, ea.hash)], {contagem: 1}); }, /contagem do cabeçalho diverge/],
+        'contagem divergente': [async x => { const o = O(); await alterar(x, a.id, o); const e = await logi(x, o, a.id); await cab(x, o, [el(a.id, e.hash)], {contagem: 2}); }, /contagem do cabeçalho diverge/],
+        'entidade extra no cabeçalho': [async x => { const o = O(); await alterar(x, a.id, o); const e = await logi(x, o, a.id); await cab(x, o, [el(a.id, e.hash), el(b.id, e.hash)]); }, /contagem do cabeçalho diverge/],
+        'log de entidade não alterada': [async x => { const o = O(); await alterar(x, a.id, o); const e = await logi(x, o, a.id); const eb = await um(`select encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h, to_jsonb(t) j from public.hospedes t where id = $1`, [b.id], x);
+            await x.query(ins('reservas_log', {acao: 'HOSPEDE', usuario: 'f', usuario_id: U.ger, perfil: 'gerencia', origem: 'usuario', operacao_id: o, entidade: 'hospedes', entidade_id: b.id, estado_hash: eb.h, dados_antes: JSON.stringify(eb.j), dados_depois: JSON.stringify(eb.j)})); await cab(x, o, [el(a.id, e.hash), el(b.id, eb.h)]); }, /sem alteração correspondente/],
+        'log duplicado': [async x => { const o = O(); await alterar(x, a.id, o); const e = await logi(x, o, a.id); await logi(x, o, a.id); await cab(x, o, [el(a.id, e.hash)]); }, /log duplicado|contagem do cabeçalho diverge/],
+        'sem cabeçalho': [async x => { const o = O(); await alterar(x, a.id, o); await logi(x, o, a.id); }, /sem cabeçalho único/],
+        'cabeçalho duplicado': [async x => { const o = O(); await alterar(x, a.id, o); const e = await logi(x, o, a.id); await cab(x, o, [el(a.id, e.hash)]); await cab(x, o, [el(a.id, e.hash)]); }, /cabeçalho duplicado|cabeçalho único/],
+        'dados_antes divergente': [x => um1(x, O(), {dados_antes: '{"x":1}'}), /dados_antes diverge/],
+        'log de transação anterior': [x => um1(x, O(), {transacao: 1}), /outra transação|sem log de auditoria/]};
+    for (const [nome, [fn, re]] of Object.entries(casos)) {
+        const r = await op1(fn); assert.equal(r.erro?.code, 'RS011', `${nome}: ${r.erro?.message}`); assert.match(r.erro.message, re, `${nome}: rejeitado por outro motivo — ${r.erro.message}`);
         assert.equal((await um(`select count(*)::int n from public.hospedes where id=$1 and nome like '%+'`, [a.id], obsB)).n, 0, `${nome}: sem efeito persistido`);
     }
-    // controle: o mesmo formato, íntegro, é aceito (o harness dos casos não rejeita por outro motivo)
-    const ok = await op1(async x => { const o = O(); await alterar(x, a.id, o); const h = await estH(x, a.id); await base(x, o, {entidade_id: a.id, estado_hash: h, dados_antes: JSON.stringify((await um(`select estado_antes j from e07_proto.ledger where txid = txid_current() and entidade_id = $1`, [a.id], x)).j)}); await cab(x, o, [{entidade: 'hospedes', entidade_id: a.id, estado_hash: h}]); });
+    // controle positivo (H02): log COMPLETO — dados_antes do ledger, dados_depois = estado final, hash — é aceito; o harness dos casos não reprova por outro motivo
+    const ok = await op1(async x => { await um1(x, O()); });
     assert.equal(ok.erro, null, String(ok.erro?.message));
+    // controle negativo do controle: o mesmo log SEM dados_depois (aceito pelo código anterior) agora é rejeitado
+    assert.equal((await op1(x => um1(x, O(), {dados_depois: null}))).erro?.code, 'RS011');
     // segunda operação sobre a mesma entidade na mesma transação: RS011 já em F31 (regra 3) e na verificação
     const o1 = O(), o2 = O();
     const dup = await op1(async x => { await x.query(`update public.hospedes set nome='D1', ultima_operacao_id=$1 where id=$2`, [o1, b.id]); await F31(x, o1, 'HOSPEDE'); await x.query(`update public.hospedes set nome='D2', ultima_operacao_id=$1 where id=$2`, [o2, b.id]); await F31(x, o2, 'HOSPEDE'); });
@@ -781,6 +796,216 @@ test('E13 custo e manutenção do protótipo: sobrecarga medida (informativa), l
     assert.equal((await um(`select count(*)::int n from e07_proto.ledger`, [], cB)).n, 0);
     // verificação continua íntegra após purga
     const op = O(); const h = hosp(op); const r = await op1(async x => { await x.query(h.sql); await F31(x, op, 'CRIAR'); }); assert.equal(r.erro, null);
+});
+
+// ============================================== H01–H05: revisão da auditoria independente ==============================================
+const HOJE_SP = async () => (await um(`select to_char((now() at time zone 'America/Sao_Paulo')::date, 'YYYY-MM-DD') d`, [], obsB)).d;
+const hash_ = (x, tabela, id, chave = 'id') => um(`select encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.${tabela} t where t.${chave}::text = $1`, [id], x);
+
+test('EH01 H01 revalidação das constraints diferidas: alteração após a verificação antecipada não persiste', SO_SEQUENCIAL, async () => {
+    const a = await SEMEAR(); const ok = async (nome, fn) => { const r = await op1(fn); assert.equal(r.erro, null, `${nome}: ${r.erro?.message}`); };
+    const ruim = async (nome, fn, re = /RS011|dados_depois|hash|sem log|tombstone|operacao/) => { const n0 = (await um(`select nome from public.hospedes where id=$1`, [a.id], obsB)).nome; const r = await op1(fn);
+        assert.equal(r.erro?.code, 'RS011', `${nome}: ${r.erro?.message}`); assert.match(r.erro.message, re);
+        assert.equal((await um(`select nome from public.hospedes where id=$1`, [a.id], obsB)).nome, n0, `${nome}: alteração pós-verificação NÃO pode persistir`); };
+    // controle: operação válida com antecipação da verificação e SEM alteração posterior é aceita
+    const op0 = O(); await ok('controle', async x => { await x.query(`update public.hospedes set nome='H01-ok', ultima_operacao_id=$1 where id=$2`, [op0, a.id]); await F31(x, op0, 'HOSPEDE'); await x.query(`set constraints all immediate`); });
+    const val = async (x, op, nome) => { await x.query(`update public.hospedes set nome=$3, ultima_operacao_id=$1 where id=$2`, [op, a.id, nome]); await F31(x, op, 'HOSPEDE'); };
+    // (1) operação válida → SET CONSTRAINTS ALL IMMEDIATE → nova alteração da MESMA entidade e MESMA operação
+    let o = O(); await ruim('imediato + nova alteração', async x => { await val(x, o, 'H01-a'); await x.query(`set constraints all immediate`); await x.query(`update public.hospedes set nome='H01-pos' where id=$1`, [a.id]); });
+    // (2) antecipação, retorno a DEFERRED e nova alteração (a verificação ocorre só no commit)
+    o = O(); await ruim('imediato → deferred + nova alteração', async x => { await val(x, o, 'H01-b'); await x.query(`set constraints all immediate`); await x.query(`set constraints all deferred`); await x.query(`update public.hospedes set nome='H01-pos2' where id=$1`, [a.id]); });
+    // (3) antecipação por nome (ledger e log) e várias alterações repetidas
+    o = O(); await ruim('antecipação seletiva + alterações repetidas', async x => { await val(x, o, 'H01-c'); await x.query(`set constraints e07_proto.zz_e07_f19_entidade, public.zz_e07_f19_log immediate`);
+        for (const n of ['p1', 'p2', 'p3']) await x.query(`update public.hospedes set nome=$2 where id=$1`, [a.id, `H01-${n}`]); });
+    // (4) alteração posterior que troca a operação (duas operações na entidade), e que a exclui (sem tombstone)
+    o = O(); await ruim('nova alteração com outra operação', async x => { await val(x, o, 'H01-d'); await x.query(`set constraints all immediate`); await x.query(`update public.hospedes set nome='H01-pos4', ultima_operacao_id=$2 where id=$1`, [a.id, O()]); });
+    o = O(); await ruim('exclusão após a verificação', async x => { await val(x, o, 'H01-e'); await x.query(`set constraints all immediate`); await x.query(`delete from public.hospedes where id=$1`, [a.id]); });
+    assert.equal(await existe('hospedes', a.id), 1);
+    // (5) alteração anterior ao log, antecipação e alteração depois do log de outra entidade
+    const b = await SEMEAR(); o = O(); const o2 = O();
+    const r5 = await op1(async x => { await val(x, o, 'H01-f'); await x.query(`set constraints all immediate`); await x.query(`update public.hospedes set nome='H01-g', ultima_operacao_id=$2 where id=$1`, [b.id, o2]); await F31(x, o2, 'HOSPEDE'); await x.query(`update public.hospedes set nome='H01-g2' where id=$1`, [b.id]); });
+    assert.equal(r5.erro?.code, 'RS011'); assert.notEqual((await um(`select nome from public.hospedes where id=$1`, [b.id], obsB)).nome, 'H01-g2');
+    // (6) sem antecipação, alterações repetidas após o log também falham (preservado — E3)
+    o = O(); await ruim('sem antecipação', async x => { await val(x, o, 'H01-h'); await x.query(`update public.hospedes set nome='H01-pos6' where id=$1`, [a.id]); });
+});
+
+test('EH03 H03 notificações derivadas: cada efeito é atribuído à operação de ORIGEM; atribuição ambígua, ausente ou incorreta é rejeitada', SO_SEQUENCIAL, async () => {
+    const hoje = await HOJE_SP(); const mk = (op, hid, extra = {}) => reserva(op, hid, {data: hoje, horario: '19:00', original_base: extra.horario ?? '19:00', ...extra});
+    const nome = async n => (await um(`select count(*)::int c from public.notificacoes where reserva_id = $1`, [n], obsB)).c;
+    // (1) duas operações, quatro entidades distintas (2 hóspedes + 2 reservas), cada reserva gera sua notificação derivada
+    const oA = O(), oB = O(); const hA = hosp(oA), hB = hosp(oB); const rA = mk(oA, hA.id, {horario: '19:00'}), rB = mk(oB, hB.id, {horario: '19:30'});
+    let t = await op1(async x => { await x.query(hA.sql); await x.query(hB.sql); await x.query(rA.sql); await x.query(rB.sql); await F31(x, oA, 'CRIAR'); await F31(x, oB, 'CRIAR'); });
+    assert.equal(t.erro, null, String(t.erro?.message));
+    assert.equal(await nome(rA.id), 1, 'a reserva A gerou notificação derivada (fixture exercita G04)'); assert.equal(await nome(rB.id), 1);
+    const nA = (await q(`select id from public.notificacoes where reserva_id=$1`, [rA.id], obsB))[0].id, nB = (await q(`select id from public.notificacoes where reserva_id=$1`, [rB.id], obsB))[0].id;
+    const cA = (await logs(oA)).find(l => l.entidade === 'operacao').dados_depois, cB_ = (await logs(oB)).find(l => l.entidade === 'operacao').dados_depois;
+    assert.deepEqual(cA.derivadas, [{entidade: 'notificacoes', entidade_id: nA}], 'derivada de A só no cabeçalho de A'); assert.equal(cA.contagem_derivadas, 1);
+    assert.deepEqual(cB_.derivadas, [{entidade: 'notificacoes', entidade_id: nB}], 'derivada de B só no cabeçalho de B (antes: atribuída à primeira operação)'); assert.equal(cB_.contagem_derivadas, 1);
+    assert.equal(cA.contagem, 2); assert.equal(cB_.contagem, 2);
+    // (2) ordem inversa de F31 e três operações com uma sem derivada (reserva futura não gera notificação)
+    const o1 = O(), o2 = O(), o3 = O(); const h1 = hosp(o1), h2 = hosp(o2), h3 = hosp(o3); const r1 = mk(o1, h1.id, {horario: '20:00'}), r2 = mk(o2, h2.id, {horario: '20:30'}), r3 = reserva(o3, h3.id, {horario: '10:15', original_base: '10:15'});
+    t = await op1(async x => { for (const e of [h1, h2, h3, r1, r2, r3]) await x.query(e.sql); await F31(x, o3, 'CRIAR'); await F31(x, o2, 'CRIAR'); await F31(x, o1, 'CRIAR'); });
+    assert.equal(t.erro, null, String(t.erro?.message));
+    const dd = async o => (await logs(o)).find(l => l.entidade === 'operacao').dados_depois;
+    assert.equal((await dd(o1)).contagem_derivadas, 1); assert.equal((await dd(o2)).contagem_derivadas, 1); assert.equal((await dd(o3)).contagem_derivadas, 0); assert.deepEqual((await dd(o3)).derivadas, []);
+    const n1 = (await q(`select id from public.notificacoes where reserva_id=$1`, [r1.id], obsB))[0].id; assert.deepEqual((await dd(o1)).derivadas, [{entidade: 'notificacoes', entidade_id: n1}]);
+    // (3) derivada atribuída incorretamente (adulteração do livro-razão por proprietário) → rejeitada no commit
+    const p1 = O(), p2 = O(); const g1 = hosp(p1), g2 = hosp(p2); const s1 = mk(p1, g1.id, {horario: '18:00'}), s2 = mk(p2, g2.id, {horario: '18:30'});
+    t = await op1(async x => { for (const e of [g1, g2, s1, s2]) await x.query(e.sql); await F31(x, p1, 'CRIAR'); await F31(x, p2, 'CRIAR');
+        await x.query(`update e07_proto.ledger set op_declarada = $1 where txid = txid_current() and entidade = 'notificacoes' and ref_id = $2`, [p2, s1.id]); });
+    assert.equal(t.erro?.code, 'RS011'); assert.match(t.erro.message, /efeito derivado|efeitos derivados/);
+    assert.equal(await existe('reservas', s1.id), 0); assert.equal(await existe('reservas', s2.id), 0);
+    // (4) derivada sem reserva de origem na transação (reserva de transação anterior) → ambígua → RS011
+    t = await op1(async x => { const o = O(); const hh = hosp(o); await x.query(hh.sql); await F31(x, o, 'CRIAR'); await x.query(`insert into public.notificacoes(texto, reserva_id) values ('sint', $1)`, [r3.id]); });   // r3: reserva de transação anterior, sem notificação própria
+    assert.equal(t.erro?.code, 'RS011'); assert.match(t.erro.message, /sem operação de origem inequívoca/);
+    // (5) derivada sem reserva_id → sem origem → RS011
+    t = await op1(async x => { const o = O(); const hh = hosp(o); await x.query(hh.sql); await F31(x, o, 'CRIAR'); await x.query(`insert into public.notificacoes(texto) values ('sem origem')`); });
+    assert.equal(t.erro?.code, 'RS011'); assert.match(t.erro.message, /sem operação de origem inequívoca/);
+    // (6) reserva de origem alterada por DUAS operações na transação → ambiguidade na própria reserva → RS011
+    const q1 = O(), q2 = O(); const g3 = hosp(q1); const s3 = mk(q1, g3.id, {horario: '17:00'});
+    t = await op1(async x => { await x.query(g3.sql); await x.query(s3.sql); await x.query(`update public.reservas set obs='dupla', ultima_operacao_id=$2 where id=$1`, [s3.id, q2]); await F31(x, q1, 'CRIAR'); });
+    assert.equal(t.erro?.code, 'RS011');
+    // (7) exclusão da reserva de origem: notificação em cascata não é derivada (não há INSERT) — comportamento real documentado; a reserva exige tombstone
+    const nOutras = (await um(`select count(*)::int n from public.notificacoes`, [], obsB)).n; assert.ok(nOutras >= 4);
+    // (8) F31 chamada para a operação B ANTES de existir a derivada de A não atribui a derivada de A a B (isolamento por origem)
+    const w1 = O(), w2 = O(); const k1 = hosp(w1), k2 = hosp(w2); const u1 = mk(w1, k1.id, {horario: '16:00'}), u2 = mk(w2, k2.id, {horario: '16:30'});
+    t = await op1(async x => { for (const e of [k1, k2, u1, u2]) await x.query(e.sql); await F31(x, w2, 'CRIAR'); await F31(x, w1, 'CRIAR'); });
+    assert.equal(t.erro, null, String(t.erro?.message));
+    for (const [w, u] of [[w1, u1], [w2, u2]]) { const n = (await q(`select id from public.notificacoes where reserva_id=$1`, [u.id], obsB))[0].id; assert.deepEqual((await dd(w)).derivadas, [{entidade: 'notificacoes', entidade_id: n}]); }
+});
+
+test('EH04 H04 integridade do cabeçalho: autor, perfil, origem, execução, identificador, contagens, lista, campos obrigatórios e hash', SO_SEQUENCIAL, async () => {
+    const a = await SEMEAR(); const op0 = O();
+    const montar = async (x, o, {hdr = {}, ddOver, logOver = {}, semHash = false} = {}) => {
+        await x.query(`update public.hospedes set nome = nome || '+', ultima_operacao_id = $1 where id = $2`, [o, a.id]);
+        const e = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.hospedes t where id=$1`, [a.id], x);
+        const ant = (await um(`select estado_antes j from e07_proto.ledger where txid = txid_current() and entidade='hospedes' and entidade_id=$1`, [a.id], x)).j;
+        await x.query(ins('reservas_log', {acao: 'HOSPEDE', usuario: 'f', usuario_id: U.ger, perfil: 'gerencia', origem: 'usuario', operacao_id: o, entidade: 'hospedes', entidade_id: a.id, estado_hash: e.h, dados_antes: JSON.stringify(ant), dados_depois: JSON.stringify(e.j), ...logOver}));
+        let dd = ddOver !== undefined ? ddOver : {contagem: 1, entidades: [{entidade: 'hospedes', entidade_id: a.id, estado_hash: e.h}], derivadas: [], contagem_derivadas: 0};
+        const c_ = {acao: 'HOSPEDE', usuario: 'f', usuario_id: U.ger, perfil: 'gerencia', origem: 'usuario', operacao_id: o, entidade: 'operacao', entidade_id: o, ...hdr};
+        const campos = Object.keys(c_), valores = Object.values(c_);
+        const d = JSON.stringify(dd);
+        await x.query(`insert into public.reservas_log(${campos.join(',')}, dados_depois, estado_hash) values (${valores.map(lit).join(',')}, ${d === 'null' ? 'null' : `$1::jsonb`}, ${semHash ? 'null' : d === 'null' ? 'null' : `encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex')`})`, d === 'null' ? [] : [d]);
+        return e;
+    };
+    const base = (e) => ({contagem: 1, entidades: [{entidade: 'hospedes', entidade_id: a.id, estado_hash: e}], derivadas: [], contagem_derivadas: 0});
+    const hh = async () => (await um(`select encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.hospedes t where id=$1`, [a.id], obsB)).h;
+    // controle positivo: cabeçalho íntegro e completo é aceito
+    let r = await op1(async x => { const o = O(); const e = await montar(x, o); }); assert.equal(r.erro, null, String(r.erro?.message));
+    // cada caso altera UM campo/estrutura do cabeçalho (com o hash do cabeçalho recomputado, salvo no caso "hash")
+    const H = async (x, o, mod, hdr = {}) => { await x.query(`update public.hospedes set nome = nome || '+', ultima_operacao_id = $1 where id = $2`, [o, a.id]); const h_ = (await um(`select encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.hospedes t where id=$1`, [a.id], x)).h; return {h_, dd: mod(base(h_))}; };
+    const casos = [
+        ['contagem ausente', d => { delete d.contagem; return d; }, {}, /campos do cabeçalho/],
+        ['contagem_derivadas ausente', d => { delete d.contagem_derivadas; return d; }, {}, /campos do cabeçalho/],
+        ['lista de entidades ausente', d => { delete d.entidades; return d; }, {}, /campos do cabeçalho/],
+        ['derivadas ausente', d => { delete d.derivadas; return d; }, {}, /campos do cabeçalho/],
+        ['campo extra no cabeçalho', d => ({...d, extra: 1}), {}, /campos do cabeçalho/],
+        ['contagem nula', d => ({...d, contagem: null}), {}, /tipos do cabeçalho/],
+        ['contagem como texto', d => ({...d, contagem: '1'}), {}, /tipos do cabeçalho/],
+        ['contagem fracionária', d => ({...d, contagem: 1.5}), {}, /contagens do cabeçalho inválidas/],
+        ['contagem negativa', d => ({...d, contagem: -1}), {}, /contagens do cabeçalho inválidas/],
+        ['contagem inconsistente', d => ({...d, contagem: 2}), {}, /contagem do cabeçalho diverge/],
+        ['contagem_derivadas inconsistente', d => ({...d, contagem_derivadas: 1}), {}, /efeitos derivados divergem/],
+        ['lista de entidades nula', d => ({...d, entidades: null}), {}, /tipos do cabeçalho/],
+        ['lista vazia com contagem 1', d => ({...d, entidades: []}), {}, /contagem do cabeçalho diverge/],
+        ['entidade com chave faltando', d => ({...d, entidades: [{entidade: 'hospedes', entidade_id: a.id}]}), {}, /elemento de entidades inválido/],
+        ['entidade com hash errado', d => ({...d, entidades: [{...d.entidades[0], estado_hash: '00'.repeat(32)}]}), {}, /conjunto\/hash/],
+        ['entidade com identificador de outra linha', d => ({...d, entidades: [{...d.entidades[0], entidade_id: O()}]}), {}, /conjunto\/hash/],
+        ['derivada inexistente declarada', d => ({...d, derivadas: [{entidade: 'notificacoes', entidade_id: O()}], contagem_derivadas: 1}), {}, /efeitos derivados divergem/],
+        ['derivadas não é lista', d => ({...d, derivadas: {}}), {}, /tipos do cabeçalho/],
+        ['identificador da entidade do cabeçalho ≠ operação', d => d, {entidade_id: O()}, /identidade do cabeçalho diverge/],
+        ['autor ausente no cabeçalho', d => d, {usuario_id: null}, /autor do log diverge|logs individuais incoerentes/],
+        ['autor divergente no cabeçalho', d => d, {usuario_id: U.rec, perfil: 'recepcao'}, /autor do log diverge|logs individuais incoerentes/],
+        ['perfil ausente no cabeçalho (origem usuário)', d => d, {perfil: null}, /perfil do log incompatível|logs individuais incoerentes/],
+        ['perfil divergente no cabeçalho', d => d, {perfil: 'financeiro'}, /perfil do log incompatível|logs individuais incoerentes/],
+        ['origem inválida no cabeçalho', d => d, {origem: 'sessao_cliente'}, /origem .* inválida|logs individuais incoerentes/],
+        ['origem rotina sem execução no cabeçalho', d => d, {origem: 'rotina', perfil: null}, /logs individuais incoerentes|execucao_id obrigatório|autor/],
+        ['execução em cabeçalho de usuário', d => d, {execucao_id: O()}, /execucao_id em log de usuário|logs individuais incoerentes/],
+        ['motivo do cabeçalho ≠ log individual', d => d, {motivo: 'x'}, /logs individuais incoerentes/],
+        ['ação do cabeçalho ≠ log individual', d => d, {acao: 'EDITAR'}, /logs individuais incoerentes/],
+        ['transação do cabeçalho de outra transação', d => d, {transacao: 1}, /outra transação|cabeçalho único/]];
+    for (const [nome, mod, hdr, re] of casos) {
+        const rr = await op1(async x => { const o = O(); const {h_, dd} = await H(x, o, mod);
+            await x.query(ins('reservas_log', {acao: 'HOSPEDE', usuario: 'f', usuario_id: U.ger, perfil: 'gerencia', origem: 'usuario', operacao_id: o, entidade: 'hospedes', entidade_id: a.id, estado_hash: h_,
+                dados_antes: JSON.stringify((await um(`select estado_antes j from e07_proto.ledger where txid = txid_current() and entidade='hospedes' and entidade_id=$1`, [a.id], x)).j),
+                dados_depois: JSON.stringify((await um(`select to_jsonb(t) j from public.hospedes t where id=$1`, [a.id], x)).j)}));
+            const c_ = {acao: 'HOSPEDE', usuario: 'f', usuario_id: U.ger, perfil: 'gerencia', origem: 'usuario', operacao_id: o, entidade: 'operacao', entidade_id: o, ...hdr}; const d = JSON.stringify(dd);
+            await x.query(`insert into public.reservas_log(${Object.keys(c_).join(',')}, dados_depois, estado_hash) values (${Object.values(c_).map(lit).join(',')}, $1::jsonb, encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex'))`, [d]); });
+        assert.equal(rr.erro?.code, 'RS011', `${nome}: ${rr.erro?.code} ${rr.erro?.message}`); assert.match(rr.erro.message, re, `${nome}: rejeitado por outro motivo — ${rr.erro.message}`);
+    }
+    // hash do cabeçalho ausente / inválido / cabeçalho sem dados_depois (campos obrigatórios), cada um isolado
+    for (const [nome, mk_, re] of [
+        ['hash do cabeçalho ausente', async (x, o, e) => montar(x, o, {semHash: true}), /hash do cabeçalho inválido/],
+        ['dados_depois do cabeçalho nulo', async (x, o) => montar(x, o, {ddOver: null}), /cabeçalho sem dados_depois/],
+        ['cabeçalho com dados_antes', async (x, o) => montar(x, o, {hdr: {dados_antes: JSON.stringify({x: 1})}}), /cabeçalho não possui dados_antes/]]) {
+        const rr = await op1(async x => { const o = O(); await mk_(x, o); });
+        assert.equal(rr.erro?.code, 'RS011', `${nome}: ${rr.erro?.code} ${rr.erro?.message}`); assert.match(rr.erro.message, re, `${nome}: ${rr.erro.message}`);
+    }
+    // hash do cabeçalho adulterado (dados_depois íntegro, hash de outro conteúdo)
+    const rh = await op1(async x => { const o = O(); await x.query(`update public.hospedes set nome = nome || '+', ultima_operacao_id = $1 where id = $2`, [o, a.id]);
+        const e = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.hospedes t where id=$1`, [a.id], x);
+        const ant = (await um(`select estado_antes j from e07_proto.ledger where txid = txid_current() and entidade='hospedes' and entidade_id=$1`, [a.id], x)).j;
+        await x.query(ins('reservas_log', {acao: 'HOSPEDE', usuario: 'f', usuario_id: U.ger, perfil: 'gerencia', origem: 'usuario', operacao_id: o, entidade: 'hospedes', entidade_id: a.id, estado_hash: e.h, dados_antes: JSON.stringify(ant), dados_depois: JSON.stringify(e.j)}));
+        await x.query(`insert into public.reservas_log(acao,usuario,usuario_id,perfil,origem,operacao_id,entidade,entidade_id,dados_depois,estado_hash) values ('HOSPEDE','f',$1,'gerencia','usuario',$2::uuid,'operacao',$2::uuid::text,$3::jsonb,$4)`, [U.ger, o, JSON.stringify(base(e.h)), 'ee'.repeat(32)]); });
+    assert.equal(rh.erro?.code, 'RS011'); assert.match(rh.erro.message, /hash do cabeçalho inválido/);
+    // identificação de execução: origem rotina COM execução (cabeçalho e log coerentes) é aceita; execução divergente entre cabeçalho e log é rejeitada
+    const ex = O(), ex2 = O();
+    for (const [ex1, ex3, ok_] of [[ex, ex, true], [ex, ex2, false]]) {
+        const rr = await op1(async x => { const o = O(); await x.query(`update public.hospedes set nome = nome || '*', ultima_operacao_id = $1 where id = $2`, [o, a.id]);
+            const e = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.hospedes t where id=$1`, [a.id], x);
+            const ant = (await um(`select estado_antes j from e07_proto.ledger where txid = txid_current() and entidade='hospedes' and entidade_id=$1`, [a.id], x)).j;
+            const comum = {acao: 'NOSHOW', usuario: 'rotina', usuario_id: null, perfil: null, origem: 'rotina', operacao_id: o};
+            await x.query(ins('reservas_log', {...comum, execucao_id: ex1, entidade: 'hospedes', entidade_id: a.id, estado_hash: e.h, dados_antes: JSON.stringify(ant), dados_depois: JSON.stringify(e.j)}));
+            const dd = JSON.stringify(base(e.h)); await x.query(`insert into public.reservas_log(acao,usuario,usuario_id,perfil,origem,operacao_id,execucao_id,entidade,entidade_id,dados_depois,estado_hash) values ('NOSHOW','rotina',null,null,'rotina',$1::uuid,$2,'operacao',$1::uuid::text,$3::jsonb,encode(sha256(convert_to($3::jsonb::text,'UTF8')),'hex'))`, [o, ex3, dd]); }, {uid: null});
+        if (ok_) assert.equal(rr.erro, null, String(rr.erro?.message)); else { assert.equal(rr.erro?.code, 'RS011'); assert.match(rr.erro.message, /logs individuais incoerentes/); }
+    }
+    // F31 oficial do protótipo continua produzindo cabeçalho que satisfaz todas as regras (origem usuário, rotina e sistema)
+    const f = await op1(async x => { const o = O(); await x.query(`update public.hospedes set nome = nome || '.', ultima_operacao_id = $1 where id = $2`, [o, a.id]); await F31(x, o, 'HOSPEDE'); }); assert.equal(f.erro, null, String(f.erro?.message));
+});
+
+test('EH05 H05 canonização: identidade e hash independem de DateStyle e fuso da sessão (antes, durante e depois de F31)', SO_SEQUENCIAL, async () => {
+    // cálculo independente do hash esperado, sempre sob UTC/ISO (referência fixa)
+    const ref = async (x, tabela, chave, valor) => (await um(`select set_config('timezone','UTC',true) z, set_config('datestyle','ISO, YMD',true) d`, [], x), (await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.${tabela} t where t.${chave} = $1`, [valor], x)));
+    const pres = [['German, DMY', 'Asia/Tokyo'], ['SQL, MDY', 'America/Sao_Paulo'], ['Postgres, DMY', 'Pacific/Kiritimati'], ['ISO, YMD', 'UTC']];
+    const dia = '2031-09-15';
+    // config_dia: chave é DATE (identidade dependia de DateStyle) e contém instantes
+    const cols = (await q(`select column_name, data_type, is_nullable, column_default from information_schema.columns where table_schema='public' and table_name='config_dia' order by ordinal_position`, [], obsB));
+    assert.ok(cols.some(c_ => c_.column_name === 'data'));
+    for (const [ds, tz] of pres) {
+        const o = O(); const a = await SEMEAR();
+        const r = await op1(async x => {
+            await x.query(`select set_config('datestyle', $1, true), set_config('timezone', $2, true)`, [ds, tz]);
+            await x.query(`update public.hospedes set nome = $3, ultima_operacao_id = $1 where id = $2`, [o, a.id, `H05 ${ds}`]);
+            await x.query(`select set_config('datestyle', 'ISO, YMD', true), set_config('timezone', 'America/New_York', true)`);   // muda DURANTE a transação, antes de F31
+            await F31(x, o, 'HOSPEDE');
+            await x.query(`select set_config('datestyle', $1, true), set_config('timezone', $2, true)`, [ds, tz]);                 // e DEPOIS de F31, antes do commit
+        });
+        assert.equal(r.erro, null, `${ds}/${tz}: ${r.erro?.message}`);
+        const l = (await logs(o)).find(z => z.entidade === 'hospedes');
+        const esp = await ref(obsB, 'hospedes', 'id', a.id);
+        assert.deepEqual(l.dados_depois, esp.j, `${ds}/${tz}: dados_depois canônico`); assert.equal(l.estado_hash, esp.h, `${ds}/${tz}: hash canônico e independente da sessão`);
+    }
+    // entidade com chave DATE e instantes (config_dia): identidade textual e hash idênticos sob qualquer apresentação
+    const colunas = (await q(`select column_name from information_schema.columns where table_schema='public' and table_name='config_dia'`, [], obsB)).map(z => z.column_name);
+    const hashes = new Set(), ids = new Set();
+    for (const [ds, tz] of pres) {
+        const d = `2031-10-${String(10 + pres.findIndex(z => z[0] === ds)).padStart(2, '0')}`; const o = O();
+        const r = await op1(async x => { await x.query(`select set_config('datestyle', $1, true), set_config('timezone', $2, true)`, [ds, tz]);
+            await x.query(`insert into public.config_dia(data, ultima_operacao_id) values ($1, $2)`, [d, o]); await F31(x, o, 'CRIAR'); });
+        assert.equal(r.erro, null, `config_dia ${ds}/${tz}: ${r.erro?.message}`);
+        const l = (await logs(o)).find(z => z.entidade === 'config_dia'); assert.equal(l.entidade_id, d, `identidade ISO independente do DateStyle (${ds})`);
+        assert.equal(l.estado_hash, (await ref(obsB, 'config_dia', 'data', d)).h); ids.add(l.entidade_id.length);
+    }
+    assert.deepEqual([...ids], [10]);
+    // as mesmas linhas, avaliadas sob apresentações opostas em duas sessões, dão o mesmo estado canônico do protótipo
+    const a = await SEMEAR();
+    const e1 = await tx(async x => { await x.query(`set local datestyle = 'German, DMY'`); await x.query(`set local timezone = 'Asia/Tokyo'`); return (await um(`select e07_proto.estado_atual('hospedes', $1) j, e07_proto.hash(e07_proto.estado_atual('hospedes', $1)) h`, [a.id], x)); }, {c_: cB});
+    const e2 = await tx(async x => { await x.query(`set local datestyle = 'SQL, MDY'`); await x.query(`set local timezone = 'America/Sao_Paulo'`); return (await um(`select e07_proto.estado_atual('hospedes', $1) j, e07_proto.hash(e07_proto.estado_atual('hospedes', $1)) h`, [a.id], x)); }, {c_: cB});
+    assert.deepEqual(e1.out, e2.out, 'estado canônico independente da sessão'); assert.equal(e1.erro, null);
+    // instante (timestamptz) e hora: representação determinística entre fusos
+    const t1 = await tx(async x => { await x.query(`set local timezone = 'Asia/Tokyo'`); return (await um(`select e07_proto.hash(to_jsonb(now()::timestamptz)) h0, (select e07_proto.estado_atual('hospedes', $1) ->> 'criado_em') c`, [a.id], x)); }, {c_: cB});
+    const t2 = await tx(async x => { await x.query(`set local timezone = 'America/Sao_Paulo'`); return (await um(`select e07_proto.hash(to_jsonb(now()::timestamptz)) h0, (select e07_proto.estado_atual('hospedes', $1) ->> 'criado_em') c`, [a.id], x)); }, {c_: cB});
+    if (t1.out.c !== null) assert.equal(t1.out.c, t2.out.c, 'timestamptz do estado canônico não depende do fuso');
 });
 
 test('E14 conclusão E-07: critérios AC-LOG-07/10..15 cobertos pelos testes E1–E13 (aprovado como PROTÓTIPO em teste; implementação definitiva depende de nova autorização)', SO_SEQUENCIAL, async () => {

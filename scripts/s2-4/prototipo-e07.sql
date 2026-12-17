@@ -11,25 +11,26 @@ create table e07_proto.ledger (
   existia_antes boolean not null, estado_antes jsonb, existe_depois boolean not null,
   ops uuid[] not null default '{}', op_nula boolean not null default false, op_reutilizada boolean not null default false,
   derivada boolean not null default false, retro boolean not null default false, em_curso boolean not null default false,
-  op_declarada uuid, primary key (txid, entidade, entidade_id));
+  op_declarada uuid, ref_id text, primary key (txid, entidade, entidade_id));
 revoke all on table e07_proto.ledger from public;
 
 create function e07_proto.hash(p jsonb) returns text language sql immutable set search_path = ''
 as $$ select encode(sha256(convert_to(p::text, 'UTF8')), 'hex') $$;
 
--- estado atual da linha (sem SQL dinâmico: um ramo por entidade)
-create function e07_proto.estado_atual(p_ent text, p_id text) returns jsonb language sql stable security definer set search_path = ''
+-- estado atual da linha (sem SQL dinâmico: um ramo por entidade). Canonização (H05): a função fixa TimeZone=UTC e DateStyle ISO durante a chamada, de modo que
+-- datas/horários/instantes do jsonb não dependem da apresentação da sessão; as chaves são comparadas por tipo (nunca por ::text, que depende de DateStyle).
+create function e07_proto.estado_atual(p_ent text, p_id text) returns jsonb language sql stable security definer set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
 as $$ select case p_ent
-  when 'reservas' then (select to_jsonb(t) from public.reservas t where t.id::text = p_id)
-  when 'hospedes' then (select to_jsonb(t) from public.hospedes t where t.id::text = p_id)
-  when 'config_dia' then (select to_jsonb(t) from public.config_dia t where t.data::text = p_id)
-  when 'config_sistema' then (select to_jsonb(t) from public.config_sistema t where t.id::text = p_id)
-  when 'horarios_servico' then (select to_jsonb(t) from public.horarios_servico t where t.horario::text = p_id)
-  when 'mesas' then (select to_jsonb(t) from public.mesas t where t.identificador::text = p_id)
-  when 'notificacoes' then (select to_jsonb(t) from public.notificacoes t where t.id::text = p_id) end $$;
+  when 'reservas' then (select to_jsonb(t) from public.reservas t where t.id = p_id::uuid)
+  when 'hospedes' then (select to_jsonb(t) from public.hospedes t where t.id = p_id::uuid)
+  when 'config_dia' then (select to_jsonb(t) from public.config_dia t where t.data = p_id::date)
+  when 'config_sistema' then (select to_jsonb(t) from public.config_sistema t where t.id = p_id::integer)
+  when 'horarios_servico' then (select to_jsonb(t) from public.horarios_servico t where t.horario = p_id::time)
+  when 'mesas' then (select to_jsonb(t) from public.mesas t where t.identificador = p_id)
+  when 'notificacoes' then (select to_jsonb(t) from public.notificacoes t where t.id = p_id::uuid) end $$;
 
 -- captura (AFTER ROW): registra o primeiro estado, a existência final e as operações observadas por (transação, entidade, id)
-create function e07_proto.capturar() returns trigger language plpgsql security definer set search_path = ''
+create function e07_proto.capturar() returns trigger language plpgsql security definer set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
 as $$
 declare v_ent text := tg_argv[0]; v_key text := tg_argv[1]; v_tx bigint := txid_current();
   v_old jsonb; v_new jsonb; v_id text; v_op uuid; v_retro boolean := false; v_curso boolean := false; v_hoje date;
@@ -43,10 +44,10 @@ begin
     v_retro := coalesce(least((v_old ->> 'data')::date, (v_new ->> 'data')::date) < v_hoje, false);
     if v_ent = 'reservas' and tg_op <> 'INSERT' then v_curso := (v_old ->> 'inicio_mesa') is not null and (v_old ->> 'fim_mesa') is null; end if;
   end if;
-  insert into e07_proto.ledger as l (txid, entidade, entidade_id, existia_antes, estado_antes, existe_depois, ops, op_nula, op_reutilizada, derivada, retro, em_curso)
+  insert into e07_proto.ledger as l (txid, entidade, entidade_id, existia_antes, estado_antes, existe_depois, ops, op_nula, op_reutilizada, derivada, retro, em_curso, ref_id)
   values (v_tx, v_ent, v_id, tg_op <> 'INSERT', v_old, tg_op <> 'DELETE', case when v_op is null then '{}'::uuid[] else array[v_op] end,
           tg_op <> 'DELETE' and v_op is null, tg_op = 'UPDATE' and v_op is not distinct from (v_old ->> 'ultima_operacao_id')::uuid,
-          v_ent = 'notificacoes' and tg_op = 'INSERT', v_retro, v_curso)
+          v_ent = 'notificacoes' and tg_op = 'INSERT', v_retro, v_curso, case when v_ent = 'notificacoes' then coalesce(v_new, v_old) ->> 'reserva_id' end)
   on conflict (txid, entidade, entidade_id) do update set
     existe_depois = excluded.existe_depois,
     ops = case when v_op is null or v_op = any (l.ops) then l.ops else array_append(l.ops, v_op) end,
@@ -57,13 +58,35 @@ end $$;
 create function e07_proto.proibir_truncate() returns trigger language plpgsql security definer set search_path = ''
 as $$ begin raise exception 'TRUNCATE de entidade auditável não é permitido' using errcode = 'RS011'; end $$;
 
--- F31 (protótipo): única inserção em reservas_log; deriva autor/perfil/transação/hash; escreve no fim da operação -------------------
+-- Atribuição de efeito derivado (H03): a notificação derivada pertence à operação que alterou/excluiu a RESERVA de origem (reserva_id) na mesma transação.
+-- Sem reserva de origem na transação, ou com operação indefinida, a atribuição é ambígua e a verificação rejeita (RS011).
+create function e07_proto.op_da_derivada(p_txid bigint, p_ref text) returns uuid language sql stable security definer set search_path = ''
+as $$ select case when r.existe_depois then case when cardinality(r.ops) = 1 and not r.op_nula then r.ops[1] end else r.op_declarada end
+        from e07_proto.ledger r where r.txid = p_txid and r.entidade = 'reservas' and r.entidade_id = p_ref and not r.derivada $$;
+
+-- Autoria coerente (usada no log por entidade e no cabeçalho): origem válida; usuário/perfil/execução coerentes com a transação.
+create function e07_proto.checar_autoria(g public.reservas_log) returns void language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  if g.origem not in ('usuario', 'rotina', 'sistema') then raise exception 'origem % inválida para auditoria', g.origem using errcode = 'RS011'; end if;
+  if g.usuario_id is distinct from auth.uid() then raise exception 'autor do log diverge do autor da transação' using errcode = 'RS011'; end if;
+  if g.origem = 'usuario' then
+    if g.perfil is null or g.perfil is distinct from public.perfil_atual() then raise exception 'perfil do log incompatível' using errcode = 'RS011'; end if;
+    if g.execucao_id is not null then raise exception 'execucao_id em log de usuário' using errcode = 'RS011'; end if;
+  else
+    if g.perfil is not null then raise exception 'perfil em log de origem interna' using errcode = 'RS011'; end if;
+    if g.origem = 'rotina' and g.execucao_id is null then raise exception 'execucao_id obrigatório para origem rotina' using errcode = 'RS011'; end if;
+    if g.origem = 'sistema' and g.execucao_id is not null then raise exception 'execucao_id em log de origem sistema' using errcode = 'RS011'; end if;
+  end if;
+end $$;
+
+-- F31 (protótipo): única inserção em reservas_log; deriva autor/perfil/transação/hash; escreve no fim da operação -----------------------
 create function e07_proto.f31_registrar(p_operacao_id uuid, p_acao text, p_motivo text default null, p_origem text default 'usuario',
                                         p_execucao_id uuid default null, p_exclusoes jsonb default '[]') returns integer
-language plpgsql security definer set search_path = ''
+language plpgsql security definer set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
 as $$
 declare v_tx bigint := txid_current(); v_perfil text; v_rotulo text; e record; x jsonb; v_n integer := 0; v_lista jsonb := '[]'; v_der jsonb := '[]';
-        v_depois jsonb; v_hash text; v_uid uuid := auth.uid();
+        v_depois jsonb; v_hash text; v_uid uuid := auth.uid(); v_nder integer;
 begin
   if p_operacao_id is null then raise exception 'operacao_id obrigatório' using errcode = 'RS011'; end if;
   if p_origem = 'usuario' then
@@ -81,10 +104,13 @@ begin
     raise exception 'entidade já registrada por outra operação nesta transação' using errcode = 'RS011'; end if;
   for x in select * from jsonb_array_elements(p_exclusoes) loop
     update e07_proto.ledger set op_declarada = p_operacao_id
-     where txid = v_tx and entidade = x ->> 'entidade' and entidade_id = x ->> 'entidade_id' and existia_antes and not existe_depois and op_declarada is null;
+     where txid = v_tx and entidade = x ->> 'entidade' and entidade_id = x ->> 'entidade_id' and existia_antes and not existe_depois and op_declarada is null and not derivada;
     if not found then raise exception 'exclusão declarada sem evento DELETE correspondente' using errcode = 'RS011'; end if;
   end loop;
-  update e07_proto.ledger set op_declarada = p_operacao_id where txid = v_tx and derivada and op_declarada is null and (existe_depois or existia_antes);
+  -- efeitos derivados: só os atribuíveis a ESTA operação (reserva de origem desta operação); os demais ficam para a operação correta ou são rejeitados no commit
+  update e07_proto.ledger d set op_declarada = p_operacao_id
+   where d.txid = v_tx and d.derivada and d.op_declarada is null and (d.existia_antes or d.existe_depois)
+     and e07_proto.op_da_derivada(v_tx, d.ref_id) = p_operacao_id;
   for e in select * from e07_proto.ledger l
             where l.txid = v_tx and not l.derivada and (l.existia_antes or l.existe_depois)
               and ((l.existe_depois and l.ops = array[p_operacao_id]) or (not l.existe_depois and l.op_declarada = p_operacao_id))
@@ -98,24 +124,27 @@ begin
     v_n := v_n + 1;
     v_lista := v_lista || jsonb_build_array(jsonb_build_object('entidade', e.entidade, 'entidade_id', e.entidade_id, 'estado_hash', v_hash));
   end loop;
-  select coalesce(jsonb_agg(jsonb_build_object('entidade', l.entidade, 'entidade_id', l.entidade_id) order by l.entidade_id), '[]') into v_der
+  select coalesce(jsonb_agg(jsonb_build_object('entidade', l.entidade, 'entidade_id', l.entidade_id) order by l.entidade_id), '[]'), count(*) into v_der, v_nder
     from e07_proto.ledger l where l.txid = v_tx and l.derivada and l.op_declarada = p_operacao_id and (l.existia_antes or l.existe_depois);
-  if v_n = 0 and v_der = '[]' then raise exception 'operação sem alterações auditáveis' using errcode = 'RS011'; end if;
-  v_depois := jsonb_build_object('contagem', v_n, 'entidades', v_lista, 'derivadas', v_der);
+  if v_n = 0 and v_nder = 0 then raise exception 'operação sem alterações auditáveis' using errcode = 'RS011'; end if;
+  v_depois := jsonb_build_object('contagem', v_n, 'entidades', v_lista, 'derivadas', v_der, 'contagem_derivadas', v_nder);
   insert into public.reservas_log (acao, usuario, dados_depois, usuario_id, perfil, origem, execucao_id, transacao, operacao_id, entidade, entidade_id, estado_hash, motivo)
   values (p_acao, coalesce(v_rotulo, p_origem), v_depois, v_uid, v_perfil, p_origem, p_execucao_id, v_tx, p_operacao_id, 'operacao', p_operacao_id::text, e07_proto.hash(v_depois), p_motivo);
   return v_n;
 end $$;
 
--- F19 (protótipo), parte 1 — por entidade alterada (disparado na primeira captura; avalia o estado FINAL no commit) -------------------
-create function e07_proto.verificar_entidade() returns trigger language plpgsql security definer set search_path = ''
+-- F19 (protótipo), parte 1 — por entidade; disparada em INSERT **e UPDATE** do ledger (H01): cada nova captura reenfileira a verificação, que avalia o ESTADO FINAL
+-- da linha real contra o log (id, operação, transação, hash, dados_antes, dados_depois, autor).
+create function e07_proto.verificar_entidade() returns trigger language plpgsql security definer set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
 as $$
-declare l e07_proto.ledger%rowtype; n integer; g public.reservas_log%rowtype; v_atual jsonb;
+declare l e07_proto.ledger%rowtype; n integer; g public.reservas_log%rowtype; v_atual jsonb; v_op uuid;
 begin
   select * into l from e07_proto.ledger where txid = new.txid and entidade = new.entidade and entidade_id = new.entidade_id;
   if not found or (not l.existia_antes and not l.existe_depois) then return null; end if;   -- criada e removida na mesma operação: sem linha
   if l.derivada then
-    if l.op_declarada is null and (l.existia_antes or l.existe_depois) then raise exception 'efeito derivado % % não declarado em operação', l.entidade, l.entidade_id using errcode = 'RS011'; end if;
+    v_op := e07_proto.op_da_derivada(l.txid, l.ref_id);
+    if l.op_declarada is null or v_op is null or v_op is distinct from l.op_declarada then
+      raise exception 'efeito derivado % % sem operação de origem inequívoca (declarada %, origem %)', l.entidade, l.entidade_id, l.op_declarada, v_op using errcode = 'RS011'; end if;
     return null;
   end if;
   if l.existe_depois and (l.op_nula or cardinality(l.ops) <> 1) then raise exception 'entidade % % sem operacao_id único (alteração sem operação ou duas operações)', l.entidade, l.entidade_id using errcode = 'RS011'; end if;
@@ -126,54 +155,87 @@ begin
   if n > 1 then raise exception 'log duplicado para % %', l.entidade, l.entidade_id using errcode = 'RS011'; end if;
   select * into g from public.reservas_log where transacao = l.txid and entidade = l.entidade and entidade_id = l.entidade_id;
   v_atual := e07_proto.estado_atual(l.entidade, l.entidade_id);
+  if g.reserva_id is distinct from (case when l.entidade = 'reservas' then l.entidade_id::uuid end) then raise exception 'reserva_id do log incoerente' using errcode = 'RS011'; end if;
   if l.existe_depois then
     if g.operacao_id is distinct from l.ops[1] then raise exception 'operacao_id do log diverge da linha' using errcode = 'RS011'; end if;
-    if v_atual is null or g.estado_hash is distinct from e07_proto.hash(v_atual) then raise exception 'hash do log diverge do estado final' using errcode = 'RS011'; end if;
+    if v_atual is null then raise exception 'estado final ausente' using errcode = 'RS011'; end if;
+    -- H02: correspondência INTEGRAL entre estado persistido, dados_depois e estado_hash
+    if g.dados_depois is null or g.dados_depois is distinct from v_atual then raise exception 'dados_depois ausente ou divergente do estado final' using errcode = 'RS011'; end if;
+    if g.estado_hash is distinct from e07_proto.hash(v_atual) then raise exception 'hash do log diverge do estado final' using errcode = 'RS011'; end if;
     if g.acao = 'EXCLUIR' then raise exception 'ação EXCLUIR para linha existente' using errcode = 'RS011'; end if;
   else
     if v_atual is not null then raise exception 'tombstone sem exclusão real' using errcode = 'RS011'; end if;
-    if g.estado_hash is not null or g.acao <> 'EXCLUIR' or g.operacao_id is distinct from l.op_declarada then raise exception 'tombstone inconsistente' using errcode = 'RS011'; end if;
+    if g.estado_hash is not null or g.dados_depois is not null or g.acao <> 'EXCLUIR' or g.operacao_id is distinct from l.op_declarada then raise exception 'tombstone inconsistente' using errcode = 'RS011'; end if;
   end if;
   if g.dados_antes is distinct from l.estado_antes then raise exception 'dados_antes diverge do estado no início da operação' using errcode = 'RS011'; end if;
-  if g.usuario_id is distinct from auth.uid() then raise exception 'autor do log diverge do autor da transação' using errcode = 'RS011'; end if;
-  if g.origem = 'usuario' and (g.perfil is null or g.perfil is distinct from public.perfil_atual()) then raise exception 'perfil do log incompatível' using errcode = 'RS011'; end if;
-  if g.origem <> 'usuario' and g.perfil is not null then raise exception 'perfil em log de origem interna' using errcode = 'RS011'; end if;
+  perform e07_proto.checar_autoria(g);
   if l.retro and not l.em_curso and g.origem = 'usuario'
      and not (g.acao = 'CORRECAO' and g.perfil = 'gerencia' and g.motivo is not null and g.motivo !~ '^\s*$') then
     raise exception 'correção retroativa exige gerência, ação CORRECAO e motivo' using errcode = 'RS005'; end if;
   return null;
 end $$;
 
--- F19 (protótipo), parte 2 — por linha de log: transação correta; log sem alteração; cabeçalho = conjunto efetivo --------------------
-create function e07_proto.verificar_log() returns trigger language plpgsql security definer set search_path = ''
+-- F19 (protótipo), parte 2 — por linha de log: transação correta; log sem alteração; cabeçalho = conjunto efetivo (H04) --------------------
+create function e07_proto.verificar_log() returns trigger language plpgsql security definer set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
 as $$
-declare lr e07_proto.ledger%rowtype; v_lista jsonb; v_der jsonb; v_esperada jsonb; v_der_esp jsonb; n integer;
+declare lr e07_proto.ledger%rowtype; dd jsonb; v_lista jsonb; v_der jsonb; v_esp jsonb; v_der_esp jsonb; n integer; nd integer; k text[]; el jsonb;
 begin
   if new.transacao <> txid_current() then raise exception 'log de outra transação não justifica alteração atual' using errcode = 'RS011'; end if;
   if new.entidade <> 'operacao' then
     select * into lr from e07_proto.ledger g0 where g0.txid = new.transacao and g0.entidade = new.entidade and g0.entidade_id = new.entidade_id;
     if not found or lr.derivada or (not lr.existia_antes and not lr.existe_depois) then raise exception 'log de % % sem alteração correspondente na transação', new.entidade, new.entidade_id using errcode = 'RS011'; end if;
-    if not exists (select 1 from public.reservas_log h where h.transacao = new.transacao and h.entidade = 'operacao' and h.operacao_id = new.operacao_id) then
-      raise exception 'log sem cabeçalho da operação' using errcode = 'RS011'; end if;
+    if (select count(*) from public.reservas_log h where h.transacao = new.transacao and h.entidade = 'operacao' and h.operacao_id = new.operacao_id) <> 1 then
+      raise exception 'log sem cabeçalho único da operação' using errcode = 'RS011'; end if;
     return null;
   end if;
+  -- ---- cabeçalho (H04) ----
   select count(*) into n from public.reservas_log h where h.transacao = new.transacao and h.entidade = 'operacao' and h.operacao_id = new.operacao_id;
   if n <> 1 then raise exception 'cabeçalho duplicado da operação' using errcode = 'RS011'; end if;
-  v_lista := new.dados_depois -> 'entidades'; v_der := new.dados_depois -> 'derivadas';
-  select coalesce(jsonb_agg(jsonb_build_object('entidade', x.entidade, 'entidade_id', x.entidade_id, 'estado_hash', x.estado_hash) order by x.entidade, x.entidade_id), '[]') into v_esperada
+  if new.entidade_id is distinct from new.operacao_id::text then raise exception 'identidade do cabeçalho diverge da operação' using errcode = 'RS011'; end if;
+  if new.dados_antes is not null or new.reserva_id is not null then raise exception 'cabeçalho não possui dados_antes nem reserva_id' using errcode = 'RS011'; end if;
+  perform e07_proto.checar_autoria(new);
+  dd := new.dados_depois;
+  if dd is null or jsonb_typeof(dd) <> 'object' then raise exception 'cabeçalho sem dados_depois objeto' using errcode = 'RS011'; end if;
+  select array_agg(x order by x) into k from jsonb_object_keys(dd) x;
+  if k is distinct from array['contagem', 'contagem_derivadas', 'derivadas', 'entidades'] then raise exception 'campos do cabeçalho ausentes ou extras' using errcode = 'RS011'; end if;
+  if jsonb_typeof(dd -> 'contagem') <> 'number' or jsonb_typeof(dd -> 'contagem_derivadas') <> 'number' or jsonb_typeof(dd -> 'entidades') <> 'array' or jsonb_typeof(dd -> 'derivadas') <> 'array' then
+    raise exception 'tipos do cabeçalho inválidos' using errcode = 'RS011'; end if;
+  if (dd ->> 'contagem')::numeric <> trunc((dd ->> 'contagem')::numeric) or (dd ->> 'contagem')::numeric < 0
+     or (dd ->> 'contagem_derivadas')::numeric <> trunc((dd ->> 'contagem_derivadas')::numeric) or (dd ->> 'contagem_derivadas')::numeric < 0 then
+    raise exception 'contagens do cabeçalho inválidas' using errcode = 'RS011'; end if;
+  for el in select * from jsonb_array_elements(dd -> 'entidades') loop
+    select array_agg(x order by x) into k from jsonb_object_keys(el) x;
+    if jsonb_typeof(el) <> 'object' or k is distinct from array['entidade', 'entidade_id', 'estado_hash'] or jsonb_typeof(el -> 'entidade') <> 'string' or jsonb_typeof(el -> 'entidade_id') <> 'string'
+       or jsonb_typeof(el -> 'estado_hash') not in ('string', 'null') then raise exception 'elemento de entidades inválido' using errcode = 'RS011'; end if;
+  end loop;
+  for el in select * from jsonb_array_elements(dd -> 'derivadas') loop
+    select array_agg(x order by x) into k from jsonb_object_keys(el) x;
+    if jsonb_typeof(el) <> 'object' or k is distinct from array['entidade', 'entidade_id'] or jsonb_typeof(el -> 'entidade') <> 'string' or jsonb_typeof(el -> 'entidade_id') <> 'string' then
+      raise exception 'elemento de derivadas inválido' using errcode = 'RS011'; end if;
+  end loop;
+  if new.estado_hash is distinct from e07_proto.hash(dd) then raise exception 'hash do cabeçalho inválido' using errcode = 'RS011'; end if;
+  -- logs individuais da operação: coerência com o cabeçalho (autor, perfil, origem, execução, motivo, ação)
+  select count(*) into n from public.reservas_log g where g.transacao = new.transacao and g.operacao_id = new.operacao_id and g.entidade <> 'operacao';
+  if (dd ->> 'contagem')::int <> n or jsonb_array_length(dd -> 'entidades') <> n then raise exception 'contagem do cabeçalho diverge dos logs da operação' using errcode = 'RS011'; end if;
+  if exists (select 1 from public.reservas_log g where g.transacao = new.transacao and g.operacao_id = new.operacao_id and g.entidade <> 'operacao'
+             and (g.usuario_id is distinct from new.usuario_id or g.perfil is distinct from new.perfil or g.origem is distinct from new.origem or g.execucao_id is distinct from new.execucao_id
+                  or g.motivo is distinct from new.motivo or g.acao not in (new.acao, 'EXCLUIR'))) then
+    raise exception 'logs individuais incoerentes com o cabeçalho (autor/perfil/origem/execução/motivo/ação)' using errcode = 'RS011'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object('entidade', x.entidade, 'entidade_id', x.entidade_id, 'estado_hash', x.estado_hash) order by x.entidade, x.entidade_id), '[]') into v_esp
     from (select g.entidade, g.entidade_id, g.estado_hash from public.reservas_log g where g.transacao = new.transacao and g.operacao_id = new.operacao_id and g.entidade <> 'operacao') x;
-  select coalesce(jsonb_agg(e order by e ->> 'entidade', e ->> 'entidade_id'), '[]') into v_lista from jsonb_array_elements(v_lista) e;
-  if v_lista is distinct from v_esperada or (new.dados_depois ->> 'contagem')::int <> jsonb_array_length(v_esperada) then
-    raise exception 'cabeçalho diverge dos logs da operação (conjunto/contagem/hash)' using errcode = 'RS011'; end if;
+  select coalesce(jsonb_agg(e order by e ->> 'entidade', e ->> 'entidade_id'), '[]') into v_lista from jsonb_array_elements(dd -> 'entidades') e;
+  if v_lista is distinct from v_esp then raise exception 'cabeçalho diverge dos logs da operação (conjunto/hash)' using errcode = 'RS011'; end if;
   -- conjunto efetivo = ledger da operação
   if exists (select 1 from e07_proto.ledger l where l.txid = new.transacao and not l.derivada and (l.existia_antes or l.existe_depois)
                and ((l.existe_depois and l.ops = array[new.operacao_id]) or (not l.existe_depois and l.op_declarada = new.operacao_id))
                and not exists (select 1 from jsonb_array_elements(v_lista) e where e ->> 'entidade' = l.entidade and e ->> 'entidade_id' = l.entidade_id)) then
     raise exception 'entidade alterada ausente do cabeçalho' using errcode = 'RS011'; end if;
-  select coalesce(jsonb_agg(jsonb_build_object('entidade', l.entidade, 'entidade_id', l.entidade_id) order by l.entidade_id), '[]') into v_der_esp
+  -- efeitos derivados (H03): exatamente os atribuídos a esta operação
+  select coalesce(jsonb_agg(jsonb_build_object('entidade', l.entidade, 'entidade_id', l.entidade_id) order by l.entidade, l.entidade_id), '[]'), count(*) into v_der_esp, nd
     from e07_proto.ledger l where l.txid = new.transacao and l.derivada and l.op_declarada = new.operacao_id and (l.existia_antes or l.existe_depois);
-  if coalesce(v_der, '[]') is distinct from v_der_esp then raise exception 'efeitos derivados divergem do cabeçalho' using errcode = 'RS011'; end if;
-  if new.estado_hash is distinct from e07_proto.hash(new.dados_depois) then raise exception 'hash do cabeçalho inválido' using errcode = 'RS011'; end if;
+  select coalesce(jsonb_agg(e order by e ->> 'entidade', e ->> 'entidade_id'), '[]') into v_der from jsonb_array_elements(dd -> 'derivadas') e;
+  if v_der is distinct from v_der_esp or (dd ->> 'contagem_derivadas')::int <> nd then raise exception 'efeitos derivados divergem do cabeçalho' using errcode = 'RS011'; end if;
+  if n = 0 and nd = 0 then raise exception 'cabeçalho vazio' using errcode = 'RS011'; end if;
   return null;
 end $$;
 
@@ -197,6 +259,6 @@ create trigger zz_e07_trunc_config_sistema before truncate on public.config_sist
 create trigger zz_e07_trunc_horarios before truncate on public.horarios_servico for each statement execute function e07_proto.proibir_truncate();
 create trigger zz_e07_trunc_mesas before truncate on public.mesas for each statement execute function e07_proto.proibir_truncate();
 create trigger zz_e07_trunc_notificacoes before truncate on public.notificacoes for each statement execute function e07_proto.proibir_truncate();
-create constraint trigger zz_e07_f19_entidade after insert on e07_proto.ledger deferrable initially deferred for each row execute function e07_proto.verificar_entidade();
+create constraint trigger zz_e07_f19_entidade after insert or update on e07_proto.ledger deferrable initially deferred for each row execute function e07_proto.verificar_entidade();
 create constraint trigger zz_e07_f19_log after insert on public.reservas_log deferrable initially deferred for each row execute function e07_proto.verificar_log();
 revoke all on all functions in schema e07_proto from public, anon, authenticated, service_role;
