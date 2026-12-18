@@ -795,11 +795,27 @@ test('EH08 H08 notificação derivada criada e resolvida na MESMA transação: a
     assert.equal(t.erro?.code, 'RS011'); assert.equal(await existe('reservas', rs.id), 0);
     // (4) duas operações: reserva (e a derivada) na operação A; resolução na operação B — A declara a derivada, B registra a resolução
     const oa = O(), ob = O(); h = hosp(oa); rs = mk(oa, h.id, '22:45');
-    t = await op1(async x => { await x.query(h.sql); await x.query(rs.sql); await x.query(resolver(ob, rs.id)); await F31(x, oa, 'CRIAR'); await F31(x, ob, 'NOTIFICACAO'); });
-    assert.equal(t.erro, null, String(t.erro?.message)); ns = await nDe(rs.id);
+    t = await op1(async x => { await x.query(h.sql); await x.query(rs.sql); const pre = (await um(`select to_jsonb(t) j from public.notificacoes t where reserva_id = $1`, [rs.id], x)).j;   // estado imediatamente anterior à resolução (já criada pela operação A)
+        await x.query(resolver(ob, rs.id)); await F31(x, oa, 'CRIAR'); await F31(x, ob, 'NOTIFICACAO'); return pre; });
+    assert.equal(t.erro, null, String(t.erro?.message)); ns = await nDe(rs.id); const pre4 = t.out;
     const cA = (await logs(oa)).find(l => l.entidade === 'operacao').dados_depois, LB = await logs(ob);
     assert.deepEqual(cA.derivadas, [{entidade: 'notificacoes', entidade_id: ns[0].id}]); assert.equal(cA.contagem, 2, 'A: hóspede e reserva');
     assert.equal(LB.filter(l => l.entidade === 'notificacoes').length, 1); assert.equal(LB.find(l => l.entidade === 'operacao').dados_depois.contagem, 1); assert.deepEqual(LB.find(l => l.entidade === 'operacao').dados_depois.derivadas, []);
+    // H08.1: o registro da resolução (op B) tem dados_antes = estado imediatamente ANTERIOR à resolução (não o nulo da inserção da op A) e dados_depois = estado resolvido
+    const lnB = LB.find(l => l.entidade === 'notificacoes'); const finB = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.notificacoes t where id=$1`, [ns[0].id], obsB);
+    assert.notEqual(pre4, null); assert.equal(pre4.resolvido_em, null, 'estado anterior: ainda não resolvida'); assert.deepEqual(lnB.dados_antes, pre4, 'dados_antes da op B = estado imediatamente anterior à resolução');
+    assert.deepEqual(lnB.dados_depois, finB.j); assert.notEqual(finB.j.resolvido_em, null); assert.equal(lnB.estado_hash, finB.h); assert.equal(lnB.operacao_id, ob); assert.equal(lnB.transacao, t.txid); assert.equal(lnB.usuario_id, U.ger); assert.equal(lnB.perfil, 'gerencia');
+    assert.deepEqual((await logs(oa)).filter(l => l.entidade === 'notificacoes'), [], 'a operação A só DECLARA a derivada (sem log de entidade da notificação)');
+    assert.deepEqual(LB.find(l => l.entidade === 'operacao').dados_depois.entidades, [{entidade: 'notificacoes', entidade_id: ns[0].id, estado_hash: finB.h}]);
+    // contraste: criada e resolvida na MESMA operação (caso (1)) segue com dados_antes nulo (a linha não existia no início da operação) — verificado acima
+    // ausência/adulteração do estado anterior detectada (contrato 5.4: dados_antes = estado no início da operação): o livro-razão é adulterado após F31
+    for (const [nome, novo] of [['estado anterior ausente (nulo, como a inserção)', 'null'], ['estado anterior adulterado', `jsonb_set(estado_pre_resolucao, '{texto}', '"ADULTERADO"')`]]) {
+        const oe = O(), of = O(); const he = hosp(oe), re_ = mk(oe, he.id, nome.startsWith('estado anterior ausente') ? '23:15' : '23:30');
+        const bad = await op1(async x => { await x.query(he.sql); await x.query(re_.sql); await x.query(resolver(of, re_.id)); await F31(x, oe, 'CRIAR'); await F31(x, of, 'NOTIFICACAO');
+            await x.query(`update e07_proto.ledger set estado_pre_resolucao = ${novo} where txid = txid_current() and entidade = 'notificacoes' and ref_id = $1`, [re_.id]); });
+        assert.equal(bad.erro?.code, 'RS011', `${nome}: ${bad.erro?.message}`); assert.match(bad.erro.message, /dados_antes diverge/); assert.equal(await existe('reservas', re_.id), 0, `${nome}: rollback integral`); assert.equal((await nDe(re_.id)).length, 0);
+    }
+    // F31 sem a captura (estado anterior forçado ao da inserção, como no código anterior): o log com dados_antes nulo seria rejeitado pela verificação corrigida — coberto acima pelo caso 'ausente'
     // (5) F31 da operação de resolução ausente: só A registrada → a resolução (op B) fica sem log → RS011; rollback
     const oc = O(), od = O(); h = hosp(oc); rs = mk(oc, h.id, '23:00');
     t = await op1(async x => { await x.query(h.sql); await x.query(rs.sql); await x.query(resolver(od, rs.id)); await F31(x, oc, 'CRIAR'); });

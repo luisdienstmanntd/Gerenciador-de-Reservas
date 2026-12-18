@@ -21,6 +21,9 @@ Autorizado exclusivamente investigar/reproduzir/corrigir H01–H06 no PR #47. Co
 ## Revisão complementar H07–H09 (segunda auditoria independente do SHA `0009e7f`; mesmo PR #47)
 H01–H06 confirmados e preservados. H07: exceção de atendimento em curso restrita a F14c/F14d/F37 (perfis, transições e campos; `excecao_atendimento` no protótipo; EH07 + E9 corrigido para `obs_atendimento`). H08: E10 reescrito com fixture determinística (sem retorno antecipado), derivada criada e resolvida na mesma transação passa a exigir log de entidade (EH08). H09: cobertura comportamental de `config_sistema`, `horarios_servico` e `mesas` (EH09; detecta mutações). Migrations 33/34 e a cadeia (hash `f79dc0fe…`) inalteradas. Detalhes e fail-before: `docs/S2.4-relatorio.md` §8.2. **Não feito:** merge, deploy, hospedado, remoção de legados, F14/F37/F19/F31 definitivas.
 
+## Verificação residual H08.1 (terceira auditoria independente do SHA `6a9efbe`; mesmo PR #47)
+Confirmado e corrigido no protótipo E-07: `dados_antes` do registro de resolução de notificação derivada criada por outra operação da mesma transação = estado imediatamente anterior à resolução (antes saía nulo); criada e resolvida na mesma operação segue nulo. EH08 (4) reforçado (declaração em A, registro próprio em B, antes/depois, hash/autoria/cabeçalho, ausência/adulteração ⇒ `RS011`, rollback). Migrations e cadeia inalteradas. Detalhes: relatório §8.3.
+
 ## Pendências e riscos
 Autorizar (ou não) F19/F31 definitivas com o mecanismo aprovado; substituto do keep-alive de `heartbeat`; transição do aplicativo legado (sem deploy); reverter `REPLICA IDENTITY FULL` de `reservas`/`notificacoes` (adiado); E-01 BI, E-06, E-08, E-09, E-13, E-14 e provisionamento E-15 hospedado pendentes; entrega real do Realtime/RLS e privilégios padrão de outros proprietários só se verificam no hospedado.
 

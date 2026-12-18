@@ -1344,3 +1344,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - H07: exceção de atendimento em curso restrita a F14c/F14d/F37 no protótipo (perfis, transições, campos); H08: E10 sem falso positivo (fixture do dia operacional, asserção explícita) e derivada criada+resolvida na mesma transação com log de entidade; H09: cobertura de `config_sistema`, `horarios_servico` e `mesas`. Migrations e cadeia inalteradas.
 - Testes: `test:s2-4` 38/38 (EH07, EH08, EH09 novos; E9, E10 reescritos/reforçados); fail-before registrado em `docs/S2.4-relatorio.md` §8.2.
 - Próxima ação: nova auditoria independente do ChatGPT; aguardar autorização expressa do proprietário.
+
+### PL-2026-12-18-040 — S2.4: verificação residual H08.1 (mesmo PR #47)
+- Data: 2026-12-18. Responsável: Claude. Escopo: somente H08.1 no PR #47 (draft); sem merge, deploy, hospedado ou etapa posterior.
+- Confirmado: `dados_antes` da resolução (op B) de notificação derivada criada pela op A na mesma transação saía nulo; agora = estado imediatamente anterior à resolução (protótipo E-07 `estado_pre_resolucao`/`antes_esperado`); mesma operação segue nulo. EH08 (4) reforçado; fail-before no `6a9efbe`; migrations e cadeia inalteradas.
+- Próxima ação: nova auditoria independente do ChatGPT; aguardar autorização expressa do proprietário.

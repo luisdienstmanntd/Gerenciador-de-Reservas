@@ -11,7 +11,7 @@ create table e07_proto.ledger (
   existia_antes boolean not null, estado_antes jsonb, existe_depois boolean not null,
   ops uuid[] not null default '{}', op_nula boolean not null default false, op_reutilizada boolean not null default false,
   derivada boolean not null default false, retro boolean not null default false, em_curso boolean not null default false,
-  op_declarada uuid, ref_id text, resolvida boolean not null default false, primary key (txid, entidade, entidade_id));
+  op_declarada uuid, ref_id text, resolvida boolean not null default false, estado_pre_resolucao jsonb, primary key (txid, entidade, entidade_id));
 revoke all on table e07_proto.ledger from public;
 
 create function e07_proto.hash(p jsonb) returns text language sql immutable set search_path = ''
@@ -52,7 +52,9 @@ begin
   on conflict (txid, entidade, entidade_id) do update set
     existe_depois = excluded.existe_depois,
     ops = case when v_op is null or v_op = any (l.ops) then l.ops else array_append(l.ops, v_op) end,
-    op_nula = excluded.op_nula, retro = l.retro or excluded.retro, resolvida = l.resolvida or excluded.resolvida;
+    op_nula = excluded.op_nula, retro = l.retro or excluded.retro, resolvida = l.resolvida or excluded.resolvida,
+    -- H08.1: estado da notificação derivada imediatamente ANTES da primeira resolução (início da operação que a resolve, quando distinta da que a criou)
+    estado_pre_resolucao = case when l.derivada and not l.resolvida and excluded.resolvida then excluded.estado_antes else l.estado_pre_resolucao end;
   return null;
 end $$;
 
@@ -121,7 +123,7 @@ begin
     v_hash := case when e.existe_depois then e07_proto.hash(v_depois) end;
     insert into public.reservas_log (reserva_id, acao, usuario, dados_antes, dados_depois, usuario_id, perfil, origem, execucao_id, transacao, operacao_id, entidade, entidade_id, estado_hash, motivo)
     values (case when e.entidade = 'reservas' then e.entidade_id::uuid end, case when e.existe_depois then p_acao else 'EXCLUIR' end,
-            coalesce(v_rotulo, p_origem), e.estado_antes, v_depois, v_uid, v_perfil, p_origem, p_execucao_id, v_tx, p_operacao_id, e.entidade, e.entidade_id, v_hash, p_motivo);
+            coalesce(v_rotulo, p_origem), e07_proto.antes_esperado(e.txid, e.entidade, e.entidade_id), v_depois, v_uid, v_perfil, p_origem, p_execucao_id, v_tx, p_operacao_id, e.entidade, e.entidade_id, v_hash, p_motivo);
     v_n := v_n + 1;
     v_lista := v_lista || jsonb_build_array(jsonb_build_object('entidade', e.entidade, 'entidade_id', e.entidade_id, 'estado_hash', v_hash));
   end loop;
@@ -133,6 +135,12 @@ begin
   values (p_acao, coalesce(v_rotulo, p_origem), v_depois, v_uid, v_perfil, p_origem, p_execucao_id, v_tx, p_operacao_id, 'operacao', p_operacao_id::text, e07_proto.hash(v_depois), p_motivo);
   return v_n;
 end $$;
+
+-- dados_antes esperado = estado no INÍCIO da operação (EEP 5.4 (2)): o estado anterior da linha; para notificação derivada criada pela operação A e resolvida pela operação
+-- B (distinta) na mesma transação, o estado imediatamente anterior à resolução (H08.1); criada e resolvida na MESMA operação: sem estado anterior (nulo).
+create function e07_proto.antes_esperado(p_txid bigint, p_ent text, p_id text) returns jsonb language sql stable security definer set search_path = ''
+as $$ select case when l.derivada and l.resolvida and e07_proto.op_da_derivada(l.txid, l.ref_id) is distinct from l.ops[1] then l.estado_pre_resolucao else l.estado_antes end
+        from e07_proto.ledger l where l.txid = p_txid and l.entidade = p_ent and l.entidade_id = p_id $$;
 
 -- Exceção de atendimento em curso (EEP 6.2, R-04), restrita às operações EXPRESSAMENTE autorizadas, avaliada sobre o estado no INÍCIO da operação e o estado final:
 --   F14c finalizar (ATENDIMENTO; Osteria, recepção, gerência): em_atendimento → finalizado; muda SÓ fim_mesa (nulo → preenchido, ≥ inicio_mesa);
@@ -198,7 +206,7 @@ begin
     if v_atual is not null then raise exception 'tombstone sem exclusão real' using errcode = 'RS011'; end if;
     if g.estado_hash is not null or g.dados_depois is not null or g.acao <> 'EXCLUIR' or g.operacao_id is distinct from l.op_declarada then raise exception 'tombstone inconsistente' using errcode = 'RS011'; end if;
   end if;
-  if g.dados_antes is distinct from l.estado_antes then raise exception 'dados_antes diverge do estado no início da operação' using errcode = 'RS011'; end if;
+  if g.dados_antes is distinct from e07_proto.antes_esperado(l.txid, l.entidade, l.entidade_id) then raise exception 'dados_antes diverge do estado no início da operação' using errcode = 'RS011'; end if;
   perform e07_proto.checar_autoria(g);
   -- H07: a exceção de atendimento em curso (EEP 6.2) NÃO dispensa a correção gerencial de forma geral: só as três operações expressamente listadas
   if l.retro and g.origem = 'usuario'
