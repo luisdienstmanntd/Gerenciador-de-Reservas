@@ -11,7 +11,7 @@ create table e07_proto.ledger (
   existia_antes boolean not null, estado_antes jsonb, existe_depois boolean not null,
   ops uuid[] not null default '{}', op_nula boolean not null default false, op_reutilizada boolean not null default false,
   derivada boolean not null default false, retro boolean not null default false, em_curso boolean not null default false,
-  op_declarada uuid, ref_id text, primary key (txid, entidade, entidade_id));
+  op_declarada uuid, ref_id text, resolvida boolean not null default false, primary key (txid, entidade, entidade_id));
 revoke all on table e07_proto.ledger from public;
 
 create function e07_proto.hash(p jsonb) returns text language sql immutable set search_path = ''
@@ -44,14 +44,15 @@ begin
     v_retro := coalesce(least((v_old ->> 'data')::date, (v_new ->> 'data')::date) < v_hoje, false);
     if v_ent = 'reservas' and tg_op <> 'INSERT' then v_curso := (v_old ->> 'inicio_mesa') is not null and (v_old ->> 'fim_mesa') is null; end if;
   end if;
-  insert into e07_proto.ledger as l (txid, entidade, entidade_id, existia_antes, estado_antes, existe_depois, ops, op_nula, op_reutilizada, derivada, retro, em_curso, ref_id)
+  insert into e07_proto.ledger as l (txid, entidade, entidade_id, existia_antes, estado_antes, existe_depois, ops, op_nula, op_reutilizada, derivada, retro, em_curso, ref_id, resolvida)
   values (v_tx, v_ent, v_id, tg_op <> 'INSERT', v_old, tg_op <> 'DELETE', case when v_op is null then '{}'::uuid[] else array[v_op] end,
           tg_op <> 'DELETE' and v_op is null, tg_op = 'UPDATE' and v_op is not distinct from (v_old ->> 'ultima_operacao_id')::uuid,
-          v_ent = 'notificacoes' and tg_op = 'INSERT', v_retro, v_curso, case when v_ent = 'notificacoes' then coalesce(v_new, v_old) ->> 'reserva_id' end)
+          v_ent = 'notificacoes' and tg_op = 'INSERT', v_retro, v_curso, case when v_ent = 'notificacoes' then coalesce(v_new, v_old) ->> 'reserva_id' end,
+          v_ent = 'notificacoes' and tg_op = 'UPDATE')
   on conflict (txid, entidade, entidade_id) do update set
     existe_depois = excluded.existe_depois,
     ops = case when v_op is null or v_op = any (l.ops) then l.ops else array_append(l.ops, v_op) end,
-    op_nula = excluded.op_nula, retro = l.retro or excluded.retro;
+    op_nula = excluded.op_nula, retro = l.retro or excluded.retro, resolvida = l.resolvida or excluded.resolvida;
   return null;
 end $$;
 
@@ -112,7 +113,7 @@ begin
    where d.txid = v_tx and d.derivada and d.op_declarada is null and (d.existia_antes or d.existe_depois)
      and e07_proto.op_da_derivada(v_tx, d.ref_id) = p_operacao_id;
   for e in select * from e07_proto.ledger l
-            where l.txid = v_tx and not l.derivada and (l.existia_antes or l.existe_depois)
+            where l.txid = v_tx and (not l.derivada or l.resolvida) and (l.existia_antes or l.existe_depois)
               and ((l.existe_depois and l.ops = array[p_operacao_id]) or (not l.existe_depois and l.op_declarada = p_operacao_id))
             order by l.entidade, l.entidade_id loop
     v_depois := case when e.existe_depois then e07_proto.estado_atual(e.entidade, e.entidade_id) end;
@@ -133,6 +134,35 @@ begin
   return v_n;
 end $$;
 
+-- Exceção de atendimento em curso (EEP 6.2, R-04), restrita às operações EXPRESSAMENTE autorizadas, avaliada sobre o estado no INÍCIO da operação e o estado final:
+--   F14c finalizar (ATENDIMENTO; Osteria, recepção, gerência): em_atendimento → finalizado; muda SÓ fim_mesa (nulo → preenchido, ≥ inicio_mesa);
+--   F14d cancelar atendimento (ATENDIMENTO; recepção, gerência): em_atendimento → chegou; muda SÓ inicio_mesa (preenchido → nulo), status_recepcao = chegou;
+--   F37 observação (OBSERVAR; Osteria, recepção, gerência): muda SÓ obs_atendimento, por concatenação (o texto anterior é prefixo do novo).
+-- Reserva cancelada, já finalizada, sem atendimento iniciado, outra ação, outro perfil ou qualquer outro campo alterado (além de versao/ultima_operacao_id/atualizado_em): NÃO há exceção (exige CORRECAO por gerência com motivo).
+create function e07_proto.excecao_atendimento(l e07_proto.ledger, g public.reservas_log, p_atual jsonb) returns boolean language plpgsql stable security definer
+set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
+as $$
+declare a jsonb := l.estado_antes; campos text[]; v_ant text;
+begin
+  if l.entidade <> 'reservas' or not l.existia_antes or not l.existe_depois or a is null or p_atual is null then return false; end if;
+  if (a ->> 'inicio_mesa') is null or (a ->> 'fim_mesa') is not null or (a ->> 'cancelado_em') is not null or (p_atual ->> 'cancelado_em') is not null then return false; end if;
+  select coalesce(array_agg(u.key order by u.key), '{}') into campos
+    from (select key from jsonb_each(a) union select key from jsonb_each(p_atual)) u
+   where u.key not in ('ultima_operacao_id', 'versao', 'atualizado_em') and (a -> u.key) is distinct from (p_atual -> u.key);
+  if g.acao = 'OBSERVAR' then
+    v_ant := coalesce(a ->> 'obs_atendimento', '');
+    return g.perfil in ('osteria', 'recepcao', 'gerencia') and campos = array['obs_atendimento']
+       and (p_atual ->> 'obs_atendimento') is not null and length(p_atual ->> 'obs_atendimento') > length(v_ant) and left(p_atual ->> 'obs_atendimento', length(v_ant)) = v_ant;
+  elsif g.acao = 'ATENDIMENTO' then
+    if campos = array['fim_mesa'] then
+      return g.perfil in ('osteria', 'recepcao', 'gerencia') and (p_atual ->> 'fim_mesa') is not null and (p_atual ->> 'fim_mesa')::timestamptz >= (a ->> 'inicio_mesa')::timestamptz;
+    elsif campos = array['inicio_mesa'] then
+      return g.perfil in ('recepcao', 'gerencia') and (p_atual ->> 'inicio_mesa') is null and a ->> 'status_recepcao' = 'chegou';
+    end if;
+  end if;
+  return false;
+end $$;
+
 -- F19 (protótipo), parte 1 — por entidade; disparada em INSERT **e UPDATE** do ledger (H01): cada nova captura reenfileira a verificação, que avalia o ESTADO FINAL
 -- da linha real contra o log (id, operação, transação, hash, dados_antes, dados_depois, autor).
 create function e07_proto.verificar_entidade() returns trigger language plpgsql security definer set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
@@ -145,7 +175,8 @@ begin
     v_op := e07_proto.op_da_derivada(l.txid, l.ref_id);
     if l.op_declarada is null or v_op is null or v_op is distinct from l.op_declarada then
       raise exception 'efeito derivado % % sem operação de origem inequívoca (declarada %, origem %)', l.entidade, l.entidade_id, l.op_declarada, v_op using errcode = 'RS011'; end if;
-    return null;
+    -- H08: derivada criada E resolvida na mesma transação — a resolução é alteração própria e exige log de entidade (além da declaração como efeito derivado)
+    if not l.resolvida or not l.existe_depois then return null; end if;
   end if;
   if l.existe_depois and (l.op_nula or cardinality(l.ops) <> 1) then raise exception 'entidade % % sem operacao_id único (alteração sem operação ou duas operações)', l.entidade, l.entidade_id using errcode = 'RS011'; end if;
   if l.op_reutilizada and l.existe_depois and cardinality(l.ops) = 1 and l.ops[1] = (l.estado_antes ->> 'ultima_operacao_id')::uuid then
@@ -169,8 +200,10 @@ begin
   end if;
   if g.dados_antes is distinct from l.estado_antes then raise exception 'dados_antes diverge do estado no início da operação' using errcode = 'RS011'; end if;
   perform e07_proto.checar_autoria(g);
-  if l.retro and not l.em_curso and g.origem = 'usuario'
-     and not (g.acao = 'CORRECAO' and g.perfil = 'gerencia' and g.motivo is not null and g.motivo !~ '^\s*$') then
+  -- H07: a exceção de atendimento em curso (EEP 6.2) NÃO dispensa a correção gerencial de forma geral: só as três operações expressamente listadas
+  if l.retro and g.origem = 'usuario'
+     and not (g.acao = 'CORRECAO' and g.perfil = 'gerencia' and g.motivo is not null and g.motivo !~ '^\s*$')
+     and not e07_proto.excecao_atendimento(l, g, v_atual) then
     raise exception 'correção retroativa exige gerência, ação CORRECAO e motivo' using errcode = 'RS005'; end if;
   return null;
 end $$;
@@ -183,7 +216,7 @@ begin
   if new.transacao <> txid_current() then raise exception 'log de outra transação não justifica alteração atual' using errcode = 'RS011'; end if;
   if new.entidade <> 'operacao' then
     select * into lr from e07_proto.ledger g0 where g0.txid = new.transacao and g0.entidade = new.entidade and g0.entidade_id = new.entidade_id;
-    if not found or lr.derivada or (not lr.existia_antes and not lr.existe_depois) then raise exception 'log de % % sem alteração correspondente na transação', new.entidade, new.entidade_id using errcode = 'RS011'; end if;
+    if not found or (lr.derivada and not lr.resolvida) or (not lr.existia_antes and not lr.existe_depois) then raise exception 'log de % % sem alteração correspondente na transação', new.entidade, new.entidade_id using errcode = 'RS011'; end if;
     if (select count(*) from public.reservas_log h where h.transacao = new.transacao and h.entidade = 'operacao' and h.operacao_id = new.operacao_id) <> 1 then
       raise exception 'log sem cabeçalho único da operação' using errcode = 'RS011'; end if;
     return null;
@@ -226,7 +259,7 @@ begin
   select coalesce(jsonb_agg(e order by e ->> 'entidade', e ->> 'entidade_id'), '[]') into v_lista from jsonb_array_elements(dd -> 'entidades') e;
   if v_lista is distinct from v_esp then raise exception 'cabeçalho diverge dos logs da operação (conjunto/hash)' using errcode = 'RS011'; end if;
   -- conjunto efetivo = ledger da operação
-  if exists (select 1 from e07_proto.ledger l where l.txid = new.transacao and not l.derivada and (l.existia_antes or l.existe_depois)
+  if exists (select 1 from e07_proto.ledger l where l.txid = new.transacao and (not l.derivada or l.resolvida) and (l.existia_antes or l.existe_depois)
                and ((l.existe_depois and l.ops = array[new.operacao_id]) or (not l.existe_depois and l.op_declarada = new.operacao_id))
                and not exists (select 1 from jsonb_array_elements(v_lista) e where e ->> 'entidade' = l.entidade and e ->> 'entidade_id' = l.entidade_id)) then
     raise exception 'entidade alterada ausente do cabeçalho' using errcode = 'RS011'; end if;

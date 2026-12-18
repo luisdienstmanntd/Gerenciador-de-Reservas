@@ -536,7 +536,7 @@ test('E1 AC-LOG-07/11/15 caminho legítimo: atomicidade, identidade, operação,
     }
     assert.equal(cab[0].dados_depois.contagem, ent.length);   // AC-LOG-12: cabeçalho = conjunto efetivo
     assert.deepEqual(cab[0].dados_depois.entidades.map(e => `${e.entidade}:${e.entidade_id}`).sort(), ent.map(l => `${l.entidade}:${l.entidade_id}`).sort());
-    assert.ok(cab[0].dados_depois.derivadas.length >= 0);
+    assert.deepEqual(cab[0].dados_depois.derivadas, [], 'reserva futura não gera notificação derivada'); assert.equal(cab[0].dados_depois.contagem_derivadas, 0);
     // atualização subsequente: dados_antes = estado no início da operação
     const antes = (await um(`select to_jsonb(t) j from public.hospedes t where id = $1`, [h.id], obsB)).j; const op2 = O();
     const t2 = await op1(async x => { await x.query(`update public.hospedes set nome = 'Alterado', ultima_operacao_id = $1 where id = $2`, [op2, h.id]); await F31(x, op2, 'HOSPEDE'); });
@@ -726,27 +726,84 @@ test('E9 correção retroativa (RS005): só gerência + CORRECAO + motivo; exce�
     const C = reserva(O(), hid, {data: PASSADO, posicao: 1, status_recepcao: 'chegou', inicio_mesa: new Date(Date.now() - 3600e3).toISOString()});
     const opc = C.sql && (await (async () => { const o = O(); const r = await op1(async x => { await x.query(ins('reservas', {id: C.id, hospede_id: hid, data: PASSADO, horario: '20:00', original_base: '20:00', posicao: 1, paxs: 2, natureza: 'reserva', tipo_cliente: 'hospede', status_recepcao: 'chegou', inicio_mesa: new Date(Date.now() - 3600e3).toISOString(), ultima_operacao_id: o})); await F31(x, o, 'CRIAR', null, 'sistema'); }, {uid: null}); return r; })());
     assert.equal(opc.erro, null, String(opc.erro?.message));
-    const oc = O(); t = await op1(async x => { await x.query(`update public.reservas set obs='obs', ultima_operacao_id=$1 where id=$2`, [oc, C.id]); await F31(x, oc, 'OBSERVAR'); }, {uid: U.rec});
+    const oc = O(); t = await op1(async x => { await x.query(`update public.reservas set obs_atendimento = coalesce(obs_atendimento, '') || 'obs', ultima_operacao_id=$1 where id=$2`, [oc, C.id]); await F31(x, oc, 'OBSERVAR'); }, {uid: U.rec});   // F37: só obs_atendimento (H07)
     assert.equal(t.erro, null, String(t.erro?.message));
     // origem rotina/sistema não é "sessão de usuário": isenta
     const os = O(); t = await op1(async x => { await x.query(`update public.reservas set obs='sys', ultima_operacao_id=$1 where id=$2`, [os, R.id]); await F31(x, os, 'NOSHOW', null, 'rotina', O()); }, {uid: null}); assert.equal(t.erro, null, String(t.erro?.message));
 });
 
-test('E10 notificações: UPDATE de resolvido_* auditado (lido_por fora); inserções derivadas declaradas no cabeçalho e verificadas', SO_SEQUENCIAL, async () => {
-    const op = O(); const h = hosp(op); const r = reserva(op, h.id, {data: FUT, horario: '21:30', original_base: '21:30', posicao: 0});
+test('E10 notificações (H08): fixture determinística gera a derivada; vínculo, resolução sem/com auditoria, lido_por fora; persistência e rollback em 2ª conexão', SO_SEQUENCIAL, async () => {
+    const hoje = await HOJE_SP();
+    const op = O(); const h = hosp(op); const r = reserva(op, h.id, {data: hoje, horario: '21:30', original_base: '21:30', posicao: 0});
     const t = await op1(async x => { await x.query(h.sql); await x.query(r.sql); await F31(x, op, 'CRIAR'); }); assert.equal(t.erro, null, String(t.erro?.message));
-    const cab = (await logs(op)).find(l => l.entidade === 'operacao'); const nots = (await q(`select id from public.notificacoes where reserva_id = $1`, [r.id], obsB));
-    assert.equal(cab.dados_depois.derivadas.filter(d => d.entidade === 'notificacoes').length, nots.length, 'derivadas declaradas = notificações criadas');
-    if (!nots.length) return;
-    const nid = nots[0].id;
-    // derivada sem declaração (insert direto sem F31) → RS011
-    const nr = await op1(async x => { await x.query(`insert into public.notificacoes(texto, reserva_id) values ('sint', $1)`, [r.id]); }); assert.equal(nr.erro?.code, 'RS011');
-    // resolver exige log; lido_por não
-    assert.equal((await op1(async x => { await x.query(`update public.notificacoes set lido_por = lido_por where id=$1`, [nid]); })).erro, null);
-    const o2 = O();
-    assert.equal((await op1(async x => { await x.query(`update public.notificacoes set resolvido_em = now(), resolvido_por = 'x', ultima_operacao_id=$1 where id=$2`, [o2, nid]); })).erro?.code, 'RS011');
-    assert.equal((await op1(async x => { await x.query(`update public.notificacoes set resolvido_em = now(), resolvido_por = 'x', ultima_operacao_id=$1 where id=$2`, [o2, nid]); await F31(x, o2, 'NOTIFICACAO'); })).erro, null);
-    assert.equal((await logs(o2)).filter(l => l.entidade === 'notificacoes').length, 1);
+    // (1) a notificação EXISTE (asserção explícita; sem retorno antecipado) e está vinculada à reserva de origem
+    const nots = await q(`select id, reserva_id, resolvido_em, lido_por from public.notificacoes where reserva_id = $1`, [r.id], obsB);
+    assert.equal(nots.length, 1, 'a reserva do dia operacional atual gera exatamente uma notificação derivada (G04): a fixture exercita a auditoria de notificações');
+    const nid = nots[0].id; assert.equal(nots[0].reserva_id, r.id); assert.equal(nots[0].resolvido_em, null);
+    const cab = (await logs(op)).find(l => l.entidade === 'operacao');
+    assert.deepEqual(cab.dados_depois.derivadas, [{entidade: 'notificacoes', entidade_id: nid}], 'derivada declarada no cabeçalho da operação de origem'); assert.equal(cab.dados_depois.contagem_derivadas, 1);
+    assert.equal((await logs(op)).filter(l => l.entidade === 'notificacoes').length, 0, 'inserção derivada não gera log de entidade (só declaração no cabeçalho)');
+    // (2) derivada sem vínculo: insert direto (sem origem na transação / sem reserva_id) → RS011 e nada persiste
+    const op9 = O(); const fut2 = reserva(op9, h.id, {horario: '09:15', original_base: '09:15'});
+    assert.equal((await op1(async x => { await x.query(fut2.sql); await F31(x, op9, 'CRIAR'); })).erro, null);
+    const n0 = (await um(`select count(*)::int n from public.notificacoes`, [], obsB)).n;
+    let nr = await op1(async x => { await x.query(`insert into public.notificacoes(texto, reserva_id) values ('sint', $1)`, [fut2.id]); }); assert.equal(nr.erro?.code, 'RS011');
+    nr = await op1(async x => { await x.query(`insert into public.notificacoes(texto) values ('sem origem')`); }); assert.equal(nr.erro?.code, 'RS011');
+    assert.equal((await um(`select count(*)::int n from public.notificacoes`, [], obsB)).n, n0, 'rollback: nenhuma notificação persistida');
+    // (3) lido_por fora do vínculo: sem log e sem ledger; persiste
+    const lp = await op1(async x => { await x.query(`update public.notificacoes set lido_por = array[$2::uuid] where id=$1`, [nid, U.rec]); return (await um(`select count(*)::int n from e07_proto.ledger where txid = txid_current() and entidade = 'notificacoes'`, [], x)).n; });
+    assert.equal(lp.erro, null, String(lp.erro?.message)); assert.equal(lp.out, 0, 'lido_por não é capturado pelo vínculo de auditoria');
+    assert.deepEqual((await um(`select lido_por from public.notificacoes where id=$1`, [nid], obsB)).lido_por, [U.rec], 'persistido (2ª conexão)');
+    // (4) resolução SEM auditoria rejeitada (com e sem operacao_id), com rollback verificado em 2ª conexão
+    const o2 = O(); const naoResolvida = async () => assert.equal((await um(`select resolvido_em from public.notificacoes where id=$1`, [nid], obsB)).resolvido_em, null, 'rollback: notificação continua não resolvida');
+    let rr = await op1(async x => { await x.query(`update public.notificacoes set resolvido_em = now(), resolvido_por = 'x', resolvido_por_id = '${U.rec}', ultima_operacao_id=$1 where id=$2`, [o2, nid]); });
+    assert.equal(rr.erro?.code, 'RS011'); assert.match(rr.erro.message, /sem log de auditoria/); await naoResolvida();
+    rr = await op1(async x => { await x.query(`update public.notificacoes set resolvido_em = now(), resolvido_por = 'x', resolvido_por_id = '${U.rec}' where id=$1`, [nid]); });
+    assert.equal(rr.erro?.code, 'RS011'); assert.match(rr.erro.message, /operacao_id único/); await naoResolvida();
+    // (5) resolução COM auditoria válida aprovada; log por entidade completo e coerente
+    rr = await op1(async x => { await x.query(`update public.notificacoes set resolvido_em = now(), resolvido_por = 'x', resolvido_por_id = '${U.rec}', ultima_operacao_id=$1 where id=$2`, [o2, nid]); await F31(x, o2, 'NOTIFICACAO'); });
+    assert.equal(rr.erro, null, String(rr.erro?.message));
+    const ln = (await logs(o2)).filter(l => l.entidade === 'notificacoes'); assert.equal(ln.length, 1);
+    const fin = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.notificacoes t where id=$1`, [nid], obsB);
+    assert.notEqual(fin.j.resolvido_em, null); assert.equal(ln[0].entidade_id, nid); assert.equal(ln[0].operacao_id, o2); assert.equal(ln[0].acao, 'NOTIFICACAO');
+    assert.deepEqual(ln[0].dados_depois, fin.j); assert.equal(ln[0].estado_hash, fin.h); assert.equal(ln[0].dados_antes.resolvido_em, null); assert.deepEqual(ln[0].dados_antes.lido_por, [U.rec]);
+    const cab2 = (await logs(o2)).find(l => l.entidade === 'operacao').dados_depois; assert.equal(cab2.contagem, 1); assert.deepEqual(cab2.derivadas, []);
+    // (6) resolução alterada depois do log (estado final diverge) → RS011; rollback
+    const o3 = O(); rr = await op1(async x => { await x.query(`update public.notificacoes set resolvido_por = 'y', ultima_operacao_id=$1 where id=$2`, [o3, nid]); await F31(x, o3, 'NOTIFICACAO'); await x.query(`update public.notificacoes set resolvido_por = 'z' where id=$1`, [nid]); });
+    assert.equal(rr.erro?.code, 'RS011'); assert.equal((await um(`select resolvido_por from public.notificacoes where id=$1`, [nid], obsB)).resolvido_por, 'x');
+});
+
+test('EH08 H08 notificação derivada criada e resolvida na MESMA transação: a resolução não é tratada apenas como efeito derivado', SO_SEQUENCIAL, async () => {
+    const hoje = await HOJE_SP(); const mk = (op, hid, hh) => reserva(op, hid, {data: hoje, horario: hh, original_base: hh});
+    const resolver = (o, rid) => `update public.notificacoes set resolvido_em = now(), resolvido_por = 'x', resolvido_por_id = '${U.rec}', ultima_operacao_id = '${o}' where reserva_id = '${rid}'`;
+    const nDe = async rid => (await q(`select id, resolvido_em from public.notificacoes where reserva_id = $1`, [rid], obsB));
+    // (1) mesma operação: derivada declarada no cabeçalho E log por entidade do estado final (resolvido)
+    let o = O(); let h = hosp(o); let rs = mk(o, h.id, '22:00');
+    let t = await op1(async x => { await x.query(h.sql); await x.query(rs.sql); await x.query(resolver(o, rs.id)); await F31(x, o, 'CRIAR'); });
+    assert.equal(t.erro, null, String(t.erro?.message)); let ns = await nDe(rs.id); assert.equal(ns.length, 1); assert.notEqual(ns[0].resolvido_em, null);
+    let L = await logs(o); const ln = L.filter(l => l.entidade === 'notificacoes'); assert.equal(ln.length, 1, 'a resolução gera log de entidade (antes: classificada só como derivada, sem log)');
+    const fin = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.notificacoes t where id=$1`, [ns[0].id], obsB);
+    assert.deepEqual(ln[0].dados_depois, fin.j); assert.equal(ln[0].estado_hash, fin.h); assert.equal(ln[0].dados_antes, null, 'criada na própria operação: sem estado anterior');
+    const c1 = L.find(l => l.entidade === 'operacao').dados_depois; assert.equal(c1.contagem, 3); assert.deepEqual(c1.derivadas, [{entidade: 'notificacoes', entidade_id: ns[0].id}]); assert.equal(c1.contagem_derivadas, 1);
+    // (2) resolução da derivada SEM operacao_id: a resolução não pode passar como mero efeito derivado → RS011, rollback
+    o = O(); h = hosp(o); rs = mk(o, h.id, '22:15');
+    t = await op1(async x => { await x.query(h.sql); await x.query(rs.sql); await x.query(`update public.notificacoes set resolvido_em = now(), resolvido_por = 'x', resolvido_por_id = '${U.rec}' where reserva_id = $1`, [rs.id]); await F31(x, o, 'CRIAR'); });
+    assert.equal(t.erro?.code, 'RS011'); assert.match(t.erro.message, /operacao_id único/); assert.equal(await existe('reservas', rs.id), 0); assert.equal((await nDe(rs.id)).length, 0);
+    // (3) resolução com log adulterado/ausente: resolvida depois do F31 → RS011 (estado final diverge do log); rollback
+    o = O(); h = hosp(o); rs = mk(o, h.id, '22:30');
+    t = await op1(async x => { await x.query(h.sql); await x.query(rs.sql); await F31(x, o, 'CRIAR'); await x.query(resolver(o, rs.id)); });
+    assert.equal(t.erro?.code, 'RS011'); assert.equal(await existe('reservas', rs.id), 0);
+    // (4) duas operações: reserva (e a derivada) na operação A; resolução na operação B — A declara a derivada, B registra a resolução
+    const oa = O(), ob = O(); h = hosp(oa); rs = mk(oa, h.id, '22:45');
+    t = await op1(async x => { await x.query(h.sql); await x.query(rs.sql); await x.query(resolver(ob, rs.id)); await F31(x, oa, 'CRIAR'); await F31(x, ob, 'NOTIFICACAO'); });
+    assert.equal(t.erro, null, String(t.erro?.message)); ns = await nDe(rs.id);
+    const cA = (await logs(oa)).find(l => l.entidade === 'operacao').dados_depois, LB = await logs(ob);
+    assert.deepEqual(cA.derivadas, [{entidade: 'notificacoes', entidade_id: ns[0].id}]); assert.equal(cA.contagem, 2, 'A: hóspede e reserva');
+    assert.equal(LB.filter(l => l.entidade === 'notificacoes').length, 1); assert.equal(LB.find(l => l.entidade === 'operacao').dados_depois.contagem, 1); assert.deepEqual(LB.find(l => l.entidade === 'operacao').dados_depois.derivadas, []);
+    // (5) F31 da operação de resolução ausente: só A registrada → a resolução (op B) fica sem log → RS011; rollback
+    const oc = O(), od = O(); h = hosp(oc); rs = mk(oc, h.id, '23:00');
+    t = await op1(async x => { await x.query(h.sql); await x.query(rs.sql); await x.query(resolver(od, rs.id)); await F31(x, oc, 'CRIAR'); });
+    assert.equal(t.erro?.code, 'RS011'); assert.match(t.erro.message, /sem log de auditoria/); assert.equal(await existe('reservas', rs.id), 0);
 });
 
 test('E11 AC-SEC/A10 contexto não privilegiado não forja nem contorna; limite declarado: proprietário/superusuário não é alcançado', SO_SEQUENCIAL, async () => {
@@ -1005,7 +1062,130 @@ test('EH05 H05 canonização: identidade e hash independem de DateStyle e fuso d
     // instante (timestamptz) e hora: representação determinística entre fusos
     const t1 = await tx(async x => { await x.query(`set local timezone = 'Asia/Tokyo'`); return (await um(`select e07_proto.hash(to_jsonb(now()::timestamptz)) h0, (select e07_proto.estado_atual('hospedes', $1) ->> 'criado_em') c`, [a.id], x)); }, {c_: cB});
     const t2 = await tx(async x => { await x.query(`set local timezone = 'America/Sao_Paulo'`); return (await um(`select e07_proto.hash(to_jsonb(now()::timestamptz)) h0, (select e07_proto.estado_atual('hospedes', $1) ->> 'criado_em') c`, [a.id], x)); }, {c_: cB});
-    if (t1.out.c !== null) assert.equal(t1.out.c, t2.out.c, 'timestamptz do estado canônico não depende do fuso');
+    assert.ok(t1.out.c !== null && t1.out.c !== undefined, 'criado_em presente (sem comparação condicional)'); assert.equal(t1.out.c, t2.out.c, 'timestamptz do estado canônico não depende do fuso');
+});
+
+test('EH07 H07 exceção de atendimento em curso (EEP 6.2): só F14c, F14d e F37, com perfis, transições e campos permitidos; o resto exige CORRECAO por gerência', SO_SEQUENCIAL, async () => {
+    const hid = (await SEMEAR()).id; let pos = 0, hh = 0;
+    const snap = async id => (await um(`select to_jsonb(t) j from public.reservas t where id = $1`, [id], obsB)).j;
+    // fixture: reserva de dia ANTERIOR com atendimento em curso (início sem fim), criada por origem interna (sistema)
+    const emCurso = async (extra = {}) => { const o = O(); const id = O(); const slot = hh++; const horario = `${String([8,9,10,11,12,13,14,15,16,17,18,19,21,22,23][Math.floor(slot / 4) % 15]).padStart(2, '0')}:${String(slot % 4 * 15).padStart(2, '0')}`; pos++;
+        const row = {id, hospede_id: hid, data: PASSADO, horario, original_base: horario, posicao: 0, paxs: 2, natureza: 'reserva', tipo_cliente: 'hospede', status_recepcao: 'chegou',
+            inicio_mesa: new Date(Date.now() - 7200e3).toISOString(), obs_atendimento: 'inicial', ultima_operacao_id: o, ...extra};
+        const r = await op1(async x => { await x.query(ins('reservas', row)); await F31(x, o, 'CRIAR', null, 'sistema'); }, {uid: null}); assert.equal(r.erro, null, String(r.erro?.message)); return id; };
+    const agir = (id, uidKey, acao, set, {motivo = null, params = []} = {}) => op1(async x => { const o = O(); await x.query(`update public.reservas set ${set}, ultima_operacao_id = '${o}' where id = $1`, [id, ...params]); await F31(x, o, acao, motivo); }, {uid: U[uidKey]});
+    const ok = async (nome, id, uidKey, acao, set, o = {}) => { const antes = await snap(id); const r = await agir(id, uidKey, acao, set, o); assert.equal(r.erro, null, `${nome}: ${r.erro?.message}`); assert.notDeepEqual(await snap(id), antes, `${nome}: efeito persistido`); };
+    const negar = async (nome, id, uidKey, acao, set, o = {}, code = 'RS005') => { const antes = await snap(id); const r = await agir(id, uidKey, acao, set, o);
+        assert.equal(r.erro?.code, code, `${nome}: ${r.erro?.code} ${r.erro?.message}`); assert.deepEqual(await snap(id), antes, `${nome}: rollback integral (2ª conexão)`); };
+    // ---- positivos: F37 (OBSERVAR) por Osteria, recepção e gerência; só obs_atendimento, por concatenação
+    const a = await emCurso();
+    for (const k of ['ost', 'rec', 'ger']) await ok(`F37 ${k}`, a, k, 'OBSERVAR', `obs_atendimento = obs_atendimento || ' +${k}'`);
+    // ---- positivos: F14c finalizar (ATENDIMENTO) por Osteria, recepção e gerência; só fim_mesa
+    for (const k of ['ost', 'rec', 'ger']) await ok(`F14c ${k}`, await emCurso(), k, 'ATENDIMENTO', `fim_mesa = now()`);
+    // ---- positivos: F14d cancelar atendimento (ATENDIMENTO) por recepção e gerência; só inicio_mesa → nulo
+    for (const k of ['rec', 'ger']) await ok(`F14d ${k}`, await emCurso(), k, 'ATENDIMENTO', `inicio_mesa = null`);
+    // ---- positivo: a gerência corrige QUALQUER campo com CORRECAO + motivo (caminho geral preservado)
+    await ok('CORRECAO gerência', await emCurso(), 'ger', 'CORRECAO', `paxs = 4`, {motivo: 'ajuste de lotação'});
+    // ---- negativos de PERFIL
+    await negar('F37 financeiro', await emCurso(), 'fin', 'OBSERVAR', `obs_atendimento = obs_atendimento || ' x'`);
+    await negar('F14c financeiro', await emCurso(), 'fin', 'ATENDIMENTO', `fim_mesa = now()`);
+    await negar('F14d Osteria (F14d é de recepção/gerência)', await emCurso(), 'ost', 'ATENDIMENTO', `inicio_mesa = null`);
+    await negar('F14d financeiro', await emCurso(), 'fin', 'ATENDIMENTO', `inicio_mesa = null`);
+    // ---- negativos de CAMPO: alteração alheia ao atendimento junto da operação permitida, ou sozinha
+    for (const k of ['ost', 'rec', 'ger']) {
+        await negar(`F37 ${k} + campo alheio (obs)`, await emCurso(), k, 'OBSERVAR', `obs_atendimento = obs_atendimento || ' y', obs = 'alheio'`);
+        await negar(`F37 ${k} em campo alheio (obs)`, await emCurso(), k, 'OBSERVAR', `obs = 'alheio'`);
+    }
+    await negar('F37 + paxs', await emCurso(), 'ger', 'OBSERVAR', `obs_atendimento = obs_atendimento || ' y', paxs = 5`);
+    await negar('F14c + paxs', await emCurso(), 'rec', 'ATENDIMENTO', `fim_mesa = now(), paxs = 5`);
+    await negar('F14c + observação (F14c não altera obs_atendimento)', await emCurso(), 'rec', 'ATENDIMENTO', `fim_mesa = now(), obs_atendimento = obs_atendimento || ' extra'`);
+    await negar('F14d + horário', await emCurso(), 'rec', 'ATENDIMENTO', `inicio_mesa = null, horario = '23:00'`);
+    await negar('F14d + volta a aguardando', await emCurso(), 'rec', 'ATENDIMENTO', `inicio_mesa = null, status_recepcao = 'aguardando'`);
+    await negar('ATENDIMENTO alterando só lotação', await emCurso(), 'ger', 'ATENDIMENTO', `paxs = 6`);
+    await negar('ATENDIMENTO alterando mesa', await emCurso(), 'rec', 'ATENDIMENTO', `mesa_identificador = '17'`);
+    await negar('EDITAR campo alheio por gerência (sem CORRECAO)', await emCurso(), 'ger', 'EDITAR', `obs = 'alheio'`);
+    await negar('mover para outra data (data)', await emCurso(), 'ger', 'ATENDIMENTO', `data = '${FUT}'`);
+    await negar('marcar no_show em atendimento', await emCurso(), 'ger', 'STATUS_RECEPCAO', `status_recepcao = 'no_show', no_show_em = now(), inicio_mesa = null`);
+    await negar('cancelar a reserva (cancelado_em)', await emCurso(), 'ger', 'CANCELAR', `cancelado_em = now()`);
+    // ---- negativos de AÇÃO e de TRANSIÇÃO
+    await negar('F14c com ação EDITAR', await emCurso(), 'rec', 'EDITAR', `fim_mesa = now()`);
+    await negar('F14d com ação OBSERVAR', await emCurso(), 'rec', 'OBSERVAR', `inicio_mesa = null`);
+    await negar('F37 com ação ATENDIMENTO', await emCurso(), 'rec', 'ATENDIMENTO', `obs_atendimento = obs_atendimento || ' z'`);
+    await negar('F14c com fim anterior ao início', await emCurso(), 'rec', 'ATENDIMENTO', `fim_mesa = inicio_mesa - interval '1 hour'`, {}, '23514');   // já barrado pela restrição estrutural reservas_fim_mesa_ordem_check
+    await negar('F37 substituindo o texto (não é concatenação)', await emCurso(), 'rec', 'OBSERVAR', `obs_atendimento = 'novo'`);
+    await negar('F37 apagando o texto', await emCurso(), 'rec', 'OBSERVAR', `obs_atendimento = null`);
+    await negar('CORRECAO por recepção', await emCurso(), 'rec', 'CORRECAO', `paxs = 4`, {motivo: 'ajuste'});
+    await negar('CORRECAO sem motivo', await emCurso(), 'ger', 'CORRECAO', `paxs = 4`, {motivo: ''}, '23514');
+    // ---- fora da exceção: atendimento FINALIZADO, não iniciado, ou reserva cancelada, em dia anterior
+    const fim = await emCurso({fim_mesa: new Date(Date.now() - 3600e3).toISOString()});
+    await negar('F37 em atendimento já finalizado', fim, 'rec', 'OBSERVAR', `obs_atendimento = obs_atendimento || ' w'`);
+    await negar('F14d em atendimento finalizado', fim, 'rec', 'ATENDIMENTO', `inicio_mesa = null, fim_mesa = null`);
+    const semInicio = await emCurso({inicio_mesa: null});
+    await negar('F37 sem atendimento iniciado', semInicio, 'rec', 'OBSERVAR', `obs_atendimento = obs_atendimento || ' w'`);
+    const canc = await emCurso({cancelado_em: new Date(Date.now() - 3600e3).toISOString()});
+    await negar('F37 em reserva cancelada', canc, 'rec', 'OBSERVAR', `obs_atendimento = obs_atendimento || ' w'`);
+    // exclusão de atendimento em curso por sessão de usuário: sem exceção (a cadeia já recusa a exclusão de reserva real)
+    const del = await emCurso(); const antesDel = await snap(del);
+    const rd = await op1(async x => { const o = O(); await x.query(`delete from public.reservas where id = $1`, [del]); await F31(x, o, 'EXCLUIR', null, 'usuario', null, [{entidade: 'reservas', entidade_id: del}]); }, {uid: U.ger});
+    assert.equal(rd.erro?.code, 'RS006', 'reserva real nunca é excluída (regra estrutural da cadeia, anterior à auditoria)'); assert.deepEqual(await snap(del), antesDel);
+    // origem interna (rotina/sistema) segue isenta; (rotina com execução)
+    const alvo = await emCurso(); const ri = await op1(async x => { const o = O(); await x.query(`update public.reservas set paxs = 3, ultima_operacao_id = $1 where id = $2`, [o, alvo]); await F31(x, o, 'NOSHOW', null, 'rotina', O()); }, {uid: null});
+    assert.equal(ri.erro, null, String(ri.erro?.message));
+});
+
+test('EH09 H09 cobertura integral: config_sistema, horarios_servico e mesas — eventos da matriz 5.4, estado antes/depois, hash, operacao_id, sem auditoria rejeitada, rollback', SO_SEQUENCIAL, async () => {
+    const ent = [
+        {tabela: 'config_sistema', chave: 'id', acao: 'CONFIG', id: '1', eventos: ['UPDATE'], upd: `bloqueio_automatico = not bloqueio_automatico`},
+        {tabela: 'horarios_servico', chave: 'horario', acao: 'CONFIG', id: '10:15:00', eventos: ['INSERT', 'UPDATE'], ins: o => `insert into public.horarios_servico(horario, linhas_base, ativo, ultima_operacao_id) values ('10:15', 2, true, '${o}')`, upd: `ativo = not ativo`},
+        {tabela: 'mesas', chave: 'identificador', acao: 'MESA', id: '90', eventos: ['INSERT', 'UPDATE'], ins: o => `insert into public.mesas(identificador, tipo, ultima_operacao_id) values ('90', 'numerada', '${o}')`, upd: `ativa = not ativa`}];
+    const estado = async (e) => { const r = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.${e.tabela} t where t.${e.chave}::text = $1`, [e.id], obsB); return r ?? null; };
+    for (const e of ent) {
+        // (1) INSERT legítimo (quando previsto pela matriz): auditado, sem estado anterior, hash/operacao_id/transação corretos; persistência em 2ª conexão
+        if (e.eventos.includes('INSERT')) {
+            const o = O(); const t = await op1(async x => { await x.query(e.ins(o)); await F31(x, o, e.acao); }); assert.equal(t.erro, null, `${e.tabela} INSERT: ${t.erro?.message}`);
+            const st = await estado(e); assert.ok(st, `${e.tabela}: linha persistida`); const L = (await logs(o)).filter(l => l.entidade === e.tabela); assert.equal(L.length, 1);
+            assert.equal(L[0].entidade_id, e.id); assert.equal(L[0].dados_antes, null); assert.deepEqual(L[0].dados_depois, st.j); assert.equal(L[0].estado_hash, st.h); assert.equal(L[0].operacao_id, o); assert.equal(L[0].transacao, t.txid); assert.equal(st.j.ultima_operacao_id, o);
+            const c = (await logs(o)).find(l => l.entidade === 'operacao').dados_depois; assert.equal(c.contagem, 1); assert.deepEqual(c.entidades, [{entidade: e.tabela, entidade_id: e.id, estado_hash: st.h}]);
+            // INSERT sem auditoria rejeitado e sem efeito
+            const e2 = {...e}; const o2 = O(); const bad = await op1(async x => { await x.query(e.ins(o2).replace(/'10:15'/, `'10:45'`).replace(/'90'/, `'91'`)); });
+            assert.equal(bad.erro?.code, 'RS011', `${e.tabela} INSERT sem log: ${bad.erro?.message}`); assert.match(bad.erro.message, /sem log de auditoria/);
+            assert.equal((await um(`select count(*)::int n from public.${e.tabela} where ${e.chave}::text in ('10:45:00','91')`, [], obsB)).n, 0, `${e.tabela}: rollback do INSERT sem log`);
+        }
+        // (2) UPDATE legítimo: dados_antes = estado anterior real; dados_depois/hash = estado posterior; operacao_id e ultima_operacao_id coerentes
+        const antes = await estado(e); assert.ok(antes, `${e.tabela}: linha existe antes`);
+        const o = O(); const t = await op1(async x => { await x.query(`update public.${e.tabela} set ${e.upd}, ultima_operacao_id = $1 where ${e.chave}::text = $2`, [o, e.id]); await F31(x, o, e.acao); }); assert.equal(t.erro, null, `${e.tabela} UPDATE: ${t.erro?.message}`);
+        const depois = await estado(e); assert.notDeepEqual(depois.j, antes.j, `${e.tabela}: alteração persistida`);
+        const L = (await logs(o)).filter(l => l.entidade === e.tabela); assert.equal(L.length, 1);
+        assert.deepEqual(L[0].dados_antes, antes.j, `${e.tabela}: dados_antes = estado anterior`); assert.deepEqual(L[0].dados_depois, depois.j); assert.equal(L[0].estado_hash, depois.h); assert.equal(L[0].operacao_id, o); assert.equal(L[0].transacao, t.txid); assert.equal(depois.j.ultima_operacao_id, o);
+        assert.equal(L[0].usuario_id, U.ger); assert.equal(L[0].perfil, 'gerencia'); assert.equal(L[0].origem, 'usuario');
+        // (3) UPDATE sem auditoria (com e sem ultima_operacao_id) rejeitado; rollback integral
+        for (const [nome, sql] of [['com operacao_id sem log', `update public.${e.tabela} set ${e.upd}, ultima_operacao_id = '${O()}' where ${e.chave}::text = '${e.id}'`], ['sem operacao_id', `update public.${e.tabela} set ${e.upd}, ultima_operacao_id = null where ${e.chave}::text = '${e.id}'`]]) {
+            const bad = await op1(async x => { await x.query(sql); }); assert.equal(bad.erro?.code, 'RS011', `${e.tabela} ${nome}: ${bad.erro?.message}`); assert.deepEqual((await estado(e)).j, depois.j, `${e.tabela} ${nome}: rollback integral`);
+        }
+        // (4) divergência: alteração APÓS o registro (hash do log ≠ estado final) → RS011; rollback integral
+        const o3 = O(); let bad = await op1(async x => { await x.query(`update public.${e.tabela} set ${e.upd}, ultima_operacao_id = $1 where ${e.chave}::text = $2`, [o3, e.id]); await F31(x, o3, e.acao); await x.query(`update public.${e.tabela} set ${e.upd} where ${e.chave}::text = $1`, [e.id]); });
+        assert.equal(bad.erro?.code, 'RS011'); assert.match(bad.erro.message, /dados_depois|hash/); assert.deepEqual((await estado(e)).j, depois.j, `${e.tabela}: rollback após divergência`);
+        // (5) log forjado com hash divergente e com operacao_id divergente → RS011; rollback
+        const forjar = async (over, re) => { const o4 = O(); const r = await op1(async x => { await x.query(`update public.${e.tabela} set ${e.upd}, ultima_operacao_id = $1 where ${e.chave}::text = $2`, [o4, e.id]);
+            const cur = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.${e.tabela} t where t.${e.chave}::text = $1`, [e.id], x);
+            const ant = (await um(`select estado_antes j from e07_proto.ledger where txid = txid_current() and entidade = $1 and entidade_id = $2`, [e.tabela, e.id], x)).j;
+            const opLog = over.operacao_id ?? o4; const hash = over.hash ?? cur.h;
+            await x.query(ins('reservas_log', {acao: e.acao, usuario: 'f', usuario_id: U.ger, perfil: 'gerencia', origem: 'usuario', operacao_id: opLog, entidade: e.tabela, entidade_id: e.id, estado_hash: hash, dados_antes: JSON.stringify(ant), dados_depois: JSON.stringify(cur.j)}));
+            const dd = JSON.stringify({contagem: 1, entidades: [{entidade: e.tabela, entidade_id: e.id, estado_hash: hash}], derivadas: [], contagem_derivadas: 0});
+            await x.query(`insert into public.reservas_log(acao,usuario,usuario_id,perfil,origem,operacao_id,entidade,entidade_id,dados_depois,estado_hash) values ($4,'f',$1,'gerencia','usuario',$2::uuid,'operacao',$2::uuid::text,$3::jsonb,encode(sha256(convert_to($3::jsonb::text,'UTF8')),'hex'))`, [U.ger, opLog, dd, e.acao]); });
+            assert.equal(r.erro?.code, 'RS011', `${e.tabela} forjado: ${r.erro?.message}`); assert.match(r.erro.message, re, `${e.tabela}: ${r.erro.message}`); assert.deepEqual((await estado(e)).j, depois.j, `${e.tabela}: rollback do log forjado`); };
+        await forjar({hash: 'ee'.repeat(32)}, /hash do log diverge/);
+        await forjar({operacao_id: O()}, /operacao_id do log diverge/);
+        // (6) controle: contexto não autorizado (sem perfil) tenta a operação legítima → RS011 (autor sem perfil) e rollback
+        const o5 = O(); const sp = await op1(async x => { await x.query(`update public.${e.tabela} set ${e.upd}, ultima_operacao_id = $1 where ${e.chave}::text = $2`, [o5, e.id]); await F31(x, o5, e.acao); }, {uid: U.sem});
+        assert.equal(sp.erro?.code, 'RS011'); assert.deepEqual((await estado(e)).j, depois.j);
+    }
+    // eventos FORA da matriz 5.4 (protótipo conservador: continuam exigindo auditoria; sem função de negócio que os use): DELETE sem log é rejeitado
+    const dh = await op1(async x => { await x.query(`delete from public.horarios_servico where horario = '10:15'`); }); assert.equal(dh.erro?.code, 'RS011'); assert.ok(await estado(ent[1]));
+    const dm = await op1(async x => { await x.query(`delete from public.mesas where identificador = '90'`); }); assert.equal(dm.erro?.code, 'RS011'); assert.ok(await estado(ent[2]));
+    const ic = await op1(async x => { await x.query(`delete from public.config_sistema where id = 1`); }); assert.equal(ic.erro?.code, 'RS011'); assert.ok(await estado(ent[0]));
+    // TRUNCATE de cada uma é recusado pelo protótipo
+    for (const tb of ['config_sistema', 'horarios_servico', 'mesas']) assert.equal((await op1(async x => { await x.query(`truncate public.${tb} cascade`); })).erro?.code, 'RS011', `${tb} truncate`);
 });
 
 test('E14 conclusão E-07: critérios AC-LOG-07/10..15 cobertos pelos testes E1–E13 (aprovado como PROTÓTIPO em teste; implementação definitiva depende de nova autorização)', SO_SEQUENCIAL, async () => {

@@ -1338,3 +1338,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Correções no protótipo de teste E-07 (constraint trigger do ledger em INSERT e UPDATE; `dados_depois` integral; derivadas atribuídas pela reserva de origem; cabeçalho e autoria validados; canonização independente de DateStyle/fuso) e na migration 33 ainda não integrada (`service_role` sem SELECT em `sinais_realtime`, matriz 8.3). 32 migrations, EEP, rastreabilidade e adendo H06 intactos.
 - Testes: `test:s2-4` 35/35 (EH01, EH03, EH04, EH05 novos; E3, 05, 05b, 06, 11 reforçados); fail-before no SHA `c5a1d45` registrado em `docs/S2.4-relatorio.md` §8.1; cadeia de 34 `f79dc0fe7f95376aa5d80c28715ad3c6b2c7cbd049b3f9ca8393aec7097b4634`; bateria cumulativa local verde; Vitest 889/860/29 (baseline).
 - Próxima ação: nova auditoria independente do ChatGPT; aguardar autorização expressa do proprietário.
+
+### PL-2026-12-18-039 — S2.4: revisão complementar H07–H09 (mesmo PR #47)
+- Data: 2026-12-18. Responsável: Claude. Escopo: somente H07–H09 no PR #47 (draft); sem merge, deploy, acesso ao hospedado, F14/F37/F19/F31 definitivas ou etapa posterior.
+- H07: exceção de atendimento em curso restrita a F14c/F14d/F37 no protótipo (perfis, transições, campos); H08: E10 sem falso positivo (fixture do dia operacional, asserção explícita) e derivada criada+resolvida na mesma transação com log de entidade; H09: cobertura de `config_sistema`, `horarios_servico` e `mesas`. Migrations e cadeia inalteradas.
+- Testes: `test:s2-4` 38/38 (EH07, EH08, EH09 novos; E9, E10 reescritos/reforçados); fail-before registrado em `docs/S2.4-relatorio.md` §8.2.
+- Próxima ação: nova auditoria independente do ChatGPT; aguardar autorização expressa do proprietário.
