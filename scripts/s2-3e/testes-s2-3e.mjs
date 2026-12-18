@@ -827,6 +827,6 @@ test('21 reconstrução independente: 32 migrations em um 2º banco produzem cat
         for (const f of [...MIGRADAS, ...NOVAS]) await aplicar(f, c2);
         assert.deepEqual(await retrato(c2), final1);
         assert.equal((await um(`select count(*)::int n from pg_roles where rolname='rotina_no_show'`, [], c2)).n, 1);
-        const todas = readdirSync(DIR).filter(f => f.endsWith('.sql')).sort(); assert.equal(todas.length, 32); assert.deepEqual(todas, [...MIGRADAS, ...NOVAS]);
+        const todas = readdirSync(DIR).filter(f => f.endsWith('.sql') && f <= NOVAS.at(-1)).sort(); assert.equal(todas.length, 32); assert.deepEqual(todas, [...MIGRADAS, ...NOVAS]);   // S2.4: migrations posteriores (incrementais) não entram na cadeia de 32
     } finally { try { await c2?.end(); } catch {} assert.equal(H.encerrarBanco(b2).comprovada, true); }
 });

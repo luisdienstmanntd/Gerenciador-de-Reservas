@@ -1328,3 +1328,24 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 
 ### PL-2026-12-16-036 — S2.3e: adendo H06 (decisões do proprietário)
 - F32 da Osteria passa a devolver `versao` (necessária às futuras F14a–c) e a listar só reservas reais não canceladas na janela autorizada; restrições de dados pessoais e financeiros preservadas; `grade_bloco` confirmada restritiva em todos os contextos de identidade e papel. Decisões em `docs/S2.3e-adendo-H06.md` (EEP intacta). Cadeia de 32 `b26930a2c52a458920b72fd2fc3354621b89dee36d75ada6ac5d5021218f543f`; sem S2.4.
+
+### PL-2026-12-16-037 — S2.4: segurança do banco, RLS, privilégios e prova técnica E-07 (PR draft)
+- Duas migrations incrementais não destrutivas (cadeia de 34 `9f6a2302ec2d319b76ab39e01e0ba9efbf45c7d20933de05d4ccd8af02ae890c`): fechamento dos privilégios legados (tabelas de dados pessoais, log, notificações, vistas e `heartbeat` sem acesso direto de `anon`, `authenticated` e `service_role`; leitura de configuração só por perfis autorizados), RLS explícita com substituição das políticas "Autenticados podem …", privilégios padrão futuros sem acesso, superfície de EXECUTE reduzida (`grade_bloco` sem EXECUTE de API, guarda H03 mantida) e P01 (publicação Realtime exatamente `config_dia`, `config_sistema`, `sinais_realtime`; T12 com política de leitura por perfil ativo). Nada concedido ao `bi_leitura`; vistas, índice `notificacoes_reserva_unica` e demais estruturas legadas preservados; G09 desativado.
+- Prova técnica E-07 como protótipo descartável de teste (livro-razão por transação + constraint triggers diferidos): AC-LOG-07 e AC-LOG-10..15 comprovados, inclusive cenários adversariais; **não instalado na cadeia oficial**; F19/F31 definitivas e funções dependentes seguem bloqueadas até nova autorização. E-16 (`pg_locks`) viável só como verificação complementar (sem função oficial); E-15: nenhuma chave de serviço no repositório. Suíte `test:s2-4` 31/31 na CI cumulativa. Impacto: o aplicativo legado e o keep-alive de `heartbeat` perdem acesso direto (sem deploy; decisão do proprietário). Detalhes em `docs/S2.4-relatorio.md`; sem acesso ao hospedado.
+
+### PL-2026-12-16-038 — S2.4: correções da auditoria independente H01–H06 (mesmo PR #47)
+- Data: 2026-12-17. Responsável: Claude. Escopo: somente H01–H06 no PR #47 (draft); sem merge, deploy, acesso ao hospedado ou etapa posterior.
+- Correções no protótipo de teste E-07 (constraint trigger do ledger em INSERT e UPDATE; `dados_depois` integral; derivadas atribuídas pela reserva de origem; cabeçalho e autoria validados; canonização independente de DateStyle/fuso) e na migration 33 ainda não integrada (`service_role` sem SELECT em `sinais_realtime`, matriz 8.3). 32 migrations, EEP, rastreabilidade e adendo H06 intactos.
+- Testes: `test:s2-4` 35/35 (EH01, EH03, EH04, EH05 novos; E3, 05, 05b, 06, 11 reforçados); fail-before no SHA `c5a1d45` registrado em `docs/S2.4-relatorio.md` §8.1; cadeia de 34 `f79dc0fe7f95376aa5d80c28715ad3c6b2c7cbd049b3f9ca8393aec7097b4634`; bateria cumulativa local verde; Vitest 889/860/29 (baseline).
+- Próxima ação: nova auditoria independente do ChatGPT; aguardar autorização expressa do proprietário.
+
+### PL-2026-12-18-039 — S2.4: revisão complementar H07–H09 (mesmo PR #47)
+- Data: 2026-12-18. Responsável: Claude. Escopo: somente H07–H09 no PR #47 (draft); sem merge, deploy, acesso ao hospedado, F14/F37/F19/F31 definitivas ou etapa posterior.
+- H07: exceção de atendimento em curso restrita a F14c/F14d/F37 no protótipo (perfis, transições, campos); H08: E10 sem falso positivo (fixture do dia operacional, asserção explícita) e derivada criada+resolvida na mesma transação com log de entidade; H09: cobertura de `config_sistema`, `horarios_servico` e `mesas`. Migrations e cadeia inalteradas.
+- Testes: `test:s2-4` 38/38 (EH07, EH08, EH09 novos; E9, E10 reescritos/reforçados); fail-before registrado em `docs/S2.4-relatorio.md` §8.2.
+- Próxima ação: nova auditoria independente do ChatGPT; aguardar autorização expressa do proprietário.
+
+### PL-2026-12-18-040 — S2.4: verificação residual H08.1 (mesmo PR #47)
+- Data: 2026-12-18. Responsável: Claude. Escopo: somente H08.1 no PR #47 (draft); sem merge, deploy, hospedado ou etapa posterior.
+- Confirmado: `dados_antes` da resolução (op B) de notificação derivada criada pela op A na mesma transação saía nulo; agora = estado imediatamente anterior à resolução (protótipo E-07 `estado_pre_resolucao`/`antes_esperado`); mesma operação segue nulo. EH08 (4) reforçado; fail-before no `6a9efbe`; migrations e cadeia inalteradas.
+- Próxima ação: nova auditoria independente do ChatGPT; aguardar autorização expressa do proprietário.
