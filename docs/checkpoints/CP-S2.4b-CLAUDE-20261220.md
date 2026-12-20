@@ -1,0 +1,22 @@
+# CP S2.4b — Claude — 2026-12-20
+
+Branch: `claude/s2-4b-auditoria-definitiva-20261220`. Base: `main` `f9c9eebc77feac126cb1de97f5e537d410d50a05`. Estado: aguardando_aceite (PR draft; aguarda auditoria independente e nova autorização).
+Escopo autorizado (proprietário, 2026-12-20): **exclusivamente** a implementação definitiva do mecanismo de auditoria F19/F31 (G10) a partir da prova E-07 homologada, com migrations incrementais posteriores às 34, testes, CI e documentação. Proibidos: merge, deploy, acesso ao Supabase hospedado, alteração das 34 migrations/EEP/rastreabilidade/adendo H06, remoção de estruturas legadas, ativação de G09, funções de negócio (F04, F11b, F12, F13, F14a–d, F20–F29, F34–F37, F41), frontend, AF-01..AF-12, financeiro, Mercado Pago, landing page, credenciais, início de etapa posterior, force push, alteração da proteção da main.
+
+## Checkpoint pós-merge do PR #47 (S2.4)
+PR #47 integrado pelo ChatGPT com autorização do proprietário: main `f9c9eebc77feac126cb1de97f5e537d410d50a05` (merge do head `b69ce7271c40ce06a04520dd7735d2fca67b5115`); 34 migrations (hash `f79dc0fe7f95376aa5d80c28715ad3c6b2c7cbd049b3f9ca8393aec7097b4634`); EEP `66674a17…`; rastreabilidade `7b6abbff…`. CI pós-merge verificada: `regressions`, `installation-windows`, `isolated-checks`, `pg-harness` com sucesso (inclui `test:s2-4` 38/38); Vitest vermelho = baseline conhecido 889/860/29 (não é regressão). S2.4 homologada como protótipo descartável E-07 (H01–H09/H08.1 aceitos).
+
+## Feito
+* 2 migrations: `20261220100000_s2_4b_ledger_captura.sql` (schema `aud_interno`, ledger, guarda, limpeza segura, captura nas 7 entidades, guarda de TRUNCATE, 2 índices em `reservas_log`) e `20261220100100_s2_4b_registro_verificacao.sql` (F31 `registrar_auditoria`, F19 `verificar_entidade`/`verificar_log`/`validar_correcao_retroativa`, constraint triggers diferidos).
+* Suíte `scripts/s2-4b/testes-s2-4b.mjs` (`npm run test:s2-4b`, 36 testes) e passo na CI cumulativa (`.github/workflows/pg-harness.yml`); manifesto `docs/S2.4b-manifesto-cadeia.json` (cadeia de 36 `05ed035a8c2844d77dcdb2607125a71ed3b3576278c5f1c2cc1d54c323c7a2a8`); relatório `docs/S2.4b-relatorio.md`.
+* Prova histórica preservada: `scripts/s2-4/prototipo-e07.sql` e `test:s2-4` (38/38) intactos; migrations sem `e07`/`f19`/`f31` nos nomes.
+
+## Evidências (local, container descartável; commit testado = árvore desta fatia antes do commit; SHA final e CI: ver PR)
+`npm run test:pg` 20/20; `test:pg:harness` 33/33; `test:s2-3a` 15/15; `3b` 9/9; `3c` 13/13; `3d` 11/11; `3e` 22/22; `test:s2-4` 38/38; **`test:s2-4b` 36/36**; `test:f2-1b2` 56/56; `:diferencial` 13/13; `test:sql` aprovado; `test:pg:replay` APROVADO_COM_RESSALVAS 36/36 (hash do conjunto = manifesto; ressalva histórica de atomicidade em 1 arquivo); Vitest 889/860/29 (baseline); detector 29/29; `sha256sum -c docs/S2.1-EEP.sha256` OK. Docker encerrado ao final (0 contêineres; 12 volumes preexistentes preservados).
+Não executado: deploy, banco hospedado, funções públicas de negócio, E-09.
+
+## Pendências e riscos
+Divergência justificada: F19 como DEFINER (EEP lista invoker) — relatório §2.2. Limites: proprietário/superusuário não alcançado; hash cobre colunas voláteis; E-09 (retenção) pendente; funções dependentes seguem não implementadas.
+
+## Próxima ação exata
+Aguardar a auditoria independente do ChatGPT e a nova autorização expressa do proprietário. Não iniciar etapa posterior, merge ou deploy.

@@ -1349,3 +1349,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Data: 2026-12-18. Responsável: Claude. Escopo: somente H08.1 no PR #47 (draft); sem merge, deploy, hospedado ou etapa posterior.
 - Confirmado: `dados_antes` da resolução (op B) de notificação derivada criada pela op A na mesma transação saía nulo; agora = estado imediatamente anterior à resolução (protótipo E-07 `estado_pre_resolucao`/`antes_esperado`); mesma operação segue nulo. EH08 (4) reforçado; fail-before no `6a9efbe`; migrations e cadeia inalteradas.
 - Próxima ação: nova auditoria independente do ChatGPT; aguardar autorização expressa do proprietário.
+
+### PL-2026-12-20-041 — S2.4b: implementação definitiva de F19/F31 (G10)
+- Data: 2026-12-20. Responsável: Claude. Escopo: exclusivamente o mecanismo de auditoria definitivo (autorizado pelo proprietário, a partir da prova E-07 homologada); sem merge, deploy, hospedado, funções de negócio ou etapa posterior.
+- Entregue: 2 migrations incrementais após as 34 (schema interno `aud_interno`: ledger técnico, captura nas 7 entidades, F31 `registrar_auditoria`, F19 diferida, controle e limpeza segura do ledger); cadeia de 36 `05ed035a8c2844d77dcdb2607125a71ed3b3576278c5f1c2cc1d54c323c7a2a8`; `test:s2-4b` 36/36 na CI cumulativa. F19 em DEFINER (divergência da EEP justificada no relatório). Nenhuma retenção/agendamento/credencial criada; E-09 pendente.
+- Próxima ação: auditoria independente do ChatGPT; aguardar nova autorização expressa do proprietário.
