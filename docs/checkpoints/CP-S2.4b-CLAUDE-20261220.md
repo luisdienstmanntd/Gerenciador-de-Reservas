@@ -8,11 +8,11 @@ PR #47 integrado pelo ChatGPT com autorização do proprietário: main `f9c9eebc
 
 ## Feito
 * 2 migrations: `20261220100000_s2_4b_ledger_captura.sql` (schema `aud_interno`, ledger, guarda, limpeza segura, captura nas 7 entidades, guarda de TRUNCATE, 2 índices em `reservas_log`) e `20261220100100_s2_4b_registro_verificacao.sql` (F31 `registrar_auditoria`, F19 `verificar_entidade`/`verificar_log`/`validar_correcao_retroativa`, constraint triggers diferidos).
-* Suíte `scripts/s2-4b/testes-s2-4b.mjs` (`npm run test:s2-4b`, 36 testes) e passo na CI cumulativa (`.github/workflows/pg-harness.yml`); manifesto `docs/S2.4b-manifesto-cadeia.json` (cadeia de 36 `05ed035a8c2844d77dcdb2607125a71ed3b3576278c5f1c2cc1d54c323c7a2a8`); relatório `docs/S2.4b-relatorio.md`.
+* Suíte `scripts/s2-4b/testes-s2-4b.mjs` (`npm run test:s2-4b`, 38 testes) e passo na CI cumulativa (`.github/workflows/pg-harness.yml`); manifesto `docs/S2.4b-manifesto-cadeia.json` (cadeia de 37 `a6fef02d817cb440e7c1615d4d19383bf1648664f0af9f097918ae84a072e952`); relatório `docs/S2.4b-relatorio.md`.
 * Prova histórica preservada: `scripts/s2-4/prototipo-e07.sql` e `test:s2-4` (38/38) intactos; migrations sem `e07`/`f19`/`f31` nos nomes.
 
 ## Evidências (local, container descartável; commit testado = árvore desta fatia antes do commit; SHA final e CI: ver PR)
-`npm run test:pg` 20/20; `test:pg:harness` 33/33; `test:s2-3a` 15/15; `3b` 9/9; `3c` 13/13; `3d` 11/11; `3e` 22/22; `test:s2-4` 38/38; **`test:s2-4b` 36/36**; `test:f2-1b2` 56/56; `:diferencial` 13/13; `test:sql` aprovado; `test:pg:replay` APROVADO_COM_RESSALVAS 36/36 (hash do conjunto = manifesto; ressalva histórica de atomicidade em 1 arquivo); Vitest 889/860/29 (baseline); detector 29/29; `sha256sum -c docs/S2.1-EEP.sha256` OK. Docker encerrado ao final (0 contêineres; 12 volumes preexistentes preservados).
+`npm run test:pg` 20/20; `test:pg:harness` 33/33; `test:s2-3a` 15/15; `3b` 9/9; `3c` 13/13; `3d` 11/11; `3e` 22/22; `test:s2-4` 38/38; **`test:s2-4b` 38/38**; `test:f2-1b2` 56/56; `:diferencial` 13/13; `test:sql` aprovado; `test:pg:replay` APROVADO_COM_RESSALVAS 37/37 (hash do conjunto = manifesto; ressalva histórica de atomicidade em 1 arquivo); Vitest 889/860/29 (baseline); detector 29/29; `sha256sum -c docs/S2.1-EEP.sha256` OK. Docker encerrado ao final (0 contêineres; 12 volumes preexistentes preservados).
 Não executado: deploy, banco hospedado, funções públicas de negócio, E-09.
 
 ## Pendências e riscos

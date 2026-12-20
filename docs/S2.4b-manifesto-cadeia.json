@@ -9,11 +9,11 @@
  "hashConjuntoCadeia28": "436b3a73354c665c5a283666ca2993e623d89bebc3d16dbc93dcfc507e9a0a54",
  "hashConjuntoCadeia32": "b26930a2c52a458920b72fd2fc3354621b89dee36d75ada6ac5d5021218f543f",
  "hashConjuntoCadeia34": "f79dc0fe7f95376aa5d80c28715ad3c6b2c7cbd049b3f9ca8393aec7097b4634",
- "hashConjuntoCadeia36": "05ed035a8c2844d77dcdb2607125a71ed3b3576278c5f1c2cc1d54c323c7a2a8",
+ "hashConjuntoCadeia37": "a6fef02d817cb440e7c1615d4d19383bf1648664f0af9f097918ae84a072e952",
  "formulaHashConjunto": "sha256 de linhas '<sha256>  <arquivo>' unidas por \\n, na ordem cronológica",
  "harness": "1.1.0 (inalterado nesta fatia)",
  "servidor": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
- "classificacaoReconstrucao": "a confirmar pelo replay (esperado 36/36 aprovado_com_ressalvas; ressalva histórica de atomicidade em 1 arquivo)",
+ "classificacaoReconstrucao": "a confirmar pelo replay (esperado 37/37 aprovado_com_ressalvas; ressalva histórica de atomicidade em 1 arquivo)",
  "migrations": [
   {
    "ordem": 1,
@@ -390,6 +390,17 @@
    "resultadoReconstrucao1": "aplicada",
    "resultadoReconstrucao2": "aplicada",
    "justificativa": "F31 (registrar_auditoria, interna), F19 (verificação diferida G10: verificar_entidade/verificar_log, validar_correcao_retroativa) e constraint triggers DEFERRABLE INITIALLY DEFERRED."
+  },
+  {
+   "ordem": 37,
+   "arquivo": "20261220100200_s2_4b_chaves_imutaveis.sql",
+   "bytes": 2933,
+   "sha256": "0aaef6947819d847e91acd4690ab20c63d3be2f5e5b94e9fd7a120fdfd6eac4a",
+   "origem": "incremental S2.4b",
+   "estadoTransacional": "envolvida_pelo_replay",
+   "resultadoReconstrucao1": "aplicada",
+   "resultadoReconstrucao2": "aplicada",
+   "justificativa": "Chaves identificadoras das 7 entidades imutáveis (BEFORE UPDATE, RS006); config_sistema.id já era imutável pelo CHECK."
   }
  ]
 }

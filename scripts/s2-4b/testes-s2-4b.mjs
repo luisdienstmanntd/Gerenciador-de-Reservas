@@ -113,14 +113,14 @@ after(async () => {
 const SO_SEQUENCIAL = {skip: DEV_APLICADAS};
 
 // ============================================== N00 integridade ==============================================
-test('N00 integridade: 34 migrations integradas byte a byte (hash da cadeia); EEP/rastreabilidade congeladas; 2 migrations novas incrementais; manifesto S2.4b coerente', () => {
+test('N00 integridade: 34 migrations integradas byte a byte (hash da cadeia); EEP/rastreabilidade congeladas; 3 migrations novas incrementais; manifesto S2.4b coerente', () => {
     assert.equal(MIGRADAS.length, 34);
     for (const m of MANIFESTO_34.migrations) assert.equal(sha(readFileSync(new URL(m.arquivo, DIR))), m.sha256, m.arquivo);
     const hash = ms => sha(ms.map(m => `${m.sha256}  ${m.arquivo}`).join('\n'));
     assert.equal(hash(MANIFESTO_34.migrations), 'f79dc0fe7f95376aa5d80c28715ad3c6b2c7cbd049b3f9ca8393aec7097b4634');
     assert.equal(sha(readFileSync(new URL('docs/S2.1-EEP.md', RAIZ))), '66674a17f4a0fb248e389cf81d676f17af00fc74a7131979ad281d3050c775f4');
     assert.equal(sha(readFileSync(new URL('docs/S2.1-rastreabilidade.md', RAIZ))), '7b6abbff4999b9b05b8628b855c5e24afedc80341643a2df55a4ebc24bda8d4c');
-    assert.deepEqual(NOVAS, ['20261220100000_s2_4b_ledger_captura.sql', '20261220100100_s2_4b_registro_verificacao.sql']);
+    assert.deepEqual(NOVAS, ['20261220100000_s2_4b_ledger_captura.sql', '20261220100100_s2_4b_registro_verificacao.sql', '20261220100200_s2_4b_chaves_imutaveis.sql']);
     assert.ok(NOVAS[0] > MIGRADAS.at(-1));
     // diretório = 34 homologadas + novas (nada removido, nada renomeado)
     assert.deepEqual(readdirSync(DIR).filter(f => f.endsWith('.sql')).sort(), [...MIGRADAS, ...NOVAS].sort());
@@ -137,7 +137,7 @@ test('N00 integridade: 34 migrations integradas byte a byte (hash da cadeia); EE
     const m = JSON.parse(readFileSync(new URL('docs/S2.4b-manifesto-cadeia.json', RAIZ), 'utf8'));
     assert.deepEqual(m.migrations.map(x => x.arquivo), [...MIGRADAS, ...NOVAS]);
     for (const x of m.migrations) assert.equal(sha(readFileSync(new URL(x.arquivo, DIR))), x.sha256, x.arquivo);
-    assert.equal(hash(m.migrations), m.hashConjuntoCadeia36);
+    assert.equal(hash(m.migrations), m.hashConjuntoCadeia37);
     assert.equal(m.hashConjuntoCadeia34, 'f79dc0fe7f95376aa5d80c28715ad3c6b2c7cbd049b3f9ca8393aec7097b4634');
     assert.deepEqual(m.migrations.slice(0, 34).map(x => x.sha256), MANIFESTO_34.migrations.map(x => x.sha256));
     for (const k of ['hashConjuntoHistorico20', 'hashConjuntoCadeia24', 'hashConjuntoCadeia25', 'hashConjuntoCadeia26', 'hashConjuntoCadeia28', 'hashConjuntoCadeia32']) { assert.match(MANIFESTO_34[k] ?? '', /^[0-9a-f]{64}$/, k); assert.equal(m[k], MANIFESTO_34[k], `histórico preservado: ${k}`); }
@@ -158,7 +158,8 @@ test('N01 fail-before: sem as migrations novas, alteração sem auditoria é ace
 test('N02 pré-condições: cada migration recusa estado inesperado e nada permanece', SO_SEQUENCIAL, async () => {
     for (const [prep, f, esperado] of [[`alter function public.perfil_atual() rename to perfil_atual_x`, NOVAS[0], /cadeia S2\.3e incompleta/],
                                        [`alter table public.reservas_log rename column estado_hash to estado_hash_x`, NOVAS[0], /colunas de auditoria de reservas_log ausentes/],
-                                       [`select 1`, NOVAS[1], /migration 1 \(ledger\/captura\) ausente/]]) {
+                                       [`select 1`, NOVAS[1], /migration 1 \(ledger\/captura\) ausente/],
+                                       [`select 1`, NOVAS[2], /migrations 1 e 2 .* ausentes/]]) {
         const r = await tx(async x => { await x.query(prep); await x.query(readFileSync(new URL(f, DIR), 'utf8')); });
         assert.match(String(r.erro?.message), esperado);
     }
@@ -167,14 +168,55 @@ test('N02 pré-condições: cada migration recusa estado inesperado e nada perma
 test('N03 rollback individual: cada migration nova desfeita integralmente (catálogo e privilégios idênticos); falha injetada desfaz tudo', SO_SEQUENCIAL, async () => {
     const r1 = await tx(async x => { await x.query(readFileSync(new URL(NOVAS[0], DIR), 'utf8')); });
     assert.equal(r1.erro, null, NOVAS[0]); assert.deepEqual(await retrato(), snapAntes, `${NOVAS[0]}: rollback`);
-    const r2 = await tx(async x => { await x.query(readFileSync(new URL(NOVAS[0], DIR), 'utf8')); await x.query(readFileSync(new URL(NOVAS[1], DIR), 'utf8')); });
-    assert.equal(r2.erro, null, NOVAS[1]); assert.deepEqual(await retrato(), snapAntes, 'ambas: rollback');
-    for (const f of NOVAS) {
-        const r3 = await tx(async x => { if (f === NOVAS[1]) await x.query(readFileSync(new URL(NOVAS[0], DIR), 'utf8')); await x.query(readFileSync(new URL(f, DIR), 'utf8')); await x.query(`select 1/0`); });
+    const r2 = await tx(async x => { for (const f of NOVAS) await x.query(readFileSync(new URL(f, DIR), 'utf8')); });
+    assert.equal(r2.erro, null, 'todas'); assert.deepEqual(await retrato(), snapAntes, 'todas: rollback');
+    for (const [i, f] of NOVAS.entries()) {
+        const r3 = await tx(async x => { for (const g of NOVAS.slice(0, i)) await x.query(readFileSync(new URL(g, DIR), 'utf8')); await x.query(readFileSync(new URL(f, DIR), 'utf8')); await x.query(`select 1/0`); });
         assert.equal(r3.erro?.code, '22012'); assert.deepEqual(await retrato(), snapAntes, `${f}: falha injetada`);
     }
     assert.deepEqual(await matrizPrivilegios(), privAntes);
 });
+const FIX_CHAVES = [   // fixtures de uma linha por entidade (inseridas pelo proprietário na própria transação) e a nova chave tentada
+    {t: 'reservas', k: 'id', nova: () => `'${randomUUID()}'`, antes: async x => { const h = randomUUID(), r = randomUUID(); await x.query(ins('hospedes', {id: h, nome: 'K', apto: '1', codigo_reserva: 'K1', tipo: 'hospede'}));
+        await x.query(ins('reservas', {id: r, hospede_id: h, data: '2033-05-05', horario: '20:00', original_base: '20:00', posicao: 0, paxs: 2, natureza: 'reserva', tipo_cliente: 'hospede'})); return r; }},
+    {t: 'hospedes', k: 'id', nova: () => `'${randomUUID()}'`, antes: async x => { const h = randomUUID(); await x.query(ins('hospedes', {id: h, nome: 'K', apto: '1', codigo_reserva: 'K2', tipo: 'hospede'})); return h; }},
+    {t: 'config_dia', k: 'data', nova: () => `date '2031-02-02'`, antes: async x => { await x.query(`insert into public.config_dia(data) values ('2031-03-03')`); return '2031-03-03'; }},
+    {t: 'config_sistema', k: 'id', nova: () => `2`, antes: async () => '1'},
+    {t: 'horarios_servico', k: 'horario', nova: () => `time '11:11'`, antes: async x => { await x.query(`insert into public.horarios_servico(horario, linhas_base, ativo) values ('10:10', 2, true)`); return '10:10:00'; }},
+    {t: 'mesas', k: 'identificador', nova: () => `'ZK'`, antes: async x => { await x.query(`insert into public.mesas(identificador, tipo) values ('ZJ', 'numerada')`); return 'ZJ'; }},
+    {t: 'notificacoes', k: 'id', nova: () => `'${randomUUID()}'`, antes: async x => { const id = randomUUID(); await x.query(`insert into public.notificacoes(id, texto) values ($1, 'K')`, [id]); return id; }},
+];
+test('K0 auditoria das chaves (fail-before): sem a proteção, só config_sistema.id é imutável pelas restrições existentes; as outras 6 chaves podem ser alteradas e, com as migrations 1–2, o identificador antigo some do vínculo sem tombstone', SO_SEQUENCIAL, async () => {
+    // (1) cadeia de 34 (sem nenhuma migration S2.4b): UPDATE da chave
+    const res = {};
+    for (const f of FIX_CHAVES) {
+        const r = await tx(async x => { const id = await f.antes(x); await x.query(`update public.${f.t} set ${f.k} = ${f.nova()} where ${f.k}::text = $1`, [String(id)]); });
+        res[f.t] = r.erro?.code ?? 'permitido';
+    }
+    assert.deepEqual(res, {reservas: 'permitido', hospedes: 'permitido', config_dia: 'permitido', config_sistema: '23514', horarios_servico: 'permitido', mesas: 'permitido', notificacoes: 'permitido'},
+        'imutável por restrição existente: apenas config_sistema (CHECK id = 1); as demais seis são mutáveis');
+    // (2) com as migrations 1–2 (auditoria sem a proteção de chave): a renomeação passa pela verificação diferida, deixando o identificador antigo sem tombstone
+    const lacuna = await tx(async x => {
+        const h = randomUUID(); await x.query(ins('hospedes', {id: h, nome: 'K', apto: '1', codigo_reserva: 'K9', tipo: 'hospede'}));   // sem gatilhos ainda: linha preexistente
+        await x.query(readFileSync(new URL(NOVAS[0], DIR), 'utf8')); await x.query(readFileSync(new URL(NOVAS[1], DIR), 'utf8'));
+        const novo = randomUUID(), op = randomUUID();
+        await x.query(`update public.hospedes set id = $1, ultima_operacao_id = $2 where id = $3`, [novo, op, h]);
+        await x.query(`select aud_interno.registrar_auditoria($1, 'HOSPEDE', null, 'usuario', null, '[]')`, [op]);
+        await x.query(`set constraints all immediate`);
+        const logAntigo = (await um(`select count(*)::int n from public.reservas_log where entidade_id = $1`, [h], x)).n;
+        return {logAntigo};
+    }, {uid: U.ger});
+    assert.equal(lacuna.erro, null, `fail-before: a renomeação é aceita (${lacuna.erro?.message})`);
+    assert.equal(lacuna.out.logAntigo, 0, 'fail-before: nenhum tombstone/registro do identificador antigo');
+    // (3) com a migration 3 a mesma tentativa é rejeitada na hora (RS006)
+    const prot = await tx(async x => {
+        for (const f of NOVAS) await x.query(readFileSync(new URL(f, DIR), 'utf8'));
+        const h = randomUUID(); await x.query(ins('hospedes', {id: h, nome: 'K', apto: '1', codigo_reserva: 'K9', tipo: 'hospede'}));
+        await x.query(`update public.hospedes set id = $1 where id = $2`, [randomUUID(), h]);
+    }, {uid: U.ger});
+    assert.equal(prot.erro?.code, 'RS006'); assert.match(prot.erro.message, /imutável/);
+});
+
 test('N04 aplicação sequencial sobre as 34; repetição inofensiva (idempotência); nenhuma escrita de dados', SO_SEQUENCIAL, async () => {
     const n0 = await um(`select (select count(*) from public.reservas)::int r, (select count(*) from public.reservas_log)::int l, (select count(*) from public.hospedes)::int h`);
     for (const f of NOVAS) await aplicar(f);
@@ -187,10 +229,10 @@ test('N04 aplicação sequencial sobre as 34; repetição inofensiva (idempotên
 // ============================================== N05/N06 privilégios, isolamento, RLS (AC-SEC-01/02/04/05, AC-RLS-01) ==============================================
 test('N05 AC-SEC-01/02: aud_interno fechado a PUBLIC/anon/authenticated/service_role/rotina_no_show (efetivo, inclusive por herança); funções DEFINER seguras; sem SQL dinâmico', SO_SEQUENCIAL, async () => {
     const funcs = await q(`select p.oid::regprocedure::text f, p.proname, p.prosecdef, p.proconfig, p.prosrc, p.proacl::text acl from pg_proc p where pronamespace='aud_interno'::regnamespace order by 1`);
-    const esperadas = ['antes_esperado', 'capturar', 'checar_autoria', 'estado_atual', 'excecao_atendimento', 'guardar_ledger', 'hash', 'limite_seguro', 'op_da_derivada', 'proibir_truncate',
+    const esperadas = ['antes_esperado', 'capturar', 'checar_autoria', 'estado_atual', 'excecao_atendimento', 'guardar_ledger', 'hash', 'limite_seguro', 'op_da_derivada', 'proibir_mudanca_chave', 'proibir_truncate',
         'purgar_ledger', 'registrar_auditoria', 'validar_correcao_retroativa', 'verificar_entidade', 'verificar_log'];
     assert.deepEqual(funcs.map(f => f.proname).sort(), esperadas);
-    const invoker = ['guardar_ledger', 'hash', 'limite_seguro'];
+    const invoker = ['guardar_ledger', 'hash', 'limite_seguro', 'proibir_mudanca_chave'];
     for (const f of funcs) {
         assert.equal(f.prosecdef, !invoker.includes(f.proname), `${f.f}: SECURITY DEFINER só quando necessário`);
         assert.ok(f.proconfig?.includes('search_path=""'), `${f.f}: search_path fixo e vazio`);
@@ -239,7 +281,7 @@ test('N06 AC-RLS-01/AC-SEC-04/05: nada em public foi ampliado ou removido — ap
         'aud_interno.ledger:zz_aud_guarda_del', 'aud_interno.ledger:zz_aud_guarda_trunc', 'aud_interno.ledger:zz_aud_verifica_entidade',
         'config_dia:zz_aud_config_dia', 'config_dia:zz_aud_trunc', 'config_sistema:zz_aud_config_sistema', 'config_sistema:zz_aud_trunc', 'hospedes:zz_aud_hospedes', 'hospedes:zz_aud_trunc',
         'horarios_servico:zz_aud_horarios', 'horarios_servico:zz_aud_trunc', 'mesas:zz_aud_mesas', 'mesas:zz_aud_trunc', 'notificacoes:zz_aud_notif_del', 'notificacoes:zz_aud_notif_ins', 'notificacoes:zz_aud_notif_res',
-        'notificacoes:zz_aud_trunc', 'reservas:zz_aud_reservas', 'reservas:zz_aud_trunc', 'reservas_log:zz_aud_verifica_log'].sort().sort());
+        'notificacoes:zz_aud_trunc', ...['reservas', 'hospedes', 'config_dia', 'config_sistema', 'horarios_servico', 'mesas', 'notificacoes'].map(t => `${t}:zz_aud_chave`), 'reservas:zz_aud_reservas', 'reservas:zz_aud_trunc', 'reservas_log:zz_aud_verifica_log'].sort().sort());
     for (const g of novos.filter(g => /verifica/.test(g.tgname))) { assert.equal(g.tgdeferrable, true); assert.equal(g.tginitdeferred, true, `${g.tgname}: DEFERRABLE INITIALLY DEFERRED`); }
     assert.equal(novos.filter(g => g.tgenabled !== 'O').length, 0, 'todos os gatilhos novos habilitados');
     // gatilhos legados e G09 desativado preservados
@@ -256,7 +298,7 @@ test('N06 AC-RLS-01/AC-SEC-04/05: nada em public foi ampliado ou removido — ap
 // ============================================== banco B: cadeia completa (34 + S2.4b), reconstruída de forma independente ==============================================
 const O = () => randomUUID();
 
-test('E0 preparação: banco B independente com a cadeia completa (34 + 2 migrations S2.4b), sem protótipo', SO_SEQUENCIAL, async () => {
+test('E0 preparação: banco B independente com a cadeia completa (34 + 3 migrations S2.4b), sem protótipo', SO_SEQUENCIAL, async () => {
     banco2 = await H.iniciarBanco();
     cB = await H.conectar(banco2, 's2-4b-b', {instrucaoMs: 60000, travaMs: 10000}); obsB = await H.conectar(banco2, 's2-4b-b-obs', {instrucaoMs: 60000, travaMs: 10000});
     await cB.query(STUBS); await cB.query(`alter default privileges in schema public grant all on tables to anon, authenticated, service_role`);
@@ -949,6 +991,27 @@ test('EH09 H09 cobertura integral: config_sistema, horarios_servico e mesas — 
 // ============================================== ciclo de vida do ledger, concorrência, pool, custo, mutação ==============================================
 const ledgerDe = async (txid, c_ = obsB) => q(`select entidade, entidade_id from aud_interno.ledger where txid = $1 order by 1,2`, [txid], c_);
 const nLog = async (c_ = obsB) => (await um(`select count(*)::int n from public.reservas_log`, [], c_)).n;
+
+test('K1 chaves imutáveis nas 7 entidades (migration 3): UPDATE da chave rejeitado (RS006) com ou sem operação/auditoria; atualização legítima sem mudar a chave continua auditada; renomear = excluir com tombstone + criar', SO_SEQUENCIAL, async () => {
+    for (const f of FIX_CHAVES) {
+        // com e sem F31/ultima_operacao_id, e com chave igual (no-op de chave) para provar que o gatilho só barra a mudança
+        for (const comOp of [false, true]) {
+            const r = await op1(async x => { const id = await f.antes(x); const o = O();
+                await x.query(`update public.${f.t} set ${f.k} = ${f.nova()}${comOp ? `, ultima_operacao_id = '${o}'` : ''} where ${f.k}::text = $1`, [String(id)]); if (comOp) await F31(x, o, 'CORRECAO', 'k'); });
+            assert.equal(r.erro?.code, 'RS006', `${f.t} comOp=${comOp}: ${r.erro?.message}`);
+        }
+    }
+    // chave inalterada na própria cláusula SET não é bloqueada (UPDATE OF chave com mesmo valor) e segue o caminho auditado
+    const a = await SEMEAR(); const o = O();
+    const ok = await op1(async x => { await x.query(`update public.hospedes set id = id, nome = 'Mesmo id', ultima_operacao_id = $1 where id = $2`, [o, a.id]); await F31(x, o, 'HOSPEDE'); });
+    assert.equal(ok.erro, null, String(ok.erro?.message));
+    // renomear de forma legítima: excluir com tombstone e criar com nova operação, na mesma transação (E6/E7 cobrem as regras de tombstone)
+    const h1 = O(), h2 = O(); const op = O(); const hx = hosp(op, {id: h1}); const t0 = await op1(async x => { await x.query(hx.sql); await F31(x, op, 'CRIAR'); }); assert.equal(t0.erro, null);
+    const op2 = O(); const novo = hosp(op2, {id: h2});
+    const t = await op1(async x => { await x.query(`delete from public.hospedes where id = $1`, [h1]); await x.query(novo.sql); await F31(x, op2, 'CORRECAO', 'recadastro', 'usuario', null, [{entidade: 'hospedes', entidade_id: h1}]); });
+    assert.equal(t.erro, null, String(t.erro?.message)); const L = await logs(op2);
+    assert.deepEqual(L.filter(l => l.entidade === 'hospedes').map(l => [l.entidade_id, l.acao]).sort(), [[h1, 'EXCLUIR'], [h2, 'CORRECAO']].sort());
+});
 
 test('L1 ledger é da transação: commit deixa registro técnico; rollback e rollback to savepoint não deixam nada; reservas_log só recebe o que foi confirmado', SO_SEQUENCIAL, async () => {
     const op = O(); const h = hosp(op); const l0 = await nLog();
