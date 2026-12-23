@@ -1,7 +1,7 @@
 -- S2.4b / migration 2 — mecanismo definitivo de auditoria, parte 2: F31 (registrar_auditoria, interna), F19 (verificação diferida G10 + validar_correcao_retroativa) e vínculos.
 -- Requer a migration 1 (ledger e captura). Funções SECURITY DEFINER, search_path vazio, sem EXECUTE para papéis de API (EEP 8.3; AC-SEC-01).
 -- Divergência normativa justificada: a EEP lista F19 como invoker; aqui as funções de verificação são DEFINER porque o ledger e o schema aud_interno não são acessíveis aos papéis de API
--- (a verificação executaria no contexto do autor da transação, que não pode ler o ledger). Superfície: nenhuma função aud_interno tem EXECUTE para PUBLIC/API; gatilhos não exigem EXECUTE em disparo.
+-- (a verificação executaria no contexto do autor da transação, que não pode ler o ledger). Evidências: testes S24B-04a..d; proposta de adendo (não ratificada): docs/S2.4b-adendo-proposto-F19-definer.md. Superfície: nenhuma função aud_interno tem EXECUTE para PUBLIC/API; gatilhos não exigem EXECUTE em disparo.
 do $$
 begin
   if to_regclass('aud_interno.ledger') is null or to_regprocedure('aud_interno.capturar()') is null then raise exception 'S2.4b: pré-condição: migration 1 (ledger/captura) ausente'; end if;
@@ -13,18 +13,72 @@ create or replace function aud_interno.op_da_derivada(p_txid bigint, p_ref text)
 as $$ select case when r.existe_depois then case when cardinality(r.ops) = 1 and not r.op_nula then r.ops[1] end else r.op_declarada end
         from aud_interno.ledger r where r.txid = p_txid and r.entidade = 'reservas' and r.entidade_id = p_ref and not r.derivada $$;
 
+-- S24B-01: atribuição EFETIVA do efeito derivado. Regra 1 (H03): se a reserva de origem está no ledger da transação, vale a operação que a alterou (a declaração explícita não pode contrariá-la).
+-- Regra 2: se a reserva NÃO foi alterada (pendência E-12: a reserva permanece intacta), vale a declaração explícita feita por declarar_efeito_derivado.
+create or replace function aud_interno.op_efetiva_derivada(l aud_interno.ledger) returns uuid language sql stable security definer set search_path = ''
+as $$ select case when exists (select 1 from aud_interno.ledger r where r.txid = l.txid and r.entidade = 'reservas' and r.entidade_id = l.ref_id and not r.derivada)
+                  then aud_interno.op_da_derivada(l.txid, l.ref_id)
+                  when l.declarada_explicita then l.op_declarada end $$;
+
+-- S24B-01: declaração explícita de efeito derivado SEM alteração da reserva de origem (contrato futuro de F11b; interna, sem EXECUTE para papéis de API, não substitui F31).
+-- Vínculo inequívoco: notificação (criada NESTA transação) → reserva_id → reserva existente e intocada; a operação declarante é validada no commit (cabeçalho de origem rotina, com execução).
+create or replace function aud_interno.declarar_efeito_derivado(p_operacao_id uuid, p_notificacao_id uuid) returns void language plpgsql security definer set search_path = ''
+as $$
+declare v_tx bigint := txid_current(); l aud_interno.ledger%rowtype; v_tipo text;
+begin
+  if p_operacao_id is null or p_notificacao_id is null then raise exception 'operação e notificação obrigatórias' using errcode = 'RS011'; end if;
+  select * into l from aud_interno.ledger g where g.txid = v_tx and g.entidade = 'notificacoes' and g.entidade_id = p_notificacao_id::text for update;
+  if not found or not l.derivada or not l.existe_depois or l.resolvida then raise exception 'notificação % não foi criada nesta transação (sem registro de efeito derivado)', p_notificacao_id using errcode = 'RS011'; end if;
+  if l.op_declarada is not null then raise exception 'efeito derivado % já declarado por uma operação', p_notificacao_id using errcode = 'RS011'; end if;
+  select n.tipo_evento into v_tipo from public.notificacoes n where n.id = p_notificacao_id;
+  if v_tipo is distinct from 'chegada_sem_cronometro' then raise exception 'declaração explícita só vale para chegada_sem_cronometro (tipo %)', v_tipo using errcode = 'RS011'; end if;
+  if l.ref_id is null or not exists (select 1 from public.reservas r where r.id = l.ref_id::uuid) then raise exception 'reserva de origem inexistente' using errcode = 'RS011'; end if;
+  if exists (select 1 from aud_interno.ledger r where r.txid = v_tx and r.entidade = 'reservas' and r.entidade_id = l.ref_id and not r.derivada) then
+    raise exception 'reserva de origem foi alterada nesta transação: atribuição pela reserva' using errcode = 'RS011'; end if;
+  update aud_interno.ledger g set op_declarada = p_operacao_id, declarada_explicita = true where g.txid = v_tx and g.entidade = 'notificacoes' and g.entidade_id = p_notificacao_id::text;
+end $$;
+
+-- S24B-03: vínculo confiável com a execução (T10). Existe; rotina fechar_no_shows; ação compatível (NOSHOW; EXCLUIR de tombstone). No registro (F31): estado exatamente em_andamento.
+-- No commit: em_andamento OU concluida (F11b marca a execução concluida na MESMA transação, depois de F31); falha/abandonada/removida são rejeitadas.
+create or replace function aud_interno.checar_execucao(p_execucao_id uuid, p_acao text, p_no_commit boolean) returns void language plpgsql stable security definer set search_path = ''
+as $$
+declare e public.execucoes_rotina%rowtype;
+begin
+  select * into e from public.execucoes_rotina x where x.id = p_execucao_id;
+  if not found then raise exception 'execução % inexistente', p_execucao_id using errcode = 'RS011'; end if;
+  if e.rotina <> 'fechar_no_shows' then raise exception 'rotina % da execução incompatível', e.rotina using errcode = 'RS011'; end if;
+  if p_acao is null or p_acao not in ('NOSHOW', 'EXCLUIR') then raise exception 'ação % incompatível com a rotina %', p_acao, e.rotina using errcode = 'RS011'; end if;
+  if p_no_commit then
+    if e.status not in ('em_andamento', 'concluida') then raise exception 'estado % da execução % inválido no commit (esperado em_andamento ou concluida)', e.status, e.id using errcode = 'RS011'; end if;
+  elsif e.status <> 'em_andamento' then raise exception 'estado % da execução % inválido (esperado em_andamento)', e.status, e.id using errcode = 'RS011'; end if;
+end $$;
+
 -- Autoria coerente (usada no log por entidade e no cabeçalho): origem válida; usuário/perfil/execução coerentes com a transação.
 create or replace function aud_interno.checar_autoria(g public.reservas_log) returns void language plpgsql stable security definer set search_path = ''
 as $$
 begin
-  if g.origem not in ('usuario', 'rotina', 'sistema') then raise exception 'origem % inválida para auditoria', g.origem using errcode = 'RS011'; end if;
+  if g.origem not in ('usuario', 'rotina', 'sistema', 'sessao_cliente') then raise exception 'origem % inválida para auditoria', g.origem using errcode = 'RS011'; end if;
   if g.usuario_id is distinct from auth.uid() then raise exception 'autor do log diverge do autor da transação' using errcode = 'RS011'; end if;
+  -- S24B-02 (EEP 5.4, F35): LOGIN/LOGOUT ⇔ origem sessao_cliente; só em cabeçalho; autor e perfil derivados; declaração do cliente, sem execução nem motivo. Não prova autenticação.
+  if g.acao in ('LOGIN', 'LOGOUT') and g.origem is distinct from 'sessao_cliente' then raise exception 'ação de sessão exige origem sessao_cliente' using errcode = 'RS011'; end if;
+  if g.origem = 'sessao_cliente' then
+    if g.entidade is distinct from 'operacao' then raise exception 'origem sessao_cliente só é válida no cabeçalho da operação' using errcode = 'RS011'; end if;
+    if g.acao not in ('LOGIN', 'LOGOUT') then raise exception 'ação % inválida para origem sessao_cliente', g.acao using errcode = 'RS011'; end if;
+    if g.usuario_id is null then raise exception 'evento de sessão sem autor' using errcode = 'RS011'; end if;
+    if g.perfil is null or g.perfil is distinct from public.perfil_atual() then raise exception 'perfil do log incompatível' using errcode = 'RS011'; end if;
+    if g.execucao_id is not null or g.motivo is not null then raise exception 'evento de sessão sem execução nem motivo' using errcode = 'RS011'; end if;
+    return;
+  end if;
   if g.origem = 'usuario' then
     if g.perfil is null or g.perfil is distinct from public.perfil_atual() then raise exception 'perfil do log incompatível' using errcode = 'RS011'; end if;
     if g.execucao_id is not null then raise exception 'execucao_id em log de usuário' using errcode = 'RS011'; end if;
   else
     if g.perfil is not null then raise exception 'perfil em log de origem interna' using errcode = 'RS011'; end if;
     if g.origem = 'rotina' and g.execucao_id is null then raise exception 'execucao_id obrigatório para origem rotina' using errcode = 'RS011'; end if;
+    if g.origem = 'rotina' then
+      if g.usuario_id is not null then raise exception 'identidade de usuário em log de origem rotina' using errcode = 'RS011'; end if;
+      perform aud_interno.checar_execucao(g.execucao_id, g.acao, true);   -- S24B-03
+    end if;
     if g.origem = 'sistema' and g.execucao_id is not null then raise exception 'execucao_id em log de origem sistema' using errcode = 'RS011'; end if;
   end if;
 end $$;
@@ -38,12 +92,15 @@ declare v_tx bigint := txid_current(); v_perfil text; v_rotulo text; e record; x
         v_depois jsonb; v_hash text; v_uid uuid := auth.uid(); v_nder integer;
 begin
   if p_operacao_id is null then raise exception 'operacao_id obrigatório' using errcode = 'RS011'; end if;
+  if p_acao in ('LOGIN', 'LOGOUT') then raise exception 'ação de sessão não é registrada por F31 (ver registrar_evento_sessao)' using errcode = 'RS011'; end if;
   if p_origem = 'usuario' then
     v_perfil := public.perfil_atual();
     if v_uid is null or v_perfil is null then raise exception 'autor sem perfil ativo' using errcode = 'RS011'; end if;
     select nome_exibicao into v_rotulo from public.perfis_funcionario where user_id = v_uid;
   elsif p_origem = 'rotina' then
     if p_execucao_id is null then raise exception 'execução obrigatória para origem rotina' using errcode = 'RS011'; end if;
+    if v_uid is not null then raise exception 'identidade de usuário em operação de origem rotina' using errcode = 'RS011'; end if;
+    perform aud_interno.checar_execucao(p_execucao_id, p_acao, false);   -- S24B-03: existente, compatível e em_andamento no registro
   elsif p_origem <> 'sistema' then raise exception 'origem inválida' using errcode = 'RS011'; end if;
   if exists (select 1 from public.reservas_log where transacao = v_tx and entidade = 'operacao' and operacao_id = p_operacao_id) then
     raise exception 'operação já registrada nesta transação' using errcode = 'RS011'; end if;
@@ -85,7 +142,7 @@ end $$;
 -- dados_antes esperado = estado no INÍCIO da operação (EEP 5.4 (2)): o estado anterior da linha; para notificação derivada criada pela operação A e resolvida pela operação
 -- B (distinta) na mesma transação, o estado imediatamente anterior à resolução (H08.1); criada e resolvida na MESMA operação: sem estado anterior (nulo).
 create or replace function aud_interno.antes_esperado(p_txid bigint, p_ent text, p_id text) returns jsonb language sql stable security definer set search_path = ''
-as $$ select case when l.derivada and l.resolvida and aud_interno.op_da_derivada(l.txid, l.ref_id) is distinct from l.ops[1] then l.estado_pre_resolucao else l.estado_antes end
+as $$ select case when l.derivada and l.resolvida and aud_interno.op_efetiva_derivada(l) is distinct from l.ops[1] then l.estado_pre_resolucao else l.estado_antes end
         from aud_interno.ledger l where l.txid = p_txid and l.entidade = p_ent and l.entidade_id = p_id $$;
 
 -- Exceção de atendimento em curso (EEP 6.2, R-04), restrita às operações EXPRESSAMENTE autorizadas, avaliada sobre o estado no INÍCIO da operação e o estado final:
@@ -137,9 +194,16 @@ begin
   select * into l from aud_interno.ledger where txid = new.txid and entidade = new.entidade and entidade_id = new.entidade_id;
   if not found or (not l.existia_antes and not l.existe_depois) then return null; end if;   -- criada e removida na mesma operação: sem linha
   if l.derivada then
-    v_op := aud_interno.op_da_derivada(l.txid, l.ref_id);
+    v_op := aud_interno.op_efetiva_derivada(l);
     if l.op_declarada is null or v_op is null or v_op is distinct from l.op_declarada then
       raise exception 'efeito derivado % % sem operação de origem inequívoca (declarada %, origem %)', l.entidade, l.entidade_id, l.op_declarada, v_op using errcode = 'RS011'; end if;
+    -- S24B-01: declaração explícita (reserva NÃO alterada) revalidada no commit: operação declarante de origem rotina registrada nesta transação; tipo, vínculo e reserva ainda válidos
+    if l.declarada_explicita and l.existe_depois then
+      if not exists (select 1 from public.reservas_log h where h.transacao = l.txid and h.entidade = 'operacao' and h.operacao_id = l.op_declarada and h.origem = 'rotina') then
+        raise exception 'declaração explícita de efeito derivado exige operação de origem rotina registrada na transação' using errcode = 'RS011'; end if;
+      if not exists (select 1 from public.notificacoes n join public.reservas r on r.id = n.reserva_id where n.id = l.entidade_id::uuid and n.tipo_evento = 'chegada_sem_cronometro' and n.reserva_id::text = l.ref_id) then
+        raise exception 'declaração explícita inconsistente com a notificação ou a reserva de origem' using errcode = 'RS011'; end if;
+    end if;
     -- H08: derivada criada E resolvida na mesma transação — a resolução é alteração própria e exige log de entidade (além da declaração como efeito derivado)
     if not l.resolvida or not l.existe_depois then return null; end if;
   end if;
@@ -230,8 +294,28 @@ begin
     from aud_interno.ledger l where l.txid = new.transacao and l.derivada and l.op_declarada = new.operacao_id and (l.existia_antes or l.existe_depois);
   select coalesce(jsonb_agg(e order by e ->> 'entidade', e ->> 'entidade_id'), '[]') into v_der from jsonb_array_elements(dd -> 'derivadas') e;
   if v_der is distinct from v_der_esp or (dd ->> 'contagem_derivadas')::int <> nd then raise exception 'efeitos derivados divergem do cabeçalho' using errcode = 'RS011'; end if;
-  if n = 0 and nd = 0 then raise exception 'cabeçalho vazio' using errcode = 'RS011'; end if;
+  -- S24B-02: evento de sessão não altera entidade nem declara efeito derivado; cabeçalho vazio só é admitido para ele
+  if new.origem = 'sessao_cliente' and (n <> 0 or nd <> 0) then raise exception 'evento de sessão não pode justificar alterações' using errcode = 'RS011'; end if;
+  if n = 0 and nd = 0 and new.origem is distinct from 'sessao_cliente' then raise exception 'cabeçalho vazio' using errcode = 'RS011'; end if;
   return null;
+end $$;
+
+-- S24B-02: evento de sessão (EEP 5.4: LOGIN/LOGOUT, origem sessao_cliente) — mecanismo INTERNO; a F35 pública NÃO é implementada nesta etapa.
+-- Declaração do cliente (não é prova independente de autenticação): autor e perfil derivados da sessão; sem entidade alterada, sem efeito derivado, sem execução, sem motivo.
+-- Decisão normativa pendente: a EEP diz "só F31 insere" e lista F35 como DEFINER [N]; a F35 futura deve chamar esta função interna (ver docs/S2.4b-relatorio.md).
+create or replace function aud_interno.registrar_evento_sessao(p_operacao_id uuid, p_acao text) returns void language plpgsql security definer set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
+as $$
+declare v_tx bigint := txid_current(); v_uid uuid := auth.uid(); v_perfil text := public.perfil_atual(); v_rotulo text; v_dd jsonb := jsonb_build_object('contagem', 0, 'entidades', '[]'::jsonb, 'derivadas', '[]'::jsonb, 'contagem_derivadas', 0);
+begin
+  if p_operacao_id is null then raise exception 'operacao_id obrigatório' using errcode = 'RS011'; end if;
+  if p_acao is null or p_acao not in ('LOGIN', 'LOGOUT') then raise exception 'ação de sessão inválida' using errcode = 'RS011'; end if;
+  if v_uid is null or v_perfil is null then raise exception 'autor sem perfil ativo' using errcode = 'RS011'; end if;
+  if exists (select 1 from public.reservas_log g where g.transacao = v_tx and g.operacao_id = p_operacao_id)
+     or exists (select 1 from aud_interno.ledger l where l.txid = v_tx and (l.ops @> array[p_operacao_id] or l.op_declarada = p_operacao_id)) then
+    raise exception 'operação já registrada ou usada por alteração nesta transação' using errcode = 'RS011'; end if;
+  select p.nome_exibicao into v_rotulo from public.perfis_funcionario p where p.user_id = v_uid;
+  insert into public.reservas_log (acao, usuario, dados_depois, usuario_id, perfil, origem, transacao, operacao_id, entidade, entidade_id, estado_hash)
+  values (p_acao, coalesce(v_rotulo, 'sessao_cliente'), v_dd, v_uid, v_perfil, 'sessao_cliente', v_tx, p_operacao_id, 'operacao', p_operacao_id::text, aud_interno.hash(v_dd));
 end $$;
 
 -- F19: constraint triggers DEFERRABLE INITIALLY DEFERRED (G10). Reavaliam no commit; INSERT **e UPDATE** do ledger (H01) e INSERT em reservas_log.

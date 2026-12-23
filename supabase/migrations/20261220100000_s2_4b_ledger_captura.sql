@@ -24,6 +24,7 @@ create table if not exists aud_interno.ledger (
   ops uuid[] not null default '{}', op_nula boolean not null default false, op_reutilizada boolean not null default false,
   derivada boolean not null default false, retro boolean not null default false, em_curso boolean not null default false,
   op_declarada uuid, ref_id text, resolvida boolean not null default false, estado_pre_resolucao jsonb,
+  declarada_explicita boolean not null default false,   -- S24B-01: efeito derivado declarado explicitamente (pendência que NÃO altera a reserva de origem)
   primary key (txid, entidade, entidade_id),
   constraint ledger_entidade_check check (entidade in ('reservas', 'hospedes', 'config_dia', 'config_sistema', 'horarios_servico', 'mesas', 'notificacoes')));
 alter table aud_interno.ledger enable row level security;       -- sem política: fechamento adicional (backstop) a qualquer papel sem BYPASSRLS

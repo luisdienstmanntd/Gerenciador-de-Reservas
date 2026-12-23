@@ -229,8 +229,8 @@ test('N04 aplicação sequencial sobre as 34; repetição inofensiva (idempotên
 // ============================================== N05/N06 privilégios, isolamento, RLS (AC-SEC-01/02/04/05, AC-RLS-01) ==============================================
 test('N05 AC-SEC-01/02: aud_interno fechado a PUBLIC/anon/authenticated/service_role/rotina_no_show (efetivo, inclusive por herança); funções DEFINER seguras; sem SQL dinâmico', SO_SEQUENCIAL, async () => {
     const funcs = await q(`select p.oid::regprocedure::text f, p.proname, p.prosecdef, p.proconfig, p.prosrc, p.proacl::text acl from pg_proc p where pronamespace='aud_interno'::regnamespace order by 1`);
-    const esperadas = ['antes_esperado', 'capturar', 'checar_autoria', 'estado_atual', 'excecao_atendimento', 'guardar_ledger', 'hash', 'limite_seguro', 'op_da_derivada', 'proibir_mudanca_chave', 'proibir_truncate',
-        'purgar_ledger', 'registrar_auditoria', 'validar_correcao_retroativa', 'verificar_entidade', 'verificar_log'];
+    const esperadas = ['antes_esperado', 'capturar', 'checar_autoria', 'checar_execucao', 'declarar_efeito_derivado', 'estado_atual', 'excecao_atendimento', 'guardar_ledger', 'hash', 'limite_seguro', 'op_da_derivada',
+        'op_efetiva_derivada', 'proibir_mudanca_chave', 'proibir_truncate', 'purgar_ledger', 'registrar_auditoria', 'registrar_evento_sessao', 'validar_correcao_retroativa', 'verificar_entidade', 'verificar_log'];
     assert.deepEqual(funcs.map(f => f.proname).sort(), esperadas);
     const invoker = ['guardar_ledger', 'hash', 'limite_seguro', 'proibir_mudanca_chave'];
     for (const f of funcs) {
@@ -779,7 +779,7 @@ test('EH04 H04 integridade do cabeçalho: autor, perfil, origem, execução, ide
         ['autor divergente no cabeçalho', d => d, {usuario_id: U.rec, perfil: 'recepcao'}, /autor do log diverge|logs individuais incoerentes/],
         ['perfil ausente no cabeçalho (origem usuário)', d => d, {perfil: null}, /perfil do log incompatível|logs individuais incoerentes/],
         ['perfil divergente no cabeçalho', d => d, {perfil: 'financeiro'}, /perfil do log incompatível|logs individuais incoerentes/],
-        ['origem inválida no cabeçalho', d => d, {origem: 'sessao_cliente'}, /origem .* inválida|logs individuais incoerentes/],
+        ['origem inválida no cabeçalho', d => d, {origem: 'sessao_cliente'}, /origem .* inválida|ação .* inválida para origem sessao_cliente|logs individuais incoerentes/],   // S24B-02: sessao_cliente é válida só para LOGIN/LOGOUT em cabeçalho; com ação de negócio segue rejeitada (por esta regra)
         ['origem rotina sem execução no cabeçalho', d => d, {origem: 'rotina', perfil: null}, /logs individuais incoerentes|execucao_id obrigatório|autor/],
         ['execução em cabeçalho de usuário', d => d, {execucao_id: O()}, /execucao_id em log de usuário|logs individuais incoerentes/],
         ['motivo do cabeçalho ≠ log individual', d => d, {motivo: 'x'}, /logs individuais incoerentes/],
@@ -1205,7 +1205,7 @@ test('S24B-01a caracterização do defeito (verdadeira no SHA auditado e depois 
 test('S24B-01 notificação derivada sem alteração da reserva (EEP F11b, T07, S2-D19, E-12, AC-PEN-01..05): declarada pela operação da rotina, reserva intacta, vínculo reserva–operação–execução auditável', SO_SEQUENCIAL, async () => {
     const r = await RES_PEND(); const antes = await estadoReserva(r.id);
     // (2) legítimo: a operação da rotina declara o efeito derivado; a reserva de origem NÃO é alterada; execução concluída na mesma transação (como F11b fará)
-    const op = O(); let ex, nid;
+    const op = O(); let ex, nid, t;
     t = await op1(async x => { ex = await EXEC(x); nid = await NOTIF(x, r.id); await DECLARAR(x, op, nid);
         assert.equal((await F31(x, op, 'NOSHOW', null, 'rotina', ex)).rows[0].registrar_auditoria, 0, 'nenhuma entidade alterada: só o efeito derivado'); await CONCLUIR(x, ex); }, {uid: null});
     assert.equal(t.erro, null, String(t.erro?.message));
