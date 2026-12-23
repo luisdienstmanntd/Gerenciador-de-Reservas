@@ -1354,3 +1354,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Data: 2026-12-20. Responsável: Claude. Escopo: exclusivamente o mecanismo de auditoria definitivo (autorizado pelo proprietário, a partir da prova E-07 homologada); sem merge, deploy, hospedado, funções de negócio ou etapa posterior.
 - Entregue: 3 migrations incrementais após as 34 (inclui chaves identificadoras imutáveis; schema interno `aud_interno`: ledger técnico, captura nas 7 entidades, F31 `registrar_auditoria`, F19 diferida, controle e limpeza segura do ledger); cadeia de 36 `a6fef02d817cb440e7c1615d4d19383bf1648664f0af9f097918ae84a072e952`; `test:s2-4b` 38/38 na CI cumulativa. F19 em DEFINER (divergência da EEP justificada no relatório). Nenhuma retenção/agendamento/credencial criada; E-09 pendente.
 - Próxima ação: auditoria independente do ChatGPT; aguardar nova autorização expressa do proprietário.
+
+### PL-2026-12-22-042 — S2.4b: revisão corretiva S24B-01..04 (PR #48)
+- Data: 2026-12-22. Responsável: Claude. Escopo: exclusivamente os achados S24B-01..04 da auditoria independente (autorizado pelo proprietário); sem merge, deploy, hospedado, F11b, F35 ou funções públicas; mesma branch e PR (draft).
+- Confirmados S24B-01 (pendência sem alterar a reserva), S24B-02 (LOGIN/LOGOUT) e S24B-03 (execução inexistente aceita); S24B-04: divergência F19 DEFINER justificada por prova (adendo proposto, não ratificado). Correções nas migrations 35–36 (cadeia de 37 `344fd88ef6eab88b491485507e193f2a86b205335534e5ea6612af24b1580bff`); 34 migrations, EEP e rastreabilidade intactas.
+- Evidências: fail-before `e24c4d0` (4 testes vermelhos em PG 17); código testado `62c876c` com `test:s2-4b` 47/47, replay 37/37, diferencial e regressões verdes, Vitest 889/860/29 (baseline).
+- Próxima ação: nova auditoria independente do ChatGPT; decisões pendentes no relatório §9.1.

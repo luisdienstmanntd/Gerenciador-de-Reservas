@@ -8,7 +8,7 @@ PR #47 integrado pelo ChatGPT com autorização do proprietário: main `f9c9eebc
 
 ## Feito
 * 2 migrations: `20261220100000_s2_4b_ledger_captura.sql` (schema `aud_interno`, ledger, guarda, limpeza segura, captura nas 7 entidades, guarda de TRUNCATE, 2 índices em `reservas_log`) e `20261220100100_s2_4b_registro_verificacao.sql` (F31 `registrar_auditoria`, F19 `verificar_entidade`/`verificar_log`/`validar_correcao_retroativa`, constraint triggers diferidos).
-* Suíte `scripts/s2-4b/testes-s2-4b.mjs` (`npm run test:s2-4b`, 38 testes) e passo na CI cumulativa (`.github/workflows/pg-harness.yml`); manifesto `docs/S2.4b-manifesto-cadeia.json` (cadeia de 37 `a6fef02d817cb440e7c1615d4d19383bf1648664f0af9f097918ae84a072e952`); relatório `docs/S2.4b-relatorio.md`.
+* Suíte `scripts/s2-4b/testes-s2-4b.mjs` (`npm run test:s2-4b`, 38 testes na entrega original; 47 após a revisão S24B) e passo na CI cumulativa (`.github/workflows/pg-harness.yml`); manifesto `docs/S2.4b-manifesto-cadeia.json` (cadeia de 37 `a6fef02d817cb440e7c1615d4d19383bf1648664f0af9f097918ae84a072e952`); relatório `docs/S2.4b-relatorio.md`.
 * Prova histórica preservada: `scripts/s2-4/prototipo-e07.sql` e `test:s2-4` (38/38) intactos; migrations sem `e07`/`f19`/`f31` nos nomes.
 
 ## Evidências (local, container descartável; commit testado = árvore desta fatia antes do commit; SHA final e CI: ver PR)
@@ -20,3 +20,10 @@ Divergência justificada: F19 como DEFINER (EEP lista invoker) — relatório §
 
 ## Próxima ação exata
 Aguardar a auditoria independente do ChatGPT e a nova autorização expressa do proprietário. Não iniciar etapa posterior, merge ou deploy.
+
+## Revisão corretiva S24B-01..04 (2026-12-22, PR #48, mesma branch; sem nova branch/PR)
+* **Feito:** migrations 35 e 36 ajustadas (coluna `declarada_explicita`; `declarar_efeito_derivado`, `op_efetiva_derivada`, `registrar_evento_sessao`, `checar_execucao`; `checar_autoria`, `verificar_log`, `verificar_entidade` e F31 revisadas; assinatura de F31 inalterada). 34 migrations da `main` e migration 37 byte a byte; EEP/rastreabilidade intactas. Manifesto regenerado: cadeia de 37 `344fd88ef6eab88b491485507e193f2a86b205335534e5ea6612af24b1580bff`. Testes: 47 (9 novos: S24B-01a, 01, 02a, 02, 03, 04a–d; E4/E9/EH07/EH04 passaram a usar execuções sintéticas reais; EH04 aceita também a nova mensagem de `sessao_cliente` com ação de negócio). Adendo proposto: `docs/S2.4b-adendo-proposto-F19-definer.md` (NÃO ratificado).
+* **Fail-before:** commit `e24c4d0` (só testes) — CI PG 17 (run `51206462705`): 47 testes, 4 falhas (S24B-01, S24B-02a, S24B-02, S24B-03), 43 aprovados; S24B-04a–d e S24B-01a são evidência/caracterização (verdes antes e depois).
+* **Código testado:** commit `62c876c` — CI: PostgreSQL harness run `51206982971` sucesso (`test:s2-4b` 47/47; `test:s2-4` 38/38; `s2-3a..e` 15/9/13/11/22; replay APROVADO_COM_RESSALVAS 37/37 com o novo hash); Quality run `51206982977` (installation-windows, isolated-checks e regressions: sucesso; vitest vermelho = baseline 889/860/29); differential run `51206983263` sucesso. Local (PG 16 descartável, só para iteração): 47/47. Docker não pôde baixar imagens aqui; a CI é a fonte autoritativa.
+* **Não executado:** reprodução com evidências privadas; hospedado; deploy; merge; F11b, F35 e funções públicas.
+* **Pendências:** decisões do relatório §9.1. **Próxima ação exata:** aguardar a nova auditoria independente do ChatGPT; PR #48 permanece em draft.
