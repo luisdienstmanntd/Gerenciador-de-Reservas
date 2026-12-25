@@ -1360,3 +1360,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Confirmados S24B-01 (pendência sem alterar a reserva), S24B-02 (LOGIN/LOGOUT) e S24B-03 (execução inexistente aceita); S24B-04: divergência F19 DEFINER justificada por prova (adendo proposto, não ratificado). Correções nas migrations 35–36 (cadeia de 37 `344fd88ef6eab88b491485507e193f2a86b205335534e5ea6612af24b1580bff`); 34 migrations, EEP e rastreabilidade intactas.
 - Evidências: fail-before `e24c4d0` (4 testes vermelhos em PG 17); código testado `62c876c` com `test:s2-4b` 47/47, replay 37/37, diferencial e regressões verdes, Vitest 889/860/29 (baseline).
 - Próxima ação: nova auditoria independente do ChatGPT; decisões pendentes no relatório §9.1.
+
+## PL-2026-12-24-043 — S2.4b: revisão corretiva final S24B-05..07 (PR #48, draft)
+- S24B-05 confirmado e corrigido: execução válida de `fechar_no_shows` só legitima o fechamento de no-show de reserva e suas notificações. S24B-06 confirmado e corrigido: só F31 insere em `reservas_log`.
+- S24B-07: a hipótese de que o INVOKER exigiria escrita no ledger foi refutada; DEFINER mantido por isolamento (adendo proposto, não ratificado).
+- Evidências: fail-before `6745a58` (45/49 em PG 17); código testado `bbdaef1` com `test:s2-4b` 50/50, replay 37/37, diferencial e regressões verdes, Vitest 889/860/29 (baseline). Cadeia de 37 `6b20200014a2c231905cd5ac66e302eb6ddf2b1b443f34dc2e684a7fe449f799`.
+- Próxima ação: auditoria independente do ChatGPT e nova autorização do proprietário.
