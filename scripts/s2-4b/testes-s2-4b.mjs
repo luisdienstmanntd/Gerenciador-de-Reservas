@@ -229,7 +229,7 @@ test('N04 aplicação sequencial sobre as 34; repetição inofensiva (idempotên
 // ============================================== N05/N06 privilégios, isolamento, RLS (AC-SEC-01/02/04/05, AC-RLS-01) ==============================================
 test('N05 AC-SEC-01/02: aud_interno fechado a PUBLIC/anon/authenticated/service_role/rotina_no_show (efetivo, inclusive por herança); funções DEFINER seguras; sem SQL dinâmico', SO_SEQUENCIAL, async () => {
     const funcs = await q(`select p.oid::regprocedure::text f, p.proname, p.prosecdef, p.proconfig, p.prosrc, p.proacl::text acl from pg_proc p where pronamespace='aud_interno'::regnamespace order by 1`);
-    const esperadas = ['antes_esperado', 'capturar', 'checar_autoria', 'checar_execucao', 'declarar_efeito_derivado', 'estado_atual', 'excecao_atendimento', 'guardar_ledger', 'hash', 'limite_seguro', 'op_da_derivada',
+    const esperadas = ['antes_esperado', 'capturar', 'checar_autoria', 'checar_execucao', 'checar_finalidade_rotina', 'declarar_efeito_derivado', 'estado_atual', 'excecao_atendimento', 'guardar_ledger', 'hash', 'limite_seguro', 'op_da_derivada',
         'op_efetiva_derivada', 'proibir_mudanca_chave', 'proibir_truncate', 'purgar_ledger', 'registrar_auditoria', 'registrar_evento_sessao', 'validar_correcao_retroativa', 'verificar_entidade', 'verificar_log'];
     assert.deepEqual(funcs.map(f => f.proname).sort(), esperadas);
     const invoker = ['guardar_ledger', 'hash', 'limite_seguro', 'proibir_mudanca_chave'];
@@ -321,6 +321,15 @@ const existe = async (tabela, id, chave = 'id') => (await um(`select count(*)::i
 const EXEC = async (x, status = 'em_andamento') => (await um(`insert into public.execucoes_rotina(rotina, referencia, status, posse_ate, concluido_em, quantidade, quantidade_pendencias)
     values ('fechar_no_shows', (now() at time zone 'America/Sao_Paulo')::date, $1::text, now() + interval '10 minutes', case when $1::text = 'concluida' then now() end, case when $1::text = 'concluida' then 0 end, case when $1::text = 'concluida' then 0 end) returning id`, [status], x)).id;
 const CONCLUIR = (x, id) => x.query(`update public.execucoes_rotina set status = 'concluida', concluido_em = now(), quantidade = 0, quantidade_pendencias = 0 where id = $1`, [id]);
+// S24B-05: fixture representativa da rotina — reserva de dia anterior ainda 'aguardando' — e o único efeito de fechar_no_shows sobre reservas (EEP 6.2/6.4: aguardando → no_show).
+let AG_N = 0;
+const RES_AG = async () => {
+    const m = 15 * 60 + 1 + AG_N + Math.floor(AG_N / 4); AG_N++; const hh = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;   // minutos nunca múltiplos de 5: não colidem com os horários das outras fixtures
+    const op = O(), h = hosp(op), r = reserva(op, h.id, {data: PASSADO, horario: hh, original_base: hh, status_recepcao: 'aguardando'});
+    const t = await op1(async x => { await x.query(h.sql); await x.query(r.sql); await F31(x, op, 'CRIAR', null, 'sistema'); }, {uid: null}); assert.equal(t.erro, null, String(t.erro?.message));
+    return {id: r.id, hospede_id: h.id};
+};
+const FECHAR = (x, op, id, extra = '') => x.query(`update public.reservas set status_recepcao = 'no_show', no_show_em = now(), ultima_operacao_id = $1${extra} where id = $2`, [op, id]);
 const SEMEAR = async () => { const op = O(); const h = hosp(op); const r = await op1(async x => { await x.query(h.sql); await F31(x, op, 'CRIAR', null, 'sistema', null); }, {uid: null}); assert.equal(r.erro, null, String(r.erro?.message)); return {id: h.id, op}; };
 
 
@@ -428,8 +437,8 @@ test('E4 autor/perfil: F31 rejeita sem perfil ativo; troca de identidade antes d
     const op3 = O(); r = await op1(async x => { await x.query(`update public.hospedes set nome='E4c', ultima_operacao_id=$1 where id=$2`, [op3, base.id]); await F31(x, op3, 'HOSPEDE', null, 'rotina', null); }, {uid: null});
     assert.equal(r.erro?.code, 'RS011');
     // (S24B-03) a execução deve existir em T10 e a ação deve ser compatível com a rotina (NOSHOW); antes: UUID inventado e ação HOSPEDE eram aceitos
-    let exec; const op4 = O(); r = await op1(async x => { exec = await EXEC(x); await x.query(`update public.hospedes set nome='E4d', ultima_operacao_id=$1 where id=$2`, [op4, base.id]); await F31(x, op4, 'NOSHOW', null, 'rotina', exec); await CONCLUIR(x, exec); }, {uid: null});
-    assert.equal(r.erro, null, String(r.erro?.message)); const l = (await logs(op4)).find(z => z.entidade === 'hospedes'); assert.equal(l.origem, 'rotina'); assert.equal(l.execucao_id, exec); assert.equal(l.perfil, null);
+    const rE4 = await RES_AG(); let exec; const op4 = O(); r = await op1(async x => { exec = await EXEC(x); await FECHAR(x, op4, rE4.id); await F31(x, op4, 'NOSHOW', null, 'rotina', exec); await CONCLUIR(x, exec); }, {uid: null});
+    assert.equal(r.erro, null, String(r.erro?.message)); const l = (await logs(op4)).find(z => z.entidade === 'reservas'); assert.equal(l.origem, 'rotina'); assert.equal(l.execucao_id, exec); assert.equal(l.perfil, null);
     for (const k of ['rec', 'ost', 'fin']) { const o = O(); const rr = await op1(async x => { await x.query(`update public.hospedes set nome=$3, ultima_operacao_id=$1 where id=$2`, [o, base.id, `P-${k}`]); await F31(x, o, 'HOSPEDE'); }, {uid: U[k]}); assert.equal(rr.erro, null); assert.equal((await logs(o)).find(z => z.entidade === 'hospedes').perfil, PERFIL[k]); }
 });
 
@@ -532,7 +541,9 @@ test('E9 correção retroativa (RS005): só gerência + CORRECAO + motivo; exce�
     const oc = O(); t = await op1(async x => { await x.query(`update public.reservas set obs_atendimento = coalesce(obs_atendimento, '') || 'obs', ultima_operacao_id=$1 where id=$2`, [oc, C.id]); await F31(x, oc, 'OBSERVAR'); }, {uid: U.rec});   // F37: só obs_atendimento (H07)
     assert.equal(t.erro, null, String(t.erro?.message));
     // origem rotina/sistema não é "sessão de usuário": isenta
-    const os = O(); t = await op1(async x => { await x.query(`update public.reservas set obs='sys', ultima_operacao_id=$1 where id=$2`, [os, R.id]); const ex_ = await EXEC(x); await F31(x, os, 'NOSHOW', null, 'rotina', ex_); await CONCLUIR(x, ex_); }, {uid: null}); assert.equal(t.erro, null, String(t.erro?.message));
+    const os = O(); t = await op1(async x => { await x.query(`update public.reservas set obs='sys', ultima_operacao_id=$1 where id=$2`, [os, R.id]); await F31(x, os, 'EDITAR', null, 'sistema'); }, {uid: null}); assert.equal(t.erro, null, String(t.erro?.message));
+    // (S24B-05) a rotina é exercida pelo seu efeito próprio (fechamento de reserva de dia anterior), também isento de correção retroativa
+    const rE9 = await RES_AG(), orot = O(); t = await op1(async x => { const ex_ = await EXEC(x); await FECHAR(x, orot, rE9.id); await F31(x, orot, 'NOSHOW', null, 'rotina', ex_); await CONCLUIR(x, ex_); }, {uid: null}); assert.equal(t.erro, null, String(t.erro?.message));
 });
 
 test('E10 notificações (H08): fixture determinística gera a derivada; vínculo, resolução sem/com auditoria, lido_por fora; persistência e rollback em 2ª conexão', SO_SEQUENCIAL, async () => {
@@ -812,12 +823,13 @@ test('EH04 H04 integridade do cabeçalho: autor, perfil, origem, execução, ide
     // identificação de execução: origem rotina COM execução (cabeçalho e log coerentes) é aceita; execução divergente entre cabeçalho e log é rejeitada
     const ex = await EXEC(cB, 'concluida'), ex2 = await EXEC(cB, 'concluida');   // (S24B-03) execuções existentes; a divergência cabeçalho × log continua sendo o motivo da rejeição
     for (const [ex1, ex3, ok_] of [[ex, ex, true], [ex, ex2, false]]) {
-        const rr = await op1(async x => { const o = O(); await x.query(`update public.hospedes set nome = nome || '*', ultima_operacao_id = $1 where id = $2`, [o, a.id]);
-            const e = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.hospedes t where id=$1`, [a.id], x);
-            const ant = (await um(`select estado_antes j from aud_interno.ledger where txid = txid_current() and entidade='hospedes' and entidade_id=$1`, [a.id], x)).j;
+        const rv = await RES_AG();
+        const rr = await op1(async x => { const o = O(); await FECHAR(x, o, rv.id);
+            const e = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.reservas t where id=$1`, [rv.id], x);
+            const ant = (await um(`select estado_antes j from aud_interno.ledger where txid = txid_current() and entidade='reservas' and entidade_id=$1`, [rv.id], x)).j;
             const comum = {acao: 'NOSHOW', usuario: 'rotina', usuario_id: null, perfil: null, origem: 'rotina', operacao_id: o};
-            await x.query(ins('reservas_log', {...comum, execucao_id: ex1, entidade: 'hospedes', entidade_id: a.id, estado_hash: e.h, dados_antes: JSON.stringify(ant), dados_depois: JSON.stringify(e.j)}));
-            const dd = JSON.stringify(base(e.h)); await x.query(`insert into public.reservas_log(acao,usuario,usuario_id,perfil,origem,operacao_id,execucao_id,entidade,entidade_id,dados_depois,estado_hash) values ('NOSHOW','rotina',null,null,'rotina',$1::uuid,$2,'operacao',$1::uuid::text,$3::jsonb,encode(sha256(convert_to($3::jsonb::text,'UTF8')),'hex'))`, [o, ex3, dd]); }, {uid: null});
+            await x.query(ins('reservas_log', {...comum, execucao_id: ex1, reserva_id: rv.id, entidade: 'reservas', entidade_id: rv.id, estado_hash: e.h, dados_antes: JSON.stringify(ant), dados_depois: JSON.stringify(e.j)}));
+            const dd = JSON.stringify({contagem: 1, entidades: [{entidade: 'reservas', entidade_id: rv.id, estado_hash: e.h}], derivadas: [], contagem_derivadas: 0}); await x.query(`insert into public.reservas_log(acao,usuario,usuario_id,perfil,origem,operacao_id,execucao_id,entidade,entidade_id,dados_depois,estado_hash) values ('NOSHOW','rotina',null,null,'rotina',$1::uuid,$2,'operacao',$1::uuid::text,$3::jsonb,encode(sha256(convert_to($3::jsonb::text,'UTF8')),'hex'))`, [o, ex3, dd]); }, {uid: null});
         if (ok_) assert.equal(rr.erro, null, String(rr.erro?.message)); else { assert.equal(rr.erro?.code, 'RS011'); assert.match(rr.erro.message, /logs individuais incoerentes/); }
     }
     // F31 (registrar_auditoria) continua produzindo cabeçalho que satisfaz todas as regras (origem usuário, rotina e sistema)
@@ -933,8 +945,10 @@ test('EH07 H07 exceção de atendimento em curso (EEP 6.2): só F14c, F14d e F37
     const rd = await op1(async x => { const o = O(); await x.query(`delete from public.reservas where id = $1`, [del]); await F31(x, o, 'EXCLUIR', null, 'usuario', null, [{entidade: 'reservas', entidade_id: del}]); }, {uid: U.ger});
     assert.equal(rd.erro?.code, 'RS006', 'reserva real nunca é excluída (regra estrutural da cadeia, anterior à auditoria)'); assert.deepEqual(await snap(del), antesDel);
     // origem interna (rotina/sistema) segue isenta; (rotina com execução)
-    const alvo = await emCurso(); const ri = await op1(async x => { const o = O(); await x.query(`update public.reservas set paxs = 3, ultima_operacao_id = $1 where id = $2`, [o, alvo]); const ex_ = await EXEC(x); await F31(x, o, 'NOSHOW', null, 'rotina', ex_); await CONCLUIR(x, ex_); }, {uid: null});
+    const alvo = await emCurso(); const ri = await op1(async x => { const o = O(); await x.query(`update public.reservas set paxs = 3, ultima_operacao_id = $1 where id = $2`, [o, alvo]); await F31(x, o, 'EDITAR', null, 'sistema'); }, {uid: null});
     assert.equal(ri.erro, null, String(ri.erro?.message));
+    const rEH = await RES_AG(); const rr_ = await op1(async x => { const o = O(); const ex_ = await EXEC(x); await FECHAR(x, o, rEH.id); await F31(x, o, 'NOSHOW', null, 'rotina', ex_); await CONCLUIR(x, ex_); }, {uid: null});
+    assert.equal(rr_.erro, null, String(rr_.erro?.message));
 });
 
 test('EH09 H09 cobertura integral: config_sistema, horarios_servico e mesas — eventos da matriz 5.4, estado antes/depois, hash, operacao_id, sem auditoria rejeitada, rollback', SO_SEQUENCIAL, async () => {
@@ -1190,16 +1204,16 @@ const RES_PEND = async () => {
 const nNot = async (reserva_id, tipo) => (await um(`select count(*)::int n from public.notificacoes where reserva_id = $1 and tipo_evento = $2`, [reserva_id, tipo], obsB)).n;
 const hashSql = async j => (await um(`select encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex') h`, [JSON.stringify(j)], obsB)).h;
 
-test('S24B-01a caracterização do defeito (verdadeira no SHA auditado e depois da correção): sem declaração, a notificação derivada de reserva NÃO alterada não tem operação de origem; a única saída antiga era alterar a reserva artificialmente', SO_SEQUENCIAL, async () => {
+test('S24B-01a caracterização do defeito (verdadeira no SHA auditado e depois da correção): sem declaração, a notificação derivada de reserva NÃO alterada não tem operação de origem; a alteração artificial da reserva também não é aceita', SO_SEQUENCIAL, async () => {
     const r = await RES_PEND();
     // F31 não encontra efeito atribuível (a atribuição dependia de a reserva estar no ledger da transação) e a notificação solta é rejeitada no commit; nada persiste
     let t = await op1(async x => { const ex = await EXEC(x); await NOTIF(x, r.id); await F31(x, O(), 'NOSHOW', null, 'rotina', ex); }, {uid: null});
     assert.equal(t.erro?.code, 'RS011'); assert.match(t.erro.message, /sem alterações auditáveis/); assert.equal(await nNot(r.id, 'chegada_sem_cronometro'), 0);
     t = await op1(async x => { await NOTIF(x, r.id); }, {uid: null}); assert.equal(t.erro?.code, 'RS011'); assert.match(t.erro.message, /sem operação de origem inequívoca/); assert.equal(await nNot(r.id, 'chegada_sem_cronometro'), 0);
-    // contraste: o ledger só aceitava se a reserva fosse alterada artificialmente — muda versao e gera log de reserva, indevido para uma pendência (E-12: não altera status, tempos, pagamento nem deposito_retido)
-    const R4 = await RES_PEND(), op4 = O(); const v0 = (await estadoReserva(R4.id)).versao;
+    // contraste: no SHA 34347e2 o ledger aceitava a pendência se a reserva fosse alterada artificialmente (só ultima_operacao_id); desde a S24B-05 isso é rejeitado: a rotina só fecha aguardando → no_show
+    const R4 = await RES_PEND(), op4 = O(); const antes4 = await estadoReserva(R4.id);
     t = await op1(async x => { const e4 = await EXEC(x); await NOTIF(x, R4.id); await x.query(`update public.reservas set ultima_operacao_id = $1 where id = $2`, [op4, R4.id]); await F31(x, op4, 'NOSHOW', null, 'rotina', e4); await CONCLUIR(x, e4); }, {uid: null});
-    assert.equal(t.erro, null, String(t.erro?.message)); assert.notEqual((await estadoReserva(R4.id)).versao, v0, 'atualização artificial altera versao'); assert.equal((await logs(op4)).filter(l => l.entidade === 'reservas').length, 1, 'e gera log de reserva');
+    assert.equal(t.erro?.code, 'RS011', String(t.erro?.message)); assert.match(t.erro.message, /incompatível com a rotina/); assert.deepEqual(await estadoReserva(R4.id), antes4); assert.equal((await logs(op4)).length, 0); assert.equal(await nNot(R4.id, 'chegada_sem_cronometro'), 0);
 });
 
 test('S24B-01 notificação derivada sem alteração da reserva (EEP F11b, T07, S2-D19, E-12, AC-PEN-01..05): declarada pela operação da rotina, reserva intacta, vínculo reserva–operação–execução auditável', SO_SEQUENCIAL, async () => {
@@ -1238,8 +1252,8 @@ test('S24B-01 notificação derivada sem alteração da reserva (EEP F11b, T07, 
     await recusa('mesmo efeito declarado por duas operações', async (x, rr, o) => { const n = await NOTIF(x, rr.id); await DECLARAR(x, o, n); await DECLARAR(x, O(), n); }, /já declarado/);
     await recusa('declarada mas operação nunca registrada (sem cabeçalho)', async (x, rr, o) => { await DECLARAR(x, o, await NOTIF(x, rr.id)); }, /origem rotina|sem operação de origem/);
     // (4) misto: a mesma operação altera a reserva R2 (efeito derivado atribuído PELA RESERVA) e sinaliza a pendência de R (atribuída por declaração explícita); nada se confunde
-    const R2 = await RES_PEND(), R3 = await RES_PEND(); const antes3 = await estadoReserva(R3.id); const opM = O(); let exM, nR2, nR3;
-    t = await op1(async x => { exM = await EXEC(x); await x.query(`update public.reservas set obs = 'fechada', ultima_operacao_id = $1 where id = $2`, [opM, R2.id]);
+    const R2 = await RES_AG(), R3 = await RES_PEND(); const antes3 = await estadoReserva(R3.id); const opM = O(); let exM, nR2, nR3;
+    t = await op1(async x => { exM = await EXEC(x); await FECHAR(x, opM, R2.id);
         nR2 = await NOTIF(x, R2.id, 'no_show'); nR3 = await NOTIF(x, R3.id); await DECLARAR(x, opM, nR3);
         assert.equal((await F31(x, opM, 'NOSHOW', null, 'rotina', exM)).rows[0].registrar_auditoria, 1); await CONCLUIR(x, exM); }, {uid: null});
     assert.equal(t.erro, null, String(t.erro?.message));
@@ -1285,7 +1299,7 @@ test('S24B-02 eventos de sessão LOGIN/LOGOUT (EEP 5.4, F35, AC-LOG-08): mecanis
     assert.equal(t.erro?.code, 'RS011', 'alteração sem operação própria + evento de sessão de outra operação');
     const oN = O(), oS = O(); t = await op1(async x => { await x.query(`update public.hospedes set nome='S5', ultima_operacao_id=$1 where id=$2`, [oN, base.id]); await F31(x, oN, 'HOSPEDE'); await SESSAO(x, oS); });
     assert.equal(t.erro, null, String(t.erro?.message)); assert.equal((await logs(oN)).filter(l => l.entidade === 'hospedes')[0].origem, 'usuario'); assert.equal((await logs(oS))[0].origem, 'sessao_cliente');
-    // (4) F31 não aceita ações de sessão nem a origem sessao_cliente (entidades só por usuario/rotina/sistema)
+    // (4) F31 recusa sessão fora do par LOGIN/LOGOUT ⇔ sessao_cliente e sessão que coincida com operação de negócio (o caminho de sessão limpo é coberto na S24B-06)
     for (const [acao, origem] of [['LOGIN', 'usuario'], ['LOGOUT', 'usuario'], ['HOSPEDE', 'sessao_cliente'], ['LOGIN', 'sessao_cliente']]) {
         const oo = O(); t = await op1(async x => { await x.query(`update public.hospedes set nome='S6', ultima_operacao_id=$1 where id=$2`, [oo, base.id]); await F31(x, oo, acao, null, origem); }); assert.equal(t.erro?.code, 'RS011', `${acao}/${origem}`);
     }
@@ -1314,10 +1328,10 @@ test('S24B-02 eventos de sessão LOGIN/LOGOUT (EEP 5.4, F35, AC-LOG-08): mecanis
 });
 
 test('S24B-03 vínculo confiável com execuções (EEP F11a–F11c, T10): origem rotina só com execução existente, compatível, no estado correto; concluída no commit é aceita; inexistente, incompatível ou em estado inválido é rejeitada', SO_SEQUENCIAL, async () => {
-    const base = await SEMEAR();
-    const alterar = (x, op, n) => x.query(`update public.hospedes set nome = $3, ultima_operacao_id = $1 where id = $2`, [op, base.id, n]);
+    let rid;
+    const alterar = (x, op) => FECHAR(x, op, rid);   // (S24B-05) efeito representativo da rotina em cada cenário
     const rodar = async (descricao, fn, esperado, opts = {uid: null}) => {
-        const o = O(); const r = await op1(async x => fn(x, o), opts);
+        rid = (await RES_AG()).id; const o = O(); const r = await op1(async x => fn(x, o), opts);
         if (esperado === null) { assert.equal(r.erro, null, `${descricao}: ${r.erro?.message}`); return {o, r}; }
         assert.equal(r.erro?.code, 'RS011', `${descricao}: ${r.erro?.message}`); assert.match(r.erro.message, esperado, descricao); assert.equal((await logs(o)).length, 0, `${descricao}: nada persistiu`); return {o, r};
     };
@@ -1353,6 +1367,97 @@ test('S24B-03 vínculo confiável com execuções (EEP F11a–F11c, T10): origem
 });
 // fixtures T10 em andamento deixadas por cenários de "no commit" são encerradas para não violar I07 nos cenários seguintes
 const c_limpar = () => cB.query(`update public.execucoes_rotina set status = 'abandonada' where status = 'em_andamento'`);
+
+// ---------------------------------------------- S24B-05 coerência rotina × ação × entidade ----------------------------------------------
+test('S24B-05 fechar_no_shows só legitima NOSHOW que fecha reserva (aguardando → no_show) e suas notificações: outras entidades, ações, transições, campos, criação, exclusão e derivadas são rejeitados com rollback integral', SO_SEQUENCIAL, async () => {
+    const nLog = async () => (await um(`select count(*)::int n from public.reservas_log`, [], obsB)).n;
+    const retratoTudo = async () => (await um(`select jsonb_build_object(
+        'reservas', (select jsonb_agg(to_jsonb(t) order by t.id) from public.reservas t), 'hospedes', (select jsonb_agg(to_jsonb(t) order by t.id) from public.hospedes t),
+        'config_dia', (select jsonb_agg(to_jsonb(t) order by t.data) from public.config_dia t), 'config_sistema', (select jsonb_agg(to_jsonb(t) order by t.id) from public.config_sistema t),
+        'horarios', (select jsonb_agg(to_jsonb(t) order by t.horario) from public.horarios_servico t), 'mesas', (select jsonb_agg(to_jsonb(t) order by t.identificador) from public.mesas t),
+        'notificacoes', (select jsonb_agg(to_jsonb(t) order by t.id) from public.notificacoes t)) j`, [], obsB)).j;
+    // (1) positivo: duas reservas fechadas na mesma operação, cada uma com sua notificação no_show (efeito derivado PELA RESERVA), mais uma pendência sem tocar a reserva
+    const A1 = await RES_AG(), A2 = await RES_AG(), P = await RES_PEND(); const antesP = await estadoReserva(P.id); const op = O(); let ex, n1, n2, np;
+    let t = await op1(async x => { ex = await EXEC(x); await FECHAR(x, op, A1.id); await FECHAR(x, op, A2.id); n1 = await NOTIF(x, A1.id, 'no_show'); n2 = await NOTIF(x, A2.id, 'no_show'); np = await NOTIF(x, P.id); await DECLARAR(x, op, np);
+        await F31(x, op, 'NOSHOW', null, 'rotina', ex); await CONCLUIR(x, ex); }, {uid: null});
+    assert.equal(t.erro, null, String(t.erro?.message));
+    const L = await logs(op); assert.deepEqual(L.filter(l => l.entidade !== 'operacao').map(l => [l.entidade, l.acao]), [['reservas', 'NOSHOW'], ['reservas', 'NOSHOW']]);
+    for (const l of L.filter(l => l.entidade !== 'operacao')) assert.deepEqual([l.dados_antes.status_recepcao, l.dados_depois.status_recepcao], ['aguardando', 'no_show']);
+    assert.deepEqual(L.find(l => l.entidade === 'operacao').dados_depois.derivadas.map(d => d.entidade_id).sort(), [n1, n2, np].sort());
+    assert.deepEqual(await estadoReserva(P.id), antesP);
+    // (2) negativos: execução válida e em andamento, ação NOSHOW (salvo quando a ação é o defeito); nada persiste em nenhuma tabela nem no log
+    const negar = async (descricao, fn, esperado = /incompatível com a rotina/) => {
+        const R = await RES_AG(); const antes = await retratoTudo(), l0 = await nLog(); const o = O();
+        const rr = await op1(async x => { const e = await EXEC(x); await fn(x, o, R, e); }, {uid: null});
+        assert.equal(rr.erro?.code, 'RS011', `${descricao}: ${rr.erro?.code} ${rr.erro?.message ?? 'ACEITO'}`); assert.match(rr.erro.message, esperado, descricao);
+        assert.equal(await nLog(), l0, `${descricao}: nenhum log`); assert.deepEqual(await retratoTudo(), antes, `${descricao}: rollback integral`);
+    };
+    const F = (x, o, e, excl) => F31(x, o, 'NOSHOW', null, 'rotina', e, excl);
+    const sql = (texto, params) => async (x, o, R, e) => { await x.query(texto, [o, ...(params ? params(R) : [])]); await F(x, o, e); };
+    await negar('hospedes', sql(`update public.hospedes set nome = 'X', ultima_operacao_id = $1 where id = $2`, R => [R.hospede_id]));
+    await negar('config_sistema', sql(`update public.config_sistema set bloqueio_automatico = not bloqueio_automatico, ultima_operacao_id = $1 where id = 1`));
+    await negar('config_dia', sql(`insert into public.config_dia(data, ultima_operacao_id) values ((now() at time zone 'America/Sao_Paulo')::date + 40, $1)`));
+    await negar('horarios_servico', sql(`insert into public.horarios_servico(horario, linhas_base, ativo, ultima_operacao_id) values ('10:55', 2, true, $1)`));
+    await negar('mesas', sql(`insert into public.mesas(identificador, tipo, ultima_operacao_id) values ('92', 'numerada', $1)`));
+    await negar('resolução de notificação (F13)', sql(`update public.notificacoes set resolvido_em = now(), resolvido_por_id = '${U.ger}', resolvido_por = 'x', ultima_operacao_id = $1 where id = $2`, () => [np]));
+    await negar('criação de reserva', async (x, o, R, e) => { await x.query(reserva(o, R.hospede_id, {data: PASSADO, horario: '23:30', original_base: '23:30'}).sql); await F(x, o, e); });
+    for (const [nome, extra] of [['obs', `, obs = 'x'`], ['paxs', `, paxs = 3`], ['pagamento', `, pagamento = 'pago'`], ['deposito_retido', `, deposito_retido = not coalesce(deposito_retido, false)`]])
+        await negar(`no-show que também altera ${nome}`, async (x, o, R, e) => { await FECHAR(x, o, R.id, extra); await F(x, o, e); });
+    await negar('reserva sem transição (só obs)', sql(`update public.reservas set obs = 'x', ultima_operacao_id = $1 where id = $2`, R => [R.id]));
+    await negar('transição aguardando → chegou', sql(`update public.reservas set status_recepcao = 'chegou', ultima_operacao_id = $1 where id = $2`, R => [R.id]));
+    await negar('transição chegou → no_show', async (x, o, R, e) => { await FECHAR(x, o, P.id); await F(x, o, e); });
+    await negar('legítimo + hospedes na MESMA operação (tudo desfeito)', async (x, o, R, e) => { await FECHAR(x, o, R.id); await x.query(`update public.hospedes set nome = 'Y', ultima_operacao_id = $1 where id = $2`, [o, R.hospede_id]); await F(x, o, e); });
+    await negar('derivada nova_reserva', async (x, o, R, e) => { await FECHAR(x, o, R.id); await NOTIF(x, R.id, 'nova_reserva'); await F(x, o, e); });
+    await negar('chegada_sem_cronometro sobre reserva fechada pela própria operação', async (x, o, R, e) => { await FECHAR(x, o, R.id); await NOTIF(x, R.id); await F(x, o, e); });
+    // (3) EXCLUIR: a EEP só prevê tombstone para exclusões de F25/F34 (derivadas e linhas sem cliente); J01/F11b não exclui linha alguma — sem exceção para a rotina
+    const bloq = O(), opB = O(); t = await op1(async x => { await x.query(reserva(opB, null, {id: bloq, data: PASSADO, horario: '23:00', original_base: '23:00', natureza: 'bloqueio_manual', tipo_cliente: null, bloqueado: true}).sql); await F31(x, opB, 'CRIAR', null, 'sistema'); }, {uid: null}); assert.equal(t.erro, null, String(t.erro?.message));
+    const excl = [{entidade: 'reservas', entidade_id: bloq}];
+    await negar('F31 com ação EXCLUIR', async (x, o, R, e) => { await x.query(`delete from public.reservas where id = $1`, [bloq]); await F31(x, o, 'EXCLUIR', null, 'rotina', e, excl); });
+    await negar('exclusão declarada sob NOSHOW (tombstone)', async (x, o, R, e) => { await x.query(`delete from public.reservas where id = $1`, [bloq]); await F(x, o, e, excl); });
+    // (4) a regra vale no COMMIT, não só em F31: linhas de log forjadas pelo proprietário (sem F31) para hospedes com origem rotina são rejeitadas
+    await negar('log forjado sem F31', async (x, o, R, e) => {
+        await x.query(`update public.hospedes set nome = 'Z', ultima_operacao_id = $1 where id = $2`, [o, R.hospede_id]);
+        const h = await um(`select to_jsonb(t) j, encode(sha256(convert_to(to_jsonb(t)::text,'UTF8')),'hex') h from public.hospedes t where id=$1`, [R.hospede_id], x);
+        const ant = (await um(`select estado_antes j from aud_interno.ledger where txid = txid_current() and entidade='hospedes' and entidade_id=$1`, [R.hospede_id], x)).j;
+        await x.query(ins('reservas_log', {acao: 'NOSHOW', usuario: 'f', origem: 'rotina', execucao_id: e, operacao_id: o, entidade: 'hospedes', entidade_id: R.hospede_id, estado_hash: h.h, dados_antes: JSON.stringify(ant), dados_depois: JSON.stringify(h.j)}));
+        const dd = JSON.stringify({contagem: 1, entidades: [{entidade: 'hospedes', entidade_id: R.hospede_id, estado_hash: h.h}], derivadas: [], contagem_derivadas: 0});
+        await x.query(`insert into public.reservas_log(acao,usuario,origem,operacao_id,execucao_id,entidade,entidade_id,dados_depois,estado_hash) values ('NOSHOW','f','rotina',$1::uuid,$2,'operacao',$1::uuid::text,$3::jsonb,encode(sha256(convert_to($3::jsonb::text,'UTF8')),'hex'))`, [o, e, dd]); });
+});
+
+// ---------------------------------------------- S24B-06 EEP 5.4: só F31 insere em reservas_log ----------------------------------------------
+// funções (de qualquer schema que não seja do catálogo) cujo corpo insere em reservas_log, mais as que a citam e usam SQL dinâmico
+const ESCRITORES = `select n.nspname || '.' || p.proname f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname not in ('pg_catalog', 'information_schema') and p.prolang in (select oid from pg_language where lanname in ('sql', 'plpgsql'))
+      and (regexp_replace(p.prosrc, '--[^\\n]*', '', 'g') ~* '(insert\\s+into|merge\\s+into|copy)\\s+("?public"?\\s*\\.\\s*)?"?reservas_log\\M'
+        or (p.prosrc ~* '\\mreservas_log\\M' and regexp_replace(p.prosrc, '--[^\\n]*', '', 'g') ~* '\\mexecute\\s')) order by 1`;
+
+test('S24B-06 escrita em reservas_log centralizada em F31 (EEP 5.4): única função que insere; o evento de sessão passa por ela; sem regras, privilégios ou caminhos alternativos', SO_SEQUENCIAL, async () => {
+    // (1) estrutural: uma única função escritora; sem RULE sobre a tabela; nenhum papel de API com INSERT
+    assert.deepEqual((await q(ESCRITORES, [], cB)).map(r => r.f), ['aud_interno.registrar_auditoria']);
+    assert.equal((await um(`select count(*)::int n from pg_rewrite where ev_class = 'public.reservas_log'::regclass`, [], cB)).n, 0);
+    for (const role of [...API, 'rotina_no_show']) assert.equal((await um(`select has_table_privilege($1, 'public.reservas_log', 'INSERT') or has_any_column_privilege($1, 'public.reservas_log', 'INSERT') v`, [role], cB)).v, false, role);
+    // o detector é sensível: um caminho alternativo criado (e desfeito) é apontado
+    const d = await tx(async x => { await x.query(`create function public.zz_atalho() returns void language sql as $$ insert into public.reservas_log(acao, usuario, operacao_id, entidade, entidade_id, origem) values ('LOGIN','x',gen_random_uuid(),'operacao','1','sessao_cliente') $$`); return (await q(ESCRITORES, [], x)).map(r => r.f); }, {uid: null, c_: cB});
+    assert.deepEqual(d.out, ['aud_interno.registrar_auditoria', 'public.zz_atalho']);
+    // (2) comportamental: com F31 substituída por um sentinela (desfeito), o evento de sessão não grava por outro caminho
+    const op = O(); const s = await tx(async x => { await x.query(`create or replace function aud_interno.registrar_auditoria(p_operacao_id uuid, p_acao text, p_motivo text default null, p_origem text default 'usuario', p_execucao_id uuid default null, p_exclusoes jsonb default '[]') returns integer language plpgsql security definer set search_path = '' as $f$ begin raise exception 'sentinela F31' using errcode = 'P0001'; end $f$`); await SESSAO(x, op); }, {uid: U.ger, c_: cB});
+    assert.equal(s.erro?.code, 'P0001', String(s.erro?.message ?? 'a função de sessão gravou sem passar por F31')); assert.equal((await logs(op)).length, 0);
+    // (3) F31 é a escritora também para sessão: LOGIN/LOGOUT ⇔ sessao_cliente, com perfil ativo, sem execução, motivo, exclusões nem alteração
+    for (const acao of ['LOGIN', 'LOGOUT']) {
+        const o = O(); const t = await op1(async x => { assert.equal((await F31(x, o, acao, null, 'sessao_cliente')).rows[0].registrar_auditoria, 0); }, {uid: U.rec}); assert.equal(t.erro, null, String(t.erro?.message));
+        const L = await logs(o); assert.equal(L.length, 1); assert.deepEqual([L[0].entidade, L[0].acao, L[0].origem, L[0].usuario_id, L[0].perfil, L[0].execucao_id, L[0].motivo, L[0].usuario], ['operacao', acao, 'sessao_cliente', U.rec, 'recepcao', null, null, 'Usuário rec']);
+    }
+    const base = await SEMEAR();
+    const recusar = async (descricao, fn, uid = U.ger) => { const o = O(); const r = await op1(async x => fn(x, o), {uid}); assert.equal(r.erro?.code, 'RS011', `${descricao}: ${r.erro?.message}`); assert.equal((await logs(o)).length, 0, descricao); };
+    await recusar('motivo', (x, o) => F31(x, o, 'LOGIN', 'm', 'sessao_cliente'));
+    await recusar('execução', (x, o) => F31(x, o, 'LOGIN', null, 'sessao_cliente', O()));
+    await recusar('exclusões', (x, o) => F31(x, o, 'LOGIN', null, 'sessao_cliente', null, [{entidade: 'reservas', entidade_id: O()}]));
+    await recusar('ação de negócio', (x, o) => F31(x, o, 'CONFIG', null, 'sessao_cliente'));
+    await recusar('ação nula', (x, o) => F31(x, o, null, null, 'sessao_cliente'));
+    for (const origem of ['usuario', 'sistema']) await recusar(`LOGIN com origem ${origem}`, (x, o) => F31(x, o, 'LOGIN', null, origem));
+    for (const uid of [U.sem, U.ina, null]) await recusar(`sem perfil ativo (${uid})`, (x, o) => F31(x, o, 'LOGIN', null, 'sessao_cliente'), uid);
+    await recusar('operação que já alterou entidade', async (x, o) => { await x.query(`update public.hospedes set nome = 'S06', ultima_operacao_id = $1 where id = $2`, [o, base.id]); await F31(x, o, 'LOGIN', null, 'sessao_cliente'); });
+});
 
 // ---------------------------------------------- S24B-04 SECURITY DEFINER × INVOKER: evidências em PostgreSQL descartável ----------------------------------------------
 const FUNCOES_AUD = ['verificar_entidade()', 'verificar_log()'];
