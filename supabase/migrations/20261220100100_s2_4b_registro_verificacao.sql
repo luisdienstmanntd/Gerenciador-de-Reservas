@@ -38,7 +38,7 @@ begin
   update aud_interno.ledger g set op_declarada = p_operacao_id, declarada_explicita = true where g.txid = v_tx and g.entidade = 'notificacoes' and g.entidade_id = p_notificacao_id::text;
 end $$;
 
--- S24B-03: vínculo confiável com a execução (T10). Existe; rotina fechar_no_shows; ação compatível (NOSHOW; EXCLUIR de tombstone). No registro (F31): estado exatamente em_andamento.
+-- S24B-03/05: vínculo confiável com a execução (T10). Existe; rotina fechar_no_shows; única ação compatível: NOSHOW (a EEP 6.4/F11b não exclui linha alguma; tombstone é de F25/F34). No registro (F31): estado exatamente em_andamento.
 -- No commit: em_andamento OU concluida (F11b marca a execução concluida na MESMA transação, depois de F31); falha/abandonada/removida são rejeitadas.
 create or replace function aud_interno.checar_execucao(p_execucao_id uuid, p_acao text, p_no_commit boolean) returns void language plpgsql stable security definer set search_path = ''
 as $$
@@ -47,10 +47,27 @@ begin
   select * into e from public.execucoes_rotina x where x.id = p_execucao_id;
   if not found then raise exception 'execução % inexistente', p_execucao_id using errcode = 'RS011'; end if;
   if e.rotina <> 'fechar_no_shows' then raise exception 'rotina % da execução incompatível', e.rotina using errcode = 'RS011'; end if;
-  if p_acao is null or p_acao not in ('NOSHOW', 'EXCLUIR') then raise exception 'ação % incompatível com a rotina %', p_acao, e.rotina using errcode = 'RS011'; end if;
+  if p_acao is distinct from 'NOSHOW' then raise exception 'ação % incompatível com a rotina %', p_acao, e.rotina using errcode = 'RS011'; end if;
   if p_no_commit then
     if e.status not in ('em_andamento', 'concluida') then raise exception 'estado % da execução % inválido no commit (esperado em_andamento ou concluida)', e.status, e.id using errcode = 'RS011'; end if;
   elsif e.status <> 'em_andamento' then raise exception 'estado % da execução % inválido (esperado em_andamento)', e.status, e.id using errcode = 'RS011'; end if;
+end $$;
+
+-- S24B-05: finalidade da rotina (EEP 6.2/6.4, F11b). Um log de entidade de origem rotina só legitima o fechamento de no-show de uma reserva EXISTENTE:
+-- aguardando → no_show, alterando apenas os campos próprios do fechamento e os técnicos. A ELEGIBILIDADE (data, natureza, room service etc.) é regra da F11b, não verificada aqui.
+-- Notificações da rotina são efeitos derivados (conferidos no cabeçalho, em verificar_log), nunca alteração de entidade.
+create or replace function aud_interno.checar_finalidade_rotina(g public.reservas_log) returns void language plpgsql stable security definer
+set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
+as $$
+declare l aud_interno.ledger%rowtype; a jsonb; d jsonb; v_proprios constant text[] := array['status_recepcao', 'no_show_em', 'ultima_operacao_id', 'versao', 'atualizado_em'];
+begin
+  if g.entidade is distinct from 'reservas' then raise exception 'entidade % incompatível com a rotina fechar_no_shows', g.entidade using errcode = 'RS011'; end if;
+  select * into l from aud_interno.ledger x where x.txid = g.transacao and x.entidade = g.entidade and x.entidade_id = g.entidade_id;
+  if not found or not l.existia_antes or not l.existe_depois then raise exception 'criação ou exclusão incompatível com a rotina fechar_no_shows' using errcode = 'RS011'; end if;
+  a := l.estado_antes; d := aud_interno.estado_atual(g.entidade, g.entidade_id);
+  if (a ->> 'status_recepcao') is distinct from 'aguardando' or (d ->> 'status_recepcao') is distinct from 'no_show' then
+    raise exception 'transição % → % incompatível com a rotina fechar_no_shows', a ->> 'status_recepcao', d ->> 'status_recepcao' using errcode = 'RS011'; end if;
+  if (a - v_proprios) is distinct from (d - v_proprios) then raise exception 'alteração de outros campos incompatível com a rotina fechar_no_shows' using errcode = 'RS011'; end if;
 end $$;
 
 -- Autoria coerente (usada no log por entidade e no cabeçalho): origem válida; usuário/perfil/execução coerentes com a transação.
@@ -78,12 +95,13 @@ begin
     if g.origem = 'rotina' then
       if g.usuario_id is not null then raise exception 'identidade de usuário em log de origem rotina' using errcode = 'RS011'; end if;
       perform aud_interno.checar_execucao(g.execucao_id, g.acao, true);   -- S24B-03
+      if g.entidade is distinct from 'operacao' then perform aud_interno.checar_finalidade_rotina(g); end if;   -- S24B-05
     end if;
     if g.origem = 'sistema' and g.execucao_id is not null then raise exception 'execucao_id em log de origem sistema' using errcode = 'RS011'; end if;
   end if;
 end $$;
 
--- F31 (registrar_auditoria): única inserção em reservas_log; deriva autor/perfil/transação/hash; escreve no fim da operação -----------------------
+-- F31 (registrar_auditoria): única inserção em reservas_log (EEP 5.4, inclusive eventos de sessão — S24B-06); deriva autor/perfil/transação/hash; escreve no fim da operação -----------------------
 create or replace function aud_interno.registrar_auditoria(p_operacao_id uuid, p_acao text, p_motivo text default null, p_origem text default 'usuario',
                                         p_execucao_id uuid default null, p_exclusoes jsonb default '[]') returns integer
 language plpgsql security definer set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
@@ -92,8 +110,18 @@ declare v_tx bigint := txid_current(); v_perfil text; v_rotulo text; e record; x
         v_depois jsonb; v_hash text; v_uid uuid := auth.uid(); v_nder integer;
 begin
   if p_operacao_id is null then raise exception 'operacao_id obrigatório' using errcode = 'RS011'; end if;
-  if p_acao in ('LOGIN', 'LOGOUT') then raise exception 'ação de sessão não é registrada por F31 (ver registrar_evento_sessao)' using errcode = 'RS011'; end if;
-  if p_origem = 'usuario' then
+  if p_origem = 'sessao_cliente' then
+    -- evento de sessão (S24B-02/06): só LOGIN/LOGOUT; autor e perfil derivados da sessão; sem execução, motivo, exclusões ou alteração alguma
+    if p_acao is null or p_acao not in ('LOGIN', 'LOGOUT') then raise exception 'ação de sessão inválida' using errcode = 'RS011'; end if;
+    if p_motivo is not null or p_execucao_id is not null or p_exclusoes is distinct from '[]'::jsonb then raise exception 'evento de sessão sem execução, motivo nem exclusões' using errcode = 'RS011'; end if;
+    v_perfil := public.perfil_atual();
+    if v_uid is null or v_perfil is null then raise exception 'autor sem perfil ativo' using errcode = 'RS011'; end if;
+    if exists (select 1 from public.reservas_log g where g.transacao = v_tx and g.operacao_id = p_operacao_id)
+       or exists (select 1 from aud_interno.ledger l where l.txid = v_tx and (l.ops @> array[p_operacao_id] or l.op_declarada = p_operacao_id)) then
+      raise exception 'operação já registrada ou usada por alteração nesta transação' using errcode = 'RS011'; end if;
+    select nome_exibicao into v_rotulo from public.perfis_funcionario where user_id = v_uid;
+  elsif p_acao in ('LOGIN', 'LOGOUT') then raise exception 'ação de sessão exige origem sessao_cliente' using errcode = 'RS011';
+  elsif p_origem = 'usuario' then
     v_perfil := public.perfil_atual();
     if v_uid is null or v_perfil is null then raise exception 'autor sem perfil ativo' using errcode = 'RS011'; end if;
     select nome_exibicao into v_rotulo from public.perfis_funcionario where user_id = v_uid;
@@ -132,7 +160,7 @@ begin
   end loop;
   select coalesce(jsonb_agg(jsonb_build_object('entidade', l.entidade, 'entidade_id', l.entidade_id) order by l.entidade_id), '[]'), count(*) into v_der, v_nder
     from aud_interno.ledger l where l.txid = v_tx and l.derivada and l.op_declarada = p_operacao_id and (l.existia_antes or l.existe_depois);
-  if v_n = 0 and v_nder = 0 then raise exception 'operação sem alterações auditáveis' using errcode = 'RS011'; end if;
+  if v_n = 0 and v_nder = 0 and p_origem is distinct from 'sessao_cliente' then raise exception 'operação sem alterações auditáveis' using errcode = 'RS011'; end if;
   v_depois := jsonb_build_object('contagem', v_n, 'entidades', v_lista, 'derivadas', v_der, 'contagem_derivadas', v_nder);
   insert into public.reservas_log (acao, usuario, dados_depois, usuario_id, perfil, origem, execucao_id, transacao, operacao_id, entidade, entidade_id, estado_hash, motivo)
   values (p_acao, coalesce(v_rotulo, p_origem), v_depois, v_uid, v_perfil, p_origem, p_execucao_id, v_tx, p_operacao_id, 'operacao', p_operacao_id::text, aud_interno.hash(v_depois), p_motivo);
@@ -294,28 +322,24 @@ begin
     from aud_interno.ledger l where l.txid = new.transacao and l.derivada and l.op_declarada = new.operacao_id and (l.existia_antes or l.existe_depois);
   select coalesce(jsonb_agg(e order by e ->> 'entidade', e ->> 'entidade_id'), '[]') into v_der from jsonb_array_elements(dd -> 'derivadas') e;
   if v_der is distinct from v_der_esp or (dd ->> 'contagem_derivadas')::int <> nd then raise exception 'efeitos derivados divergem do cabeçalho' using errcode = 'RS011'; end if;
+  -- S24B-05: efeitos derivados admitidos à rotina: somente notificações NOVAS 'no_show' (atribuída pela reserva fechada) e 'chegada_sem_cronometro' (declarada, reserva intacta)
+  if new.origem = 'rotina' and exists (select 1 from aud_interno.ledger l left join public.notificacoes nt on nt.id::text = l.entidade_id
+        where l.txid = new.transacao and l.derivada and l.op_declarada = new.operacao_id and (l.existia_antes or l.existe_depois)
+          and not coalesce(l.entidade = 'notificacoes' and not l.existia_antes and l.existe_depois
+                           and ((nt.tipo_evento = 'no_show' and not l.declarada_explicita) or (nt.tipo_evento = 'chegada_sem_cronometro' and l.declarada_explicita)), false)) then
+    raise exception 'efeito derivado incompatível com a rotina fechar_no_shows' using errcode = 'RS011'; end if;
   -- S24B-02: evento de sessão não altera entidade nem declara efeito derivado; cabeçalho vazio só é admitido para ele
   if new.origem = 'sessao_cliente' and (n <> 0 or nd <> 0) then raise exception 'evento de sessão não pode justificar alterações' using errcode = 'RS011'; end if;
   if n = 0 and nd = 0 and new.origem is distinct from 'sessao_cliente' then raise exception 'cabeçalho vazio' using errcode = 'RS011'; end if;
   return null;
 end $$;
 
--- S24B-02: evento de sessão (EEP 5.4: LOGIN/LOGOUT, origem sessao_cliente) — mecanismo INTERNO; a F35 pública NÃO é implementada nesta etapa.
--- Declaração do cliente (não é prova independente de autenticação): autor e perfil derivados da sessão; sem entidade alterada, sem efeito derivado, sem execução, sem motivo.
--- Decisão normativa pendente: a EEP diz "só F31 insere" e lista F35 como DEFINER [N]; a F35 futura deve chamar esta função interna (ver docs/S2.4b-relatorio.md).
-create or replace function aud_interno.registrar_evento_sessao(p_operacao_id uuid, p_acao text) returns void language plpgsql security definer set search_path = '' set timezone = 'UTC' set datestyle = 'ISO, YMD'
+-- S24B-02/06: evento de sessão (EEP 5.4: LOGIN/LOGOUT, origem sessao_cliente) — intermediária INTERNA; NÃO insere: a escrita é da F31. A F35 pública NÃO é implementada nesta etapa.
+-- Declaração do cliente (não é prova independente de autenticação).
+create or replace function aud_interno.registrar_evento_sessao(p_operacao_id uuid, p_acao text) returns void language plpgsql security definer set search_path = ''
 as $$
-declare v_tx bigint := txid_current(); v_uid uuid := auth.uid(); v_perfil text := public.perfil_atual(); v_rotulo text; v_dd jsonb := jsonb_build_object('contagem', 0, 'entidades', '[]'::jsonb, 'derivadas', '[]'::jsonb, 'contagem_derivadas', 0);
 begin
-  if p_operacao_id is null then raise exception 'operacao_id obrigatório' using errcode = 'RS011'; end if;
-  if p_acao is null or p_acao not in ('LOGIN', 'LOGOUT') then raise exception 'ação de sessão inválida' using errcode = 'RS011'; end if;
-  if v_uid is null or v_perfil is null then raise exception 'autor sem perfil ativo' using errcode = 'RS011'; end if;
-  if exists (select 1 from public.reservas_log g where g.transacao = v_tx and g.operacao_id = p_operacao_id)
-     or exists (select 1 from aud_interno.ledger l where l.txid = v_tx and (l.ops @> array[p_operacao_id] or l.op_declarada = p_operacao_id)) then
-    raise exception 'operação já registrada ou usada por alteração nesta transação' using errcode = 'RS011'; end if;
-  select p.nome_exibicao into v_rotulo from public.perfis_funcionario p where p.user_id = v_uid;
-  insert into public.reservas_log (acao, usuario, dados_depois, usuario_id, perfil, origem, transacao, operacao_id, entidade, entidade_id, estado_hash)
-  values (p_acao, coalesce(v_rotulo, 'sessao_cliente'), v_dd, v_uid, v_perfil, 'sessao_cliente', v_tx, p_operacao_id, 'operacao', p_operacao_id::text, aud_interno.hash(v_dd));
+  perform aud_interno.registrar_auditoria(p_operacao_id, p_acao, null, 'sessao_cliente');
 end $$;
 
 -- F19: constraint triggers DEFERRABLE INITIALLY DEFERRED (G10). Reavaliam no commit; INSERT **e UPDATE** do ledger (H01) e INSERT em reservas_log.

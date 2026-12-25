@@ -1479,24 +1479,65 @@ test('S24B-04a contexto efetivo no commit: a verificação diferida executa com 
     } finally { try { await cB.query('rollback'); } catch {} await cB.query(`drop schema zz_probe_s24b4 cascade`); }
 });
 
-test('S24B-04b alternativa INVOKER na verificação diferida: falha por permissão no contexto real; só funcionaria concedendo à API acesso de escrita ao ledger — o que permite burlar a verificação (logo DEFINER é necessário)', SO_SEQUENCIAL, async () => {
+test('S24B-04b INVOKER com privilégios MÍNIMOS, só de leitura, em banco descartável e transações revertidas: funciona sem escrita no ledger; cada concessão é necessária; o custo é expor à API o que a EEP fecha; sem a política de leitura do ledger falha ABERTO', SO_SEQUENCIAL, async () => {
     const base = await SEMEAR();
-    // escrita + auditoria feitas com o papel do proprietário (como uma função de negócio DEFINER); a verificação roda depois, sob o papel da API (como no COMMIT: ver S24B-04a)
-    const cenario = async (x, {mut = null, fraude = null, antes = null} = {}) => {
-        const op = O(); await x.query(`update public.hospedes set nome = 'S4b', ultima_operacao_id = $1 where id = $2`, [op, base.id]); await F31(x, op, 'HOSPEDE');
-        if (mut) await x.query(mut);
-        if (fraude) await x.query(fraude);
-        await x.query(`set local role authenticated`); if (antes) await x.query(antes); await x.query(`set constraints all immediate`);
+    // as funções da verificação diferida (e só elas) passam a INVOKER; F31 e a captura continuam DEFINER
+    const VERIF = ['verificar_entidade', 'verificar_log', 'op_da_derivada', 'op_efetiva_derivada', 'antes_esperado', 'estado_atual', 'hash', 'checar_autoria', 'checar_execucao', 'checar_finalidade_rotina', 'excecao_atendimento', 'validar_correcao_retroativa'];
+    const fs = (await q(`select proname n, oid::regprocedure::text f from pg_proc where pronamespace = 'aud_interno'::regnamespace`, [], cB)).filter(f => VERIF.includes(f.n));
+    assert.equal(fs.length, VERIF.length); const assin = n => fs.find(f => f.n === n).f;
+    const FECHADAS = ['hospedes', 'reservas', 'reservas_log', 'notificacoes', 'perfis_funcionario', 'execucoes_rotina', 'heartbeat'];   // EEP 3.2 (estado-alvo: sem privilégio nem política para a API)
+    const alvo = async x => { for (const t of FECHADAS) { await x.query(`revoke all on public.${t} from anon, authenticated, service_role, rotina_no_show`);
+        for (const p of await q(`select policyname from pg_policies where schemaname = 'public' and tablename = $1`, [t], x)) await x.query(`drop policy "${p.policyname}" on public.${t}`); } };
+    const exec_ = (...n) => n.map(f => ({fn: f}));
+    const sel = (...t) => t.map(n => ({sel: n}));
+    // conjuntos medidos (nada além de USAGE, EXECUTE pontual e SELECT)
+    const USUARIO = [{uso: 'aud_interno'}, {uso: 'auth'}, ...exec_('estado_atual', 'hash', 'antes_esperado', 'op_efetiva_derivada', 'checar_autoria', 'validar_correcao_retroativa', 'excecao_atendimento'),
+        ...sel('aud_interno.ledger', 'public.reservas_log', 'public.reservas', 'public.hospedes', 'public.notificacoes')];
+    const SESSAO_ = [{uso: 'aud_interno'}, {uso: 'auth'}, ...exec_('checar_autoria', 'hash'), ...sel('aud_interno.ledger', 'public.reservas_log')];
+    const ROTINA = [...USUARIO, ...exec_('checar_execucao', 'checar_finalidade_rotina', 'op_da_derivada'), ...sel('public.execucoes_rotina', 'public.config_dia', 'public.config_sistema', 'public.horarios_servico', 'public.mesas')];
+    const rls = new Set((await q(`select n.nspname || '.' || c.relname t from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relrowsecurity and n.nspname in ('public', 'aud_interno')`, [], cB)).map(z => z.t));
+    const FILTRO = {'aud_interno.ledger': 'txid = txid_current()', 'public.reservas_log': 'transacao = txid_current()'};   // leitura restrita às linhas da própria transação
+    const conceder = async (x, itens, papel, semPolitica) => { let k = 0; for (const it of itens) {
+        if (it.uso) await x.query(`grant usage on schema ${it.uso} to ${papel}`);
+        else if (it.fn) await x.query(`grant execute on function ${assin(it.fn)} to ${papel}`);
+        else { await x.query(`grant select on ${it.sel} to ${papel}`); if (rls.has(it.sel) && it.sel !== semPolitica) await x.query(`create policy zz_s24b4_${k++} on ${it.sel} for select to ${papel} using (${FILTRO[it.sel] ?? 'true'})`); } } };
+    const rid = (await RES_AG()).id, pid = (await RES_PEND()).id;   // cada cenário é revertido: as mesmas fixtures servem a todos
+    const CEN = {
+        usuario: {papel: 'authenticated', uid: U.ger, itens: USUARIO, faz: async (x, o) => { await x.query(`update public.hospedes set nome = 'S4b', ultima_operacao_id = $1 where id = $2`, [o, base.id]); await F31(x, o, 'HOSPEDE'); }},
+        sessao: {papel: 'authenticated', uid: U.ger, itens: SESSAO_, faz: async (x, o) => { await F31(x, o, 'LOGIN', null, 'sessao_cliente'); }},
+        rotina: {papel: 'rotina_no_show', uid: null, itens: ROTINA, faz: async (x, o) => { const e = await EXEC(x); await FECHAR(x, o, rid); await NOTIF(x, rid, 'no_show'); const np = await NOTIF(x, pid); await DECLARAR(x, o, np); await F31(x, o, 'NOSHOW', null, 'rotina', e); await CONCLUIR(x, e); }},
     };
-    const comoEstá = await tx(x => cenario(x), {uid: U.ger, c_: cB}); assert.equal(comoEstá.erro, null, `controle (DEFINER como construído): ${comoEstá.erro?.message}`);
+    const rodar = async (nome, {itens = CEN[nome].itens, invoker = true, semAuditoria = false, semPolitica = null, antes = null} = {}) => {
+        const C = CEN[nome]; const o = O();
+        const r = await tx(async x => { await alvo(x); await C.faz(x, o);
+            if (semAuditoria) await x.query(`update public.hospedes set nome = 'SEM-LOG', ultima_operacao_id = $1 where id = $2`, [O(), base.id]);
+            if (invoker) for (const f of fs) await x.query(`alter function ${f.f} security invoker`);
+            await conceder(x, itens, C.papel, semPolitica);
+            await x.query(`set local role ${C.papel}`); if (antes) await x.query(antes); await x.query(`set constraints all immediate`); }, {uid: C.uid, c_: cB});
+        await c_limpar(); return r.erro;
+    };
+    for (const nome of Object.keys(CEN)) {
+        assert.equal((await rodar(nome, {itens: [], invoker: false}))?.message, undefined, `${nome}: controle DEFINER, sem concessão alguma`);
+        assert.equal((await rodar(nome, {itens: []}))?.code, '42501', `${nome}: INVOKER sem concessões`);
+        assert.equal((await rodar(nome))?.message, undefined, `${nome}: INVOKER com leitura mínima — operação legítima`);
+        assert.equal((await rodar(nome, {semAuditoria: true}))?.code, 'RS011', `${nome}: INVOKER com leitura mínima — alteração sem auditoria`);
+        // nenhuma escrita é necessária nem concedida: o papel não consegue adulterar o ledger
+        assert.equal((await rodar(nome, {antes: `update aud_interno.ledger set existe_depois = false where txid = txid_current()`}))?.code, '42501', `${nome}: sem escrita no ledger`);
+        // cada concessão é necessária: retirada isoladamente, o commit falha por permissão
+        for (let i = 0; i < CEN[nome].itens.length; i++) { const it = CEN[nome].itens[i];
+            const e = await rodar(nome, {itens: CEN[nome].itens.filter((_, j) => j !== i)}); assert.equal(e?.code, '42501', `${nome} sem ${JSON.stringify(it)}: ${e?.message ?? 'passou'}`); }
+    }
+    // falha ABERTA: com SELECT no ledger mas sem a política de leitura, a RLS esconde as linhas, a verificação não encontra o que conferir e a alteração sem auditoria É ACEITA
+    assert.equal((await rodar('sessao', {semPolitica: 'aud_interno.ledger', semAuditoria: true})), null, 'falha aberta demonstrada');
+    assert.equal((await rodar('sessao', {semAuditoria: true, invoker: false, itens: []}))?.code, 'RS011', 'DEFINER (como construído): a mesma alteração é rejeitada');
+});
+
+test('S24B-04e risco de permissões EXCESSIVAS (não prova necessidade): com escrita no ledger concedida à API, uma alteração sem auditoria passa', SO_SEQUENCIAL, async () => {
+    const base = await SEMEAR();
     const inv = `alter function aud_interno.verificar_entidade() security invoker; alter function aud_interno.verificar_log() security invoker`;
-    const r1 = await tx(x => cenario(x, {mut: inv}), {uid: U.ger, c_: cB}); assert.equal(r1.erro?.code, '42501', 'INVOKER: o papel da API não lê o ledger'); assert.match(r1.erro.message, /permission denied/);
-    const todas = `do $$ declare f regprocedure; begin for f in select p.oid::regprocedure from pg_proc p where pronamespace = 'aud_interno'::regnamespace loop execute format('alter function %s security invoker', f); end loop; end $$`;
-    const r2 = await tx(x => cenario(x, {mut: todas}), {uid: U.ger, c_: cB}); assert.equal(r2.erro?.code, '42501', 'tudo INVOKER: idem');
-    // para o INVOKER funcionar, a API precisaria de USAGE no schema, SELECT em reservas_log/ledger (+ política) e, para a verificação ver o estado do ledger, escrita — aqui concedidos só dentro desta transação
+    // conjunto DELIBERADAMENTE excessivo (escrita no ledger e EXECUTE em tudo), só dentro de transação revertida; o conjunto mínimo de leitura está em S24B-04b
     const concede = `${inv}; grant usage on schema aud_interno to authenticated; grant execute on all functions in schema aud_interno to authenticated; grant select, insert, update on aud_interno.ledger to authenticated; grant select on public.reservas_log to authenticated;
         create policy zz_s24b4_l on aud_interno.ledger for all to authenticated using (true) with check (true); create policy zz_s24b4_g on public.reservas_log for select to authenticated using (true)`;
-    const r3 = await tx(x => cenario(x, {mut: concede}), {uid: U.ger, c_: cB}); assert.equal(r3.erro, null, `INVOKER com concessões funciona no caminho legítimo: ${r3.erro?.message}`);
     // ... mas o autor da transação, dono de nada, adultera o próprio ledger e faz passar uma alteração SEM auditoria (o que o DEFINER impede: sem acesso ao ledger)
     const op2 = O(); const fraudar = async (x, ligar) => {
         if (ligar) await x.query(concede);
