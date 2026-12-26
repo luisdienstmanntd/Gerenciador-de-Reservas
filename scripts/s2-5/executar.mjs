@@ -30,6 +30,10 @@ export async function comparacao(c, baseline, antes = []) {
     } finally { await c.query('rollback'); }
 }
 
+export async function comparacaoClassificada(c, baseline, antes = []) {
+    return classificar((await comparacao(c, baseline, antes)).itens);
+}
+
 // Provas das duas equivalências textuais que a classificação marca como A.
 export async function provas(c) {
     const um = async sql => (await c.query(sql)).rows[0].v;
