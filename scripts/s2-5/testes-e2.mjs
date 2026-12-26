@@ -55,7 +55,8 @@ sinaliza('E2-02 função auxiliar com assinatura inesperada',
 sinaliza('E2-02 EXECUTE indevido em função auxiliar', 'grant execute on function public.perfil_ve_notificacao(text, text) to authenticated');
 sinaliza('E2-02 corpo de função auxiliar alterado', `update pg_catalog.pg_proc set prosrc = prosrc || ' ' where proname = 'perfil_ve_notificacao'`);
 sinaliza('E2-02 sobrecarga nova em F05', 'create function public.marcar_notificacao_lida(p uuid, n int) returns boolean language sql security definer set search_path = \'\' as \'select true\'');
-sinaliza('E2-02 segunda função equivalente a F30 exposta', 'grant execute on function public.f30_travar_reserva(uuid) to authenticated');
+sinaliza('E2-02 segunda função equivalente a F30 exposta', 'grant execute on function public.f30_travar_reserva(uuid, bigint, date[], text[], text[], boolean) to authenticated');
+sinaliza('E2-02 EXECUTE em F30 (EEP §8.3: nenhum papel de API)', 'grant execute on function public.f30_adquirir_travas(date[], text[], uuid[], boolean, text[]) to authenticated');
 sinaliza('E2-02 vista com dados pessoais exposta', 'grant select on public.vw_reservas_detalhado to authenticated');
 
 // ---- E2-03: auditoria definitiva, atributo por atributo

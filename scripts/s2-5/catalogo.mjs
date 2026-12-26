@@ -47,7 +47,8 @@ export async function capturar(c) {
         array_remove(array[case when g.tgtype & 8 = 8 then 'delete' end, case when g.tgtype & 4 = 4 then 'insert' end, case when g.tgtype & 32 = 32 then 'truncate' end, case when g.tgtype & 16 = 16 then 'update' end], null) eventos,
         case when g.tgtype & 1 = 1 then 'row' else 'statement' end nivel, g.tgdeferrable diferivel, g.tginitdeferred diferido, g.tgenabled ativo, g.tgqual is not null com_condicao,
         coalesce((select array_agg(a.attname::text order by a.attname) from unnest(g.tgattr::int2[]) u(n) join pg_catalog.pg_attribute a on a.attrelid = g.tgrelid and a.attnum = u.n), '{}') colunas,
-        fn.nspname funcao_esquema, p.proname funcao
+        fn.nspname funcao_esquema, p.proname funcao,
+        array_remove(pg_catalog.string_to_array(pg_catalog.encode(g.tgargs, 'escape'), '\\000'), '') args
         from pg_catalog.pg_trigger g join pg_catalog.pg_class t on t.oid = g.tgrelid join pg_catalog.pg_namespace n on n.oid = t.relnamespace
         join pg_catalog.pg_proc p on p.oid = g.tgfoid join pg_catalog.pg_namespace fn on fn.oid = p.pronamespace
         where not g.tgisinternal and n.nspname in ${ESQUEMAS} order by 1,2,3`);

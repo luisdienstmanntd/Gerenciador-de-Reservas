@@ -6,6 +6,7 @@ import {capturar} from './catalogo.mjs';
 import {referencia, comparar} from './comparar.mjs';
 import {classificar, ITENS_AMBIENTE, CLASSES, GRUPOS} from './classificacao.mjs';
 import {EQUIVALENCIAS} from './equivalencias.mjs';
+import {funcoesDasMigrations} from './contratos.mjs';
 
 const RAIZ = new URL('../../', import.meta.url);
 
@@ -19,6 +20,9 @@ export async function colunasBase(arquivos) {
     } finally { await encerrar(b); }
 }
 
+let fontes;
+const FONTES = () => fontes ??= funcoesDasMigrations(verificarIntegridade().arquivos);
+
 // Captura + comparação dentro de uma transação sempre desfeita. `antes` aplica mutações (testes) nessa transação.
 export async function comparacao(c, baseline, antes = []) {
     await c.query('begin');
@@ -26,7 +30,7 @@ export async function comparacao(c, baseline, antes = []) {
         for (const sql of antes) await c.query(sql);
         const cat = await capturar(c);
         const ref = await referencia(c);
-        return {cat, ref, itens: comparar(cat, ref, baseline, EQUIVALENCIAS)};
+        return {cat, ref, itens: comparar(cat, ref, baseline, EQUIVALENCIAS, FONTES())};
     } finally { await c.query('rollback'); }
 }
 

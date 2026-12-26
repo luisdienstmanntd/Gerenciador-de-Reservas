@@ -174,7 +174,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-0. (Claude, PR draft da S2.5) Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário. Decisões pendentes em `docs/S2.5-relatorio.md` §8 (legado de notificação, leitura do financeiro L-11, CHECK de room service, E-01, lacunas, primeira fatia). Não iniciar funções de negócio, S2.6 ou posteriores.
+0. (Claude, PR draft da S2.5) Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário. Decisões pendentes em `docs/S2.5-relatorio.md` §8 (legado de notificação, leitura do financeiro L-11, CHECK de room service, E-01, lacunas, ratificação de 23 divergências, primeira fatia). Não iniciar funções de negócio, S2.6 ou posteriores.
 1. (PR #34, integrado) Correções B01–B03 na main. A reprodução privada foi feita em 2026-12-13 e integrada pelo PR #36. Checkpoint anterior: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidências privadas append-only (revisões anteriores preservadas).
 2. RO-13 integrada (PRs #33 e #35; funcional concluída no protótipo isolado; garantias transacionais reais dependem de F4/F5a). F2.1b.3 e F4 não iniciadas e dependem de autorização própria.
 3. Preservar o PR #10 e a main homologada; não reabrir o PR #33.
@@ -195,7 +195,7 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 ### Claude
 - S2.3c (integridade de T03): PR draft, branch `claude/s2-3c-integridade-reservas-20261215`; `docs/S2.3c-relatorio.md`, `docs/S2.3c-manifesto-cadeia.json`; checkpoint `docs/checkpoints/CP-S2.3C-CLAUDE-20261215.md`.
 - S2.4 (segurança, RLS, privilégios, P01/T12, prova E-07): **integrada** (PR #47, main `f9c9eeb…`); `docs/S2.4-relatorio.md`, `docs/S2.4-manifesto-cadeia.json`; checkpoint `docs/checkpoints/CP-S2.4-CLAUDE-20261216.md`.
-- S2.5 (comparação E2, inventário e plano): PR draft, branch `claude/s2-5-comparacao-e2-20261226`; `docs/S2.5-relatorio.md`; checkpoint `docs/checkpoints/CP-S2.5-CLAUDE-20261226.md`.
+- S2.5 (comparação E2, inventário e plano): PR draft, branch `claude/s2-5-comparacao-e2-20261226`; `docs/S2.5-relatorio.md`; checkpoint `docs/checkpoints/CP-S2.5-CLAUDE-20261226.md`. Revisão corretiva E2-01..05 aplicada (relatório §10); aguarda nova auditoria.
 - S2.4b (implementação definitiva F19/F31): **integrada e homologada** (PR #48); branch `claude/s2-4b-auditoria-definitiva-20261220`; `docs/S2.4b-relatorio.md`, `docs/S2.4b-adendo-proposto-F19-definer.md` (proposta, não ratificada), `docs/S2.4b-manifesto-cadeia.json`; checkpoint `docs/checkpoints/CP-S2.4b-CLAUDE-20261220.md`.
 - S2.3e (funções independentes de E-07, integrada; PR #46): branch `claude/s2-3e-funcoes-independentes-20261215`; `docs/S2.3e-relatorio.md`, `docs/S2.3e-manifesto-cadeia.json`; checkpoint `docs/checkpoints/CP-S2.3E-CLAUDE-20261216.md`.
 - S2.3d (T04–T08, T10, T12, T13, homologada; PR #45 integrado): PR, branch `claude/s2-3d-estruturas-auditoria-20261215`; `docs/S2.3d-relatorio.md`, `docs/S2.3d-manifesto-cadeia.json`; checkpoint `docs/checkpoints/CP-S2.3D-CLAUDE-20261215.md`.

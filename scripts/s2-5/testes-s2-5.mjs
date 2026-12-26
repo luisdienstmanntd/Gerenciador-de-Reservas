@@ -3,7 +3,7 @@ import {test, before, after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {reconstruir, encerrar, verificarIntegridade} from './reconstruir.mjs';
-import {colunasBase, comparacao, provas} from './executar.mjs';
+import {colunasBase, comparacao, provas, comparacaoClassificada} from './executar.mjs';
 import {classificar, ITENS_AMBIENTE} from './classificacao.mjs';
 import * as E from './especificacao.mjs';
 
@@ -99,7 +99,10 @@ test('detecta gatilho ausente ou desativado', async () => {
 });
 
 test('detecta perda da captura de auditoria', async () => {
-    detectou(await mutar('drop trigger zz_aud_mesas on public.mesas'), 'AUD:captura:mesas', 'divergente');
+    const mudou = await mutar('drop trigger zz_aud_mesas on public.mesas');
+    detectou(mudou, 'AUD:gatilho:public.mesas.zz_aud_mesas', 'ausente');
+    const todos = await comparacaoClassificada(banco.c, baseline, ['drop trigger zz_aud_mesas on public.mesas']);
+    assert.equal(todos.find(i => i.id === 'TRG:G10:mesas').classe, 'SEM_CLASSIFICACAO', 'sem a captura, o G10 equivalente deixa de valer');
 });
 
 test('as mutações não deixam resíduo', async () => {

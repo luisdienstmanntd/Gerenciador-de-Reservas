@@ -9,6 +9,8 @@ Escopo autorizado: somente a S2.5 (comparação estrutural E2, inventário e pla
 - Captura, comparador, classificação, matriz, inventário, plano de fatias, testes de mutação (`test:s2-5`) e passo cumulativo na CI.
 - Registro pós-merge da S2.4b e D1–D4 em `IA_ESTADO.md` e `productlog.md`.
 
+- Revisão corretiva E2-01..E2-05 (autorizada pelo proprietário em 2026-12-26, a partir de `3f80957`): fail-before em `f66052f`; contratos explícitos, auditoria por gatilho, `service_role` verificável e fundamento por item. Detalhe em `docs/S2.5-relatorio.md` §10.
+
 ## Evidências
 Resultados das suítes: descrição do PR (sempre com o commit testado) e logs da CI. Ambiente local: imagem com o mesmo digest obtida pelo Docker Hub (CDN do ECR bloqueado).
 
