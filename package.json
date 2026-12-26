@@ -22,6 +22,7 @@
     "test:f2-1b2": "node --test scripts/f2-1b2/testes-normalizador.mjs scripts/f2-1b2/testes-pareamento.mjs scripts/f2-1b2/testes-auditoria.mjs scripts/f2-1b2/testes-catalogo.mjs",
     "test:s2-4b": "node --test --test-timeout=600000 scripts/s2-4b/testes-s2-4b.mjs",
     "test:s2-5": "node --test --test-timeout=600000 scripts/s2-5/testes-s2-5.mjs scripts/s2-5/testes-e2.mjs",
+    "test:ff1": "node --test --test-timeout=600000 scripts/ff1/testes-ff1.mjs",
     "s2-5:evidencias": "node scripts/s2-5/executar.mjs"
   },
   "repository": {
