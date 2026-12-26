@@ -9,7 +9,8 @@ const NN = false, NUL = true;
 const SEM = null;          // EEP define: sem padrão
 const INDEF = undefined;   // EEP não define (lacuna declarada)
 const PRESENTE = '*';      // EEP exige padrão, mas não fixa o valor literal
-const c = (nome, tipo, nulo, padrao = SEM) => ({nome, tipo, nulo, padrao});
+// Parâmetro resto, e não valor padrão: `c(…, INDEF)` precisa continuar INDEF (um valor padrão do JS o converteria em SEM).
+const c = (nome, tipo, nulo, ...p) => ({nome, tipo, nulo, padrao: p.length ? p[0] : SEM});
 
 const TIPOS_CLIENTE = `('hospede','externo','passante','cortesia','roomservice')`;
 const ACOES_LOG = `('CRIAR','EDITAR','MOVER','EXCLUIR','DESBLOQUEAR','CANCELAR','RESTAURAR','RECRIAR','OBSERVAR','NOSHOW','CONFIG','LOGIN','LOGOUT','STATUS_RECEPCAO','ATENDIMENTO','MESA','HOSPEDE','NOTIFICACAO','CORRECAO')`;
@@ -176,8 +177,8 @@ export const GATILHOS = [
     g('G05', 'reservas_log', 'before', ['insert'], 'reservas_log_criado_em_servidor', {colunas: [], ac: 'AC-LOG-02'}),
     g('G06', 'reservas', 'before', ['insert', 'update'], 'validar_linhas_reserva', {colunas: ['data', 'original_base', 'posicao', 'cancelado_em', 'natureza', 'bloqueado', 'somente_hospedes', 'hospede_id', 'fora_grade_roomservice'], ac: 'AC-CAP-02'}),
     g('G07', 'reservas', 'before', ['delete'], 'proteger_historico_reserva', {colunas: [], ac: 'AC-HIS-01'}),
-    g('G08:linha', 'reservas_log', 'before', ['delete', 'update'], 'proteger_log', {colunas: [], ac: 'AC-LOG-01'}),
-    g('G08:truncate', 'reservas_log', 'before', ['truncate'], 'proteger_log', {nivel: 'statement', colunas: [], ac: 'AC-LOG-01'}),
+    // §6.7 não fixa o nível (linha ou instrução) do G08: um gatilho por instrução ou dois atendem (L-12).
+    g('G08', 'reservas_log', 'before', ['delete', 'truncate', 'update'], 'proteger_log', {nivel: INDEF, colunas: [], ac: 'AC-LOG-01'}),
     g('G09', 'reservas', 'after', ['update'], 'notificar_no_show', {colunas: ['status_recepcao'], ac: 'AC-NOT-02'}),
     // §6.7 lista cinco tabelas; §6.1 (F19) e §5.4/C03 incluem `mesas` — ver LACUNAS L-01. Aqui vale a união (§5.4 é o requisito).
     ...['reservas', 'hospedes', 'config_dia', 'config_sistema', 'horarios_servico', 'mesas'].map(t => g(`G10:${t}`, t, 'after', ['delete', 'insert', 'update'], INDEF, {diferido: true, colunas: [], sec: '§6.1, §6.7', ac: 'AC-LOG-07, AC-LOG-10..15'})),
@@ -243,5 +244,7 @@ export const LACUNAS = [
     {id: 'L-07', objeto: 'EXECUTE de F09 e linhas_extras_validas', texto: 'A matriz §8.3 não lista essas duas funções.'},
     {id: 'L-08', objeto: 'Ordem de disparo dos gatilhos', texto: 'A EEP não fixa ordem entre gatilhos do mesmo momento; o PostgreSQL usa ordem alfabética do nome.'},
     {id: 'L-09', objeto: 'Tipos das colunas de V01, V04 e V05', texto: 'Só os nomes são definidos (V02/V03 remetem ao baseline das 20 migrations).'},
-    {id: 'L-10', objeto: 'Esquema interno de auditoria', texto: '§1 diz "sem esquema novo" para o domínio; a EEP não prevê onde ficam ledger e funções internas do mecanismo (E-07).'}
+    {id: 'L-10', objeto: 'Esquema interno de auditoria', texto: '§1 diz "sem esquema novo" para o domínio; a EEP não prevê onde ficam ledger e funções internas do mecanismo (E-07).'},
+    {id: 'L-11', objeto: 'Políticas de leitura de mesas, config_dia, config_sistema, horarios_servico', texto: '§3.3 pede `perfil_atual() is not null` (inclui financeiro); a matriz §8.3 marca "—" para o financeiro nessas quatro tabelas. Conflito interno; requer decisão.'},
+    {id: 'L-12', objeto: 'Nível do gatilho G08', texto: '§6.7 não diz se é por linha ou por instrução.'}
 ];

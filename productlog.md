@@ -1366,3 +1366,8 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - S24B-07: a hipótese de que o INVOKER exigiria escrita no ledger foi refutada; DEFINER mantido por isolamento (adendo proposto, não ratificado).
 - Evidências: fail-before `6745a58` (45/49 em PG 17); código testado `bbdaef1` com `test:s2-4b` 50/50, replay 37/37, diferencial e regressões verdes, Vitest 889/860/29 (baseline). Cadeia de 37 `6b20200014a2c231905cd5ac66e302eb6ddf2b1b443f34dc2e684a7fe449f799`.
 - Próxima ação: auditoria independente do ChatGPT e nova autorização do proprietário.
+
+## PL-2026-12-26-044 — S2.4b homologada; S2.5: comparação estrutural E2 (PR draft)
+- Pós-merge da S2.4b: PR #48 integrado e homologado (main `1756f569bd434ba9cabd98f4493229a529259a8c`); CI pós-merge dentro do baseline, PostgreSQL harness aprovado, `test:s2-4b` 50/50, replay 37/37 `aprovado_com_ressalvas`, Vitest 889/860/29, detector sem novas regressões, S24B-01..07 aprovadas. Ratificadas pelo proprietário as decisões D1–D4 (texto em `IA_ESTADO.md` §13).
+- S2.5: especificação esperada registrada antes da captura; 482 itens (345 A, 1 B, 28 C, 59 D, 16 E, 17 F, 16 G, 0 H). Bloqueador: o legado de unicidade de notificação impede G09 e as notificações da F11b. Defeito: falta a CHECK de `fora_grade_roomservice`. EEP, rastreabilidade e as 37 migrations inalteradas. Relatório `docs/S2.5-relatorio.md`.
+- Próxima ação: auditoria independente do ChatGPT e nova autorização do proprietário. S2.5 não homologada.
