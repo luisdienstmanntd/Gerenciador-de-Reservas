@@ -20,7 +20,9 @@
     "test:s2-4": "node --test --test-timeout=600000 scripts/s2-4/testes-s2-4.mjs",
     "test:f2-1b2:diferencial": "node --test scripts/f2-1b2/testes-diferenciais.mjs scripts/f2-1b2/testes-replay-pg.mjs scripts/f2-1b2/testes-proveniencia-git.mjs",
     "test:f2-1b2": "node --test scripts/f2-1b2/testes-normalizador.mjs scripts/f2-1b2/testes-pareamento.mjs scripts/f2-1b2/testes-auditoria.mjs scripts/f2-1b2/testes-catalogo.mjs",
-    "test:s2-4b": "node --test --test-timeout=600000 scripts/s2-4b/testes-s2-4b.mjs"
+    "test:s2-4b": "node --test --test-timeout=600000 scripts/s2-4b/testes-s2-4b.mjs",
+    "test:s2-5": "node --test --test-timeout=600000 scripts/s2-5/testes-s2-5.mjs scripts/s2-5/testes-e2.mjs",
+    "s2-5:evidencias": "node scripts/s2-5/executar.mjs"
   },
   "repository": {
     "type": "git",

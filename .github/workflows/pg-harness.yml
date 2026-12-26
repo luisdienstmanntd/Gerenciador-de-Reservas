@@ -21,6 +21,10 @@ on:
       - 'scripts/s2-4b/**'
       - 'docs/S2.4-manifesto-cadeia.json'
       - 'docs/S2.4b-manifesto-cadeia.json'
+      - 'scripts/s2-5/**'
+      - 'docs/S2.5-matriz-e2.json'
+      - 'docs/S2.5-proveniencia.sha256'
+      - 'docs/S2.1-EEP.md'
       - 'supabase/migrations/**'
       - 'package.json'
       - 'package-lock.json'
@@ -44,6 +48,10 @@ on:
       - 'scripts/s2-4b/**'
       - 'docs/S2.4-manifesto-cadeia.json'
       - 'docs/S2.4b-manifesto-cadeia.json'
+      - 'scripts/s2-5/**'
+      - 'docs/S2.5-matriz-e2.json'
+      - 'docs/S2.5-proveniencia.sha256'
+      - 'docs/S2.1-EEP.md'
       - 'supabase/migrations/**'
       - 'package.json'
       - 'package-lock.json'
@@ -72,7 +80,7 @@ jobs:
         run: npm run test:pg
       - name: Harness self-tests (Docker failures, catalog, isolation between runs, timeouts, cleanup)
         run: npm run test:pg:harness
-      # S2-D23: testes cumulativos das fatias da S2.3 (hoje S2.3a, S2.3b, S2.3c, S2.3d, S2.3e, S2.4 e S2.4b; as próximas fatias serão acrescentados a este passo, sem substituir os anteriores).
+      # S2-D23: testes cumulativos das fatias da S2.3 (hoje S2.3a, S2.3b, S2.3c, S2.3d, S2.3e, S2.4, S2.4b e S2.5; as próximas fatias serão acrescentados a este passo, sem substituir os anteriores).
       # Sem continue-on-error: qualquer falha reprova o job.
       - name: S2.3a incremental migrations tests (cumulative; synthetic data only)
         run: npm run test:s2-3a
@@ -88,6 +96,8 @@ jobs:
         run: npm run test:s2-4
       - name: S2.4b definitive audit mechanism tests (F19/F31/G10; cumulative; synthetic data only)
         run: npm run test:s2-4b
+      - name: S2.5 E2 structural comparison reliability (mutations in disposable databases)
+        run: npm run test:s2-5
       - name: Historical migration replay (informational; the exit code says integral/partial/failed, nothing is fixed)
         id: replay
         if: always()
