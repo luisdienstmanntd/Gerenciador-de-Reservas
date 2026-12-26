@@ -1,0 +1,171 @@
+{
+  "descricao": "Cadeia após a FF1 (primeira fatia funcional pós-E-07): 37 homologadas + 4 incrementais. Manifestos anteriores preservados.",
+  "hashConjuntoCadeia37": "6b20200014a2c231905cd5ac66e302eb6ddf2b1b443f34dc2e684a7fe449f799",
+  "hashConjuntoCadeia41": "7ee90a0d2ec965b83247a24d2ce34390c5ce501cd27a8f9cba8ab65e77cee08e",
+  "migrations": [
+    {
+      "arquivo": "20260709133321_initial_schema.sql",
+      "sha256": "3e4df38365f518006b961d47b7d39ff24eb4ccf67de0ab609f2685dc7203676e"
+    },
+    {
+      "arquivo": "20260709135200_rls_policies.sql",
+      "sha256": "29806ecae4d7e8c9ef226caeb75ddf63cc3a94c1e780bb774f3c2b069a92ea22"
+    },
+    {
+      "arquivo": "20260709140241_grants_authenticated.sql",
+      "sha256": "dede0dffcd9e977078c0288008827ccefe1bee332163b83e92b0639e5726942d"
+    },
+    {
+      "arquivo": "20260709160000_habilitar_realtime.sql",
+      "sha256": "0dfb09877e1405a63f238691c4ad813e6463f8c416832da7c1dd85fb910f5f1e"
+    },
+    {
+      "arquivo": "20260709161500_remover_fk_logs_notificacoes.sql",
+      "sha256": "e21beabc6c2385816311e94ba339ba712c39bb9dabefd8a8eb73f2365f593b89"
+    },
+    {
+      "arquivo": "20260710120000_heartbeat.sql",
+      "sha256": "56157690fda4aed3a91bd2598548eec308157351a9570dd27f0faf65d5c01ce8"
+    },
+    {
+      "arquivo": "20260710130000_views_powerbi.sql",
+      "sha256": "3bbf2acb88828e9ab1ccf0112fb5751388cfc10aa29c70763a609c1cf860b94b"
+    },
+    {
+      "arquivo": "20260710140000_bloqueio_automatico.sql",
+      "sha256": "63cec32ccca184f00c9f5c6d64a0c6b7261176618eace80472423901d40cfa75"
+    },
+    {
+      "arquivo": "20260710150000_replica_identity_full.sql",
+      "sha256": "206d4bd39e9ae39a3c480fd7379d97fd99cc6725ff17655e4d53a4cffb038892"
+    },
+    {
+      "arquivo": "20260710160000_config_sistema.sql",
+      "sha256": "fa964ba17ac3853032d869a49762ff5832184aa7bac5bf2ae5c6a096013fce5d"
+    },
+    {
+      "arquivo": "20260711120000_cancelamento_reserva.sql",
+      "sha256": "81edefe36b15be504cc4740a0f17f0cfea3cf3c078ad701070b94636297eda03"
+    },
+    {
+      "arquivo": "20260712120000_desfazer_cancelamento.sql",
+      "sha256": "141f9953fd02751cce4c8368caaaa2ffd7da8c97b49d05346472ebbb2a8abf3c"
+    },
+    {
+      "arquivo": "20260712130000_views_powerbi_cancelamento.sql",
+      "sha256": "8a012a95e30e486c0c2f9d2e1b54774492b93b7d6027075ad383b6d66054e3c9"
+    },
+    {
+      "arquivo": "20260716120000_bloqueios_semanais.sql",
+      "sha256": "28056198fd202832a298927560744f9e057b626df202b6a6aabfdee1ac98597a"
+    },
+    {
+      "arquivo": "20260717120000_governanca_dados_tempo.sql",
+      "sha256": "96eb64338d071ac9df684c161f3e561d41b1851132be28d471f06fb4a0218833"
+    },
+    {
+      "arquivo": "20261021005822_corrigir_integridade_reservas_notificacoes.sql",
+      "sha256": "dda0912ce336fab331a70d5ffacdc4495247645f57924c5f76b2a79338ab7ac1"
+    },
+    {
+      "arquivo": "20261103120000_log_auditoria.sql",
+      "sha256": "becd3ff38a75af3c6f934717244091fa969a4089e9cb4697bcfe9d5fefb7d091"
+    },
+    {
+      "arquivo": "20261105012710_pagamento_direto.sql",
+      "sha256": "40f2dbad94268846c3059c840e4254463d3de5cb6e00ef40208504db96a4ad01"
+    },
+    {
+      "arquivo": "20261105014550_tipo_cliente_cortesia.sql",
+      "sha256": "529d2a9d4b9d0e3ba21b79f598d18355caf4d9094729d2fc9d9447044787f9e2"
+    },
+    {
+      "arquivo": "20261105015614_view_bi_cortesia.sql",
+      "sha256": "c5308d89eae8e44a530f23ab64b338ec8090ca3a7c8143ffeb6a842622a4859e"
+    },
+    {
+      "arquivo": "20261214120000_s2_3a_t01_hospedes.sql",
+      "sha256": "9ba447d1eb82495bb4171f441fad92ab5b831c6d6d9e9649592530977b792d3d"
+    },
+    {
+      "arquivo": "20261214120100_s2_3a_t02_mesas.sql",
+      "sha256": "dbe55cf10ee96538c5874a43dc948ced130ec7e32e605813055c487899b9087f"
+    },
+    {
+      "arquivo": "20261214120200_s2_3a_t09_perfis_funcionario.sql",
+      "sha256": "3a323561a3eba43629eaf0af9be342a892a7e4617c71eab82d668393ba45f4c8"
+    },
+    {
+      "arquivo": "20261214120300_s2_3a_t11_horarios_servico.sql",
+      "sha256": "9558517f5ef5c32d3a5521314b28421a5964cca2050a9ddf37c3b2f9a98423ea"
+    },
+    {
+      "arquivo": "20261215120000_s2_3b_t03_reservas.sql",
+      "sha256": "eebad7770a3e630726e2d92c79920b0a64befc596103db6a1d7a42c2cb9c007a"
+    },
+    {
+      "arquivo": "20261215130000_s2_3c_t03_integridade.sql",
+      "sha256": "81e43b475280b1522ab44347569d9875b510d2d10a396ab28e9810b1b6cafe0e"
+    },
+    {
+      "arquivo": "20261215140000_s2_3d_t04_t08_tabelas_existentes.sql",
+      "sha256": "af3c543f90c5d79ec522bb0038860af4d2d1f56354a400d650845fe68963be56"
+    },
+    {
+      "arquivo": "20261215140100_s2_3d_t10_t12_t13_tabelas_novas.sql",
+      "sha256": "19c8391fb54583397d47ecc9d41aab712f36b0091cd542bb6817b6f3b42232b9"
+    },
+    {
+      "arquivo": "20261216100000_s2_3e_base_integridade_reservas.sql",
+      "sha256": "286cdf59db3be430bd9604f24fac76be32f2be1ca8b61177cfd2683c293fc52a"
+    },
+    {
+      "arquivo": "20261216100100_s2_3e_notificacoes.sql",
+      "sha256": "9fa6249a05a14581883a3ee2cf1077d6d3dfb1683379273f2a35c422e56c8ea3"
+    },
+    {
+      "arquivo": "20261216100200_s2_3e_leitura_sinais_consultas.sql",
+      "sha256": "e2ccbe3a8d29f2be902193990814672a7d1195d64667b57039f7f7b997ba5007"
+    },
+    {
+      "arquivo": "20261216100300_s2_3e_rotina_f11_nucleo_f30.sql",
+      "sha256": "97cc4d7fd18ec6608715f012f7c4a7c4713df99f5282ca1adf6a47037b51ca3e"
+    },
+    {
+      "arquivo": "20261216110000_s2_4_privilegios_rls_funcoes.sql",
+      "sha256": "3cf19d1451a23ca65b3dbd0f4bc13bbd0289e89e781d65da695f67e746902b5a"
+    },
+    {
+      "arquivo": "20261216110100_s2_4_realtime_p01.sql",
+      "sha256": "a5b6c19b46cf0aaaf25aee185bd43f9ddbb7e54da493058aac04702c138ea0b0"
+    },
+    {
+      "arquivo": "20261220100000_s2_4b_ledger_captura.sql",
+      "sha256": "1c5ac09bfee54dcbf01c267ba305b25c92ca7a3c44e9de2053d2b59df716db86"
+    },
+    {
+      "arquivo": "20261220100100_s2_4b_registro_verificacao.sql",
+      "sha256": "8d44472fa3df23f024e562a47970e02040a413e9496a8aba4bb7cc2c5a52b6bf"
+    },
+    {
+      "arquivo": "20261220100200_s2_4b_chaves_imutaveis.sql",
+      "sha256": "0aaef6947819d847e91acd4690ab20c63d3be2f5e5b94e9fd7a120fdfd6eac4a"
+    },
+    {
+      "arquivo": "20261226100000_ff1_check_roomservice.sql",
+      "sha256": "f77e04808adf3ca9ee9256173906029e2895ef15e5ec04ce9ca74be965ee3853"
+    },
+    {
+      "arquivo": "20261226100100_ff1_sessao_hospedes.sql",
+      "sha256": "e1517c894a1040e92d65db1119b4848bd50e7479e84dfe2b2df7d8a9f7f964f3"
+    },
+    {
+      "arquivo": "20261226100200_ff1_configuracoes.sql",
+      "sha256": "8326a3b32a501951ef3accd78b82c82e15983c4aaec88188ae57b973d740a31d"
+    },
+    {
+      "arquivo": "20261226100300_ff1_mesas_leitura.sql",
+      "sha256": "44741914bd75868a6e3828bc7555ed622e93137326ac40cc7bb799ef8f2eb8f2"
+    }
+  ]
+}

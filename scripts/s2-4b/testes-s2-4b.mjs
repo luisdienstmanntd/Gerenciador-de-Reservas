@@ -123,7 +123,7 @@ test('N00 integridade: 34 migrations integradas byte a byte (hash da cadeia); EE
     assert.deepEqual(NOVAS, ['20261220100000_s2_4b_ledger_captura.sql', '20261220100100_s2_4b_registro_verificacao.sql', '20261220100200_s2_4b_chaves_imutaveis.sql']);
     assert.ok(NOVAS[0] > MIGRADAS.at(-1));
     // diretório = 34 homologadas + novas (nada removido, nada renomeado)
-    assert.deepEqual(readdirSync(DIR).filter(f => f.endsWith('.sql')).sort(), [...MIGRADAS, ...NOVAS].sort());
+    assert.deepEqual(readdirSync(DIR).filter(f => f.endsWith('.sql') && f <= NOVAS.at(-1)).sort(), [...MIGRADAS, ...NOVAS].sort());   // FF1: migrations posteriores (incrementais) são conferidas pela suíte delas
     for (const f of NOVAS) {
         const bruto = readFileSync(new URL(f, DIR), 'utf8').replace(/--.*$/gm, '');
         // só são permitidos drop trigger if exists dos gatilhos zz_aud_* (idempotência); nenhuma outra remoção, nenhum dado de negócio, nenhum agendamento/credencial/retention
