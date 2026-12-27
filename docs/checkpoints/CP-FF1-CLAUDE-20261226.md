@@ -12,5 +12,7 @@ Commit de código `58002bc`: bateria cumulativa local verde, replay 41/41, Vites
 ## Pendências e riscos
 Decisão sobre edição de hóspede anonimizado; F20/F21 precisam travar a linha do hóspede antes de ler o tipo; sem sinal Realtime para mesas, horários e hóspedes (relatório §9 e §10).
 
+Complemento de 2026-12-27: requisito REL registrado em `docs/REL-cliente-relacionamento.md` (só análise). Falta a proteção de hóspede anonimizado (REL-Q1).
+
 ## Próxima ação exata
 Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário.

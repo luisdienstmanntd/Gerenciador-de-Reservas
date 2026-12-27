@@ -75,7 +75,7 @@ Escolhas conservadoras feitas onde a EEP é omissa ou ambígua; cada uma pode se
 4. **F41:** identificador novo apenas numérico (1 a 9999); `ROOM` não pode ser criada, ativada nem desativada; duplicado, inexistente ou já na situação pedida retornam 22023.
 5. **F35:** ação inválida retorna 22023 (a EEP só lista 42501).
 6. **F26:** a data é comparada ao relógio de `America/Sao_Paulo` depois das travas, para a espera não atravessar a meia-noite.
-7. **F36 em hóspede anonimizado:** a EEP não diz; a edição continua permitida. **Precisa de decisão** antes da retenção de dados.
+7. **F36 em hóspede anonimizado:** a EEP não diz; a edição continua permitida. Decisão do proprietário em 2026-12-27 (REL-D5): registro anonimizado não admite edição operacional. **Essa proteção ainda não existe**; a correção aguarda autorização (`docs/REL-cliente-relacionamento.md`, REL-Q1).
 
 ## 10. Limitações e impacto na próxima fatia
 

@@ -1380,3 +1380,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Entregue: F35, F36, F41, F26, F27, F28, CHECK de room service, G01 em `mesas` (S2-D24) e sinal de mesa desativada em `ler_reservas`. Cadeia de 41 `7ee90a0d2ec965b83247a24d2ce34390c5ce501cd27a8f9cba8ab65e77cee08e`. Decisões FF1-D1..D6 no `IA_ESTADO.md`.
 - Evidências: commit de código `58002bc`: `test:ff1` 19/19, suítes anteriores verdes, replay 41/41, Vitest 889/860/29 sem novas regressões. Sem hospedado, merge ou deploy.
 - Próxima ação: auditoria independente do ChatGPT e nova autorização do proprietário.
+
+## PL-2026-12-27-046 — REL: identidade do cliente e histórico de visitas (requisito e análise)
+- Data: 2026-12-27. Status: aguardando decisões. Tipo: requisito de negócio. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: `docs/REL-cliente-relacionamento.md`, `IA_ESTADO.md`, `docs/FF1-relatorio.md`, checkpoint da FF1. Relacionados: PL-2026-12-26-045. Substitui: —.
+- Registrado: REL-D1..D5. Diagnóstico: indicadores são calculáveis a partir das reservas, mas nome, apartamento, código e telefone não são preservados por reserva; o app atual une e divide cadastros; a base nova não tem busca de clientes; a proteção de anonimizado não existe; o histórico hospedado não está coberto (E-13).
+- Sem mudança de código, banco ou EEP. Próxima ação: decisões REL-Q1..Q7 e auditoria independente.
