@@ -151,6 +151,11 @@ test('N00 integridade: 37 migrations íntegras, EEP e rastreabilidade congeladas
     assert.deepEqual(M.migrations.map(m => m.arquivo), [...BASE, ...NOVAS]);
     for (const m of M.migrations) assert.equal(sha(readFileSync(new URL(m.arquivo, DIR))), m.sha256, m.arquivo);
     assert.equal(hashCadeia(M.migrations), M.hashConjuntoCadeia41);
+    // FF1-03 (cumulativo, S2-D23): nada no diretório fora da cadeia, qualquer que seja o nome; a próxima fatia ajusta este limite
+    const exatamenteACadeia = presentes => assert.deepEqual([...presentes].sort(), M.migrations.map(m => m.arquivo));
+    exatamenteACadeia(readdirSync(DIR));
+    for (const intruso of ['20261227000000_outra_fatia.sql', '20261226100050_sem_marcador.sql', '20261226100400_FF1_maiusculo.SQL', 'rascunho.txt'])
+        assert.throws(() => exatamenteACadeia([...readdirSync(DIR), intruso]), {code: 'ERR_ASSERTION'}, intruso);
     for (const f of NOVAS) {
         const sql = readFileSync(new URL(f, DIR), 'utf8').replace(/--.*$/gm, '');
         assert.doesNotMatch(sql, /\bdrop\b|\bcascade\b|\bnot valid\b|\bcreate\s+(role|user)\b|\balter\s+(role|user)\b|notificacoes_reserva_unica|bi_leitura|pg_cron|insert\s+into\s+public\.reservas_log/i, f);
@@ -520,4 +525,109 @@ test('E2 evolução: cada item declarado em docs/FF1-evolucao-e2.json existe no 
         assert.equal(r.v, true, i.id);
     }
     assert.equal((await um(`select count(*)::int n from pg_trigger where tgrelid='public.mesas'::regclass and tgname='trg_g01_controle_atualizacao'`)).n, 1);
+});
+
+test('F36 anonimizado (REL-D5/Q1): nenhuma edição por recepção ou gerência; nada muda; cadastro normal e novo seguem livres', async () => {
+    const h = await ok('rec', CHAMADAS.f36(null, {nome: 'Para anonimizar', tipo: 'hospede', apto: '7', codigo_reserva: 'C7', telefone: '111'}));
+    const r = await reserva({hospedeId: h.id, bloco: '21:30', posicao: 1});
+    // anonimização SIMULADA (fixture auditada); a E-09 não é implementada
+    await semear(op => [[`update public.hospedes set nome='Anonimizado', apto=null, codigo_reserva=null, telefone=null, anonimizado_em=now(), ultima_operacao_id=$2 where id=$1`, [h.id, op]]], 'HOSPEDE');
+    const v = await versao('hospedes', 'id', h.id);
+    const antes = await retrato();
+    const tentativas = [{nome: 'Volta'}, {telefone: '222'}, {apto: '8'}, {codigo_reserva: 'C8'}, {tipo: 'externo'}, {tipo: 'roomservice'}, {telefone: null}, {nome: 'Anonimizado'},
+        {nome: 'N', apto: '9', telefone: '3', codigo_reserva: 'Z', tipo: 'cortesia'}];
+    for (const quem of ['rec', 'ger']) {
+        for (const d of tentativas) await falha(quem, CHAMADAS.f36(h.id, d, v), 'RS006');
+        await falha(quem, CHAMADAS.f36(h.id, {nome: 'N'}, v - 1), 'RS006');
+        for (const x of [null, '2020-01-01']) await falha(quem, CHAMADAS.f36(h.id, {anonimizado_em: x}, v), '22023');
+    }
+    assert.deepEqual(await retrato(), antes, 'sem alteração, sem mudança de versão, sem log');
+    assert.equal(await versao('hospedes', 'id', h.id), v);
+    assert.equal((await um(`select hospede_id from public.reservas where id=$1`, [r.id])).hospede_id, h.id);
+    const novo = await ok('rec', CHAMADAS.f36(null, {nome: 'Para anonimizar', tipo: 'hospede'}));
+    assert.notEqual(novo.id, h.id);
+    assert.equal((await ok('ger', CHAMADAS.f36(novo.id, {apto: '12'}, 1))).apto, '12');
+    await cancelar(r.id);
+});
+
+test('F36 anonimizado: anonimização confirmada enquanto a edição espera a trava (parcial e mudança de tipo)', async () => {
+    for (const [quem, dados] of [['rec', {telefone: '999'}], ['ger', {tipo: 'externo'}]]) {
+        const h = await ok('rec', CHAMADAS.f36(null, {nome: 'Corrida', tipo: 'hospede'}));
+        const op = randomUUID();
+        await c2.query('begin');
+        await c2.query(`select set_config('request.jwt.claim.sub', $1, true)`, [U.ger]);
+        await c2.query(`update public.hospedes set nome='Anonimizado', anonimizado_em=now(), ultima_operacao_id=$2 where id=$1`, [h.id, op]);
+        await c2.query(`select aud_interno.registrar_auditoria($1,'HOSPEDE')`, [op]);
+        const pendente = chamar(quem, CHAMADAS.f36(h.id, dados, 1));
+        let esperou = false;
+        for (let i = 0; i < 200 && !esperou; i++) {
+            esperou = (await um(`select count(*)::int n from pg_stat_activity where pid=$1 and wait_event_type='Lock'`, [c.pid], obs)).n > 0;
+            if (!esperou) await new Promise(x => setTimeout(x, 25));
+        }
+        const nAntes = (await um(`select count(*)::int n from public.reservas_log`, [], obs)).n;
+        await c2.query('commit');
+        const r = await pendente;
+        assert.equal(esperou, true);
+        assert.equal(r.cod, 'RS006', `${r.cod} ${r.erro?.message ?? 'sucesso'}`);
+        assert.deepEqual(await um(`select nome, versao::int v, telefone, tipo from public.hospedes where id=$1`, [h.id]), {nome: 'Anonimizado', v: 2, telefone: null, tipo: 'hospede'});
+        assert.equal(await nLog(), nAntes + 2, 'só o log da anonimização simulada');
+    }
+});
+
+// ---------------------------------------------------------------- FF1-02: capacidade e dia operacional
+const limite = async n => ok('ger', CHAMADAS.f28({limite_tecnico_linhas_extras: n}, await versao('config_sistema', 'id', 1)));
+const tentarLimite = async (n, cod) => falha('ger', CHAMADAS.f28({limite_tecnico_linhas_extras: n}, await versao('config_sistema', 'id', 1)), cod);
+const linhas = async n => ok('ger', CHAMADAS.f27('16:00', n, true, await versao('horarios_servico', 'horario', '16:00:00')));
+const tentarLinhas = async (n, cod) => falha('ger', CHAMADAS.f27('16:00', n, true, await versao('horarios_servico', 'horario', '16:00:00')), cod);
+async function prepararCapacidade() {
+    for (const {d, versao: v} of await q(`select to_char(data,'YYYY-MM-DD') d, versao::int from public.config_dia where data >= $1 and linhas_extras <> '{}'`, [HOJE])) await ok('ger', CHAMADAS.f26(d, {}, v));
+}
+const extrasDeOntem = j => semear(op => [[`insert into public.config_dia(data, linhas_extras, ultima_operacao_id) values ($1,$2::jsonb,$3)
+    on conflict (data) do update set linhas_extras = excluded.linhas_extras, ultima_operacao_id = excluded.ultima_operacao_id`, [ONTEM, JSON.stringify(j), op]]], 'CORRECAO', 'fixture sintética de data passada');
+const encerrar = id => semear(op => [[`update public.reservas set fim_mesa = now(), ultima_operacao_id=$2 where id=$1`, [id, op]]], 'CORRECAO', 'fixture sintética');
+
+test('FF1-02 capacidade: atendimento em curso de ontem vale em F27 e F28; histórico encerrado não; hoje e futuro valem', async () => {
+    await prepararCapacidade();
+    await limite(12);
+    await ok('ger', CHAMADAS.f27('16:00', 3, true));
+    await extrasDeOntem({'16:00': 5});
+    // posição 4 = 5 linhas: usa 2 das 5 extras configuradas ontem
+    const aberto = await reserva({data: ONTEM, bloco: '16:00', posicao: 4, inicio: new Date(Date.now() - 3600e3).toISOString()});
+    await tentarLimite(1, 'RS003');
+    await limite(2);                       // o necessário (2) cabe; extras configuradas e não ocupadas não impedem
+    await limite(12);
+    await extrasDeOntem({'16:00': 2});
+    await tentarLinhas(2, 'RS003');        // 2 base + 2 extras < 5 posições
+    await encerrar(aberto.id);             // encerrado: passa a ser histórico
+    await limite(1);
+    await linhas(1);
+    await linhas(3);
+    await limite(12);
+    for (const data of [HOJE, FUT]) {
+        const r = await reserva({data, bloco: '16:00', posicao: 2});
+        await tentarLinhas(2, 'RS003');
+        await cancelar(r.id);
+        await linhas(2);
+        await linhas(3);
+    }
+});
+
+test('FF1-02 virada do dia: transação iniciada antes da meia-noite não considera o que já virou histórico', async () => {
+    await prepararCapacidade();
+    await limite(12);
+    await ok('ger', CHAMADAS.f27('15:00', 3, true));
+    await extrasDeOntem({'15:00': 2});
+    const r = await reserva({data: ONTEM, bloco: '15:00', posicao: 4});          // não iniciada ontem: já é histórico
+    const em15 = async n => ok('ger', CHAMADAS.f27('15:00', n, true, await versao('horarios_servico', 'horario', '15:00:00')));
+    const original = (await um(`select pg_get_functiondef('public.dia_operacional()'::regprocedure) d`)).d;
+    // simula now() da transação ainda no dia anterior, com o relógio real já no dia seguinte (espera pelas travas)
+    await c.query(`create or replace function public.dia_operacional() returns date language sql stable security invoker set search_path = '' as $$ select (now() at time zone 'America/Sao_Paulo')::date - 1 $$`);
+    try {
+        await em15(1);
+        await limite(1);
+        await em15(3);
+        await limite(12);
+    } finally { await c.query(original); }
+    assert.equal((await um(`select to_char(public.dia_operacional(),'YYYY-MM-DD') d`)).d, HOJE);
+    assert.ok(r.id);
 });
