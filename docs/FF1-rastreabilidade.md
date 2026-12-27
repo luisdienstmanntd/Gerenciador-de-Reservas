@@ -19,4 +19,7 @@ Complementa `docs/S2.1-rastreabilidade.md` (congelada, não alterada). Testes em
 | AC-MESA-05..09 | — | — | pendentes (F12, F14, F29) |
 | AC-MESA-10 (`room_service`/`ROOM`) | F41 | F41 | recusa de criar, ativar e desativar coberta; simultaneidade de room service já garantida pelo índice existente, não retestada aqui |
 | AC-VER-02 (G01) | F41 | N01, F41 | `mesas` incluída (S2-D24) |
+| REL-D5/D6 (anonimizado não editável) | F36 | F36 anonimizado (2 testes) | coberta na F36; F20/F21 pendentes |
+| Capacidade × dia operacional | F26, F27, F28 | FF1-02 (2 testes) | atual, futura, em curso de ontem, histórico encerrado, virada |
+| Cadeia exata (S2-D23) | — | N00 | diretório igual ao manifesto |
 | EEP §5.3 (CHECK) | — | N01, N02, RS01 | coberta |

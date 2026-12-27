@@ -7,8 +7,8 @@ F35, F36, F41, F26, F27, F28 e a CHECK de room service. Base: main `fba433bdefd9
 | Item | Onde |
 |---|---|
 | Migrations 38–41 | `supabase/migrations/20261226100{000,100,200,300}_ff1_*.sql` |
-| Suíte cumulativa (19 testes) | `scripts/ff1/testes-ff1.mjs` (`npm run test:ff1`), passo novo no `pg-harness` |
-| Manifesto da cadeia de 41 | `docs/FF1-manifesto-cadeia.json`, hash `7ee90a0d2ec965b83247a24d2ce34390c5ce501cd27a8f9cba8ab65e77cee08e` |
+| Suíte cumulativa (23 testes) | `scripts/ff1/testes-ff1.mjs` (`npm run test:ff1`), passo novo no `pg-harness` |
+| Manifesto da cadeia de 41 | `docs/FF1-manifesto-cadeia.json`, hash `d158713e4ac42049e491d1447b0078e07911120025ce1bb4089932a76a2e5776` |
 | Evolução das pendências E2 | `docs/FF1-evolucao-e2.json` (conferido pela suíte) |
 | Rastreabilidade incremental | `docs/FF1-rastreabilidade.md` |
 
@@ -21,17 +21,30 @@ Todas as funções públicas: `SECURITY DEFINER`, `search_path` vazio, `EXECUTE`
 | Função | Perfis | Travas | Auditoria | Erros |
 |---|---|---|---|---|
 | F35 `registrar_evento_sessao(text) → void` | todo perfil ativo | global compartilhada (dentro da F31) | LOGIN/LOGOUT, origem `sessao_cliente` | 42501, 22023 |
-| F36 `salvar_hospede(uuid, jsonb, bigint=null) → jsonb` | recepção, gerência | global; dias e reservas do hóspede se o tipo muda; linha do hóspede | HOSPEDE | 42501, 22023, RS001, RS016 |
+| F36 `salvar_hospede(uuid, jsonb, bigint=null) → jsonb` | recepção, gerência | global; dias e reservas do hóspede se o tipo muda; linha do hóspede | HOSPEDE | 42501, 22023, RS001, RS016, RS006 |
 | F41 `administrar_mesa(text, text, bigint=null) → jsonb` | gerência | global; mesa; linha `mesas` | MESA | 42501, 22023, RS001, RS007 |
 | F26 `alterar_config_dia(date, jsonb, bigint) → jsonb` | recepção, gerência | global; dia; `config_dia` | CONFIG | 42501, 22023, RS005, RS001, RS017, RS003 |
 | F27 `alterar_horario_servico(time, integer, boolean, bigint) → jsonb` | gerência | global exclusiva; `horarios_servico` | CONFIG | 42501, 22023, RS001, RS003 |
 | F28 `alterar_config_sistema(jsonb, bigint) → jsonb` | gerência | global exclusiva; `config_sistema` | CONFIG | 42501, 22023, RS001, RS003 |
 
-Internas, sem `EXECUTE` para papéis de API: `posicoes_ocupadas(time, date)` e `bloqueios_semanais_validos(jsonb)`.
+Internas, sem `EXECUTE` para papéis de API: `posicoes_ocupadas(time, date, date)` e `bloqueios_semanais_validos(jsonb)`.
 
 Dependências incluídas porque os contratos exigem:
 - **G01 em `mesas`** (decisão já ratificada S2-D24). Sem ela `versao` não incrementava e a F41 não teria controle de versão. A matriz E2 não tinha item para essa falta: é uma omissão do diagnóstico da S2.5.
 - **`ler_reservas` (F32)**: `conflito_mesa` passa a marcar reservas de hoje em diante, sem atendimento, atribuídas a mesa desativada. Assinatura e privilégios inalterados.
+
+## 2.1 Revisão final (2026-12-27)
+
+Fail-before no commit `5dadd9c` (4 testes vermelhos em PG 17); correção em `698109a`, nas migrations ainda não integradas.
+
+| Item | Defeito confirmado | Correção e prova |
+|---|---|---|
+| REL-Q1 | F36 editava cadastro anonimizado | `RS006` para todo perfil, após as travas; nada muda (dados, versão, log); concorrência com anonimização simulada; `anonimizado_em` no pedido continua 22023; cadastro normal e novo seguem livres |
+| FF1-02 | F28 ignorava atendimento em curso iniciado em dia anterior | conta as posições que ele ocupa além das linhas base; encerrado não conta; F26 já recusava data passada e F27 já considerava o atendimento |
+| FF1-02 | F27 e F28 usavam a data do início da transação: após esperar na virada, o dia anterior encerrado ainda bloqueava | o dia é apurado depois das travas nas três funções (teste simula o atraso substituindo `dia_operacional()`) |
+| FF1-03 | um `.sql` fora do padrão `20261226…_ff1_` passava pela suíte | N00 exige o diretório exatamente igual ao manifesto (demonstrado com arquivo intruso: a suíte anterior passava, a nova falha) |
+
+`config_sistema.capacidade` e `mesas` continuam sem regra comercial. Um atendimento esquecido aberto segue contando como ocupação até ser encerrado.
 
 ## 3. Correção da CHECK de room service
 
@@ -59,7 +72,7 @@ Sem `EXECUTE` para PUBLIC nem `rotina_no_show`; nenhuma escrita direta nas tabel
 
 ## 7. Suítes
 
-Executadas localmente no commit `58002bc` (PostgreSQL 17.12 em Docker): `test:pg`, `test:pg:harness` 33/33, S2.3a–e 15, 9, 13, 11 e 22, `test:s2-4` 38/38, `test:s2-4b` 50/50, `test:s2-5` 51/51, `test:ff1` 19/19, `test:f2-1b2` 56/56, diferencial 13/13, `test:sql`, replay 41/41 `APROVADO_COM_RESSALVAS` (ressalva histórica de um arquivo com BEGIN/COMMIT próprio). Vitest 889, 860 aprovados, 29 falhas; detector: 0 novas, 0 removidas, 0 alteradas. Vitest local rodou fora do contêiner isolado da CI. O resultado da CI do SHA final fica registrado no PR.
+Executadas localmente no commit `698109a` (PostgreSQL 17.12 em Docker): `test:pg`, `test:pg:harness` 33/33, S2.3a–e 15, 9, 13, 11 e 22, `test:s2-4` 38/38, `test:s2-4b` 50/50, `test:s2-5` 51/51, `test:ff1` 23/23, `test:f2-1b2` 56/56, diferencial 13/13, `test:sql`, replay 41/41 `APROVADO_COM_RESSALVAS`. Vitest 889, 860 aprovados, 29 falhas; detector: 0 novas, 0 removidas, 0 alteradas. Vitest local rodou fora do contêiner isolado da CI. O resultado da CI do SHA final fica registrado no PR.
 
 ## 8. Pendências E2
 
@@ -75,7 +88,9 @@ Escolhas conservadoras feitas onde a EEP é omissa ou ambígua; cada uma pode se
 4. **F41:** identificador novo apenas numérico (1 a 9999); `ROOM` não pode ser criada, ativada nem desativada; duplicado, inexistente ou já na situação pedida retornam 22023.
 5. **F35:** ação inválida retorna 22023 (a EEP só lista 42501).
 6. **F26:** a data é comparada ao relógio de `America/Sao_Paulo` depois das travas, para a espera não atravessar a meia-noite.
-7. **F36 em hóspede anonimizado:** a EEP não diz; a edição continua permitida. Decisão do proprietário em 2026-12-27 (REL-D5): registro anonimizado não admite edição operacional. **Essa proteção ainda não existe**; a correção aguarda autorização (`docs/REL-cliente-relacionamento.md`, REL-Q1).
+7. **F36 em hóspede anonimizado:** resolvido por REL-D6 (`RS006`).
+
+Aprovados pelo proprietário em 2026-12-27: mesas numeradas de 1 a 9999, proteção da `ROOM`, 22023 para ação inválida na F35 e 42501 para falta de autorização. Relacionamento com clientes: `docs/REL-cliente-relacionamento.md` e `docs/REL-adendo-proposto.md`.
 
 ## 10. Limitações e impacto na próxima fatia
 

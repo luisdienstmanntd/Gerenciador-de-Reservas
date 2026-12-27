@@ -1386,3 +1386,10 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Arquivos afetados: `docs/REL-cliente-relacionamento.md`, `IA_ESTADO.md`, `docs/FF1-relatorio.md`, checkpoint da FF1. Relacionados: PL-2026-12-26-045. Substitui: —.
 - Registrado: REL-D1..D5. Diagnóstico: indicadores são calculáveis a partir das reservas, mas nome, apartamento, código e telefone não são preservados por reserva; o app atual une e divide cadastros; a base nova não tem busca de clientes; a proteção de anonimizado não existe; o histórico hospedado não está coberto (E-13).
 - Sem mudança de código, banco ou EEP. Próxima ação: decisões REL-Q1..Q7 e auditoria independente.
+
+## PL-2026-12-27-047 — FF1: revisão final (REL-Q1, FF1-02, FF1-03) e decisões de relacionamento (PR #50, draft)
+- Data: 2026-12-27. Status: aguardando auditoria. Tipo: correção e decisão de negócio. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: migrations `20261226100100` e `100200`, `scripts/ff1/`, manifesto FF1, `docs/REL-*`, `docs/FF1-*`, checkpoint, `IA_ESTADO.md`. Relacionados: PL-2026-12-27-046. Substitui: —.
+- F36 recusa anonimizado (`RS006`); capacidade coerente com o dia operacional; suíte exige a cadeia exata. REL-D6..D12 registradas; adendo proposto, não ratificado.
+- Evidências: fail-before `5dadd9c`; código `698109a`: `test:ff1` 23/23, suítes anteriores verdes, replay 41/41, Vitest 889/860/29 sem novas regressões; cadeia de 41 `d158713e4ac42049e491d1447b0078e07911120025ce1bb4089932a76a2e5776`.
+- Próxima ação: auditoria independente do ChatGPT e nova autorização do proprietário.

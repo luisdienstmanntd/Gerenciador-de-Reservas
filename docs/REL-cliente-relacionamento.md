@@ -12,6 +12,18 @@ Requisito novo do proprietário (2026-12-27) e análise de impacto. Documento in
 | REL-D4 | Pesquisar e reutilizar cliente antes de nova reserva; nome não é identificador único; **sem fusão automática**. |
 | REL-D5 | Anonimização automática suspensa até a E-09. Registro anonimizado não admite edição operacional. Inativo não é anonimizado. Nada é anonimizado, excluído ou alterado agora. |
 
+Decisões de 2026-12-27 sobre as perguntas do §7:
+
+| Id | Decisão |
+|---|---|
+| REL-D6 (Q1) | Proteção de anonimizado na F36 autorizada e implementada no PR #50 (`RS006`). |
+| REL-D7 (Q2) | Alternativa B como diretriz; cópia de dados pessoais limitada ao necessário; só planejamento. |
+| REL-D8 (Q3) | Visita: reserva real, não cancelada, `chegou`, uma por cliente e data; room service à parte; acompanhantes podem ser identificados no futuro. |
+| REL-D9 (Q5) | Preservar o histórico **real**; fictícios não alimentam indicadores; antes de substituir a base, decisão específica sobre registros reais, backup, validação e migração. Sem acesso, backup ou migração autorizados agora. |
+| REL-D10 (Q4) | O tipo passará a ser da reserva; **RS016 permanece** até adendo aprovado e auditado. |
+| REL-D11 (Q6) | Faixas iniciais de habitué configuráveis pela gerência (adendo §6); classificação calculada, nunca gravada. |
+| REL-D12 (Q7) | Recepção e gerência: busca, histórico, visitas, última visita, reutilização. Osteria: avaliar visão limitada ao cliente da reserva, sem telefone nem financeiro. Financeiro: sem acesso. Landing page: não revela existência nem une. Sem mudança de permissões agora. |
+
 ## 2. Diagnóstico
 
 ### 2.1 Já contemplado
@@ -38,8 +50,8 @@ Portanto os indicadores de REL-D2 podem ser **calculados** a partir de `reservas
 | R9 | **Não há como pesquisar clientes na base nova.** `hospedes` é fechada; só se chega a um hóspede pelas reservas de um intervalo (F32) e nenhuma função da EEP faz busca. | EEP §6, §8.3 | alta para REL-D4 |
 | R10 | **A única reconstrução possível do contexto antigo é o log**, que terá retenção definida pela E-09. | F31 | média |
 
-### 2.3 Anonimização: a proteção citada em REL-D5 ainda não existe
-Não há hoje nenhuma regra que impeça editar um registro com `anonimizado_em` preenchido: nem gatilho, nem restrição, nem verificação na F36 (que só recusa **gravar** esse campo). Também não há rotina de anonimização, então nenhum registro da base nova está anonimizado. **Para cumprir REL-D5 é preciso uma correção** (recusar na F36 a edição de registro anonimizado); ela não foi feita porque migrations para este requisito dependem de aprovação.
+### 2.3 Anonimização
+Na análise inicial não havia proteção alguma. Com REL-D6, a F36 passou a recusar qualquer alteração de cadastro com `anonimizado_em` preenchido, para todos os perfis, conferindo o estado depois das travas. Continua não havendo rotina de anonimização nem reversão. F20/F21 deverão recusar reutilizar cadastro anonimizado.
 
 ### 2.4 A F36 está preparada?
 Em parte. Mantém a identidade e audita, mas: sobrescreve o contexto de estadias passadas (R2), induz à duplicação no caso de room service (R6), não protege anonimizado (2.3) e não oferece busca (R9).
@@ -64,16 +76,8 @@ Em parte. Mantém a identidade e audita, mas: sobrescreve o contexto de estadias
 
 **Recomendação: B.**
 
-## 5. Proposta (B), a detalhar só após aprovação
-
-- **Cadastro (`hospedes`):** identidade, nome e telefone atuais. `apto`, `codigo_reserva` e `tipo` ficam apenas como último valor conhecido, para preencher o formulário.
-- **Reserva:** copiar, na criação, nome, apartamento, código e telefone de contato, ao lado de `tipo_cliente`. Editáveis só naquela reserva (cobre "código agora, apartamento depois"); reservas passadas seguem a regra de correção pela gerência.
-- **Tipo por reserva:** F20/F21 informam o tipo da reserva; assim a RS016 pode deixar de ser necessária (R6, R7).
-- **Revinculação:** trocar o cliente de uma reserva preserva o contexto copiado.
-- **Busca:** função para recepção e gerência que devolve **candidatos** (nome, telefone normalizado) com a data da última visita; a escolha é sempre explícita. Telefone não é único.
-- **Visita (proposta):** reserva real, não cancelada, com `status_recepcao = 'chegou'`, contada **uma vez por data**. Room service a decidir. Acompanhantes não são identificados: conta só para o titular.
-- **Indicadores e habitué:** consulta derivada; o limiar de habitué é configuração, não dado gravado.
-- **Landing page:** nunca unir automaticamente nem revelar se um cliente existe; a reserva pública entra como registro a confirmar e associar pela recepção.
+## 5. Proposta (B)
+Detalhada em `docs/REL-adendo-proposto.md` (não ratificada), que revê o conjunto de campos copiados: apartamento e código, além do tipo já existente; nome e telefone não.
 
 ## 6. Impacto
 
@@ -87,26 +91,11 @@ Em parte. Mantém a identidade e audita, mas: sobrescreve o contexto de estadias
 | E-09 | Passa a abranger cadastro, cópias nas reservas, log, `obs` e textos de notificação. Precisa dizer se o histórico agregado sobrevive à anonimização. |
 | Indicadores e Power BI | V02/V03 não mudam. Relacionamento é dado pessoal: fora do BI até a E-01. |
 
-## 7. Decisões que o proprietário precisa tomar
+## 7. Perguntas respondidas
+REL-Q1 a Q7 foram respondidas em 2026-12-27 (REL-D6..D12, §1). Permanecem abertas: aprovação do adendo, E-09, E-01 e a decisão específica sobre registros reais antes de qualquer troca de base.
 
-| Id | Pergunta | Recomendação |
-|---|---|---|
-| REL-Q1 | Autoriza, no PR #50, a migration que recusa editar registro anonimizado? | sim |
-| REL-Q2 | Adota a alternativa B (com adendo à EEP)? | sim |
-| REL-Q3 | O que é visita: só chegada registrada? room service conta? duas reservas no mesmo dia contam uma? | chegada; room service fora; uma por data |
-| REL-Q4 | O tipo passa a ser da reserva, revendo a RS016? | sim |
-| REL-Q5 | O histórico do sistema atual deve ser preservado (reabre a E-13)? Inclui revisar uniões e divisões já existentes. | sim, preservar uma cópia antes de qualquer troca de base; migração em etapa própria |
-| REL-Q6 | Quantas visitas, em que período, definem habitué? | decidir depois; não bloqueia o modelo |
-| REL-Q7 | Quem pode ver o histórico de relacionamento? | gerência e recepção |
-
-## 8. Sequência recomendada
-1. Decidir REL-Q1 a Q5. A Q5 é independente e deve vir antes de qualquer corte do sistema atual.
-2. Correção de anonimizado (REL-Q1).
-3. Adendo à EEP (identidade × contexto, visita, RS016).
-4. Migration do contexto na reserva, F02 e F32.
-5. Busca de clientes, F20 e F21.
-6. F14 (chegada), depois indicadores e habitué.
-7. E-09 antes da F4; associação da landing page junto da F4/F5a.
+## 8. Sequência
+A do `docs/REL-adendo-proposto.md` §7.
 
 ## 9. Limites desta análise
 Feita sobre o código e a especificação; o banco hospedado não foi consultado, então não se sabe **quantos** cadastros já estão unidos ou divididos.
