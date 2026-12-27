@@ -1,0 +1,113 @@
+{
+  "descricao": "Evolução incremental das pendências E2 após a FF1. A matriz histórica de 500 itens (docs/S2.5-matriz-e2.json) NÃO é reescrita: ela descreve a cadeia de 37.",
+  "baseSha256Matriz": "44bdfba78ad99d4603c3f5ffc1c7f4a0e723b3d890a22a686f311de969ceb172",
+  "cadeia": 41,
+  "itens": [
+    {
+      "id": "CHK:reservas:7",
+      "antes": {
+        "veredito": "ausente",
+        "classe": "B",
+        "criticidade": "media",
+        "grupo": "nenhum"
+      },
+      "depois": "implementado",
+      "objeto": "reservas_fora_grade_roomservice_check",
+      "teste": "N01, N02, RS01"
+    },
+    {
+      "id": "FUN:F26",
+      "antes": {
+        "veredito": "ausente",
+        "classe": "C",
+        "criticidade": "media",
+        "grupo": "pendencia"
+      },
+      "depois": "implementado",
+      "objeto": "public.alterar_config_dia(date,jsonb,bigint)",
+      "teste": "N01, PERM, F26, ATOM"
+    },
+    {
+      "id": "FUN:F27",
+      "antes": {
+        "veredito": "ausente",
+        "classe": "C",
+        "criticidade": "media",
+        "grupo": "pendencia"
+      },
+      "depois": "implementado",
+      "objeto": "public.alterar_horario_servico(time,integer,boolean,bigint)",
+      "teste": "N01, PERM, F27, ATOM"
+    },
+    {
+      "id": "FUN:F28",
+      "antes": {
+        "veredito": "ausente",
+        "classe": "C",
+        "criticidade": "media",
+        "grupo": "pendencia"
+      },
+      "depois": "implementado",
+      "objeto": "public.alterar_config_sistema(jsonb,bigint)",
+      "teste": "N01, PERM, F28, ATOM"
+    },
+    {
+      "id": "FUN:F35",
+      "antes": {
+        "veredito": "ausente",
+        "classe": "C",
+        "criticidade": "media",
+        "grupo": "pendencia"
+      },
+      "depois": "implementado",
+      "objeto": "public.registrar_evento_sessao(text)",
+      "teste": "N01, PERM, F35, ATOM"
+    },
+    {
+      "id": "FUN:F36",
+      "antes": {
+        "veredito": "ausente",
+        "classe": "C",
+        "criticidade": "media",
+        "grupo": "pendencia"
+      },
+      "depois": "implementado",
+      "objeto": "public.salvar_hospede(uuid,jsonb,bigint)",
+      "teste": "N01, PERM, F36, ATOM"
+    },
+    {
+      "id": "FUN:F41",
+      "antes": {
+        "veredito": "ausente",
+        "classe": "C",
+        "criticidade": "media",
+        "grupo": "pendencia"
+      },
+      "depois": "implementado",
+      "objeto": "public.administrar_mesa(text,text,bigint)",
+      "teste": "N01, PERM, F41, ATOM"
+    }
+  ],
+  "decisoes": [
+    {
+      "id": "LAC:L-11",
+      "antes": {
+        "veredito": "nao_verificavel",
+        "classe": "G",
+        "criticidade": "baixa",
+        "grupo": "decisao"
+      },
+      "depois": "decidido pelo proprietário (FF1-D2): leitura restrita, §8.3; nenhum privilégio alterado",
+      "teste": "PERM"
+    }
+  ],
+  "complementos": [
+    {
+      "id": "S2-D24 (G01 em mesas)",
+      "antes": "sem item na matriz E2 (omissão do diagnóstico)",
+      "depois": "implementado",
+      "objeto": "trg_g01_controle_atualizacao em public.mesas",
+      "teste": "N01, F41"
+    }
+  ]
+}

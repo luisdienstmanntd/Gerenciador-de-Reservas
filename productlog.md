@@ -1372,3 +1372,24 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - S2.5: especificação esperada registrada antes da captura; 482 itens (345 A, 1 B, 28 C, 59 D, 16 E, 17 F, 16 G, 0 H). Bloqueador: o legado de unicidade de notificação impede G09 e as notificações da F11b. Defeito: falta a CHECK de `fora_grade_roomservice`. EEP, rastreabilidade e as 37 migrations inalteradas. Relatório `docs/S2.5-relatorio.md`.
 - Próxima ação: auditoria independente do ChatGPT e nova autorização do proprietário. S2.5 não homologada.
 - Revisão corretiva E2-01..E2-05 (mesmo PR #49, sobre `3f80957`): comparador deixa de aceitar objetos por nome e de absorver concessões a `service_role`; auditoria comparada gatilho a gatilho; classe D restrita a ratificação explícita. Resultado: 500 itens (403 A, 1 B, 28 C, 9 D, 16 E, 4 F, 39 G). Nenhuma divergência nova no banco; 23 divergências aguardam ratificação ou revisão. Substitui a contagem de 482 itens acima.
+
+## PL-2026-12-26-045 — FF1: primeira fatia funcional pós-E-07 (PR draft)
+- Data: 2026-12-26. Status: aguardando auditoria. Tipo: funcionalidade de banco. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: migrations `20261226100000`–`100300`, `scripts/ff1/`, `package.json`, `.github/workflows/pg-harness.yml`, `scripts/s2-4b/testes-s2-4b.mjs`, `docs/FF1-*`, checkpoints, `IA_ESTADO.md`. Relacionados: PL-2026-12-26-044. Substitui: —.
+- Pós-merge do PR #49: main `fba433bdefd960731af39e6c1860baa26092fda1`; diagnóstico E2 aprovado.
+- Entregue: F35, F36, F41, F26, F27, F28, CHECK de room service, G01 em `mesas` (S2-D24) e sinal de mesa desativada em `ler_reservas`. Cadeia de 41 `7ee90a0d2ec965b83247a24d2ce34390c5ce501cd27a8f9cba8ab65e77cee08e`. Decisões FF1-D1..D6 no `IA_ESTADO.md`.
+- Evidências: commit de código `58002bc`: `test:ff1` 19/19, suítes anteriores verdes, replay 41/41, Vitest 889/860/29 sem novas regressões. Sem hospedado, merge ou deploy.
+- Próxima ação: auditoria independente do ChatGPT e nova autorização do proprietário.
+
+## PL-2026-12-27-046 — REL: identidade do cliente e histórico de visitas (requisito e análise)
+- Data: 2026-12-27. Status: aguardando decisões. Tipo: requisito de negócio. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: `docs/REL-cliente-relacionamento.md`, `IA_ESTADO.md`, `docs/FF1-relatorio.md`, checkpoint da FF1. Relacionados: PL-2026-12-26-045. Substitui: —.
+- Registrado: REL-D1..D5. Diagnóstico: indicadores são calculáveis a partir das reservas, mas nome, apartamento, código e telefone não são preservados por reserva; o app atual une e divide cadastros; a base nova não tem busca de clientes; a proteção de anonimizado não existe; o histórico hospedado não está coberto (E-13).
+- Sem mudança de código, banco ou EEP. Próxima ação: decisões REL-Q1..Q7 e auditoria independente.
+
+## PL-2026-12-27-047 — FF1: revisão final (REL-Q1, FF1-02, FF1-03) e decisões de relacionamento (PR #50, draft)
+- Data: 2026-12-27. Status: aguardando auditoria. Tipo: correção e decisão de negócio. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: migrations `20261226100100` e `100200`, `scripts/ff1/`, manifesto FF1, `docs/REL-*`, `docs/FF1-*`, checkpoint, `IA_ESTADO.md`. Relacionados: PL-2026-12-27-046. Substitui: —.
+- F36 recusa anonimizado (`RS006`); capacidade coerente com o dia operacional; suíte exige a cadeia exata. REL-D6..D12 registradas; adendo proposto, não ratificado.
+- Evidências: fail-before `5dadd9c`; código `698109a`: `test:ff1` 23/23, suítes anteriores verdes, replay 41/41, Vitest 889/860/29 sem novas regressões; cadeia de 41 `d158713e4ac42049e491d1447b0078e07911120025ce1bb4089932a76a2e5776`.
+- Próxima ação: auditoria independente do ChatGPT e nova autorização do proprietário.
