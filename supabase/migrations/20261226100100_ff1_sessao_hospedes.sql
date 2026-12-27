@@ -25,7 +25,8 @@ begin
   perform aud_interno.registrar_evento_sessao(gen_random_uuid(), p_acao);
 end $$;
 
--- F36 — cadastro (p_id nulo) ou alteração parcial (só as chaves presentes mudam). Sem exclusão; anonimizado_em e campos internos não são aceitos.
+-- F36 — cadastro (p_id nulo) ou alteração parcial (só as chaves presentes mudam). Sem exclusão; anonimizado_em e campos internos não são aceitos;
+-- cadastro anonimizado não é editável (RS006).
 create function public.salvar_hospede(p_id uuid, p_dados jsonb, p_versao_esperada bigint default null) returns jsonb
 language plpgsql volatile security definer set search_path = ''
 as $$
@@ -75,6 +76,10 @@ begin
       select * into v_atual from public.hospedes h where h.id = p_id for update;
     else
       select * into v_atual from public.hospedes h where h.id = p_id for no key update;
+    end if;
+    -- REL-D5: conferido no estado persistido, depois das travas; vale para todos os perfis e não há reversão por aqui
+    if v_atual.anonimizado_em is not null then
+      raise exception 'cadastro anonimizado não admite alteração' using errcode = 'RS006';
     end if;
     if v_atual.versao is distinct from p_versao_esperada then
       raise exception 'versão esperada divergente (esperada %, atual %)', p_versao_esperada, v_atual.versao using errcode = 'RS001';

@@ -1,7 +1,7 @@
 {
   "descricao": "Cadeia após a FF1 (primeira fatia funcional pós-E-07): 37 homologadas + 4 incrementais. Manifestos anteriores preservados.",
   "hashConjuntoCadeia37": "6b20200014a2c231905cd5ac66e302eb6ddf2b1b443f34dc2e684a7fe449f799",
-  "hashConjuntoCadeia41": "7ee90a0d2ec965b83247a24d2ce34390c5ce501cd27a8f9cba8ab65e77cee08e",
+  "hashConjuntoCadeia41": "d158713e4ac42049e491d1447b0078e07911120025ce1bb4089932a76a2e5776",
   "migrations": [
     {
       "arquivo": "20260709133321_initial_schema.sql",
@@ -157,11 +157,11 @@
     },
     {
       "arquivo": "20261226100100_ff1_sessao_hospedes.sql",
-      "sha256": "e1517c894a1040e92d65db1119b4848bd50e7479e84dfe2b2df7d8a9f7f964f3"
+      "sha256": "2ce14a5840c5ef6f53e1ea76b7902dbad937786d5813653d0d768310e01d361d"
     },
     {
       "arquivo": "20261226100200_ff1_configuracoes.sql",
-      "sha256": "8326a3b32a501951ef3accd78b82c82e15983c4aaec88188ae57b973d740a31d"
+      "sha256": "d7988cd34d202421805b800c333f6dd4bbaa522e0770774184034ecc52031ba2"
     },
     {
       "arquivo": "20261226100300_ff1_mesas_leitura.sql",
