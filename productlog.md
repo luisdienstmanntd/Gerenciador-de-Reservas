@@ -1393,3 +1393,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - F36 recusa anonimizado (`RS006`); capacidade coerente com o dia operacional; suíte exige a cadeia exata. REL-D6..D12 registradas; adendo proposto, não ratificado.
 - Evidências: fail-before `5dadd9c`; código `698109a`: `test:ff1` 23/23, suítes anteriores verdes, replay 41/41, Vitest 889/860/29 sem novas regressões; cadeia de 41 `d158713e4ac42049e491d1447b0078e07911120025ce1bb4089932a76a2e5776`.
 - Próxima ação: auditoria independente do ChatGPT e nova autorização do proprietário.
+
+## PL-2026-12-27-048 — FF1 integrada; REL-01: especificação de identidade, contexto e habitués (PR draft)
+- Data: 2026-12-27. Status: aguardando auditoria. Tipo: integração e especificação. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: `docs/REL-*`, checkpoints, `IA_ESTADO.md`. Relacionados: PL-2026-12-27-047. Substitui: a regra única de "revincular" do adendo v1.
+- PR #50 integrado (main `f5bd4c5`) e homologado. Direção do adendo aprovada; separados duplicidade, troca de titular e vínculo errado; plano da REL-02 proposto. Nada ratificado além da direção.
+- Sem código, migration, banco ou EEP. Próxima ação: auditoria independente e decisões P1–P8 e E9-1..E9-3.
