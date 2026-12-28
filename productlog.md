@@ -1405,3 +1405,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Arquivos afetados: `docs/REL-*`, checkpoint da REL-01, `IA_ESTADO.md`. Relacionados: PL-2026-12-27-048. Substitui: a recomendação de manter `roomservice` como tipo e os itens revisados da v2.
 - Aprovadas: P1, P3, P4, P7, E9-1 (finalidade), E9-2 (princípio, sem exceção ao G08), E9-3 (direção). Direção sem forma física aprovada: P2 (preferência por separar modalidade), P5, P6, P8.
 - Sem código, migration, banco, workflow ou EEP. Próxima ação: nova auditoria independente e autorização do proprietário.
+
+## PL-2026-12-28-050 — REL-01: decisões finais P2, P4, P5, P6 e revisão REL-H09..H12 (PR #51, draft)
+- Data: 2026-12-28. Status: aguardando auditoria. Tipo: decisão de negócio e especificação. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: `docs/REL-*`, checkpoint da REL-01, `IA_ESTADO.md`. Relacionados: PL-2026-12-28-049. Substitui: transição B1–B3 e o marcador `titular_presente`.
+- Aprovados: categoria e modalidade independentes em fatia própria antes da FF2; solicitante ausente na reserva; presença em três estados; entrega confirmada; correção de identidade após chegada ou com pagamento só pela gerência; `principal_id` na REL-02; F21 sem substituição; ordem de travas; direção do log condicionada à E-09.
+- Sem código, migration, banco ou EEP. Próxima ação: auditoria independente e autorização do proprietário.

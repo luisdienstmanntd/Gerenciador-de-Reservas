@@ -11,21 +11,24 @@ Marcas: **[A]** aprovado; **[PD]** preferência ou direção do proprietário, s
 | Análise (PR #50) | `REL-cliente-relacionamento.md`: REL-D1..D12, diagnóstico |
 | Adendo v1 (PR #50) | contexto na reserva; REL-AC-01..10 |
 | v2 (PR #51, `33baeeb`) | três cenários de vínculo, busca, visitas, travas, P1–P8; recomendava manter `roomservice` como tipo |
-| v3 (revisão REL-H01..H08) | registra as decisões de 2026-12-28; terceiros, matriz de substituição, invariantes de `principal_id`, modalidade, busca, privacidade, concorrência e transição |
+| v3 (REL-H01..H08, `71356b0`) | terceiros, matriz de substituição, `principal_id`, modalidade, busca, privacidade, concorrência |
+| v4 (REL-H09..H12) | decisões finais do proprietário; transição em fatia única, presença em três estados, permissões com precedência, contratos de retorno |
 
-| Id | Decisão do proprietário (2026-12-28) | Estado |
+| Id | Decisão do proprietário (2026-12-28, vigente) | Estado |
 |---|---|---|
-| P1 | identidade em `hospedes`, contexto na reserva; `apto_reserva`, `codigo_hospedagem`; sem cópia automática; nome e telefone só no cadastro | **[A]** |
-| P2 | categoria e modalidade são conceitos distintos; preferência por separar | **[PD]** física não aprovada |
-| P3 | `principal_id` reversível, só gerência, motivo, auditoria, confirmação, concorrência; sem reescrever reservas | **[A]** com proteções |
-| P4 | troca de titular só antes da chegada e do atendimento, não cancelada, sem no-show, data ≥ hoje; com pagamento, só gerência e justificativa; nada pessoal transferido automaticamente; correção com contrato próprio | **[A]** com restrições |
-| P5 | separar solicitante de titular que comparece; contato do solicitante quando necessário; ausente e acompanhantes não identificados não recebem visita | **[PD]** |
-| P6 | room service à parte; só entrega confirmada; sem usar `chegou` | **[PD]** |
-| P7 | classificação pelas visitas anteriores; faixas configuráveis; total separado | **[A]** |
-| P8 | Osteria vê só quantidade anterior e classificação, das reservas já autorizadas | **[PD]** futura |
-| E9-1 | finalidade das duas colunas, inclusive no log | **[A]** finalidade |
-| E9-2 | privacidade alcança as cópias na auditoria | **[A]** princípio; **sem** alteração do log nem exceção ao G08 |
-| E9-3 | manter agregados não identificáveis; o identificável segue retenção e acesso | **[A]** direção |
+| P1 | identidade em `hospedes`, contexto na reserva, sem cópia automática; nome e telefone só no cadastro | **[A]** |
+| P2 | categoria e modalidade independentes, em fatia própria **antes da FF2** | **[A]** |
+| P3 | `principal_id` reversível, só gerência, com proteções; estrutura na REL-02, sem unificação | **[A]** |
+| P4 | correção de identidade após chegada ou com pagamento registrado: só gerência, com justificativa; substituição após chegada proibida a todos | **[A]** |
+| P5 | nome e contato do solicitante ausente na reserva, sem cadastro; presença confirmada, ausente ou não confirmada; só a confirmada gera visita | **[A]** |
+| P6 | entrega de room service confirmada com data e hora; pedidos e dias separados; não é visita presencial | **[A]** |
+| P7 | classificação pelas visitas anteriores; faixas configuráveis | **[A]** |
+| P8 | Osteria vê só quantidade anterior e classificação | **[PD]** futura |
+| R2 | F21 não substitui cliente; ordem global de travas com `hospedes` por último | **[A]** |
+| E9-1 a E9-3 | finalidade; princípio de alcançar a auditoria; agregados preservados | **[A]** nos limites anteriores |
+| E9-4 | dados pessoais fora do log imutável | **[A] direção**, condicionada à especificação e aprovação da E-09 |
+
+Nenhuma aprovação acima autoriza implementação.
 
 ## 1. Modelo de identidade e contexto
 
@@ -35,7 +38,7 @@ Marcas: **[A]** aprovado; **[PD]** preferência ou direção do proprietário, s
 | Contato atual | `hospedes.nome`, `telefone` **[A]** |
 | Contexto da hospedagem | `reservas.apto_reserva`, `codigo_hospedagem` **[A]** |
 | Dados da reserva | data, horário, paxs, mesa, categoria, modalidade |
-| Solicitante | contato próprio na reserva, quando diferente do titular **[PD]** |
+| Solicitante ausente | nome e contato na reserva **[A]** |
 | Atendimento | salão: chegada e tempos; room service: entrega confirmada |
 | Histórico e indicadores | derivados; nada gravado **[A]** |
 
@@ -54,87 +57,95 @@ Toda escrita passa por função, com auditoria F31.
 - Sugestão não confirmada não vira histórico. Reserva criada só com o código é completada depois, uma a uma, sem tocar outras reservas.
 - Nome e telefone não são copiados: a correção de grafia vale para todas as visitas e o valor anterior fica no log.
 
-## 1-A. Solicitante, titular, presença e acompanhantes (REL-H01)
+## 1-A. Solicitante, titular, presença e acompanhantes (REL-H01, H10)
 
 | Papel | Definição | Recebe visita |
 |---|---|---|
-| Solicitante | quem pede a reserva | só se for também o titular |
-| Titular (`hospede_id`) | quem se espera que compareça e receba o histórico | sim, com presença |
-| Presença confirmada | chegada (F14) do grupo **e** titular presente | — |
+| Solicitante | quem pede; quando não é o titular e não vem, só nome e contato na reserva, **sem cadastro [A]** | não |
+| Titular (`hospede_id`) | quem se espera que compareça | só com presença **confirmada** |
 | Acompanhante | demais pessoas | não, sem identificação própria |
 
-| Alternativa | Dados | Avaliação |
-|---|---|---|
-| T1: titular = quem comparece; `solicitante_nome` e `solicitante_contato` na reserva só quando for outra pessoa | mínimos, sem cadastro | **[R]** |
-| T2: `solicitante_id` apontando para `hospedes` | cria cadastro de quem pode nunca vir | mais dado e retenção |
-| T3: titular = solicitante, com marcador de ausência | não identifica quem veio | rejeitada: o histórico de B se perde |
+**Coluna `presenca_titular` [A estados; nome R]:** `nao_confirmada` (padrão), `confirmada`, `ausente`; obrigatória em reserva real, nula nas demais linhas.
 
-**Reserva de A para B:** `hospede_id` = B; contato de A nos campos do solicitante. A não recebe visita porque não é titular.
-
-| Caso | Tratamento |
+| Regra | Efeito |
 |---|---|
-| solicitante também participa | visita é do titular; se A é a referência do grupo, registrar A como titular. Só uma pessoa por reserva recebe visita nesta versão |
-| solicitante não participa | não é titular; sem visita |
-| titular substituído | §2-B; o solicitante é confirmado ou limpo |
-| casal | titular conta; a outra pessoa é acompanhante |
-| presente, com o nome conhecido | titular = presenteado; solicitante = quem presenteia |
-| presente, sem saber quem virá | titular = solicitante com `titular_presente = false` até haver troca de titular **[R/P]** |
-| feita pela recepção do hotel | titular = hóspede; o hotel não é solicitante pessoa: a autoria já fica no log |
-| landing page | quem preenche declara o titular; vínculo a cadastro existente só pela recepção; até lá há cadastro novo, agrupável depois |
+| nada a infere | criação, edição, chegada sem resposta e início de atendimento **não** a tornam confirmada |
+| quem informa | recepção e gerência; na chegada (F14a) também a Osteria **[P5c]** |
+| `confirmada` | só com chegada registrada e modalidade salão (CHECK) |
+| chegada desfeita (F12) ou troca/correção de titular | volta a `nao_confirmada`; na correção, a gerência pode confirmar no mesmo pedido |
+| room service | sempre `nao_confirmada`: presença não se aplica |
 
-**Presença e F14 [R]:** F14a registra a chegada do grupo e presume o titular. Se quem chegou é outra pessoa identificada, fazer a troca de titular **antes** de registrar a chegada (P4); se já registrada, usar a correção (§2-C). Se o titular não veio e ninguém é identificado, recepção ou gerência marcam `titular_presente = false` (coluna nova, padrão verdadeiro, **[P]**): a reserva segue atendida e não gera visita. Criação com F20; marcador junto de F14 (FF4).
-
-## 2. Agrupar, substituir e corrigir (REL-H02)
-
-Três operações, três funções, nunca uma genérica. A F21 deixa de aceitar `hospede_id` **[R]** (diverge da EEP §10 e §6.3.8: precisa de ratificação).
-
-| | A. Agrupar duplicados | B. Substituir titular | C. Corrigir pessoa selecionada |
+| Caso | Titular | Presença | Visita |
 |---|---|---|---|
-| Situação | dois ids, uma pessoa | outra pessoa assume | engano de cadastro (homônimo) |
-| Reserva | não é alterada | muda `hospede_id` | muda `hospede_id` |
+| A reserva para B, B vem | B (A nos campos do solicitante) | confirmada na chegada | B |
+| titular não vem, sem substituto | o registrado | ausente | ninguém |
+| grupo chega, não se sabe se o titular veio | o registrado | não confirmada | ninguém, até confirmar |
+| solicitante vem e não é o titular | o titular | do titular | só o titular; o solicitante é acompanhante |
+| solicitante é a referência do grupo | o próprio solicitante | confirmada | solicitante |
+| casal | titular | do titular | só o titular |
+| presente sem saber quem virá | solicitante | não confirmada | ninguém; substituir **antes** da chegada |
+| chega outra pessoa identificada | substituir antes de registrar a chegada | — | a nova pessoa |
 
-### Matriz de autorização
-| Condição da reserva | B: recepção | B: gerência | C: recepção | C: gerência |
+Reserva do hotel: titular é o hóspede. Landing page: declara o titular; nenhum vínculo automático. Depois da chegada não há substituição: se o titular não veio, marca-se `ausente`; a correção de identidade vale apenas para **engano** de identificação.
+
+**FF2 × FF4:** a FF2 cria a coluna e os campos do solicitante; a F20 não aceita presença e toda reserva nasce `nao_confirmada`. A FF4 é a única que passa a confirmá-la. Entre as duas não há indicador, então nada é contado por omissão. Reservas atendidas sem confirmação formam uma pendência para recepção, sob pena de subcontar.
+
+## 2. Agrupar, corrigir, substituir e alterar (REL-H02, H11)
+
+Quatro operações distintas. A F21 não troca `hospede_id` **[A]**.
+
+| | A. Agrupar duplicados | C. Corrigir identidade | B. Substituir titular | D. Alterar cadastro (F36) |
 |---|---|---|---|---|
-| futura ou de hoje, `aguardando`, sem tempos, sem pagamento registrado | sim | sim | sim | sim |
-| idem, **com** pagamento registrado | não | sim, justificativa | não **[R]** | sim |
-| chegada registrada, hoje | não | **não** | sim **[R]** | sim |
-| atendimento iniciado ou encerrado | não | **não** | hoje: sim **[R]** | sim |
-| cancelada ou no-show, hoje ou futura | não | **não** | sim | sim |
-| data anterior a hoje, qualquer estado | não | **não** | não | sim, como `CORRECAO` |
-| titular atual ou novo anonimizado | não | não | não | não |
+| Situação | dois ids, uma pessoa | a reserva foi atribuída por engano | outra pessoa assume de fato | grafia, telefone da mesma pessoa |
+| `hospede_id` | inalterado | muda | muda | inalterado |
+| Presença | inalterada | volta a não confirmada (gerência pode confirmar) | volta a não confirmada | inalterada |
 
-A gerência **não** pode fazer qualquer troca: B é proibida para todos fora da primeira e segunda linhas. Motivo obrigatório em B e C. Agrupamento (A): só gerência, qualquer estado das reservas, pois não as altera.
+D nunca transforma o cadastro em outra pessoa. A: só gerência, motivo obrigatório. D: recepção e gerência, menos anonimizado.
 
-**Pagamento registrado [R/P]:**
+### Matriz de B e C
+| Condição da reserva | B recepção | B gerência | C recepção | C gerência |
+|---|---|---|---|---|
+| hoje ou futura, antes da chegada, sem tempos, sem restrição financeira | sim | sim | sim | sim |
+| idem, com restrição financeira | não | sim, justificativa | não | sim |
+| chegada registrada ou presença informada | não | **não** | não | sim |
+| atendimento iniciado ou encerrado; room service entregue | não | **não** | não | sim |
+| cancelada ou no-show, hoje ou futura, sem restrição financeira | não | **não** | sim | sim |
+| data anterior a hoje | não | **não** | não | sim, `CORRECAO` |
+| titular atual ou novo anonimizado; novo secundário | não | não | não | não |
 
-| Valor | Considerado | Motivo |
+Motivo obrigatório em B e C, para qualquer perfil.
+
+**Precedência (a primeira que se aplicar recusa):**
+1. perfil sem acesso à operação — `42501`;
+2. depois das travas: cadastro anonimizado ou secundário — `RS006`;
+3. versão divergente — `RS001`;
+4. estado que proíbe a operação para todos — `RS004`;
+5. data passada sem ser gerência — `RS005`;
+6. chegada, atendimento ou restrição financeira sem ser gerência — `42501`;
+7. motivo ou confirmação de campo ausente — `22023`.
+
+### Informação financeira
+| Sinal | Classe | Restringe a gerência |
 |---|---|---|
-| `pagamento` nulo ou `pendente` | não | nada registrado |
-| `pagamento` `pago` | sim | |
-| `pagamento` `direto` | sim | acerto fora do sistema; conservador |
-| `deposito_retido` verdadeiro | sim | há depósito |
-| `deposito_retido` falso | sim | houve decisão sobre um depósito |
-| `deposito_retido` nulo | não | sem sinal |
+| pagamento verificado (futuro, F4/F5a) | **comprovado**; não existe hoje | sim |
+| `pagamento = 'pago'` ou `deposito_retido` verdadeiro | **registrado** (marcação operacional, não prova) | sim |
+| `pagamento = 'direto'` ou `deposito_retido` falso | **inconclusivo** | sim **[P4c]**, por cautela |
+| `pagamento` nulo ou `pendente` e depósito nulo | sem registro | não |
 
-Vale o caso mais restritivo dos dois campos. **Nenhuma** operação altera pagamento, estorna, transfere ou reembolsa; os valores permanecem na reserva e a tela avisa a gerência. Sem regra de Mercado Pago.
+Vale o sinal mais restritivo. Nenhuma operação copia, move, estorna ou altera pagamento ou depósito: os campos ficam na **reserva**, a gerência confirma que leu o aviso, o log guarda quem era o titular quando houve a troca, e nenhum histórico financeiro por cliente é derivado desses campos.
 
 ### Dados em B e C
-| Dado | B (outra pessoa) | C (mesma ocasião, cadastro errado) |
+| Dado | B | C |
 |---|---|---|
-| apartamento, código | limpos; só o que for digitado para o novo titular | confirmação explícita obrigatória |
-| categoria, modalidade | informadas de novo | confirmadas |
-| telefone | vem do cadastro novo; nada copiado | idem |
-| `obs`, `obs_atendimento` | **limpos**; texto novo só se digitado. A tela mostra o anterior para o operador decidir o que redigir | escolha explícita manter ou limpar; sem escolha, recusa |
-| restrições alimentares (hoje em `obs`) | perguntar de novo; nunca herdar | confirmar com o cliente |
-| dados do cadastro | ficam no cadastro anterior | ficam em cada cadastro |
+| apartamento, código | limpos; só o digitado para o novo titular | confirmação explícita |
+| categoria | informada de novo | confirmada |
+| modalidade | da reserva; inalterada | inalterada |
+| telefone | do cadastro novo; nada copiado | idem |
+| `obs`, `obs_atendimento`, restrições alimentares | **limpos**; texto novo só se digitado; a tela mostra o anterior | escolha explícita manter ou limpar |
 | solicitante | confirmar ou limpar | idem |
-| paxs, chd, menu, `avulsa`, mesa | mantidos (são da reserva) | mantidos |
-| pagamento, `deposito_retido` | inalterados | inalterados |
+| paxs, chd, menu, `avulsa`, mesa, pagamento, depósito | inalterados | inalterados |
 
-O valor anterior fica no log (antes e depois).
-
-**Notificações:** o índice legado `notificacoes_reserva_unica` admite uma por reserva e o F06 não regrava (`ON CONFLICT DO NOTHING`). **[R]** B e C atualizam o **texto da mesma linha** (nova reserva ou no-show) com o nome novo e zeram `lido_por`, na mesma operação, auditado como `NOTIFICACAO`. Não insere nem apaga, não mexe no índice e o log mantém o texto anterior (que contém o nome: E-09). Não verificado por execução.
+**Notificações:** o índice legado admite uma por reserva e o F06 não regrava. B e C atualizam o texto da mesma linha e zeram `lido_por`, na mesma operação, como `NOTIFICACAO`. Não verificado por execução.
 
 ## 2-A. `principal_id` (REL-H03)
 Duplicado aponta para o principal; consultas agrupam por `coalesce(principal_id, id)`. FK `hospedes(id)` sem exclusão em cascata.
@@ -178,7 +189,7 @@ Duplicado aponta para o principal; consultas agrupam por `coalesce(principal_id,
 - Duas recepções ao mesmo tempo podem duplicar (homônimos impedem unicidade); corrige-se por A.
 
 ## 4. Visitas e classificação
-**[A]** Visita de salão: reserva real, não cancelada, `status_recepcao='chegou'`, data ≤ hoje, titular presente (§1-A), uma por cliente e data. Referência: `reservas.data`, mesmo que o atendimento passe da meia-noite. Futuras, no-shows, bloqueios e room service fora.
+**[A]** Visita de salão: reserva real, não cancelada, `status_recepcao='chegou'`, data ≤ hoje, `presenca_titular = 'confirmada'` (§1-A), modalidade salão, uma por cliente e data. Referência: `reservas.data`, mesmo que o atendimento passe da meia-noite. Futuras, no-shows, bloqueios e room service fora.
 
 | Indicador na data de referência R | Cálculo |
 |---|---|
@@ -192,37 +203,35 @@ Duplicado aponta para o principal; consultas agrupam por `coalesce(principal_id,
 
 **Classificação [A]:** 0 novo cliente; 1 primeira visita realizada; 2 recorrente; 3–5 habitué; 6–10 habitué frequente; 11+ habitué especial. Faixas futuras configuráveis: começam em 0, contíguas, sem sobreposição, a última sem teto. Nunca gravada no cliente.
 
-## 5. Categoria e modalidade (REL-H04)
-Parecer: **separar (B)** **[R]**, em fatia própria, depois de aprovada.
+## 5. Categoria e modalidade (REL-H04, H09)
+**[A]** Independentes, em fatia própria (**MOD**) entre a REL-02 e a FF2. Substitui as etapas B1–B3 da v3, que deixavam duas fontes e conflitavam com a FF3.
 
-| | A. `roomservice` continua sendo tipo | B. categoria + `modalidade` (`salao`, `room_service`) |
-|---|---|---|
-| "hóspede usando room service" | não representa | representa |
-| entrega (P6) | condicionada a um tipo de cliente | condicionada à modalidade, coerente |
-| RS016 e cadastro | o cadastro continua carregando um serviço | o cadastro deixa de precisar dele |
-| custo | nenhum | alto: `roomservice` aparece em 17 migrations e em cerca de 20 arquivos do app atual |
-| risco | modelo confunde pessoa e serviço | transição com duas fontes; CHECK, J01, F06, F02, F32, vistas e BI |
+- `reservas.tipo_cliente` = **categoria**: hospede, externo, passante, cortesia.
+- `reservas.modalidade` = **serviço**: `salao`, `room_service`; obrigatória em reserva real, nula nas demais.
+- `fora_grade_roomservice` = derivada **somente** da modalidade.
 
-A v2 recomendava A por custo. Muda porque a preferência é B, P6 já exige tratar a modalidade e o custo é **menor agora**: a base nova não tem dados nem função que grave reservas. Depois da FF2 exigirá converter linhas.
+### Fonte de verdade por etapa
+| Etapa | Serviço (room service ou não) | Categoria | Quem escreve |
+|---|---|---|---|
+| hoje e após REL-02 | `tipo_cliente` | `tipo_cliente` | nenhuma função de reserva |
+| após MOD | `modalidade` | `tipo_cliente`, sem `roomservice` | nenhuma função de reserva |
+| FF2 | idem | idem | F20 informa as duas |
+| FF3 | idem | idem | F21 altera, com protocolo 6.3 |
 
-**Transição proposta (expandir, trocar, contrair):**
-1. **B1:** coluna `modalidade` (nula fora de reserva real), derivada de `tipo_cliente`, com CHECK de coerência. Nada muda de comportamento.
-2. **B2:** `fora_grade_roomservice` passa a derivar da modalidade; adaptar CHECK, F02, F06, J01/F11a, F15/G06, F32, vistas; `tipo_cliente` passa a aceitar qualquer categoria em room service.
-3. **B3:** retirar `roomservice` da categoria e do cadastro; só então a RS016 perde o objeto.
-Na base nova B2 e B3 podem ir na mesma fatia, por não haver dados. O app atual segue na base atual, sem mudança.
+Não há etapa com as duas fontes ativas: a MOD troca tudo **numa única migration**, sem estado intermediário persistido.
 
-**Estados do pedido de room service [PD]:** registrado (reserva não cancelada); cancelado (`cancelado_em`); entregue (confirmação explícita); não confirmado (nem um nem outro: não conta, não vira no-show); presencial é chegada no salão, outra modalidade.
+### O que a MOD faz, junto
+1. **Pré-condição que aborta:** existir linha em `hospedes` ou `reservas` com `roomservice`. A migration não converte nem presume a categoria.
+2. Criar `modalidade`; CHECKs de coerência; `fora_grade_roomservice` passa a derivar dela.
+3. Retirar `roomservice` das listas de `tipo_cliente` e `hospedes.tipo` (F36 passa a recusar com `22023`).
+4. F02 deriva de modalidade e **mantém a recusa `RS006`** de alterar categoria ou modalidade de reserva existente: é a proteção equivalente enquanto não existe F21.
+5. F06, J01/F11a, G06 (lista com `modalidade`), F32 e V02 adaptados.
+6. O ramo `RS016` da F36 **permanece no código** (inalcançável) até a FF3 testar as transições da F21; o teste atual que espera `RS016` precisa ser substituído por um que espere a recusa equivalente, o que a autorização da MOD deve aprovar expressamente.
 
-| Confirmação | Avaliação |
-|---|---|
-| E1: `reservas.entregue_em` (só room service), função própria idempotente, autor no log; recepção, Osteria e gerência | **[R]** mínima |
-| E2: `status_entrega` com estados intermediários | sem requisito que os peça |
-| E3: tabela de pedidos | desproporcional |
+**Room service histórico (importação futura):** não prova a categoria. Entra com modalidade `room_service` e categoria `nao_informado`, valor aceito só quando `origem_dados = 'importacao'` e nunca escolhido pela F20 ou F36 **[P2a]**.
 
-Pedido entregue não se cancela (`RS004`); erro se corrige pela gerência. CHECK: `entregue_em` nulo fora de room service. F14 não se aplica a room service (recusar com `RS004` **[R]**; a EEP não diz).
-**Indicadores:** pedidos entregues **e** dias distintos com entrega, lado a lado; dois pedidos no dia = 2 e 1. Nunca somam às visitas de salão.
-
-**Enquanto não houver substituto, RS016 permanece.** O substituto exige: F02 sem recaptura; categoria e modalidade mudando só por F21 com o protocolo 6.3; **G06 incluindo `tipo_cliente` (e `modalidade`) na lista de colunas** — hoje não dispara se só o tipo mudar; e derivadas removidas pela F25 (o G03 não observa o tipo).
+**Estados do pedido:** registrado; cancelado; **entregue** (`entregue_em`, data e hora confirmadas por recepção, Osteria ou gerência, FF4) **[A]**; não confirmado (não conta, não vira no-show). Entregue não se cancela (`RS004`); erro, só gerência. F14 recusa room service (`RS004`).
+**Indicadores [A]:** pedidos entregues e dias distintos, lado a lado; nunca somam às visitas de salão. A identidade é a mesma entre hospedagens, visitas como externo, salão e room service.
 
 ## 6. Concorrência e integridade (REL-H07)
 **Ordem de travas:** global → dias → mesas → reservas → configuração (EEP §6.3) → **`hospedes`, por id crescente**. A EEP não posiciona `hospedes`; a regra é compatível com a F36 atual e precisa constar da ratificação.
@@ -238,6 +247,19 @@ Pedido entregue não se cancela (`RS004`); erro se corrige pela gerência. CHECK
 - F20 adquire todas as travas (F30) antes de chamar a F36 na mesma transação; a F31 registra duas operações distintas (**a comprovar na FF2**).
 - Qualquer falha depois de criar o hóspede ou a reserva, inclusive da auditoria no commit (`RS011`), desfaz tudo. A F20 não captura a exceção em subtransação.
 
+## 6-A. Contratos de retorno (REL-H12)
+Toda função devolve campos nomeados; nenhuma devolve a linha inteira.
+
+| Função | Devolve | Não devolve |
+|---|---|---|
+| F36 (hoje devolve `to_jsonb` da linha) | `id`, `nome`, `apto`, `codigo_reserva`, `telefone`, `tipo`, `versao` | `principal_id`, `ultima_operacao_id`, `anonimizado_em`, `criado_em` |
+| F32 | os campos atuais por perfil; apto e código passam a vir da reserva | `principal_id`, `ultima_operacao_id` (já não devolve); campos novos só com contrato |
+| busca | `id` do principal, `nome`, final do telefone, `ultima_visita`, `visitas`, `correspondencia`, `ha_mais` | `principal_id`, telefone completo, apartamento, ids secundários |
+| agrupamento | ids envolvidos e versões, só à gerência | — |
+| F20, F21, titular, correção | `reserva_id`, `versao`, `operacao_id`, derivadas | dados de cadastro |
+
+**Compatibilidade [R]:** a F36 é ajustada na REL-02, que acrescenta `principal_id` e o exporia. Não há consumidor na base nova; um teste da FF1 lê `anonimizado_em` no retorno e precisará ser ajustado. Campos novos de reserva entram na F32 apenas quando a fatia os declarar.
+
 ## 7. Preservação de dados existentes (plano conceitual, nada executado)
 Não se presume que haja dados reais nem que tudo seja descartável **[A]**.
 1. Inventário por categoria: sintético, desenvolvimento, cadastro real, reserva real; e por qualidade: validado, incompleto, inferido.
@@ -251,26 +273,23 @@ Não se presume que haja dados reais nem que tudo seja descartável **[A]**.
 ## 8. Privacidade
 Inventário, estratégias do log e riscos em `REL-01-matrizes.md` §2.
 
-## 9. Ordem recomendada e transição (REL-H08)
-1. Nova auditoria e ratificação.
-2. REL-02: estrutura de contexto e de identidade principal, F02, G06, F32.
-3. Fatia de modalidade (B1–B3), se aprovada.
-4. FF2: busca, F20, derivadas, solicitante.
-5. FF3: F21, titular, correção, agrupamento, substituto da RS016.
-6. FF4: chegada, entrega, presença; depois indicadores e exibição.
-7. Privacidade (E-09) completa antes de dados reais; landing page depois.
+## 9. Sequência (REL-H08, H09)
+1. Auditoria e ratificação.
+2. **REL-02:** contexto, `principal_id`, F02, G06, F32 e retorno da F36.
+3. **MOD:** categoria e modalidade.
+4. **FF2:** busca, F20, derivadas, solicitante, coluna de presença.
+5. **FF3:** F21, correção, substituição, agrupamento, transições com protocolo 6.3, fim da RS016.
+6. **FF4:** chegada com presença, entrega; depois indicadores e exibição.
+7. E-09 especificada, aprovada e implementada antes de dados reais; landing page depois.
 
-`principal_id` é antecipado para a REL-02 **[R]**: sem função que o grave fica sempre nulo, e a busca e a F20 da FF2 já nascem tratando-o, sem reabri-las na FF3. Matriz de invariantes por etapa em `REL-01-aceite-e-plano.md` §4.
+Matriz de invariantes em `REL-01-aceite-e-plano.md` §4.
 
 ## 10. Pendências
 | Id | Decisão | Recomendação | Alternativa |
 |---|---|---|---|
-| P2 | separar modalidade fisicamente | sim, fatia própria antes da FF2 | manter o tipo; custo futuro maior |
-| P5a | campos do solicitante | T1 | T2: cadastro do solicitante |
-| P5b | marcador `titular_presente` | sim, padrão verdadeiro | não criar: ausência sem substituto conta visita indevida |
-| P6a | confirmação de entrega | `entregue_em` (E1) | estados de entrega |
-| P4a | o que é pagamento registrado; correção com pagamento | tabela do §2; só gerência | só `pago` e depósito verdadeiro |
-| P4b | correção (C) pela recepção em reserva de hoje já atendida | permitir, auditada | só gerência |
-| R1 | antecipar `principal_id` na REL-02 | sim | FF3, reabrindo F20 e busca |
-| R2 | F21 sem `hospede_id`; `hospedes` na ordem de travas | ratificar | manter a EEP e uma função genérica |
-| E9-4 | estratégia do log | dados pessoais fora do log imutável, em armazenamento separado (matrizes §2.3) | L2 com exceção ao G08 |
+| P2a | categoria de room service importado sem prova | valor `nao_informado`, só em importação | permitir categoria nula |
+| P4c | financeiro inconclusivo restringe à gerência | sim | tratar como sem registro |
+| P5c | Osteria confirma presença na chegada | sim | só recepção e gerência: mais pendências |
+| H12 | retorno explícito da F36 já na REL-02 | sim | ocultar só `principal_id` |
+| P8 | adendo ao H06 para a Osteria | antes dos indicadores | não exibir |
+| E-09 | especificação completa, inclusive o armazenamento separado | fatia própria antes de dados reais | — |

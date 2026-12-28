@@ -1,16 +1,17 @@
 # REL-01 — Critérios de aceite e plano da REL-02 (proposta, não ratificada)
 
 Complemento de `REL-adendo-proposto.md`. Dados exclusivamente sintéticos. Nenhum teste executável foi criado.
-Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06, 10, 17, 18, 21, 23, 24, 25, 26, 27; novos 28–50.
+Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06, 10, 17, 18, 21, 23, 24, 25, 26, 27; novos 28–50. Revisão REL-H09..H12: atualizados 03–06, 18, 22–24, 28–30, 32, 41; novos 51–58.
 
 ## 1. Por etapa
 
 | Etapa | Critérios |
 |---|---|
-| REL-02 (estrutura) | REL-AC-01, REL-AC-11, REL-AC-12, REL-AC-13, REL-AC-38 |
-| FF2 (criação e busca) | REL-AC-02, REL-AC-07, REL-AC-10, REL-AC-15, REL-AC-16, REL-AC-17, REL-AC-26, REL-AC-28, REL-AC-36, REL-AC-40, REL-AC-42, REL-AC-43, REL-AC-44, REL-AC-45, REL-AC-46, REL-AC-47 |
-| FF3 (alteração, vínculo) | REL-AC-03, REL-AC-04, REL-AC-14, REL-AC-18, REL-AC-19, REL-AC-20, REL-AC-21, REL-AC-33, REL-AC-34, REL-AC-35, REL-AC-37, REL-AC-39, REL-AC-41 |
-| FF4 (atendimento) | REL-AC-32 |
+| REL-02 | REL-AC-01, REL-AC-11, REL-AC-12, REL-AC-13, REL-AC-38, REL-AC-58 |
+| MOD (categoria e modalidade) | REL-AC-41, REL-AC-51, REL-AC-52, REL-AC-53 |
+| FF2 | REL-AC-02, REL-AC-07, REL-AC-10, REL-AC-15, REL-AC-16, REL-AC-17, REL-AC-26, REL-AC-28, REL-AC-36, REL-AC-40, REL-AC-42, REL-AC-43, REL-AC-44, REL-AC-45, REL-AC-46, REL-AC-47, REL-AC-55 |
+| FF3 | REL-AC-03, REL-AC-04, REL-AC-14, REL-AC-18, REL-AC-19, REL-AC-20, REL-AC-21, REL-AC-33, REL-AC-34, REL-AC-35, REL-AC-37, REL-AC-39, REL-AC-54, REL-AC-56, REL-AC-57 |
+| FF4 | REL-AC-32 |
 | FF4 com indicadores | REL-AC-05, REL-AC-06, REL-AC-22, REL-AC-29, REL-AC-30 |
 | indicadores | REL-AC-08, REL-AC-23, REL-AC-24, REL-AC-25 |
 | E-09 | REL-AC-27, REL-AC-48, REL-AC-49, REL-AC-50 |
@@ -30,27 +31,27 @@ Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06,
 - **Auditoria:** `CRIAR`. **Histórico:** um só cliente.
 - **Perfis:** recepção, gerência. **Negação:** tipo fora da lista: 22023. **Depende de:** F20.
 
-### REL-AC-03 — Troca de modalidade ou tipo para/de room service (FF3)
-- **Regra:** P2; RS016 substituta; EEP 6.3.8. **Pré-condição:** reserva no salão com derivadas; outra em room service. **Entrada:** F21 muda a modalidade (ou o tipo, enquanto não houver modalidade).
-- **Resultado:** entrar libera posição e derivadas e a categoria se mantém; sair sem posição livre: RS002 e nada muda; pedido entregue: RS004.
+### REL-AC-03 — Troca de modalidade para/de room service (FF3)
+- **Regra:** P2; EEP 6.3.8. **Pré-condição:** reserva no salão com derivadas; outra em room service. **Entrada:** F21 muda a modalidade.
+- **Resultado:** entrar libera posição e derivadas, categoria inalterada; sair sem posição livre: RS002 e nada muda; pedido entregue: RS004.
 - **Auditoria:** `EDITAR`; rejeição sem log. **Histórico:** capacidade coerente.
-- **Perfis:** recepção, gerência. **Negação:** Osteria, financeiro: 42501. **Depende de:** F21, F25, G06, modalidade.
+- **Perfis:** recepção, gerência. **Negação:** Osteria, financeiro: 42501. **Depende de:** F21, F25, MOD.
 
 ### REL-AC-04 — Substituir titular sem herdar dados (FF3)
-- **Regra:** P4. **Pré-condição:** reserva futura de A, `aguardando`, apto, código, obs, solicitante; variações de pagamento nulo, `pendente`, `pago`, `direto`, depósito verdadeiro, falso, nulo. **Entrada:** substituir por B.
-- **Resultado:** apto, código e texto de A limpos; só o digitado para B; pagamento e depósito inalterados.
+- **Regra:** P4. **Pré-condição:** reserva de hoje ou futura, antes da chegada, com apto, código, obs e solicitante. **Entrada:** substituir por B, informando só parte dos campos.
+- **Resultado:** o não informado fica vazio; categoria obrigatória; presença não confirmada; pagamento e depósito inalterados.
 - **Auditoria:** motivo; antes e depois. **Histórico:** A perde a visita futura.
-- **Perfis:** recepção sem pagamento registrado; com ele, só gerência. **Negação:** recepção com pagamento: 42501; chegada, tempos, cancelada, no-show ou passada: RS004 (também para gerência); B anonimizado ou secundário: RS006; sem motivo: 22023. **Depende de:** função de titular; P4a.
+- **Perfis:** recepção sem restrição financeira; com ela, só gerência. **Negação:** recepção com restrição: 42501; após chegada, cancelada, no-show ou passada: RS004, inclusive gerência; B anonimizado ou secundário: RS006; sem motivo: 22023. **Depende de:** função de titular.
 
 ### REL-AC-05 — Uma visita por cliente e data (FF4/IND)
-- **Regra:** REL-D8. **Pré-condição:** A com duas reservas `chegou` na mesma data; uma futura, uma cancelada, um no-show. **Entrada:** calcular.
+- **Regra:** P5, P7. **Pré-condição:** A com duas reservas com presença confirmada na mesma data; uma futura, uma cancelada, um no-show, uma `chegou` não confirmada. **Entrada:** calcular.
 - **Resultado:** 1 visita.
-- **Auditoria:** —. **Histórico:** futura, cancelada e no-show fora.
-- **Perfis:** recepção, gerência. **Negação:** financeiro: 42501. **Depende de:** F14, indicadores.
+- **Auditoria:** —. **Histórico:** as demais fora.
+- **Perfis:** recepção, gerência. **Negação:** financeiro: 42501. **Depende de:** F14, presença.
 
 ### REL-AC-06 — Correção gerencial muda o indicador só quando cabe (FF4/IND)
-- **Regra:** P7. **Pré-condição:** A com duas reservas `chegou` na data D. **Entrada:** corrigir uma; depois a outra.
-- **Resultado:** após a primeira ainda há 1 visita em D; após a segunda, 0.
+- **Regra:** P7. **Pré-condição:** A com duas presenças confirmadas na data D. **Entrada:** corrigir uma; depois a outra.
+- **Resultado:** após a primeira ainda há 1 visita em D; após a segunda, 0; chegada desfeita volta a presença para não confirmada.
 - **Auditoria:** um `CORRECAO` por ajuste. **Histórico:** log mantém o anterior.
 - **Perfis:** gerência. **Negação:** recepção em data passada: RS005. **Depende de:** F12.
 
@@ -120,11 +121,11 @@ Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06,
 - **Auditoria:** uma operação de cada. **Histórico:** reserva referencia o mesmo id.
 - **Perfis:** recepção, gerência. **Negação:** —. **Depende de:** F20.
 
-### REL-AC-18 — Corrigir pessoa selecionada por engano (FF3)
-- **Regra:** P4; cenário C. **Pré-condição:** reserva atendida no homônimo errado, com obs e notificação. **Entrada:** corrigir com motivo, confirmando apto, código e a escolha sobre obs.
-- **Resultado:** vínculo certo; visita migra sem duplicar; aviso regravado.
+### REL-AC-18 — Corrigir identidade atribuída por engano (FF3)
+- **Regra:** P4. **Pré-condição:** reserva atendida no homônimo errado, com obs e notificação. **Entrada:** corrigir com motivo, confirmando contexto e a escolha sobre obs.
+- **Resultado:** vínculo certo; presença não confirmada salvo confirmação expressa; aviso regravado.
 - **Auditoria:** motivo; antes e depois. **Histórico:** anterior no log.
-- **Perfis:** recepção: hoje e futuro, sem pagamento; gerência: qualquer. **Negação:** recepção em data passada: RS005; com pagamento: 42501; sem confirmação ou motivo: 22023. **Depende de:** função de correção; P4b.
+- **Perfis:** antes da chegada: recepção e gerência; depois: só gerência. **Negação:** recepção após chegada, com restrição financeira: 42501; data passada: RS005; sem motivo: 22023. **Depende de:** função de correção.
 
 ### REL-AC-19 — Duplicado sem reescrita (FF3)
 - **Regra:** cenário A. **Pré-condição:** A1 e A2 com visitas, uma na mesma data. **Entrada:** gerência aponta A2 para A1.
@@ -146,21 +147,21 @@ Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06,
 
 ### REL-AC-22 — Atendimento após a meia-noite (FF4/IND)
 - **Regra:** §4; R-04. **Pré-condição:** atendimento iniciado 23:30 da data D e encerrado em D+1. **Entrada:** calcular.
-- **Resultado:** uma visita em D.
+- **Resultado:** com presença confirmada, uma visita em D.
 - **Auditoria:** `ATENDIMENTO`. **Histórico:** nenhuma em D+1.
 - **Perfis:** equipe autorizada. **Negação:** —. **Depende de:** F14.
 
 ### REL-AC-23 — Anteriores, total e classificação (IND)
-- **Regra:** P7. **Pré-condição:** A com 2 visitas passadas e reserva hoje já `chegou`. **Entrada:** consultar para a reserva de hoje.
+- **Regra:** P7. **Pré-condição:** A com 2 visitas passadas e reserva hoje com presença confirmada. **Entrada:** consultar para a reserva de hoje.
 - **Resultado:** anteriores 2 (recorrente); total 3; a classificação não vira habitué por causa de hoje.
 - **Auditoria:** —. **Histórico:** —.
 - **Perfis:** recepção, gerência; Osteria só anteriores e classificação (futuro). **Negação:** financeiro: 42501. **Depende de:** indicadores; P8.
 
 ### REL-AC-24 — Room service: pedidos e dias (IND)
 - **Regra:** P6. **Pré-condição:** na data D: dois pedidos entregues, um cancelado, um não confirmado. **Entrada:** calcular.
-- **Resultado:** 2 pedidos entregues e 1 dia; 0 visitas de salão.
+- **Resultado:** 2 pedidos entregues e 1 dia; 0 visitas presenciais.
 - **Auditoria:** —. **Histórico:** cancelado e não confirmado fora.
-- **Perfis:** recepção, gerência. **Negação:** —. **Depende de:** entrega, modalidade.
+- **Perfis:** recepção, gerência. **Negação:** —. **Depende de:** entrega, MOD.
 
 ### REL-AC-25 — Faixas de classificação válidas (IND)
 - **Regra:** P7. **Pré-condição:** faixas padrão. **Entrada:** gerência grava faixas sobrepostas, com lacuna, sem começar em 0, última com teto, negativas ou não inteiras; depois faixas válidas.
@@ -182,20 +183,20 @@ Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06,
 
 ### REL-AC-28 — Reserva de A para B (FF2)
 - **Regra:** P5. **Pré-condição:** A e B sintéticos. **Entrada:** criar com titular B e A como solicitante, A ausente.
-- **Resultado:** B recebe a visita ao comparecer; A não.
+- **Resultado:** B só recebe a visita com presença confirmada; A nunca; nenhum cadastro criado para A.
 - **Auditoria:** `CRIAR`. **Histórico:** contato de A só na reserva.
-- **Perfis:** recepção, gerência. **Negação:** Osteria não lê o solicitante. **Depende de:** F20; P5a.
+- **Perfis:** recepção, gerência. **Negação:** Osteria não lê o solicitante. **Depende de:** F20; campos do solicitante.
 
 ### REL-AC-29 — Titular ausente sem substituto (FF4/IND)
-- **Regra:** P5. **Pré-condição:** reserva `chegou` de titular que não veio. **Entrada:** marcar `titular_presente = false`.
-- **Resultado:** reserva atendida; nenhuma visita.
+- **Regra:** P5. **Pré-condição:** grupo chegou; titular não veio. **Entrada:** informar presença `ausente`.
+- **Resultado:** reserva atendida; nenhuma visita a ninguém.
 - **Auditoria:** antes e depois. **Histórico:** corrigível.
-- **Perfis:** recepção, gerência. **Negação:** Osteria: 42501. **Depende de:** P5b.
+- **Perfis:** recepção, gerência; Osteria na chegada (P5c). **Negação:** financeiro: 42501. **Depende de:** F14.
 
 ### REL-AC-30 — Casal e solicitante presente (FF4/IND)
-- **Regra:** P5. **Pré-condição:** titular B e acompanhante A que solicitou. **Entrada:** calcular.
+- **Regra:** P5. **Pré-condição:** titular B com presença confirmada; A, solicitante, acompanha. **Entrada:** calcular.
 - **Resultado:** visita só de B.
-- **Auditoria:** —. **Histórico:** acompanhante sem cadastro.
+- **Auditoria:** —. **Histórico:** A sem cadastro.
 - **Perfis:** recepção, gerência. **Negação:** —. **Depende de:** indicadores.
 
 ### REL-AC-31 — Reserva pública para terceiro (LP)
@@ -206,9 +207,9 @@ Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06,
 
 ### REL-AC-32 — Entrega confirmada e idempotente (FF4)
 - **Regra:** P6. **Pré-condição:** pedido de room service. **Entrada:** confirmar duas vezes; tentar cancelar depois; confirmar pedido cancelado.
-- **Resultado:** uma entrega; repetição devolve o estado; demais: RS004; `status_recepcao` inalterado.
+- **Resultado:** uma entrega com data e hora do servidor; repetição devolve o estado; demais: RS004; `status_recepcao` inalterado.
 - **Auditoria:** um log. **Histórico:** —.
-- **Perfis:** recepção, Osteria, gerência. **Negação:** financeiro: 42501; em reserva de salão: RS004. **Depende de:** entrega; P6a.
+- **Perfis:** recepção, Osteria, gerência. **Negação:** financeiro: 42501; em reserva de salão: RS004. **Depende de:** `entregue_em`.
 
 ### REL-AC-33 — Invariantes de principal_id (FF3)
 - **Regra:** P3. **Pré-condição:** A, B, C e um anonimizado. **Entrada:** A→A; A→B com B secundário; A com dependentes → C; envolver anonimizado.
@@ -258,11 +259,11 @@ Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06,
 - **Auditoria:** só o da anonimização. **Histórico:** —.
 - **Perfis:** recepção, gerência. **Negação:** —. **Depende de:** F20.
 
-### REL-AC-41 — Troca de tipo × criação de reserva (FF3)
-- **Regra:** §6; RS016. **Pré-condição:** cliente sem reservas. **Entrada:** F36 muda para room service enquanto F20 cria.
-- **Resultado:** serializado: ou RS016 ou a reserva nasce com a classificação confirmada; nunca divergente.
-- **Auditoria:** coerente. **Histórico:** —.
-- **Perfis:** recepção, gerência. **Negação:** —. **Depende de:** F20.
+### REL-AC-41 — Categoria de cadastro não muda o serviço (MOD)
+- **Regra:** P2; RS016. **Pré-condição:** cadastro com reservas. **Entrada:** F36 pede tipo `roomservice`.
+- **Resultado:** 22023; nada muda; nenhuma reserva reclassificada.
+- **Auditoria:** sem log. **Histórico:** —.
+- **Perfis:** recepção, gerência. **Negação:** substitui a expectativa de RS016. **Depende de:** MOD.
 
 ### REL-AC-42 — Duas criações simultâneas (FF2)
 - **Regra:** §3. **Pré-condição:** nenhum cliente. **Entrada:** duas F20 com o mesmo nome e telefone e chaves diferentes.
@@ -318,23 +319,71 @@ Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06,
 - **Auditoria:** registrada. **Histórico:** —.
 - **Perfis:** proprietário. **Negação:** liberar sem reaplicar: reprovado. **Depende de:** E-09.
 
+### REL-AC-51 — Categoria e modalidade independentes (MOD)
+- **Regra:** P2. **Pré-condição:** base sem `roomservice`. **Entrada:** inserções internas com cada categoria nas duas modalidades.
+- **Resultado:** todas aceitas; fora da grade só em room service; capacidade ignora room service.
+- **Auditoria:** conforme a operação. **Histórico:** mesma identidade nas duas.
+- **Perfis:** interno. **Negação:** modalidade fora da lista ou nula em reserva: CHECK; categoria `roomservice`: CHECK. **Depende de:** MOD.
+
+### REL-AC-52 — Migração não presume categoria (MOD)
+- **Regra:** P2; H09. **Pré-condição:** fixture com linha `roomservice`. **Entrada:** aplicar a migration.
+- **Resultado:** aborta por pré-condição; nada muda.
+- **Auditoria:** —. **Histórico:** nenhuma categoria inventada.
+- **Perfis:** proprietário. **Negação:** importação: `nao_informado` só com `origem_dados = importacao` (P2a). **Depende de:** MOD.
+
+### REL-AC-53 — Sem escrita ambígua (MOD)
+- **Regra:** H09. **Pré-condição:** reserva existente, antes da FF3. **Entrada:** alterar categoria, modalidade ou fora da grade por escrita interna sem a função própria.
+- **Resultado:** categoria ou modalidade: RS006; fora da grade: sempre o derivado.
+- **Auditoria:** sem log. **Histórico:** —.
+- **Perfis:** —. **Negação:** API: 42501. **Depende de:** MOD.
+
+### REL-AC-54 — RS016 só sai com substituta provada (FF3)
+- **Regra:** H09. **Pré-condição:** transições da F21 implementadas. **Entrada:** rodar a suíte das transições e então remover o ramo.
+- **Resultado:** nenhuma divergência entre modalidade, posição e derivadas.
+- **Auditoria:** —. **Histórico:** —.
+- **Perfis:** —. **Negação:** sem os testes aprovados, o ramo permanece. **Depende de:** F21, F25.
+
+### REL-AC-55 — Presença nunca é presumida (FF2)
+- **Regra:** P5; H10. **Pré-condição:** reserva criada por terceiro. **Entrada:** F20 com solicitante; tentar enviar presença; registrar chegada sem informá-la; iniciar atendimento.
+- **Resultado:** permanece `nao_confirmada`; nenhuma visita; envio de presença à F20: 22023.
+- **Auditoria:** só os logs das operações. **Histórico:** —.
+- **Perfis:** recepção, gerência. **Negação:** `confirmada` sem chegada ou em room service: CHECK. **Depende de:** F20; F14 para as duas últimas entradas.
+
+### REL-AC-56 — Troca ou correção zera a presença (FF3)
+- **Regra:** H10, H11. **Pré-condição:** reserva com presença confirmada. **Entrada:** corrigir identidade sem confirmar a presença.
+- **Resultado:** `nao_confirmada`; o novo titular não recebe visita automática.
+- **Auditoria:** antes e depois. **Histórico:** visita do anterior removida.
+- **Perfis:** gerência. **Negação:** recepção: 42501. **Depende de:** função de correção.
+
+### REL-AC-57 — Precedência das restrições (FF3)
+- **Regra:** H11. **Pré-condição:** reserva passada, atendida, com pagamento, para cadastro anonimizado. **Entrada:** recepção e gerência tentam substituir e corrigir.
+- **Resultado:** o primeiro motivo da ordem do adendo §2 é o código devolvido; nada muda.
+- **Auditoria:** sem log. **Histórico:** —.
+- **Perfis:** —. **Negação:** 42501, RS006, RS001, RS004, RS005, 22023 conforme a ordem. **Depende de:** titular, correção.
+
+### REL-AC-58 — Retorno explícito sem campos internos (REL-02)
+- **Regra:** H12. **Pré-condição:** base nova. **Entrada:** F36 criar e editar; F32 por perfil.
+- **Resultado:** F36 devolve só os sete campos; F32 não devolve `principal_id` nem `ultima_operacao_id`.
+- **Auditoria:** inalterada. **Histórico:** —.
+- **Perfis:** conforme cada função. **Negação:** outros perfis: 42501. **Depende de:** F36, F32.
+
 ## 3. Plano da REL-02 (escopo recomendado)
 
 **Objetivo:** o lugar do contexto e da identidade antes da primeira função que grava reservas. Sem tela e sem função de negócio nova.
-**Pré-requisitos:** P1 e E9-1 (aprovados) e a ratificação do item 2 (R1). Não depende de P2.
+**Pré-requisitos:** auditoria e autorização. P1, E9-1 e a estrutura de cadastro principal já aprovados; H12 pendente.
 
 **Migration incremental nova; as 41 não mudam:**
 1. `reservas.apto_reserva`, `reservas.codigo_hospedagem` (text, nulos; só `natureza='reserva'`; quando presentes, `btrim <> ''`).
-2. `hospedes.principal_id` (nulo; FK; CHECK diferente de `id`), sem função que o grave **[R1]**.
+2. `hospedes.principal_id` (nulo; FK; CHECK diferente de `id`), sem função que o grave **[A]**.
 3. F02: respeitar `tipo_cliente` informado na inserção (cadastro só se omitido). `RS006` e a recaptura na troca de titular **não mudam**.
 4. G06: incluir `tipo_cliente` na lista de colunas.
 5. F32: apto e código vêm da reserva; formato e permissões inalterados; nenhum campo novo exposto.
 
-**Efeito colateral a confirmar:** F36 devolve a linha inteira e passará a incluir `principal_id` (nulo) na resposta.
+6. F36: retorno explícito de sete campos (adendo §6-A) **[R, H12]**; ajusta a asserção da FF1 que lê `anonimizado_em` no retorno.
 
-**Fora:** modalidade, entrega, solicitante, `titular_presente`, busca, F20, F21, titular, agrupamento, indicadores, permissões, RS016, log e anonimização.
+**Fora:** modalidade (fatia MOD), entrega, solicitante, presença, busca, F20, F21, titular, agrupamento, indicadores, permissões, RS016, log e anonimização.
 
-**Ordem:** testes que falham (REL-AC-01, 11, 12, 13, 38) → colunas e restrições → F02 e G06 → F32 → suítes cumulativas → manifesto, rastreabilidade e evolução E2 próprios (matriz histórica intacta).
+**Ordem:** testes que falham (REL-AC-01, 11, 12, 13, 38, 58) → colunas e restrições → F02 e G06 → F32 → suítes cumulativas → manifesto, rastreabilidade e evolução E2 próprios (matriz histórica intacta).
 **Evidências:** fail-before/after em PostgreSQL 17; replay; S2.3–S2.5 e FF1; detector Vitest; hashes.
 **Rollback:** antes de integrar, descartar a branch. Depois, sem dados, migration reversora em PR próprio; com dados nas colunas, não removê-las, só voltar as funções.
 
@@ -345,23 +394,28 @@ Identificadores preservados. Revisão REL-H (2026-12-28): reescritos 03, 04, 06,
 | mais dado pessoal no log | sem dados reais; E9-4 antes deles |
 | coluna sem consumidor | mínima, e evita reabrir F20 e busca |
 
-## 4. Invariantes por etapa (REL-H08)
+## 4. Invariantes por etapa (REL-H08, H09, H10)
 
-| Invariante ou recurso | REL-02 | Modalidade (se aprovada) | FF2 | FF3 | FF4 e depois |
+| Invariante ou recurso | REL-02 | MOD | FF2 | FF3 | FF4 e depois |
 |---|---|---|---|---|---|
+| fonte do serviço | `tipo_cliente` | `modalidade` | idem | idem | idem |
+| categoria | `tipo_cliente` | `tipo_cliente` sem `roomservice` | gravada pela F20 | alterada pela F21 | — |
 | contexto na reserva | disponível, sem quem grave | — | gravado pela F20 | editado pela F21 | — |
-| `principal_id` | coluna, sempre nulo | — | **lido** por busca e F20 | agrupamento disponível | indicadores por grupo |
-| F02 aceita categoria informada | disponível | adapta | usado | — | — |
-| F02 recaptura na troca de titular | **provisório**; sem quem troque | — | sem quem troque | **removida antes** da função de titular | — |
-| trocar titular ou categoria | proibido (sem função) | proibido | proibido | disponível | — |
-| RS016 | ativa | ativa até B3 | ativa | substituída se o substituto passar | — |
-| G06 observa tipo | disponível | observa modalidade | — | testado nas transições | — |
-| derivadas íntegras (F25) | — | — | na criação | também em troca e cancelamento | — |
-| F32 | contexto; permissões iguais | expõe modalidade conforme perfil | — | — | H06 novo para classificação |
-| dados de relacionamento expostos | nenhum | nenhum | busca (recepção, gerência) | idem | só após adendo de permissões |
+| `principal_id` | coluna, sempre nulo | — | lido por busca e F20 | agrupamento | indicadores por grupo |
+| alterar categoria ou modalidade de reserva | proibido (`RS006`) | proibido (`RS006`) | proibido | só F21, protocolo 6.3 | — |
+| trocar titular | sem função; recaptura do F02 **provisória** | idem | idem | recaptura removida antes da função | — |
+| RS016 | ativa | inalcançável; CHECK e `22023` no lugar | idem | removida após testes | — |
+| G06 | observa tipo | observa modalidade | — | testado nas transições | — |
+| derivadas (F25) | — | — | na criação | troca e cancelamento | — |
+| F32 | contexto; permissões iguais | expõe modalidade conforme contrato | — | — | H06 novo para classificação |
+| retorno da F36 | explícito | — | — | — | — |
 | solicitante | — | — | disponível | editável | — |
-| entrega e presença | — | — | — | — | disponível |
-| log com dado pessoal | cresce (apto, código) | — | cresce | cresce | tratado antes de dados reais |
+| presença | — | — | coluna, sempre não confirmada | zerada em troca e correção | confirmada por F14 |
+| entrega | — | — | — | — | `entregue_em` |
+| indicadores | nenhum | nenhum | só busca, sem contagem antes da FF4 | idem | disponíveis |
+| log com dado pessoal | cresce | — | cresce | cresce | tratado antes de dados reais |
 
-## 5. Dependências da FF2
-REL-02 integrada; F25, F20, F34, F04; busca; F36 dentro da F20; trava do hóspede, recusa de anonimizado e de secundário; contexto e categoria confirmados no pedido e no hash idempotente; campos do solicitante (P5a); decisão sobre modalidade (P2) **antes** da F20; `hospedes` na ordem de travas ratificada; prova das duas operações de auditoria.
+## 5. Dependências
+**REL-02:** auditoria e autorização. **MOD:** REL-02 integrada; base sem `roomservice`; aprovação expressa da troca do teste de `RS016`; P2a; inventário de V02 e do BI (E-01). **FF2:** REL-02 e MOD; F25, F20, F34, F04; busca; F36 dentro da F20; trava do hóspede; recusa de anonimizado e secundário; campos do solicitante e coluna de presença; categoria, modalidade e contexto no hash idempotente; prova das duas operações de auditoria. **E-09:** antes de dados reais.
+
+A busca da FF2 mostra visitas apenas depois que existir presença confirmada (FF4); até lá, `visitas` é zero e `ultima_visita` é nula.
