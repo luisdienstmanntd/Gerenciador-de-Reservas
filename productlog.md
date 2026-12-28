@@ -1399,3 +1399,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Arquivos afetados: `docs/REL-*`, checkpoints, `IA_ESTADO.md`. Relacionados: PL-2026-12-27-047. Substitui: a regra única de "revincular" do adendo v1.
 - PR #50 integrado (main `f5bd4c5`) e homologado. Direção do adendo aprovada; separados duplicidade, troca de titular e vínculo errado; plano da REL-02 proposto. Nada ratificado além da direção.
 - Sem código, migration, banco ou EEP. Próxima ação: auditoria independente e decisões P1–P8 e E9-1..E9-3.
+
+## PL-2026-12-28-049 — REL-01: decisões P1–P8 e E-09 e revisão REL-H01..H08 (PR #51, draft)
+- Data: 2026-12-28. Status: aguardando auditoria. Tipo: decisão de negócio e especificação. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: `docs/REL-*`, checkpoint da REL-01, `IA_ESTADO.md`. Relacionados: PL-2026-12-27-048. Substitui: a recomendação de manter `roomservice` como tipo e os itens revisados da v2.
+- Aprovadas: P1, P3, P4, P7, E9-1 (finalidade), E9-2 (princípio, sem exceção ao G08), E9-3 (direção). Direção sem forma física aprovada: P2 (preferência por separar modalidade), P5, P6, P8.
+- Sem código, migration, banco, workflow ou EEP. Próxima ação: nova auditoria independente e autorização do proprietário.

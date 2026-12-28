@@ -159,7 +159,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 - FF1 (proprietário, 2026-12-26): **FF1-D1** o legado de notificação (`notificacoes_reserva_unica`, gatilho e relacionados) será tratado em fatia própria, com auditoria de consumidores e autorização específica; **FF1-D2** (resolve L-11) o financeiro não tem acesso direto às tabelas de mesas e configurações (EEP §8.3), sem alterar a EEP nem ampliar privilégios; **FF1-D3** CHECK incremental de `fora_grade_roomservice` autorizada; **FF1-D4** Power BI segue pendente, sem bloquear a fatia; **FF1-D5** as 23 divergências e demais lacunas não são ratificadas automaticamente; **FF1-D6** autorizadas só F35, F36, F41, F26, F27, F28 e a CHECK.
 
 - REL (proprietário, 2026-12-27): requisito de identidade persistente do cliente e histórico de visitas, **REL-D1..D5** em `docs/REL-cliente-relacionamento.md`; REL-Q1..Q7 respondidas no mesmo dia (**REL-D6..D12**): proteção de anonimizado implementada no PR #50; alternativa B como diretriz; RS016 mantida até adendo aprovado (`docs/REL-adendo-proposto.md`, não ratificado). Relacionamento não implementado; F20/F21 aguardam o adendo.
-- REL (2026-12-27): direção arquitetural do adendo de relacionamento **aprovada**; decisões técnicas **pendentes** (P1–P8, E9-1..E9-3).
+- REL (2026-12-27/28): direção do adendo aprovada; em 2026-12-28, P1, P3, P4, P7 e E9-1..E9-3 aprovadas nos limites do adendo §0; P2, P5, P6, P8 como direção, sem aprovação da forma física.
 
 ## 13b. Requisitos obrigatórios da futura API (F3.0c encerrada em 2026-12-10)
 
@@ -178,7 +178,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-0. (Claude, PR draft da REL-01, 2026-12-27) FF1 integrada (PR #50, main `f5bd4c5`) e homologada. REL-01 (especificação de relacionamento) aguarda a auditoria do ChatGPT e as decisões P1–P8 e E9-1..E9-3 (`docs/REL-adendo-proposto.md` §10, `docs/REL-01-matrizes.md` §2.3). Não iniciar REL-02, FF2, S2.6 ou S2.7 sem autorização.
+0. (Claude, PR #51 draft, 2026-12-28) REL-01 revisada (REL-H01..H08). Aguardar nova auditoria do ChatGPT e autorização expressa do proprietário; pendências em `docs/REL-adendo-proposto.md` §10. Não iniciar REL-02, FF2, S2.6 ou S2.7.
 0b. (registro anterior) (Claude, PR draft da S2.5) Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário. Decisões pendentes em `docs/S2.5-relatorio.md` §8 (legado de notificação, leitura do financeiro L-11, CHECK de room service, E-01, lacunas, ratificação de 23 divergências, primeira fatia). Não iniciar funções de negócio, S2.6 ou posteriores.
 1. (PR #34, integrado) Correções B01–B03 na main. A reprodução privada foi feita em 2026-12-13 e integrada pelo PR #36. Checkpoint anterior: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidências privadas append-only (revisões anteriores preservadas).
 2. RO-13 integrada (PRs #33 e #35; funcional concluída no protótipo isolado; garantias transacionais reais dependem de F4/F5a). F2.1b.3 e F4 não iniciadas e dependem de autorização própria.
