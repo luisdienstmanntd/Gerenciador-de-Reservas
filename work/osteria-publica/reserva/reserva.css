@@ -118,3 +118,11 @@
     .pagina-reserva .topo-marca img { width:clamp(12rem,21vw,23rem); }
     .reserva { padding-top:2.5rem; width:min(100% - 5rem,39rem); }
 }
+
+#retorno, .politicas { background:#282118; border:1px solid #786444; padding:1rem; margin-block:1.25rem; }
+#retorno { text-align:center; padding:clamp(1rem,4vw,2.25rem); }
+#retorno a:not([hidden]) { display:block; padding:1rem 0; }
+.politicas summary { color:var(--dourado); cursor:pointer; min-height:44px; line-height:1.3; padding:.6rem 0; }
+.politicas p, #pais-telefone { font:1rem/1.5 system-ui; overflow-wrap:anywhere; }
+#pais-telefone { color:var(--dourado); }
+#pais-telefone:empty { display:none; }

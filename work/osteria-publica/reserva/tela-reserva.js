@@ -93,6 +93,7 @@ export function criarTelaDaReserva(documento, {
         const recusa = RECUSAS[resposta?.situacao];
         if (resposta?.situacao !== 'ok' && !recusa) throw new Error('Resposta inválida');
         if (resposta.situacao === 'ok' || resposta.intencao) aplicar(atual, numero, resposta);
+        if (operacao === 'consultar' && resposta.situacao !== 'ok') throw new Error('Consulta sem intenção');
         if (recusa && viva(atual)) {
             if (resposta.situacao === 'indisponivel') atual.semHorario = true;
             avisar(atual, recusa);
@@ -107,8 +108,10 @@ export function criarTelaDaReserva(documento, {
         try {
             await pedir(atual, 'consultar');
             if (viva(atual) && $('aviso-operacao').textContent === SEM_CONSULTA) avisar(atual, '');
+            return viva(atual);
         } catch {
             avisar(atual, SEM_CONSULTA);
+            return false;
         } finally {
             atual.consultando = false;
         }
