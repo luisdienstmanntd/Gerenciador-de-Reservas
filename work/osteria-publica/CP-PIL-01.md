@@ -2,4 +2,14 @@
 
 Base 93e00d14346107dbae729443e0e4b60879eb54ec. Interface pública local, branch codex/pil-01-experiencia-publica. Apenas work/osteria-publica/. #53 consultado em 4f4fbd5, proposta #54 em 8024304. Sem autorização de deploy, integração, acesso hospedado ou merge.
 
-Em andamento. Diagnóstico e capturas da versão anterior. Próximo passo: finalizar apresentação, testar fluxo simulado e registrar evidências.
+## Entrega para avaliação
+
+O proprietário esclareceu que a planilha é o controle oficial e o aplicativo é de teste. Somente simulação local com dados fictícios. Nenhum acesso aos dois ambientes. Interface e prévia não validam a capacidade real.
+
+Reutilizados marca, fachada, assinatura, regras F3 e RO-13, validadores, máquina de estados e adaptadores. Novas vinhetas, navegação, apresentação da reserva e diálogo de saída e retorno. Checkout depende da aprovação da API, recuperação segura da intenção e conciliação no servidor. A recarga descarta a demonstração.
+
+## Evidências locais
+
+Cópia de trabalho da PIL-01 baseada no SHA acima. Vitest work/ 173/173 antes e depois. Chromium com Playwright e axe-core, homologar.cjs com PIX, cartão, retornos, estorno e falhas. Conferência adicional da reserva nas larguras 320, 375, 390, 430, 768, 1024, 1366, 1440 e 1920, com toque duplo simulado, recarga e validação. Consulta lenta e falha simuladas. Capturas entregues separadamente. Verificar a CI geral no SHA do PR.
+
+Aguardar revisão visual do proprietário e auditoria independente. Sem liberação ou integração automática.

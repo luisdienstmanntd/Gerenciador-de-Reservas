@@ -67,3 +67,54 @@
 #controles-demo h2 { font-size: 1.4rem; margin: 0 0 .5rem; }
 .controles-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .5rem; margin-top: 1rem; }
 .controles-lista button { min-height: 44px; background: transparent; color: var(--marfim); border: 1px solid rgb(184 154 96 / .65); border-radius: 2px; font-size: 1.05rem; }
+
+/* Caderno de reservas */
+.pagina-reserva { --dourado:#d8b87d; min-height:100svh; background:radial-gradient(ellipse at top,#34291c,var(--cafe) 48rem); }
+.pagina-reserva .topo { padding-block:1.2rem .35rem; }
+.pagina-reserva .topo-marca img { width:9.5rem; }
+.reserva { width:min(100% - 2rem,39rem); padding-top:.75rem; }
+.reserva .demonstracao-selo { color:#e4d6c2; max-width:26rem; margin:.75rem auto 1.6rem; line-height:1.4; }
+.demonstracao-selo strong { display:block; color:var(--dourado); font:500 .72rem/2 system-ui; letter-spacing:.2em; text-transform:uppercase; }
+#fluxo, #acompanhamento, #checkout { background:#211c16; border:1px solid #786444; padding:clamp(1rem,4vw,2.3rem); box-shadow:0 1rem 3rem #08060345; }
+.etapas { counter-reset:passo; margin-bottom:1.6rem; }
+.etapas li { border:0; border-bottom:1px solid #786444; padding:0 0 .65rem; counter-increment:passo; }
+.etapas li::before { content:counter(passo,decimal-leading-zero); display:block; font: .72rem/1.7 system-ui; letter-spacing:.14em; }
+.etapas li[aria-current] { border:0; border-bottom:2px solid var(--dourado); color:var(--dourado); }
+.reserva h2 { font-size:clamp(1.75rem,4vw,2.1rem); scroll-margin-top:2rem; }
+.reserva .campo :is(input:not([type="radio"]),select,textarea) { background-color:#191510; min-width:0; font:1rem/1.55 system-ui; }
+.campo, .par > *, #metodos, #horarios { min-width:0; }
+.reserva input::placeholder { color:#bcb1a1; }
+.reserva :is(.dica,.erro,.mensagem) { font: .96rem/1.5 system-ui; }
+.reserva .erro { color:#ffbba5; }
+.reserva .botao, #checkout .botao { white-space:normal; line-height:1.4; padding:.8rem 1.1rem; letter-spacing:.09em; text-align:center; }
+#consultar, #continuar, #concluir, #pagar, #reabrir-checkout { width:100%; }
+.reserva .acoes { margin-top:1.25rem; }
+.reserva button:disabled { opacity:.68; }
+.resumo div { grid-template-columns:minmax(4.3rem,30%) minmax(0,1fr); }
+.resumo dd { text-align:right; }
+.avisos { background:#30261c; }
+.situacao { border-block:1px solid currentColor; padding:.85rem 0; color:var(--dourado); }
+[data-estado="confirmada"] .situacao { color:#bfd6aa; }
+[data-estado="pago_sem_reserva"] .situacao, [data-pagamento="recusado"] .situacao { color:#ffc3aa; }
+#atendimento { text-align:center; }
+#checkout { width:min(28rem,100% - 2rem); color:var(--marfim); text-align:center; }
+#checkout::backdrop { background:#0c0906ed; }
+#checkout h2 { font-size:2rem; }
+#checkout-valor { font-size:1.6rem; color:var(--dourado); margin:.75rem auto; }
+#checkout button { width:100%; margin:.5rem 0 0; font-family:inherit; cursor:pointer; }
+#checkout .botao-linha { background:transparent; color:var(--marfim); }
+@media (max-width:480px) {
+    .etapas { gap:.25rem; }
+    .etapas li { font-size:.98rem; }
+    .reserva .acoes button { width:100%; }
+    #metodos, .controles-lista { grid-template-columns:1fr; }
+    .reserva .resumo { font-size:1.1rem; }
+}
+@media (min-width:1050px) {
+    .pagina-reserva { padding-left:38vw; }
+    .pagina-reserva::before { content:""; position:fixed; inset:0 auto 0 0; width:38vw; background:linear-gradient(0deg,#17120cf5,transparent 72%),url('../img/fachada.jpg') 18% center/cover; border-right:1px solid #876e47; }
+    .pagina-reserva .topo { position:fixed; inset:auto auto 12vh 0; width:38vw; display:grid; justify-items:center; text-align:center; padding:1rem; }
+    .pagina-reserva .topo::after { content:"Hotel Valle D’Incanto · Gramado"; color:var(--marfim); font-style:italic; }
+    .pagina-reserva .topo-marca img { width:clamp(12rem,21vw,23rem); }
+    .reserva { padding-top:2.5rem; width:min(100% - 5rem,39rem); }
+}

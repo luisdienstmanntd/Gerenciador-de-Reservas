@@ -47,6 +47,8 @@ export function criarTelaDaReserva(documento, {
     function desenhar() {
         const { reserva } = sessao;
         const tela = telaDaReserva(reserva);
+        $('acompanhamento').dataset.estado = reserva.estado;
+        $('acompanhamento').dataset.pagamento = reserva.pagamento.situacao;
         $('titulo-acompanhamento').textContent = tela.titulo;
         if ($('situacao-texto').textContent !== tela.texto) $('situacao-texto').textContent = tela.texto;
         $('ocorrencias').replaceChildren(...tela.ocorrencias.map(texto => {
