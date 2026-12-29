@@ -25,3 +25,7 @@ Atualize `IA_ESTADO.md` e o seu checkpoint em `docs/checkpoints/` (modelo em `do
 ## Ferramentas desta plataforma
 
 Neste ambiente o GitHub é acessado por `gh api` (REST) e por `git`; as ferramentas `gh pr`/GraphQL podem falhar. Para o Supabase hospedado use somente consultas de catálogo/metadados.
+
+## Pedidos de evolução e prioridade comercial
+
+Consulte a [Fila do piloto e pedidos durante o uso](docs/PILOTO-E-EVOLUCAO.md) junto com o painel. Ao receber um pedido, procure duplicatas, registre impacto e aceite e confirme o responsável antes de implementar. A prioridade atual é o fluxo da landing ao Mercado Pago e à grade da recepção. Preserve as autorizações específicas e o isolamento dos agentes.
