@@ -1411,3 +1411,10 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Arquivos afetados: `docs/REL-*`, checkpoint da REL-01, `IA_ESTADO.md`. Relacionados: PL-2026-12-28-049. Substitui: transição B1–B3 e o marcador `titular_presente`.
 - Aprovados: categoria e modalidade independentes em fatia própria antes da FF2; solicitante ausente na reserva; presença em três estados; entrega confirmada; correção de identidade após chegada ou com pagamento só pela gerência; `principal_id` na REL-02; F21 sem substituição; ordem de travas; direção do log condicionada à E-09.
 - Sem código, migration, banco ou EEP. Próxima ação: auditoria independente e autorização do proprietário.
+
+## PL-2026-12-29-051 — REL-01 homologada; REL-02 implementada (PR draft)
+- Data: 2026-12-29. Status: aguardando auditoria. Tipo: implementação de banco. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: migration `20261229100000`, `scripts/rel-02/`, `scripts/ff1/testes-ff1.mjs`, `docs/REL-02-*`, workflow, `package.json`. Relacionados: PL-2026-12-28-050.
+- Decisões: D1–D7 (adendo §11). D5 amplia P8 com a última visita, só em adendo futuro.
+- Reservas passam a guardar apartamento e código de hospedagem; cadastro ganha o campo de principal sem unificação; F36 devolve sete campos. Sem deploy, merge ou dado real.
+- Próxima ação: auditoria independente e autorização do proprietário.

@@ -433,7 +433,7 @@ test('AUD colunas novas entram no log; sem registro ou com falha na auditoria na
     assert.deepEqual(antes2.reservas, antes.reservas);
     const passada = await inserir({hospedeId: h, data: ONTEM, posicao: 0});
     const retratoPassada = await linha(passada);
-    await assert.rejects(semear(op => [[`update public.reservas set apto_reserva = '1', ultima_operacao_id = $2 where id = $1`, [passada, op]]], 'EDITAR'), err => ['RS005', 'RS006', 'RS011'].includes(err.code));
+    await assert.rejects(semear(op => [[`update public.reservas set apto_reserva = '1', ultima_operacao_id = $2 where id = $1`, [passada, op]]], 'EDITAR'), {code: 'RS005'});
     assert.deepEqual(await linha(passada), retratoPassada);
     await semear(op => [[`update public.reservas set apto_reserva = '1', ultima_operacao_id = $2 where id = $1`, [passada, op]]], 'CORRECAO', 'ajuste sintético');
     assert.equal((await linha(passada)).apto_reserva, '1');

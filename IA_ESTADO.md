@@ -2,7 +2,7 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2026-12-26 (America/Sao_Paulo) por Claude (**PR #49/S2.5 integrado**, main `fba433bdefd960731af39e6c1860baa26092fda1`; **FF1** — F35, F36, F41, F26, F27, F28 e CHECK de room service — em PR draft, branch `claude/ff1-cadastros-sessao-config-20261226`, aguardando auditoria independente; `docs/FF1-relatorio.md`).
+- Última atualização: 2026-12-29 por Claude (REL-01 integrada; REL-02 em PR draft). Registro anterior: 2026-12-26 (America/Sao_Paulo) por Claude (**PR #49/S2.5 integrado**, main `fba433bdefd960731af39e6c1860baa26092fda1`; **FF1** — F35, F36, F41, F26, F27, F28 e CHECK de room service — em PR draft, branch `claude/ff1-cadastros-sessao-config-20261226`, aguardando auditoria independente; `docs/FF1-relatorio.md`).
 - Como atualizar: ver "Atualização obrigatória" em `AGENTS.md`. Edite só o que mudou e o seu bloco em "Registro por agente".
 
 ## 1. Objetivo do projeto
@@ -160,6 +160,7 @@ Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch
 
 - REL (proprietário, 2026-12-27): requisito de identidade persistente do cliente e histórico de visitas, **REL-D1..D5** em `docs/REL-cliente-relacionamento.md`; REL-Q1..Q7 respondidas no mesmo dia (**REL-D6..D12**): proteção de anonimizado implementada no PR #50; alternativa B como diretriz; RS016 mantida até adendo aprovado (`docs/REL-adendo-proposto.md`, não ratificado). Relacionamento não implementado; F20/F21 aguardam o adendo.
 - REL (2026-12-28): aprovados P1–P7, F21 sem substituição de cliente, ordem de travas, `principal_id` na REL-02 e modalidade em fatia própria antes da FF2; P8 e separação dos dados pessoais do log como direção (esta condicionada à E-09). Detalhe: adendo §0.
+- REL-01 homologada e integrada (PR #51, main `93e00d1`); decisões D1–D7 de 2026-12-29 no adendo §11.
 
 ## 13b. Requisitos obrigatórios da futura API (F3.0c encerrada em 2026-12-10)
 
@@ -178,7 +179,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-0. (Claude, PR #51 draft) REL-01 em revisão final (REL-H09..H12). Aguardar auditoria do ChatGPT e autorização expressa do proprietário; pendências em `docs/REL-adendo-proposto.md` §10. Sequência proposta: REL-02 → MOD → FF2. Não iniciar nenhuma delas.
+0. (Claude, PR draft da REL-02) Aguardar auditoria independente do ChatGPT e autorização expressa do proprietário. Relatório: `docs/REL-02-relatorio.md`. Não fazer merge nem iniciar MOD, FF2 ou outra etapa.
 0b. (registro anterior) (Claude, PR draft da S2.5) Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário. Decisões pendentes em `docs/S2.5-relatorio.md` §8 (legado de notificação, leitura do financeiro L-11, CHECK de room service, E-01, lacunas, ratificação de 23 divergências, primeira fatia). Não iniciar funções de negócio, S2.6 ou posteriores.
 1. (PR #34, integrado) Correções B01–B03 na main. A reprodução privada foi feita em 2026-12-13 e integrada pelo PR #36. Checkpoint anterior: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidências privadas append-only (revisões anteriores preservadas).
 2. RO-13 integrada (PRs #33 e #35; funcional concluída no protótipo isolado; garantias transacionais reais dependem de F4/F5a). F2.1b.3 e F4 não iniciadas e dependem de autorização própria.
@@ -198,7 +199,8 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 
 ### Claude
-- REL-01 (especificação, documental): PR draft, branch `claude/rel-01-identidade-cliente-20261227`; checkpoints `docs/checkpoints/CP-REL-01-CLAUDE-20261227.md` e `CP-FF1-POSMERGE-CLAUDE-20261227.md`.
+- REL-02 (contexto da reserva, `principal_id`, F02, G06, F32, F36): PR draft, branch `claude/rel-02-contexto-reserva-20261229`; `docs/REL-02-relatorio.md`; checkpoint `docs/checkpoints/CP-REL-02-CLAUDE-20261229.md`.
+- REL-01: **integrada e homologada** (PR #51, main `93e00d1`); checkpoints `CP-REL-01-CLAUDE-20261227.md`, `CP-REL-01-POSMERGE-CLAUDE-20261229.md`, `CP-FF1-POSMERGE-CLAUDE-20261227.md`.
 - FF1 (F35, F36, F41, F26–F28 e CHECK de room service): **integrada e homologada** (PR #50, main `f5bd4c5`); branch `claude/ff1-cadastros-sessao-config-20261226`; `docs/FF1-relatorio.md`; checkpoints `docs/checkpoints/CP-FF1-CLAUDE-20261226.md` e `CP-S2.5-POSMERGE-CLAUDE-20261226.md`.
 - S2.3c (integridade de T03): PR draft, branch `claude/s2-3c-integridade-reservas-20261215`; `docs/S2.3c-relatorio.md`, `docs/S2.3c-manifesto-cadeia.json`; checkpoint `docs/checkpoints/CP-S2.3C-CLAUDE-20261215.md`.
 - S2.4 (segurança, RLS, privilégios, P01/T12, prova E-07): **integrada** (PR #47, main `f9c9eeb…`); `docs/S2.4-relatorio.md`, `docs/S2.4-manifesto-cadeia.json`; checkpoint `docs/checkpoints/CP-S2.4-CLAUDE-20261216.md`.
