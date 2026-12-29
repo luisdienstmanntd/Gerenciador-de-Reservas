@@ -2,6 +2,8 @@
 
 Prioridade do proprietário em 28/12/2026. Meta do piloto: o cliente encontra um horário, entende o sinal, paga pelo Mercado Pago e recebe uma resposta coerente com a única reserva que a recepção vê na grade em uso. Esta fila organiza o trabalho. Cada liberação exige autorização própria. [RO-13](RO-13-reserva-sem-retencao-impacto.md), [segurança](F2-plano-seguranca.md), [motor](F4-F7-proposta-motor-transacional.md) e [REL](REL-01-aceite-e-plano.md) continuam valendo.
 
+**Destino confirmado pelo proprietário (opção A).** A recepção usa o aplicativo Gerenciador-de-Reservas da Osteria conectado ao Supabase. A reserva confirmada deve aparecer uma única vez na grade desse aplicativo, inclusive após recarregar. Planilhas e sincronização com Google Sheets ficam fora do escopo. A versão instalada e a compatibilidade do banco ainda precisam ser verificadas. Esta decisão não autoriza acesso hospedado, deploy ou cobrança.
+
 ## Fila inicial e divisão proposta
 
 | ID | Responsável proposto | Entrega e condição de aceite | Estado |
@@ -16,7 +18,7 @@ Um PR por entrega independente. Conferir main, PRs e responsáveis antes de assu
 
 ## Como chegar à grade atual
 
-1. Confirmar com a recepção qual aplicação e versão usa, qual é a fonte oficial de vagas e como uma reserva aparece após recarregar. O repositório contém escritas diretas em [service.js](../js/features/reservas/service.js). Não presumir que a instalação em uso corresponde à main nem que aceita a cadeia nova.
+1. Identificar a versão do aplicativo em uso, qual é a fonte oficial de vagas e como uma reserva aparece após recarregar. O repositório contém escritas diretas em [service.js](../js/features/reservas/service.js). Não presumir que a instalação em uso corresponde à main nem que aceita a cadeia nova.
 2. Reproduzir localmente com dados fictícios a última vaga disputada entre recepção e site. Ambos precisam passar pela mesma regra transacional, inclusive para mudanças de configuração, ocupação e bloqueios. Se o aplicativo contornar o motor, identificar as adaptações mínimas do caminho interno e decidir a transição antes de conectar o pagamento. Evitar duas grades independentes ou cópia assíncrona como garantia de vaga.
 3. Respeitar a estratégia de reconstrução aprovada. Manter o ambiente atual intacto. Registrar quais partes de S2, MOD, FF2 e demais dependências são indispensáveis, com critério e evidência. Adiar melhorias independentes do piloto sem dispensar segurança, histórico ou integridade. F4.1/F4.2 exigem a base validada. F5a antes do fluxo integrado. F2.5 antes da API pública. F6 isolada, F8/F9 de teste, F11 e F12 antes de público. F7 segue retirada. E-09 antes de qualquer dado real.
 4. Provar que a recepção vê uma única reserva no dia, horário e quantidade corretos, com identificação do cliente e situação do sinal conforme o perfil. Verificar atualização em sessão já aberta, recarga, bloqueio refletido no site e ausência de duplicidade após queda e retomada. Não publicar dados de clientes como evidência.
