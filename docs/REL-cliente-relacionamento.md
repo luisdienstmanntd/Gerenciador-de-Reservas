@@ -24,6 +24,8 @@ Decisões de 2026-12-27 sobre as perguntas do §7:
 | REL-D11 (Q6) | Faixas iniciais de habitué configuráveis pela gerência (adendo §6); classificação calculada, nunca gravada. |
 | REL-D12 (Q7) | Recepção e gerência: busca, histórico, visitas, última visita, reutilização. Osteria: avaliar visão limitada ao cliente da reserva, sem telefone nem financeiro. Financeiro: sem acesso. Landing page: não revela existência nem une. Sem mudança de permissões agora. |
 
+Depois da integração do PR #50 o proprietário aprovou a **direção arquitetural** do adendo; as decisões técnicas seguem abertas. Especificação: `REL-adendo-proposto.md` (v2, REL-01), `REL-01-matrizes.md`, `REL-01-aceite-e-plano.md`.
+
 ## 2. Diagnóstico
 
 ### 2.1 Já contemplado
