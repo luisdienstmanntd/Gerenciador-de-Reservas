@@ -1,0 +1,15 @@
+# CP PIL-00 — Claude — 2026-12-29
+
+Branch `claude/pil-00-integracao-reservas-20261229`. Base `93e00d14346107dbae729443e0e4b60879eb54ec`. Estado: aguardando auditoria independente.
+
+## Entrega
+
+`docs/PIL-00-integracao-sistema-atual.md`, `docs/PIL-00-contrato-api-publica.md`, `docs/PIL-00-caminho-critico.md`. Somente documentos. `IA_ESTADO.md` e `productlog.md` não foram editados, para não conflitar com os PRs #52 e #53; reconciliar o painel depois deles.
+
+## Evidências
+
+Experimento descartável em PostgreSQL 17 (não versionado) sobre as 20 migrations históricas: o banco atual aceita 4 reservas em 3 linhas; protótipo de gatilho recusa. Mercado Pago: apenas resumos de busca (domínio bloqueado para leitura). Nada hospedado, nenhum dado real, nenhuma suíte funcional executada.
+
+## Próxima ação
+
+Auditoria do ChatGPT e decisões D1–D7. Não iniciar a PIL-02a sem autorização.

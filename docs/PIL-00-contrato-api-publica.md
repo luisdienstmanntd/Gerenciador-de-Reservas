@@ -1,0 +1,178 @@
+# PIL-00 — Contrato proposto da API pública
+
+**Proposta (Claude, 2026-12-29); nada implementado.** Espelha o adaptador que a página já usa (`work/osteria-publica/reserva/servidor-simulado.js`) e as funções de `js/core`, para o Codex trocar só o adaptador. Todos os exemplos são sintéticos. Mudanças deste contrato passam por PR versionado. Versão: `v1`.
+
+## 1. Regras gerais
+
+- JSON, HTTPS, somente a origem do site. Sem login do cliente.
+- Regra de negócio responde **200** com `situacao`. HTTP de erro só para falha técnica ou abuso: 400 (corpo ilegível), 405, 413, 429, 500, 503.
+- `chaveIdempotencia`: 128 bits aleatórios gerados pela página; segue no cabeçalho `Idempotency-Key`, nunca na URL. O servidor guarda só o hash.
+- O servidor decide valor, disponibilidade e estado. Retorno do provedor e navegador não provam pagamento.
+- A resposta nunca traz linhas, chave nem dados pessoais.
+
+## 2. Operações
+
+| Adaptador | HTTP | Observação |
+|---|---|---|
+| `obterRegras()` | `GET /v1/regras` | |
+| `consultarDisponibilidade()` | `GET /v1/disponibilidade?data&adultos&criancas` | informativa |
+| `preVerificar()` | `POST /v1/pre-verificacao` | imediatamente antes de pagar |
+| `iniciar()` | `POST /v1/intencoes` | não ocupa mesa |
+| `consultar(chave)` | `GET /v1/intencoes/atual` | chave no cabeçalho |
+| `pagar(chave, tentativa, opcoes)` | `POST /v1/intencoes/atual/pagamentos` | devolve o redirecionamento |
+| (provedor) | `POST /v1/webhooks/mercadopago` | não é usado pela página |
+
+### 2.1 Regras e disponibilidade
+
+```json
+{ "maximoPessoas": 4, "sinalCentavos": 20000, "dataMinima": "2030-01-10", "dataMaxima": "2030-02-09" }
+```
+
+`GET /v1/disponibilidade?data=2030-01-15&adultos=2&criancas=0`
+
+```json
+{ "situacao": "ok", "data": "2030-01-15",
+  "horarios": [ { "horario": "20:00", "disponivel": true }, { "horario": "20:30", "disponivel": false } ],
+  "garantida": false }
+```
+
+`situacao`: `ok`, `desativado`, `dados_invalidos`, `atendimento_manual`, `fora_do_periodo`, `indisponivel`.
+
+### 2.2 Pré-verificação
+
+```json
+{ "data": "2030-01-15", "horario": "20:00", "adultos": 2, "criancas": 0 }
+```
+
+```json
+{ "situacao": "ok", "disponivel": true, "garantida": false,
+  "avisos": [
+    "Pagamento pendente não reserva mesa: a disponibilidade não é separada enquanto você paga.",
+    "A reserva só existe depois que o pagamento for verificado e o servidor confirmar a reserva.",
+    "Outro atendimento pode ocupar este horário antes da confirmação; nesse caso o valor pago é estornado integralmente." ] }
+```
+
+Os textos vêm do servidor. Também: `fora_da_configuracao`.
+
+### 2.3 Intenção
+
+```json
+{ "pedido": { "data": "2030-01-15", "horario": "20:00", "adultos": 2, "criancas": 0 },
+  "cliente": { "nomeCompleto": "Pessoa Sintetica", "whatsapp": "+5554900000000",
+               "email": "teste@example.com", "observacoes": "" } }
+```
+
+```json
+{ "situacao": "ok",
+  "intencao": { "id": "INT-EXEMPLO1", "estado": "aberta", "data": "2030-01-15", "horario": "20:00",
+    "adultos": 2, "criancas": 0, "valorCentavos": 20000,
+    "pagamento": { "situacao": "nenhum", "metodo": null, "quantidade": 0 },
+    "historico": [], "ocorrencias": [], "estorno": null } }
+```
+
+Mesma chave e mesmo conteúdo: mesma resposta. Conteúdo diferente: `{ "situacao": "chave_divergente" }`. Outros: `dados_invalidos` e as situações comerciais. No piloto, `whatsapp` brasileiro (decisão D5).
+
+### 2.4 Pagamento
+
+Cabeçalho `Idempotency-Key`; corpo:
+
+```json
+{ "tentativa": "c3ludGV0aWNhLXRlbnRhdGl2YS0x", "metodo": "pix", "avisoCiente": true }
+```
+
+```json
+{ "situacao": "ok",
+  "redirecionamento": { "url": "https://provedor.example/checkout/SINTETICO" },
+  "intencao": { "id": "INT-EXEMPLO1", "estado": "aberta", "pagamento": { "situacao": "nenhum", "metodo": "pix", "quantidade": 0 } } }
+```
+
+(intenção abreviada no exemplo; a resposta real traz todos os campos). **Única diferença para o simulador:** `redirecionamento.url`, porque o pagamento acontece na página do provedor (Checkout Pro). `metodo` é `pix` ou `cartao_credito` e restringe o checkout. Repetir a mesma `tentativa` devolve a mesma URL, sem nova cobrança.
+
+Erros:
+
+```json
+{ "situacao": "aviso_obrigatorio" }
+```
+
+`tentativa_invalida`, `metodo_invalido`, `nao_permitido` (já há pagamento pendente ou aprovado), `indisponivel` (não gera cobrança), `inexistente`.
+
+### 2.5 Consulta após o retorno
+
+A página consulta até o estado deixar de ser provisório, com intervalo crescente.
+
+| `estado` | `pagamento.situacao` | O que a página diz |
+|---|---|---|
+| `aberta` | `nenhum`, `pendente` | Aguardando confirmação do pagamento; a mesa **não** está reservada |
+| `aberta` | `recusado` | Recusado; permitir nova tentativa |
+| `confirmada` | `aprovado` | Reserva confirmada |
+| `pago_sem_reserva` | `aprovado` | Sem vaga: estorno integral manual e contato do atendimento |
+| `pago_sem_reserva` | `estornado` | Estorno registrado |
+| `pago_a_processar` | `aprovado` | Pagamento recebido, confirmação em processamento |
+
+```json
+{ "situacao": "ok",
+  "intencao": { "id": "INT-EXEMPLO2", "estado": "pago_sem_reserva", "data": "2030-01-15", "horario": "20:00",
+    "adultos": 2, "criancas": 0, "valorCentavos": 20000,
+    "pagamento": { "situacao": "aprovado", "metodo": "pix", "quantidade": 1 },
+    "historico": ["pendente", "aprovado"], "ocorrencias": ["sem_disponibilidade"], "estorno": "manual_pendente" } }
+```
+
+Falha de rede: repetir a mesma chamada com a mesma chave e tentativa.
+
+### 2.6 Erros técnicos
+
+```json
+{ "erro": { "codigo": "indisponivel_temporario", "mensagem": "Tente novamente em instantes." } }
+```
+
+## 3. Mercado Pago
+
+### 3.1 Checkout Pro ou Bricks
+
+| Critério | Checkout Pro | Checkout Bricks (Payment Brick) |
+|---|---|---|
+| Experiência | Redireciona para o provedor e volta | Formulário incorporado |
+| PIX e cartão | Sim | Sim |
+| Dados de cartão | Ficam no provedor | Componentes do provedor na nossa página; mais cuidados de segurança |
+| Esforço | Menor | Maior (front, estados, erros) |
+| Decisão anterior | D7 da F4–F7, mantida na RO-13 | |
+
+**Recomendação: Checkout Pro**, só PIX e cartão de crédito, sem boleto nem débito. A exclusão do saldo em conta do Mercado Pago precisa ser conferida.
+
+A busca indica que a documentação atual recomenda criar o Checkout Pro pela **Orders API** (`POST /v1/orders`, devolve `checkout_url`) e trata a API de Preferências como fluxo anterior. **Escolher a API na PIL-02c**, depois de ler a documentação.
+
+### 3.2 Confirmação pelo servidor
+
+1. Referência externa = identificador público da intenção (nunca a chave).
+2. Webhook: validar `x-signature` (HMAC-SHA256 sobre `id:…;request-id:…;ts:…;`), comparação em tempo constante; inválida: 401.
+3. Gravar o aviso (único) e responder 200 rápido (o provedor espera 22 s e reenvia a cada 15 min).
+4. Consultar o pagamento/pedido no provedor; conferir conta, ambiente, referência, moeda, valor e estado. O corpo do webhook não vale como prova.
+5. Aplicar `processarPagamento`; aprovado chama `criar_reserva_paga`.
+
+| Situação | Tratamento |
+|---|---|
+| Aviso repetido ou fora de ordem | Versão única por pagamento; mais antigo é ignorado |
+| Webhook não chega | Conciliação periódica das intenções abertas, por referência externa, e ao consultar |
+| Segundo pagamento aprovado | Ocorrência `pagamento_duplicado`; estorno manual |
+| Pendente | Não ocupa mesa |
+| Recusado | Nova tentativa controlada |
+| Aprovado sem vaga | `pago_sem_reserva`, aviso imediato, ocorrência, estorno integral manual |
+| Falha ao revalidar | `pago_a_processar`; reprocessar, nunca tratar como falta de vaga |
+| Estorno | Manual pelo painel do provedor no piloto; registrado quando o provedor notifica. Pela API exigiria `X-Idempotency-Key`; prazo geral de 180 dias |
+| Contestação | Ocorrência para pessoa |
+
+Testes: credenciais de teste e usuários de teste; o fluxo de PIX em teste não foi confirmado.
+
+### 3.3 Fontes e grau de confiança
+
+A sessão não alcança `mercadopago.com.br` para leitura. O conteúdo acima vem de **resumos de busca** e precisa ser conferido nas páginas antes da implementação:
+
+- <https://www.mercadopago.com.br/developers/en/reference/online-payments/checkout-pro-orders/overview>
+- <https://www.mercadopago.com.br/developers/en/docs/your-integrations/notifications/webhooks>
+- <https://www.mercadopago.com.br/developers/pt/docs/your-integrations/notifications/webhooks>
+- <https://www.mercadopago.com.br/developers/en/docs/checkout-pro/additional-settings/payment-methods>
+- <https://www.mercadopago.com.br/developers/en/reference/online-payments/checkout-api-payments/create-refund/post>
+
+## 4. Para o Codex
+
+Sem esperar o backend: manter o simulador; prever `redirecionamento.url` e a tela de retorno que consulta a intenção; tratar todas as `situacao` acima; exibir os avisos recebidos; remover controles de demonstração do artefato público; não guardar dados pessoais no navegador; não pôr chave na URL. A forma de guardar a chave entre o redirecionamento e o retorno depende da decisão D4.
