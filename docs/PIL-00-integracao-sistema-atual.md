@@ -1,11 +1,11 @@
 # PIL-00 — Integração das reservas online
 
-Análise e planejamento (Claude, 2026-12-29). **Revisão 2**, após esclarecimento do proprietário. **Documento proposto, sem efeito até auditoria e decisão.** Base: main `93e00d14346107dbae729443e0e4b60879eb54ec`; PR #52 em `f74bbcb` (42ª migration, não integrada); PR #53 em `4f4fbd5`. Nada hospedado ou planilha foi consultado; nada foi implementado. Contrato: [PIL-00-contrato-api-publica](PIL-00-contrato-api-publica.md). Sequência: [PIL-00-caminho-critico](PIL-00-caminho-critico.md).
+Análise e planejamento (Claude, 2026-12-29). **Revisão 3**: alternativa C **aprovada pelo proprietário** como direção; o plano vigente, com as decisões D1–D7 e as correções PIL-H01 a H05, está no [caminho crítico](PIL-00-caminho-critico.md), que prevalece onde este texto divergir. Aguarda auditoria. Base: main `93e00d14346107dbae729443e0e4b60879eb54ec`; PR #52 em `f74bbcb` (42ª migration, não integrada); PR #53 em `4f4fbd5`. Nada hospedado ou planilha foi consultado; nada foi implementado. Contrato: [PIL-00-contrato-api-publica](PIL-00-contrato-api-publica.md). Sequência: [PIL-00-caminho-critico](PIL-00-caminho-critico.md).
 
 ## 0. Premissas esclarecidas (2026-12-29)
 
 1. A recepção registra as reservas reais no **Google Planilhas**, fonte oficial, a preservar integralmente.
-2. O aplicativo com o Supabase atual é usado **só para testes**; o banco atual é descartável, sem obrigação de preservar registros. Deve ser tratado como contendo dados pessoais.
+2. O aplicativo com o Supabase atual é usado **só para testes**; o banco atual é descartável, sem obrigação de preservar registros. Contém dados pessoais reais (declaração do proprietário).
 3. Descartável **não** é autorização para apagar.
 4. A meta é o aplicativo substituir a planilha, integrado à landing page e ao Mercado Pago.
 
@@ -102,7 +102,7 @@ Prontas nas 41 migrations: F32, F33, F05, F35, F36, F26–F28, F41, F39, F40, F1
 | Primeiro teste integrado | ~3ª fatia | ~7ª fatia | ~4ª fatia |
 | Evolução | Duas migrações: agora e depois para a base nova | Uma, direta | Uma, direta |
 
-As quantidades são estimativas de planejamento (uma fatia = um PR), sem prazo.
+As quantidades são estimativas de planejamento (uma fatia = um PR), sem prazo. Com as correções PIL-H01 e a divisão da tela, a alternativa C passou a **10 fatias**, com o primeiro teste integrado na 5ª; os mesmos acréscimos valem para B.
 
 ## 6. Da planilha ao aplicativo
 
@@ -144,12 +144,4 @@ As quantidades são estimativas de planejamento (uma fatia = um PR), sem prazo.
 
 ## 9. Decisões do proprietário
 
-| # | Decisão | Recomendação |
-|---|---|---|
-| D1 | Alternativa A, B ou C | **C** |
-| D2 | O que a planilha faz hoje e é indispensável no primeiro dia (mesas, chegada, cronômetro?) | Listar; o que a planilha não faz fica para depois |
-| D3 | Iniciar o pagamento (F4) com dados sintéticos antes de concluir a S2 e de aprovar a E-09 | Sim, mantendo E-09 obrigatória antes de dados reais |
-| D4 | Integrar o PR #52 antes da primeira fatia | Sim, após a auditoria |
-| D5 | Mesmo domínio para a API ou revisão do cookie | Mesmo domínio, se possível |
-| D6 | Validade técnica do link/PIX (não retém mesa) | Curta, ex.: 30 min |
-| D7 | Aviso de "pago sem reserva" | Proprietário e financeiro, fora do sino geral |
+Registradas e com pendências em [caminho crítico](PIL-00-caminho-critico.md), §0 e §10.

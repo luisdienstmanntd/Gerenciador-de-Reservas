@@ -1,6 +1,6 @@
 # PIL-00 — Contrato proposto da API pública
 
-**Proposta (Claude, 2026-12-29), revisão 2; nada implementado.** Espelha o adaptador que a página já usa (`work/osteria-publica/reserva/servidor-simulado.js`) e as funções de `js/core`, para o Codex trocar só o adaptador. Todos os exemplos são sintéticos. Mudanças deste contrato passam por PR versionado. Versão: `v1`.
+**Proposta (Claude, 2026-12-29), revisão 3; nada implementado.** Espelha o adaptador que a página já usa (`work/osteria-publica/reserva/servidor-simulado.js`) e as funções de `js/core`, para o Codex trocar só o adaptador. Todos os exemplos são sintéticos. Mudanças deste contrato passam por PR versionado. Versão: `v1`.
 
 ## 1. Regras gerais
 
@@ -141,6 +141,8 @@ Falha de rede: repetir a mesma chamada com a mesma chave e tentativa.
 
 **A validar antes da fatia do provedor**, na documentação e no ambiente de teste: como restringir os meios de pagamento na Orders API (boleto, débito e saldo em conta), PIX em teste e sua validade, tópico e formato do webhook de pedido, estados do pedido e do pagamento, estorno de pedido e criação de usuários de teste. A referência externa teria no máximo 64 caracteres. Se a restrição de meios não for possível pela Orders API, usar Preferências é a alternativa, com decisão registrada.
 
+Validade técnica proposta do link ou PIX: **30 minutos** (decisão D6), se o provedor permitir. Não retém mesa nem é cronômetro de reserva; aprovação fora do prazo segue a mesma revalidação.
+
 ### 3.2 Confirmação pelo servidor
 
 1. Referência externa = identificador público da intenção (nunca a chave).
@@ -156,7 +158,7 @@ Falha de rede: repetir a mesma chamada com a mesma chave e tentativa.
 | Segundo pagamento aprovado | Ocorrência `pagamento_duplicado`; estorno manual |
 | Pendente | Não ocupa mesa |
 | Recusado | Nova tentativa controlada |
-| Aprovado sem vaga | `pago_sem_reserva`, aviso imediato, ocorrência, estorno integral manual |
+| Aprovado sem vaga | `pago_sem_reserva`, aviso imediato na página, ocorrência financeira, aviso aos responsáveis, aviso operacional restrito à recepção, acompanhamento e registro do estorno integral manual |
 | Falha ao revalidar | `pago_a_processar`; reprocessar, nunca tratar como falta de vaga |
 | Estorno | Manual pelo painel do provedor no piloto; registrado quando o provedor notifica. Prazo e endpoint para pedidos da Orders API a confirmar (há fontes com 90 e com 180 dias) |
 | Contestação | Ocorrência para pessoa |
