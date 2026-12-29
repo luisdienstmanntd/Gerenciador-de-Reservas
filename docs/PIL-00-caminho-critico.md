@@ -30,10 +30,10 @@ Codex: K1 a K5, em paralelo (§6)
 | Fatia | Entrega | Depende de | Aceite |
 |---|---|---|---|
 | **C1 MOD** | `modalidade` separada da categoria, como na REL (adendo §5), numa única migration | #52 integrado; aprovação para trocar o teste da `RS016`; destino de V02/BI (E-01) | REL-AC-41, 51, 52, 53; suítes cumulativas |
-| **C2 Criação** | F04 nova, F25, F20 (reserva e bloqueio manual) sobre um **núcleo interno** reutilizável | C1 | Ver H02 e H03; idempotência; duas conexões na última linha; 4 adultos atômico; auditoria; rollback |
+| **C2 Criação** | F04 nova, F25, F20 (reserva e bloqueio manual) e F34 sobre um **núcleo interno** reutilizável, com os campos de solicitante e presença previstos na REL | C1 | Ver H02 e H03; idempotência; duas conexões na última linha; 4 adultos atômico; auditoria; rollback |
 | **C3a Ver** | Login e perfis, calendário, grade (F32), sinais entre computadores, avisos (F33) | C2 | Dois computadores; sessão aberta atualiza; telas não convertidas desligadas, sem escrita direta |
 | **C3b Cadastrar** | Busca básica de clientes (REL, FF2), criação e bloqueio pela tela; nome, telefone internacional, categoria, apartamento, adultos, crianças, mesa, observações | C3a; adendo H06 para a busca | REL-AC-02, 07, 26, 43; anonimizado e secundário recusados |
-| **C4 Operar** | F21 a F24, F34, linhas extras (F26), consulta da auditoria (F40) | C3b | Editar, mover, cancelar, restaurar, desbloquear; concorrência e versão; nada de reserva real excluída |
+| **C4 Operar** | F21 a F24, desbloqueio na tela (F34), linhas extras (F26), consulta da auditoria (F40) | C3b | Editar, mover, cancelar, restaurar, desbloquear; concorrência e versão; nada de reserva real excluída |
 | **C5 Salão** | Número de mesa (F29), chegada (F14a), no-show manual (F12) | C4; **autorização para tratar o índice legado `notificacoes_reserva_unica`** e criar o aviso de no-show (G09) | Chegada e no-show sem erro em reserva já notificada |
 | **C6 Financeiro** | Adendo à EEP; sinal manual e motor online: intenção, pagamento, aviso, ocorrência, `criar_reserva_paga`, registro de estorno | C2; D3 | Invariantes I1–I5 da RO-13; D7; tabelas sem acesso direto; aviso repetido sem efeito duplo |
 | **C7 API** | Contrato v1 com provedor simulado | C3a, C6; decisão de domínio | Site → pagamento simulado → grade |
