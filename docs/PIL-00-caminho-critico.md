@@ -1,32 +1,28 @@
 # PIL-00 — Caminho crítico até o piloto
 
-**Proposta (Claude, 2026-12-29).** Vale a rota D1 (banco atual). Cada fatia pede autorização própria, tem PR próprio e roda em ambiente descartável ou de teste até a PIL-04.
+**Proposta (Claude, 2026-12-29), revisão 2: alternativa C** ([comparação](PIL-00-integracao-sistema-atual.md)). Cada fatia pede autorização própria, tem PR próprio e usa somente ambiente descartável ou de teste e dados sintéticos até a fatia de abertura.
 
 ```
-PIL-02a capacidade ─▶ PIL-02b motor financeiro ─▶ PIL-02c API e Mercado Pago teste ─▶ PIL-03 página ligada
-PIL-01 interface (Codex, paralela) ───────────────────────────────────────────────────┘        │
-PIL-02d conferência do hospedado, F2.0, E-09 (paralela, com o proprietário) ─────────▶ PIL-02e gate ─▶ PIL-04 piloto
+PR #52 ─▶ C1 ─▶ C2 ─▶ C3 ─▶ C4 (1º teste integrado) ─▶ C5 ─▶ C6 ─▶ C7* ─▶ C8 (T2–T5)
+PIL-01 (Codex, paralela) ──────────┘                          * só se D2 exigir
+F2.0 no banco atual, E-09 e textos (paralelos, com o proprietário) ─────────────┘
 ```
 
 | Fatia | Responsável | Entrega | Critérios de aceite |
 |---|---|---|---|
-| **PIL-02a (primeira recomendada)** | Claude | Em `supabase/piloto/`: trava por data e limite de linhas; ajuste mínimo em `service.js` para registrar linha extra; testes de concorrência | Os cenários de §3.3 da análise que não envolvem pagamento; a falha atual reproduzida antes e corrigida depois; recepção opera linhas existentes além do limite; suíte do app sem regressão; reversão ensaiada. **Nada hospedado** |
-| PIL-02b | Claude | Tabelas fechadas (intenção, pagamento, aviso, ocorrência) e `criar_reserva_paga` | Invariantes I1–I5 da RO-13; dois pagantes para uma vaga; 4 adultos atômico; aviso repetido sem duplicar; rollback integral; `anon`/`authenticated` sem acesso; `service_role` só pelo necessário |
-| PIL-02c | Claude | API do contrato v1, webhook e conciliação com Mercado Pago de teste | Assinatura inválida recusada; valor divergente; webhook perdido recuperado; PIX e cartão de teste; sem dado pessoal em log |
-| PIL-01 | Codex | Interface conforme §4 do contrato | Celular e desktop, teclado, erros, recarga, toque duplo |
-| PIL-02d | Proprietário e Claude | Conferência somente leitura do hospedado; F2.0; política E-09; textos de privacidade, cancelamento e estorno | Divergências listadas e tratadas; cadastro público e anônimo confirmados desligados; política aprovada |
-| PIL-03 | Codex | Página ligada à API de teste | Percurso completo até a grade, visto pela recepção em sessão aberta e após recarga |
-| PIL-02e | Claude e ChatGPT | Gate: auditoria, roteiro de operação, backup, reversão, interrupção de novas intenções | Todos os cenários do PR #53 |
-| PIL-04 | Proprietário e recepção | Piloto supervisionado, com publicação autorizada em separado | Responsável, limites, contingência e critério de parada definidos |
+| **C1 (primeira)** | Claude | F20 `criar_reserva` (reserva e bloqueio manual) e F25 (segunda linha de 4 adultos), sobre um **núcleo interno** que o pagamento reutilizará | Contrato da EEP; idempotência; duas conexões na última linha; 4 adultos atômico; auditoria e perfis; rollback integral; suítes cumulativas sem regressão |
+| C2 | Claude | F04 nova; aplicativo com login/perfil, grade por F32 e sinais, criação por F36/F20; telefone internacional na tela | Sessão aberta vê a reserva; bloqueio semanal respeitado; telas ainda não convertidas desligadas, sem escrita direta |
+| C3 | Claude | Adendo à EEP; intenção, pagamento, aviso, ocorrência; `criar_reserva_paga` pelo núcleo da C1 | Invariantes I1–I5 da RO-13; recepção contra site na última vaga; aviso repetido; tabelas sem acesso de papéis de API |
+| C4 | Claude; Codex liga a página (PIL-03) | API do contrato v1 com provedor simulado | **Site → pagamento simulado → grade**, visto pela recepção; recarga e falha de rede |
+| C5 | Claude | Mercado Pago de teste: Checkout Pro (Orders API, após validação), webhook, conciliação | PIX e cartão de teste; assinatura inválida; valor divergente; webhook perdido |
+| C6 | Claude | F21–F24 e F34 com as telas: editar, mover, cancelar, restaurar, linhas | Concorrência com o site em cada operação; sem exclusão de reserva real; versão esperada |
+| C7* | Claude | F14, F29, F12 (atendimento, mesa, correção) | Conforme EEP. F11b depende de tratar o índice legado de notificações |
+| C8 | Proprietário, Claude, ChatGPT | E-09, projeto novo, acessos, roteiro, backup, desligamento de intenções; etapas T1–T5 | Aceite da recepção; conferência assinada sem divergência; autorização de publicação |
 
-## Primeira fatia: por que a PIL-02a
+## Primeira fatia: C1
 
-É independente do Mercado Pago e das decisões comerciais, corrige um defeito que já existe entre dois atendentes, e é condição de tudo o que vem depois (RO-13 exige F5a antes do fluxo integrado).
+É a porta única de criação: a recepção e, depois, o pagamento passam por ela, e é onde o excesso de reservas é impedido. Não depende do Mercado Pago, de dados reais nem de projeto hospedado, e nada nela seria refeito. Depende de decidir o PR #52, porque grava apartamento e código por reserva.
 
 ## Depois do piloto
 
-Base reconstruída (F20–F25 e demais), MOD, FF2–FF4, REL, painel financeiro, estorno pela API. O motor é portado sem mudar o contrato v1.
-
-## Se a decisão D1 for manter só a base reconstruída
-
-B1 F20–F25, F34, F04; B2 F14, F29, F12; B3 adaptação do aplicativo; B4 provisionamento, perfis e E-09; depois PIL-02b em diante sobre a base nova. São mais fatias, maiores, e uma virada completa do aplicativo antes da primeira reserva online.
+F11b, F13, F37, REL (busca, unificação, habitués), MOD restante, painel financeiro, estorno pela API.

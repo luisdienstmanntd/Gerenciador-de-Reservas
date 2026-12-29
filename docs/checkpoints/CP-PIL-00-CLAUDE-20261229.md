@@ -12,4 +12,8 @@ Experimento descartável em PostgreSQL 17 (não versionado) sobre as 20 migratio
 
 ## Próxima ação
 
-Auditoria do ChatGPT e decisões D1–D7. Não iniciar a PIL-02a sem autorização.
+Auditoria do ChatGPT e decisões D1–D7. Não iniciar a C1 sem autorização.
+
+## Revisão 2 (2026-12-29)
+
+Premissa do proprietário: a planilha é o sistema oficial; o aplicativo e o banco atual são de teste (banco descartável, **sem** autorização de apagar). Recomendação trocada de banco atual para a alternativa C (base reconstruída em fatias verticais); primeira fatia: F20 e F25 (C1). Corrigido: F04 não está pronta na base reconstruída. Somente documentos; nada hospedado nem planilha acessados.

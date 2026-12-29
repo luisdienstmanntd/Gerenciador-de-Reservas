@@ -1,12 +1,19 @@
-# PIL-00 — Integração das reservas online ao sistema atual
+# PIL-00 — Integração das reservas online
 
-Análise e planejamento (Claude, 2026-12-29). **Documento proposto, sem efeito até auditoria e decisão do proprietário.** Base: main `93e00d14346107dbae729443e0e4b60879eb54ec`. Lidos também `docs/PILOTO-E-EVOLUCAO.md` no PR #53 (head `4f4fbd5`). Nada hospedado foi consultado; nada foi implementado. Contrato: [PIL-00-contrato-api-publica](PIL-00-contrato-api-publica.md). Sequência: [PIL-00-caminho-critico](PIL-00-caminho-critico.md).
+Análise e planejamento (Claude, 2026-12-29). **Revisão 2**, após esclarecimento do proprietário. **Documento proposto, sem efeito até auditoria e decisão.** Base: main `93e00d14346107dbae729443e0e4b60879eb54ec`; PR #52 em `f74bbcb` (42ª migration, não integrada); PR #53 em `4f4fbd5`. Nada hospedado ou planilha foi consultado; nada foi implementado. Contrato: [PIL-00-contrato-api-publica](PIL-00-contrato-api-publica.md). Sequência: [PIL-00-caminho-critico](PIL-00-caminho-critico.md).
+
+## 0. Premissas esclarecidas (2026-12-29)
+
+1. A recepção registra as reservas reais no **Google Planilhas**, fonte oficial, a preservar integralmente.
+2. O aplicativo com o Supabase atual é usado **só para testes**; o banco atual é descartável, sem obrigação de preservar registros. Deve ser tratado como contendo dados pessoais.
+3. Descartável **não** é autorização para apagar.
+4. A meta é o aplicativo substituir a planilha, integrado à landing page e ao Mercado Pago.
+
+Isso substitui a leitura da revisão 1 e do PR #53 de que a recepção opera o aplicativo.
 
 ## 1. Recomendação
 
-Levar o piloto **sobre o esquema do banco atual** (cadeia histórica de 20 migrations), com um acréscimo pequeno e isolado: proteção de capacidade no banco, tabelas fechadas de pagamento, uma função transacional e uma API de servidor. A base reconstruída continua depois do piloto e recebe o motor já provado.
-
-Isso **contraria a estratégia aprovada** (C → B; PR #38 e roadmap da S1: F4.1 só depois da S2) e a orientação do PR #53 de manter o ambiente atual intacto. Só vale com decisão expressa do proprietário (D1, §8). A alternativa que respeita a estratégia está em §4 e é bem mais longa.
+**Alternativa C: adaptar o aplicativo à base reconstruída em fatias verticais, priorizando o que o piloto exige.** Sem operação real no aplicativo, a vantagem principal de adaptar o banco atual (acrescentar pouco sem parar ninguém) deixa de existir, e tudo o que fosse construído sobre ele seria refeito. A recomendação anterior (banco atual) fica **retirada**.
 
 ## 2. Funcionamento atual do aplicativo
 
@@ -25,7 +32,7 @@ Isso **contraria a estratégia aprovada** (C → B; PR #38 e roadmap da S1: F4.1
 | Notificação e log | Gatilho notifica só reservas do próprio dia; o log (`reservas_log`) é gravado pelo navegador |
 | Proteção no banco | Índice único `reservas_posicao_ativa_unica` (data, bloco, posição) |
 
-## 3. Última disponibilidade: falha atual e proteção
+## 3. Última disponibilidade
 
 ### 3.1 Experimento (PostgreSQL 17 descartável, dados sintéticos)
 
@@ -40,7 +47,7 @@ Aplicadas as 20 migrations históricas; duas linhas ocupadas às 20:00; site e r
 
 O protótipo foi descartado e não está no repositório. O índice único sozinho **não** impede excesso de reservas. É prova do princípio, não homologação: faltam os cenários de §3.3.
 
-### 3.2 Proteção proposta
+### 3.2 Proteção necessária na alternativa A
 
 1. **Trava por data** (`pg_advisory_xact_lock`) tomada por todo escritor que muda ocupação: gatilho em `reservas` e em `config_dia`, e a função do pagamento.
 2. **Limite no banco**: posição nova precisa ser menor que linhas-base (3 nos horários do serviço, 1 nos demais, lidas de uma tabela) mais extras de `config_dia`.
@@ -49,9 +56,13 @@ O protótipo foi descartado e não está no repositório. O índice único sozin
 5. **Função do pagamento** (`criar_reserva_paga`): com a trava, semeia o bloqueio semanal pendente, revalida antecedência, janela e capacidade, grava cadastro, reserva(s), linha de 4 adultos, vínculo financeiro, log e notificação **numa transação**. Falta de vaga não grava reserva.
 6. **Aplicativo**: antes de abrir linha além do limite, gravar o extra em `config_dia`; tratar o código de erro novo. Sem isso, a proteção recusaria o "abrir nova linha" atual.
 
-### 3.3 Cenários obrigatórios de aceite
+### 3.3 Cenários obrigatórios de aceite (todas as alternativas)
 
 Dois pagantes, uma vaga. Site contra criação, movimentação e restauração da recepção. 4 adultos com uma e com duas linhas livres. Recepção removendo linha enquanto o pagamento confirma. Bloqueio semanal ainda não semeado. Webhook repetido e concorrente. Falha no meio da transação sem resíduo. Room service não consome linha.
+
+### 3.4 Na base reconstruída
+
+Grande parte já existe: tabelas sem escrita direta, verificação de linhas no banco (F15/G06, erro `RS002`), limite e redução de linhas controlados por F26/F27, travas ordenadas (F30), índice único e auditoria obrigatória. Falta a criação (F20), que adquire as travas e revalida, e a função do pagamento, que usa **o mesmo núcleo interno** da F20: recepção e site disputam pela mesma porta. O G06 sozinho não serializa; a garantia vem de travas e índice juntos e precisa de teste com duas conexões.
 
 ## 4. Incompatibilidades com a base reconstruída
 
@@ -63,62 +74,82 @@ Dois pagantes, uma vaga. Site contra criação, movimentação e restauração d
 | Perfis obrigatórios (`perfis_funcionario`) | Provisionar usuários e perfis |
 | Log imutável gravado só no servidor; exclusão real proibida | Remover gravação pelo navegador e exclusões |
 
-Funções já existentes lá: F32, F33, F35, F36, F26–F28, F41, F04, F05, F11a/c, F39, F40. **Faltam**: F11b, F12, F13, F14a–d, F20–F25, F29, F34, F37, além da adaptação do frontend, MOD e provisionamento. Para o piloto seriam indispensáveis F14, F20–F25, F29, F34, F04 ajustada, F12, o frontend inteiro e só então o motor de pagamento.
+### O que a base reconstruída já entrega e o que falta
 
-## 5. Indispensável, adiável e reaproveitamento (rota recomendada)
+Prontas nas 41 migrations: F32, F33, F05, F35, F36, F26–F28, F41, F39, F40, F11a/c, F30, F31, verificação de linhas, proteção do histórico, sinais de tempo real e perfis. A 42ª (PR #52) acrescenta apartamento e código por reserva e `principal_id`.
 
-**Indispensável antes de dados e dinheiro reais:** proteção de capacidade; tabelas de pagamento fechadas; função transacional; API; integração Mercado Pago com webhook e conciliação; verificação somente leitura do esquema hospedado; F2.0 (Auth: cadastro público e anônimo desligados) e correção do que ela revelar; requisitos de §6; homologação e roteiro de operação.
+**Faltam:** F04 na forma nova (a existente é a antiga e está sem permissão de execução; a revisão 1 a listou como pronta, **por engano**), F11b, F12, F13, F14a–d, F20–F25, F29, F34, F37, a adaptação do aplicativo, o motor de pagamento, a API e o provisionamento.
 
-**Pode vir durante o uso:** S2 restante, MOD, FF2–FF4, REL (histórico de clientes, inclusive o PR #52, que não é pré-requisito), F5b, estorno automático, painel financeiro completo, cadastro de regras comerciais na tela.
+## 5. Comparação das alternativas
 
-**Já pronto e reaproveitável:**
+- **A** — adaptar a arquitetura histórica (20 migrations) para receber pagamentos.
+- **B** — completar na base reconstruída só as funções indispensáveis e então adaptar o aplicativo.
+- **C** — mesma base e mesmo escopo de B, entregues em fatias verticais (função + tela), com o site ligado cedo.
 
-| Item | Uso |
-|---|---|
-| `js/core/disponibilidadePublica.js`, `disponibilidade.js`, `configuracaoPublica.js` | Consulta e pré-verificação no servidor |
-| `js/core/contratoReservaPublica.js`, `telefonePublico.js` | Validação e máquina de estados do pagamento (conferir execução fora do navegador: importam `bi.js` e `validators.js`) |
-| `work/osteria-publica/` (Codex) | Interface e adaptador simulado que já define o contrato |
-| Testes `*.test.js` desses módulos e do protótipo | Cenários de referência para a API e a função SQL |
-| `scripts/pg-harness/` | PostgreSQL descartável e concorrência |
-| Desenho de F30/F15 (EEP 6.3) | Ordem de travas e "só ocupação nova" |
-| RO-13, F3.0c.3 | Regras e idempotência |
+| Critério | A | B | C |
+|---|---|---|---|
+| Reaproveita | Aplicativo inteiro, índice único, módulos JS, protótipo | 41+1 migrations, suítes, módulos JS, protótipo, telas do app | O mesmo de B |
+| Falta | Proteção de capacidade, perfis e fechamento de acesso, motor, API | F04, F20–F25, F34, adaptação integral do app, motor, API | O mesmo de B |
+| Dependências indispensáveis | Conferir o banco hospedado, F2.0, endurecer políticas, E-09 | Decisão sobre #52, adendo à EEP para o pagamento, perfis, projeto novo, E-09 | Iguais às de B |
+| Complexidade | Menor até o piloto; alta no total | Alta, com uma adaptação grande do app | Média a alta; mesma soma de B, em partes menores |
+| Retrabalho | **Alto**: motor, segurança e tela refeitos na migração | Baixo | Baixo; telas ficam parcialmente desligadas durante a transição (só em teste) |
+| Segurança | **Maior risco**: políticas liberam tudo a autenticados; log gravado pelo navegador | Menor: acesso só por funções, auditoria obrigatória | Igual a B |
+| Regressão | Baixa no início; alta na migração posterior | Alta: tudo muda de uma vez, erro aparece tarde | Média: cada fatia é testada ao entrar |
+| Mercado Pago | Compatível, sobre função nova | Compatível; reaproveita travas, auditoria e idempotência | Igual a B, testado mais cedo |
+| Histórico de clientes | Não tem: cadastro deduplicado e alterado a cada reserva | Compatível (REL: `principal_id`, contexto por reserva) | Igual a B |
+| Telefone internacional | Exige corrigir a máscara atual | Banco aceita texto livre; corrigir na tela | Igual a B, na fatia de criação |
+| Fatias até o piloto (Claude) | ~6, mais ~10 depois para chegar à base nova | ~9 | ~8 (7 se atendimento de mesa ficar para depois) |
+| Primeiro teste integrado | ~3ª fatia | ~7ª fatia | ~4ª fatia |
+| Evolução | Duas migrações: agora e depois para a base nova | Uma, direta | Uma, direta |
 
-A função SQL repete regras hoje em JavaScript; os mesmos cenários devem rodar nos dois para detectar divergência.
+As quantidades são estimativas de planejamento (uma fatia = um PR), sem prazo.
 
-**Cuidado com a cadeia:** as migrations do piloto **não** podem entrar em `supabase/migrations/`, cuja lista é conferida pelos testes da base reconstruída. Propõe-se `supabase/piloto/` com manifesto próprio, aplicado sobre a cadeia histórica.
+## 6. Da planilha ao aplicativo
 
-## 6. Mínimos de E-09, segurança, privacidade e operação
+**Regra:** em cada momento existe **uma única fonte de disponibilidade**. O site nunca abre enquanto a planilha for a fonte oficial, e não há sincronização permanente entre as duas.
 
-- **E-09**: a EEP fixa a aprovação "antes da F4" e o proprietário a exige antes de dados reais. Mínimo: campos coletados (nome, WhatsApp, e-mail, observação), prazo de guarda de intenções não pagas (pendência P4), de reservas e de avisos do provedor, procedimento de exclusão/anonimização e responsável.
-- Aviso de privacidade e ciência na página; nenhum dado pessoal em URL ou log de servidor; ao provedor só o necessário.
-- Tabelas novas com RLS **sem política** e sem privilégio para `anon`/`authenticated`; como as políticas atuais liberam tudo a autenticados, isso precisa de teste explícito.
-- Credenciais só em segredos do servidor. API valida entrada, limita taxa e tamanho, aceita só a origem do site (F2.5).
-- Plano de hospedagem que não pause o projeto (há um workflow de heartbeat; webhook perdido por pausa é risco), backup conferido, alerta de ocorrência financeira, responsável e contato de atendimento, chave para desligar novas intenções sem perder pagamentos em trânsito.
-- Texto de cancelamento e estorno aprovado antes de abrir ao público.
+| Etapa | Fonte oficial | O que se faz | Saída |
+|---|---|---|---|
+| T0 Construção | Planilha | Aplicativo e site só em ambiente de teste, **dados sintéticos** | Cenários aprovados |
+| T1 Ensaio | Planilha | Recepção treina com serviços fictícios, inclusive concorrência, cancelamento e linha extra | Aceite da recepção |
+| T2 Preparação | Planilha | E-09 aprovada, projeto novo, acessos; definir data de corte | Autorizações específicas |
+| T3 Carga e conferência | Planilha, com registro pausado na janela | Lançar no aplicativo só as reservas **futuras** (digitação ou importação autorizada); conferir por data e horário quantidade, pessoas e bloqueios, e assinar | Zero divergência |
+| T4 Virada interna | **Aplicativo** | Planilha passa a somente leitura, preservada; site ainda fechado; dias de operação assistida | Operação estável |
+| T5 Abertura pública | Aplicativo | Site aberto com limites e responsável | Decisão do proprietário |
 
-## 7. Riscos e bloqueadores
+- **Reversão antes de T5:** voltar à planilha, lançando nela o que foi criado no aplicativo, a partir de um relatório.
+- **Reversão depois de T5:** primeiro desligar novas intenções; pagamentos em trânsito continuam sendo tratados no aplicativo; a volta à planilha exige conferir reservas pagas. Não é simples.
+- O histórico da planilha não precisa ser importado para o piloto. Se for, é especificação própria (categoria "não informado" quando não houver evidência).
 
-| # | Risco ou bloqueador | Tratamento |
+## 7. E-09, segurança, privacidade e operação
+
+- **E-09** (decisão do proprietário: antes de dados reais, portanto antes de T3): campos coletados, guarda de intenções não pagas, reservas e avisos do provedor, exclusão/anonimização e responsável. A EEP a fixa "antes da F4"; começar o motor com dados sintéticos antes da aprovação precisa de decisão (D3).
+- Aviso de privacidade e ciência na página; nenhum dado pessoal em URL ou log; ao provedor só o necessário.
+- **Banco atual:** por conter dados pessoais, conferir agora cadastro público e acesso anônimo (F2.0), com autorização própria, e decidir depois o descarte.
+- Tabelas de pagamento fechadas; credenciais só no servidor; limite de taxa e tamanho; só a origem do site.
+- Plano que não pause o projeto, backup conferido, alerta de ocorrência financeira, contato de atendimento, chave para desligar novas intenções.
+- Texto de cancelamento e estorno aprovado antes de T5.
+
+## 8. Riscos
+
+| # | Risco | Tratamento |
 |---|---|---|
-| R1 | O hospedado pode divergir do repositório (F2.1b: objetos só no hospedado, histórico não alinhado) | Conferência somente leitura, com autorização, antes de aplicar qualquer coisa |
-| R2 | Acesso amplo de qualquer autenticado no banco atual | F2.0 obrigatória; perfis ficam para a base nova |
-| R3 | **Premissa sobre dados**: a declaração de 14/12 diz que não há reservas reais; o PR #53 trata o aplicativo como o usado pela recepção | Proprietário confirma (D2) |
-| R4 | Sem retenção, dois clientes podem pagar pela última vaga (RO-13) | Ocorrência, aviso e estorno manual; monitorar frequência |
-| R5 | Cookie de recuperação (decisão D5 da F4–F7) não funciona de forma confiável entre o domínio do site e o da API | Publicar a API sob o mesmo domínio ou revisar D5 (D4) |
-| R6 | Número estrangeiro é deformado pela máscara da tela interna | No piloto, só número brasileiro, ou corrigir a máscara (D5) |
-| R7 | Log e cadastro do aplicativo em chamadas separadas (não atômicos) | Não afeta a reserva online, gravada numa transação; permanece na recepção |
-| R8 | Exclusão definitiva na recepção de uma reserva paga | Vínculo financeiro com `on delete restrict`: excluir passa a falhar; usar cancelamento |
-| R9 | Pontos do Mercado Pago confirmados só por resumo de busca | Ler a documentação antes da implementação (rede da sessão bloqueia o domínio) |
-| R10 | Rework ao levar o motor para a base nova | Contrato da API estável; só a função SQL é reescrita |
+| R1 | Aplicativo adaptado não funciona no banco atual | Não publicar a versão adaptada sobre ele |
+| R2 | Recepção sem o aplicativo pronto para tudo o que a planilha faz | Listar o uso real da planilha antes de T1 (D2) |
+| R3 | Dupla digitação ou duas fontes na virada | Janela de corte e conferência assinada (§6) |
+| R4 | Sem retenção, dois clientes pagam pela última vaga (RO-13) | Ocorrência, aviso e estorno manual |
+| R5 | Cookie de recuperação entre domínios diferentes | Mesmo domínio ou revisar a decisão D5 da F4–F7 |
+| R6 | Mercado Pago confirmado só por resumos de busca | Ler a documentação e testar antes da fatia do provedor |
+| R7 | PR #52 não integrado muda a base da primeira fatia | Decidir o #52 antes |
 
-## 8. Decisões do proprietário
+## 9. Decisões do proprietário
 
 | # | Decisão | Recomendação |
 |---|---|---|
-| D1 | Rota: piloto sobre o banco atual, ou só na base reconstruída | Banco atual, como exceção registrada |
-| D2 | Há hoje reservas ou dados reais no sistema? | Confirmar antes de qualquer aplicação |
-| D3 | Ambiente: aplicar no projeto atual ou em cópia nova criada da cadeia histórica | Ensaiar em cópia; decidir a aplicação no atual depois da conferência de R1 |
-| D4 | Mesmo domínio para a API ou revisão do cookie | Mesmo domínio, se a hospedagem permitir; senão revisar D5 |
-| D5 | Telefone estrangeiro no piloto | Fora do piloto, com atendimento manual |
-| D6 | Validade técnica do link/PIX (não retém mesa) | Curta (ex.: 30 min), para reduzir pagamento tardio |
-| D7 | Como a recepção é avisada de "pago sem reserva" | Aviso ao proprietário e ao financeiro, fora do sino geral |
+| D1 | Alternativa A, B ou C | **C** |
+| D2 | O que a planilha faz hoje e é indispensável no primeiro dia (mesas, chegada, cronômetro?) | Listar; o que a planilha não faz fica para depois |
+| D3 | Iniciar o pagamento (F4) com dados sintéticos antes de concluir a S2 e de aprovar a E-09 | Sim, mantendo E-09 obrigatória antes de dados reais |
+| D4 | Integrar o PR #52 antes da primeira fatia | Sim, após a auditoria |
+| D5 | Mesmo domínio para a API ou revisão do cookie | Mesmo domínio, se possível |
+| D6 | Validade técnica do link/PIX (não retém mesa) | Curta, ex.: 30 min |
+| D7 | Aviso de "pago sem reserva" | Proprietário e financeiro, fora do sino geral |

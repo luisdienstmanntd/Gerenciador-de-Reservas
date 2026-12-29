@@ -1,6 +1,6 @@
 # PIL-00 — Contrato proposto da API pública
 
-**Proposta (Claude, 2026-12-29); nada implementado.** Espelha o adaptador que a página já usa (`work/osteria-publica/reserva/servidor-simulado.js`) e as funções de `js/core`, para o Codex trocar só o adaptador. Todos os exemplos são sintéticos. Mudanças deste contrato passam por PR versionado. Versão: `v1`.
+**Proposta (Claude, 2026-12-29), revisão 2; nada implementado.** Espelha o adaptador que a página já usa (`work/osteria-publica/reserva/servidor-simulado.js`) e as funções de `js/core`, para o Codex trocar só o adaptador. Todos os exemplos são sintéticos. Mudanças deste contrato passam por PR versionado. Versão: `v1`.
 
 ## 1. Regras gerais
 
@@ -70,7 +70,7 @@ Os textos vêm do servidor. Também: `fora_da_configuracao`.
     "historico": [], "ocorrencias": [], "estorno": null } }
 ```
 
-Mesma chave e mesmo conteúdo: mesma resposta. Conteúdo diferente: `{ "situacao": "chave_divergente" }`. Outros: `dados_invalidos` e as situações comerciais. No piloto, `whatsapp` brasileiro (decisão D5).
+Mesma chave e mesmo conteúdo: mesma resposta. Conteúdo diferente: `{ "situacao": "chave_divergente" }`. Outros: `dados_invalidos` e as situações comerciais. `whatsapp` em E.164, de qualquer país (`+` e código do país; sem `+`, é tratado como brasileiro): a página deve orientar o estrangeiro. A tela interna precisa aceitar e exibir esses números antes do piloto.
 
 ### 2.4 Pagamento
 
@@ -137,9 +137,9 @@ Falha de rede: repetir a mesma chamada com a mesma chave e tentativa.
 | Esforço | Menor | Maior (front, estados, erros) |
 | Decisão anterior | D7 da F4–F7, mantida na RO-13 | |
 
-**Recomendação: Checkout Pro**, só PIX e cartão de crédito, sem boleto nem débito. A exclusão do saldo em conta do Mercado Pago precisa ser conferida.
+**Recomendação: Checkout Pro com a Orders API** (`POST /v1/orders`, que devolve `checkout_url`), só PIX e cartão de crédito. A busca indica que é o caminho recomendado hoje e que a API de Preferências é o fluxo anterior.
 
-A busca indica que a documentação atual recomenda criar o Checkout Pro pela **Orders API** (`POST /v1/orders`, devolve `checkout_url`) e trata a API de Preferências como fluxo anterior. **Escolher a API na PIL-02c**, depois de ler a documentação.
+**A validar antes da fatia do provedor**, na documentação e no ambiente de teste: como restringir os meios de pagamento na Orders API (boleto, débito e saldo em conta), PIX em teste e sua validade, tópico e formato do webhook de pedido, estados do pedido e do pagamento, estorno de pedido e criação de usuários de teste. A referência externa teria no máximo 64 caracteres. Se a restrição de meios não for possível pela Orders API, usar Preferências é a alternativa, com decisão registrada.
 
 ### 3.2 Confirmação pelo servidor
 
@@ -158,7 +158,7 @@ A busca indica que a documentação atual recomenda criar o Checkout Pro pela **
 | Recusado | Nova tentativa controlada |
 | Aprovado sem vaga | `pago_sem_reserva`, aviso imediato, ocorrência, estorno integral manual |
 | Falha ao revalidar | `pago_a_processar`; reprocessar, nunca tratar como falta de vaga |
-| Estorno | Manual pelo painel do provedor no piloto; registrado quando o provedor notifica. Pela API exigiria `X-Idempotency-Key`; prazo geral de 180 dias |
+| Estorno | Manual pelo painel do provedor no piloto; registrado quando o provedor notifica. Prazo e endpoint para pedidos da Orders API a confirmar (há fontes com 90 e com 180 dias) |
 | Contestação | Ocorrência para pessoa |
 
 Testes: credenciais de teste e usuários de teste; o fluxo de PIX em teste não foi confirmado.
@@ -168,6 +168,7 @@ Testes: credenciais de teste e usuários de teste; o fluxo de PIX em teste não 
 A sessão não alcança `mercadopago.com.br` para leitura. O conteúdo acima vem de **resumos de busca** e precisa ser conferido nas páginas antes da implementação:
 
 - <https://www.mercadopago.com.br/developers/en/reference/online-payments/checkout-pro-orders/overview>
+- <https://www.mercadopago.com.br/developers/en/docs/checkout-pro-orders/create-order>
 - <https://www.mercadopago.com.br/developers/en/docs/your-integrations/notifications/webhooks>
 - <https://www.mercadopago.com.br/developers/pt/docs/your-integrations/notifications/webhooks>
 - <https://www.mercadopago.com.br/developers/en/docs/checkout-pro/additional-settings/payment-methods>
@@ -175,4 +176,4 @@ A sessão não alcança `mercadopago.com.br` para leitura. O conteúdo acima vem
 
 ## 4. Para o Codex
 
-Sem esperar o backend: manter o simulador; prever `redirecionamento.url` e a tela de retorno que consulta a intenção; tratar todas as `situacao` acima; exibir os avisos recebidos; remover controles de demonstração do artefato público; não guardar dados pessoais no navegador; não pôr chave na URL. A forma de guardar a chave entre o redirecionamento e o retorno depende da decisão D4.
+Sem esperar o backend: manter o simulador; prever `redirecionamento.url` e a tela de retorno que consulta a intenção; tratar todas as `situacao` acima; exibir os avisos recebidos; remover controles de demonstração do artefato público; não guardar dados pessoais no navegador; não pôr chave na URL. A forma de guardar a chave entre o redirecionamento e o retorno depende da decisão D5.
