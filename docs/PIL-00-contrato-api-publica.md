@@ -4,11 +4,11 @@
 
 ## 1. Regras gerais
 
-- JSON, HTTPS, somente a origem do site. Sem login do cliente.
+- JSON, HTTPS, somente a origem do site. Sem login do cliente. CORS não é autenticação; proteger contra abuso, CSRF nas operações mutáveis e limitar taxa/tamanho. Dados financeiros e segredos só no servidor.
 - Regra de negócio responde **200** com `situacao`. HTTP de erro só para falha técnica ou abuso: 400 (corpo ilegível), 405, 413, 429, 500, 503.
 - `chaveIdempotencia`: 128 bits aleatórios gerados pela página; segue no cabeçalho `Idempotency-Key`, nunca na URL. O servidor guarda só o hash.
 - O servidor decide valor, disponibilidade e estado. Retorno do provedor e navegador não provam pagamento.
-- A resposta nunca traz linhas, chave nem dados pessoais.
+- A resposta nunca traz linhas, chave nem dados pessoais. Consultas de intenção exigem prova de posse; resposta e logs não devem expor a chave. Preservar D5 da proposta F4–F7: recuperação por cookie seguro, HttpOnly, Secure, SameSite, temporário, com proteção CSRF. Harmonizar o cabeçalho do adaptador simulado com o cookie no contrato definitivo antes da C7; não persistir segredo em URL, localStorage ou log. Decidir domínio antes da integração.
 
 ## 2. Operações
 
@@ -98,7 +98,7 @@ Erros:
 
 ### 2.5 Consulta após o retorno
 
-A página consulta até o estado deixar de ser provisório, com intervalo crescente.
+A página consulta até o estado deixar de ser provisório, com intervalo crescente e limites de taxa. Contrato ainda proposto: antes da C7, especificar autoridade de versão, recuperação durável, mapeamento do estado `pago_sem_reserva` para a ocorrência RO-13 `pago_sem_disponibilidade` (estado e motivo distintos), e ocorrências posteriores à confirmação; testar repetição/concorrência/falha intermediária. Não considerar o exemplo uma especificação financeira completa.
 
 | `estado` | `pagamento.situacao` | O que a página diz |
 |---|---|---|
@@ -137,7 +137,7 @@ Falha de rede: repetir a mesma chamada com a mesma chave e tentativa.
 | Esforço | Menor | Maior (front, estados, erros) |
 | Decisão anterior | D7 da F4–F7, mantida na RO-13 | |
 
-**Recomendação: Checkout Pro com a Orders API** (`POST /v1/orders`, que devolve `checkout_url`), só PIX e cartão de crédito. A busca indica que é o caminho recomendado hoje e que a API de Preferências é o fluxo anterior.
+**Hipótese a verificar (não ratificada): Checkout Pro com a Orders API** (`POST /v1/orders`, que devolve `checkout_url`), só PIX e cartão de crédito. A busca indica que é o caminho recomendado hoje e que a API de Preferências é o fluxo anterior.
 
 **A validar antes da fatia do provedor**, na documentação e no ambiente de teste: como restringir os meios de pagamento na Orders API (boleto, débito e saldo em conta), PIX em teste e sua validade, tópico e formato do webhook de pedido, estados do pedido e do pagamento, estorno de pedido e criação de usuários de teste. A referência externa teria no máximo 64 caracteres. Se a restrição de meios não for possível pela Orders API, usar Preferências é a alternativa, com decisão registrada.
 
@@ -178,4 +178,4 @@ A sessão não alcança `mercadopago.com.br` para leitura. O conteúdo acima vem
 
 ## 4. Para o Codex
 
-Sem esperar o backend: manter o simulador; prever `redirecionamento.url` e a tela de retorno que consulta a intenção; tratar todas as `situacao` acima; exibir os avisos recebidos; remover controles de demonstração do artefato público; não guardar dados pessoais no navegador; não pôr chave na URL. A forma de guardar a chave entre o redirecionamento e o retorno depende da decisão D5.
+Sem esperar o backend: manter o simulador; prever `redirecionamento.url` e a tela de retorno que consulta a intenção; tratar todas as `situacao` acima; exibir os avisos recebidos; remover controles de demonstração do artefato público; não guardar dados pessoais no navegador; não pôr chave na URL. A recuperação entre o redirecionamento e o retorno deve preservar D5 anterior (cookie seguro e temporário); domínio e contrato definitivo são pendências antes da C7. Não implementar esta hipótese sem autorização e validação dos gates.

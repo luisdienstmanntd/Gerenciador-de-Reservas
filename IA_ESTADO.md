@@ -2,7 +2,8 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2026-12-29 por Claude (REL-01 integrada; REL-02 em PR draft). Registro anterior: 2026-12-26 (America/Sao_Paulo) por Claude (**PR #49/S2.5 integrado**, main `fba433bdefd960731af39e6c1860baa26092fda1`; **FF1** — F35, F36, F41, F26, F27, F28 e CHECK de room service — em PR draft, branch `claude/ff1-cadastros-sessao-config-20261226`, aguardando auditoria independente; `docs/FF1-relatorio.md`).
+- Última atualização anterior: 2026-12-29 por Claude (REL-01 integrada; REL-02 em PR draft). Registro anterior: 2026-12-26 (America/Sao_Paulo) por Claude (**PR #49/S2.5 integrado**, main `fba433bdefd960731af39e6c1860baa26092fda1`; **FF1** — F35, F36, F41, F26, F27, F28 e CHECK de room service — em PR draft, branch `claude/ff1-cadastros-sessao-config-20261226`, aguardando auditoria independente; `docs/FF1-relatorio.md`).
+- Reconciliação PIL-00 (2026-12-31, ChatGPT): PRs #52 e #53 integrados, PR #54 documental em auditoria. Fonte oficial: planilha; aplicativo e banco de teste; nenhuma exclusão, acesso hospedado ou implementação autorizada.
 - Como atualizar: ver "Atualização obrigatória" em `AGENTS.md`. Edite só o que mudou e o seu bloco em "Registro por agente".
 
 ## 1. Objetivo do projeto
@@ -179,9 +180,9 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
-**Prioridade comercial atualizada em 28/12/2026.** [Fila do piloto e pedidos durante o uso](docs/PILOTO-E-EVOLUCAO.md). #51 integrado em `93e00d1`, #52 REL-02 em revisão separada no momento desta atualização. Conferir GitHub. Priorizar o piloto, com PIL-00 e PIL-01 propostos em paralelo. Os roteiros abaixo são históricos quanto à ordem. Nenhuma ativação automática de fases.
+**Prioridade comercial reconciliada em 31/12/2026.** [Fila do piloto e pedidos durante o uso](docs/PILOTO-E-EVOLUCAO.md) e [caminho crítico proposto PIL-00](docs/PIL-00-caminho-critico.md). #52 integrado em `6f9cd86c416eb41c7e5e429439ebc756704db328`; #53 integrado em `4b5ae5c8919faaf5ba576060dae9fe331eb6c45e`. PR #54 documental ainda exige autorização no SHA atualizado e CI. Os roteiros abaixo são históricos quanto à ordem. F5a antes do fluxo público integrado; F2.5/F6 antes da API externa; E-09 antes de dado real. Paralelismo e todas as fatias requerem autorização específica.
 
-0. (Claude, PR draft da REL-02) Aguardar auditoria independente do ChatGPT e autorização expressa do proprietário. Relatório: `docs/REL-02-relatorio.md`. Não fazer merge nem iniciar MOD, FF2 ou outra etapa.
+0. (ChatGPT, PR #54) Aguardar CI do head atualizado e autorização expressa para merge documental. Depois, decidir pendências da MOD (RS016, E-01/V02/BI) e obter autorização específica para C1. Não iniciar MOD, FF2, C2 ou outra etapa automaticamente. Relatório REL-02 preservado em `docs/REL-02-relatorio.md`.
 0b. (registro anterior) (Claude, PR draft da S2.5) Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário. Decisões pendentes em `docs/S2.5-relatorio.md` §8 (legado de notificação, leitura do financeiro L-11, CHECK de room service, E-01, lacunas, ratificação de 23 divergências, primeira fatia). Não iniciar funções de negócio, S2.6 ou posteriores.
 1. (PR #34, integrado) Correções B01–B03 na main. A reprodução privada foi feita em 2026-12-13 e integrada pelo PR #36. Checkpoint anterior: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidências privadas append-only (revisões anteriores preservadas).
 2. RO-13 integrada (PRs #33 e #35; funcional concluída no protótipo isolado; garantias transacionais reais dependem de F4/F5a). F2.1b.3 e F4 não iniciadas e dependem de autorização própria.
@@ -199,6 +200,9 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 ## Registro por agente
 
 Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
+
+### ChatGPT (auditoria independente)
+- 2026-12-31: #53 integrado no SHA autorizado; CI pós-merge 53052116404, baseline 889/860/29, três checks obrigatórios aprovados. #54 atualizado à main por merge, reconciliação exclusivamente documental; aguarda CI e nova autorização. [Checkpoint](docs/checkpoints/CP-PIL-00-CHATGPT-20261231.md). Nenhuma implementação autorizada.
 
 ### Claude
 - REL-02 (contexto da reserva, `principal_id`, F02, G06, F32, F36): PR draft, branch `claude/rel-02-contexto-reserva-20261229`; `docs/REL-02-relatorio.md`; checkpoint `docs/checkpoints/CP-REL-02-CLAUDE-20261229.md`.
