@@ -23,6 +23,9 @@ on:
       - 'docs/S2.4b-manifesto-cadeia.json'
       - 'scripts/s2-5/**'
       - 'scripts/ff1/**'
+      - 'scripts/rel-02/**'
+      - 'docs/REL-02-manifesto-cadeia.json'
+      - 'docs/REL-02-evolucao-e2.json'
       - 'docs/FF1-manifesto-cadeia.json'
       - 'docs/FF1-evolucao-e2.json'
       - 'docs/S2.5-matriz-e2.json'
@@ -53,6 +56,9 @@ on:
       - 'docs/S2.4b-manifesto-cadeia.json'
       - 'scripts/s2-5/**'
       - 'scripts/ff1/**'
+      - 'scripts/rel-02/**'
+      - 'docs/REL-02-manifesto-cadeia.json'
+      - 'docs/REL-02-evolucao-e2.json'
       - 'docs/FF1-manifesto-cadeia.json'
       - 'docs/FF1-evolucao-e2.json'
       - 'docs/S2.5-matriz-e2.json'
@@ -86,7 +92,7 @@ jobs:
         run: npm run test:pg
       - name: Harness self-tests (Docker failures, catalog, isolation between runs, timeouts, cleanup)
         run: npm run test:pg:harness
-      # S2-D23: testes cumulativos das fatias da S2.3 (hoje S2.3a, S2.3b, S2.3c, S2.3d, S2.3e, S2.4, S2.4b, S2.5 e FF1; as próximas fatias serão acrescentados a este passo, sem substituir os anteriores).
+      # S2-D23: testes cumulativos das fatias da S2.3 (hoje S2.3a, S2.3b, S2.3c, S2.3d, S2.3e, S2.4, S2.4b, S2.5, FF1 e REL-02; as próximas fatias serão acrescentados a este passo, sem substituir os anteriores).
       # Sem continue-on-error: qualquer falha reprova o job.
       - name: S2.3a incremental migrations tests (cumulative; synthetic data only)
         run: npm run test:s2-3a
@@ -106,6 +112,8 @@ jobs:
         run: npm run test:s2-5
       - name: FF1 first functional slice (F35, F36, F41, F26-F28 and room service CHECK; cumulative; synthetic data only)
         run: npm run test:ff1
+      - name: REL-02 reservation context, primary-record structure, F02/G06/F32/F36 (cumulative; synthetic data only)
+        run: npm run test:rel-02
       - name: Historical migration replay (informational; the exit code says integral/partial/failed, nothing is fixed)
         id: replay
         if: always()

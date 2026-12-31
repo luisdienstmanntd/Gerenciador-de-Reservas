@@ -56,3 +56,7 @@ Não carregue o histórico inteiro em toda sessão. Cada documento tem um papel 
 - Claude e Codex podem assumir qualquer fase mediante autorização do proprietário. Registre apenas o responsável atual de cada atividade. Silêncio ou registro antigo não constituem autorização de mudança.
 - Respeite o isolamento entre agentes: não altere PR, branch ou arquivos reservados a outra IA ativa (ver "Responsáveis atuais" no `IA_ESTADO.md`). Não há bloqueio distribuído: `git fetch` e um arquivo versionado não impedem trabalho simultâneo; se não for possível confirmar exclusividade, não trabalhe em paralelo na mesma área.
 - Antes de qualquer ação em serviço hospedado (banco, hosting, workflows), confira execuções em andamento e não repita operação com resultado incerto.
+
+## Pedidos de evolução e prioridade comercial
+
+Consulte a [Fila do piloto e pedidos durante o uso](docs/PILOTO-E-EVOLUCAO.md) junto com o painel. Ao receber um pedido, procure duplicatas, registre impacto e aceite e confirme o responsável antes de implementar. A prioridade atual é o fluxo da landing ao Mercado Pago e à grade da recepção. Preserve as autorizações específicas e o isolamento dos agentes.

@@ -293,3 +293,16 @@ Matriz de invariantes em `REL-01-aceite-e-plano.md` §4.
 | H12 | retorno explícito da F36 já na REL-02 | sim | ocultar só `principal_id` |
 | P8 | adendo ao H06 para a Osteria | antes dos indicadores | não exibir |
 | E-09 | especificação completa, inclusive o armazenamento separado | fatia própria antes de dados reais | — |
+
+## 11. Decisões ratificadas após a homologação (2026-12-29)
+REL-01, REL-H01..H12 e os 58 critérios aprovados (PR #51). Onde diferirem do texto acima, valem estas:
+
+| Id | Decisão | Quando se aplica |
+|---|---|---|
+| D1 | retorno explícito da F36, sete campos | REL-02 (H12) |
+| D2 | categoria "não informado" só para histórico importado sem evidência, com especificação futura | importação |
+| D3 | `direto` e depósito falso restringem a alteração de identidade à gerência | FF3 (P4c) |
+| D4 | Osteria pode confirmar a presença do titular na chegada | FF4 (P5c) |
+| D5 | futuro adendo ao H06: habitué, quantidade de visitas **e última visita** para a Osteria (amplia P8) | indicadores; nada ampliado agora |
+| D6 | E-09 obrigatória antes de dados reais | E-09 |
+| D7 | RS016 e seus testes preservados | até substituta aprovada |
