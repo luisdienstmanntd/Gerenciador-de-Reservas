@@ -152,7 +152,11 @@ test('N00 integridade: 37 migrations íntegras, EEP e rastreabilidade congeladas
     for (const m of M.migrations) assert.equal(sha(readFileSync(new URL(m.arquivo, DIR))), m.sha256, m.arquivo);
     assert.equal(hashCadeia(M.migrations), M.hashConjuntoCadeia41);
     // FF1-03 (cumulativo, S2-D23): nada no diretório fora da cadeia, qualquer que seja o nome; a próxima fatia ajusta este limite
-    const exatamenteACadeia = presentes => assert.deepEqual([...presentes].sort(), M.migrations.map(m => m.arquivo));
+    // limite ajustado pela REL-02: a cadeia da FF1 é prefixo do manifesto mais recente, e o diretório contém exatamente este
+    const ATUAL = JSON.parse(ler('docs/REL-02-manifesto-cadeia.json'));
+    assert.deepEqual(ATUAL.migrations.slice(0, M.migrations.length), M.migrations);
+    for (const m of ATUAL.migrations) assert.equal(sha(readFileSync(new URL(m.arquivo, DIR))), m.sha256, m.arquivo);
+    const exatamenteACadeia = presentes => assert.deepEqual([...presentes].sort(), ATUAL.migrations.map(m => m.arquivo));
     exatamenteACadeia(readdirSync(DIR));
     for (const intruso of ['20261227000000_outra_fatia.sql', '20261226100050_sem_marcador.sql', '20261226100400_FF1_maiusculo.SQL', 'rascunho.txt'])
         assert.throws(() => exatamenteACadeia([...readdirSync(DIR), intruso]), {code: 'ERR_ASSERTION'}, intruso);
@@ -289,7 +293,9 @@ test('F35 sessão: LOGIN/LOGOUT de todo perfil ativo, autor do servidor, sem alt
 
 test('F36 hóspede: criação, alteração parcial, validações, versão, B07/RS016, preservação do tipo capturado e auditoria HOSPEDE', async () => {
     const h = await ok('rec', CHAMADAS.f36(null, {nome: 'Ana Sintética', tipo: 'hospede', apto: '101'}));
-    assert.deepEqual([h.nome, h.apto, h.tipo, h.versao, h.telefone, h.anonimizado_em], ['Ana Sintética', '101', 'hospede', 1, null, null]);
+    // H12 (REL-02): anonimizado_em deixa de ser devolvido; a situação é conferida no estado persistido
+    assert.deepEqual([h.nome, h.apto, h.tipo, h.versao, h.telefone], ['Ana Sintética', '101', 'hospede', 1, null]);
+    assert.equal((await um(`select anonimizado_em from public.hospedes where id = $1`, [h.id])).anonimizado_em, null);
     await conferirAuditoria('rec', 'HOSPEDE', 'hospedes', h.id, h);
     const h2 = await ok('ger', CHAMADAS.f36(h.id, {telefone: '000', apto: null}, 1));
     assert.deepEqual([h2.id, h2.nome, h2.apto, h2.telefone, h2.versao], [h.id, 'Ana Sintética', null, '000', 2]);
