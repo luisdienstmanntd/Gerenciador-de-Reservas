@@ -179,6 +179,8 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 16. Próxima atividade exata
 
+**Prioridade comercial atualizada em 28/12/2026.** [Fila do piloto e pedidos durante o uso](docs/PILOTO-E-EVOLUCAO.md). #51 integrado em `93e00d1`, #52 REL-02 em revisão separada no momento desta atualização. Conferir GitHub. Priorizar o piloto, com PIL-00 e PIL-01 propostos em paralelo. Os roteiros abaixo são históricos quanto à ordem. Nenhuma ativação automática de fases.
+
 0. (Claude, PR draft da REL-02) Aguardar auditoria independente do ChatGPT e autorização expressa do proprietário. Relatório: `docs/REL-02-relatorio.md`. Não fazer merge nem iniciar MOD, FF2 ou outra etapa.
 0b. (registro anterior) (Claude, PR draft da S2.5) Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário. Decisões pendentes em `docs/S2.5-relatorio.md` §8 (legado de notificação, leitura do financeiro L-11, CHECK de room service, E-01, lacunas, ratificação de 23 divergências, primeira fatia). Não iniciar funções de negócio, S2.6 ou posteriores.
 1. (PR #34, integrado) Correções B01–B03 na main. A reprodução privada foi feita em 2026-12-13 e integrada pelo PR #36. Checkpoint anterior: `docs/checkpoints/CP-F2.1B2B-CLAUDE-20261212.md`. Evidências privadas append-only (revisões anteriores preservadas).
@@ -225,6 +227,8 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - F2.1b.2 (histórico): proposta documental integrada pelo PR #30 em `docs/F2.1b.2-proposta-pareamento-baseline.md`, branch `claude/f2-1b2-proposta`, revisão 3 (decisões D1–D9 aprovadas), aguardando revisão independente e autorização de integração; 2a/2b não iniciam antes dessa integração, e 2b depende da integração da X6 (Codex). Checkpoint: `docs/checkpoints/CP-F2.1B2-PROPOSTA-CLAUDE-20261211.md`. PR #30 em draft.
 
 ### Codex
+
+**28/12/2026.** Planejamento documental na branch `codex/prioridade-reserva-publica-e-evolucao`. [Checkpoint](docs/checkpoints/CP-PILOTO-CODEX-20261228.md). Implementação da página pendente de autorização. Registros anteriores abaixo.
 
 **Estado atual:** F2.1a integrada pelo PR #25; F2.1b.1 em revisão documental no PR #28, com coleta atual preservada no repositório privado e parecer independente do Claude publicado (`revisao/f2-1b1-claude-20261211`, `571998b`, aprovado com ressalvas). Aguardar revisão independente; F2.1b.2/.3 e F4.1 não estão autorizadas.
 
