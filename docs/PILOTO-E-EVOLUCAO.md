@@ -10,7 +10,7 @@ Prioridade do proprietário em 28/12/2026. Meta do piloto: o cliente encontra um
 |---|---|---|---|
 | PIL-00 | Claude Code (planejamento); ChatGPT (auditoria) | Mapear o aplicativo realmente usado, a escrita, leitura e atualização da grade, bloqueios, linhas extras, alterações e cancelamentos. Comparar com a nova base e identificar o menor caminho seguro até F5a. Documentar contrato comum e exemplos sintéticos para a página. | Integrado pelo PR #54 (`bf7dae4`); alternativa C aprovada |
 | PIL-01 | Codex | Finalizar a experiência em [work/osteria-publica](../work/osteria-publica/README.md). Reutilizar as telas, imagens, fontes, validadores e simulador. Entregar testes e capturas sem dados reais. | Integrado pelos PRs #55 e #56; pendências no [checkpoint](../work/osteria-publica/CP-PIL-01B.md) |
-| PIL-02 | Claude Code | Implementar por fatias autorizadas o motor, integração interna, API e pagamento. Demonstrar idempotência, confirmação, conciliação e tratamento de exceções em ambiente isolado. | C1: plano integrado (#57); implementação no PR #58 (draft) |
+| PIL-02 | Claude Code | Implementar por fatias autorizadas o motor, integração interna, API e pagamento. Demonstrar idempotência, confirmação, conciliação e tratamento de exceções em ambiente isolado. | C1 integrada (#57, #58); C2 em planejamento ([plano](C2-plano.md)). |
 | PIL-03 | Codex | Conectar somente o adaptador da página à API de teste aprovada e comprovar o percurso completo com a equipe da recepção. | Depende de PIL-01, API autorizada, F5a integral e F2.5/F6 |
 | PIL-04 | Proprietário e recepção | Decidir piloto supervisionado com escopo, responsáveis, suporte, horário, limites, contingência e interrupção definidos. | Bloqueado até homologação e autorização |
 
