@@ -1,0 +1,32 @@
+{
+  "descricao": "Evolução da REL-02 posterior à matriz E2 (que descreve a cadeia de 37 e não é reescrita). Itens novos vêm do adendo REL, não da EEP.",
+  "baseSha256Matriz": "44bdfba78ad99d4603c3f5ffc1c7f4a0e723b3d890a22a686f311de969ceb172",
+  "cadeia": 42,
+  "itens": [
+    {
+      "id": "REL:COL:reservas.apto_reserva",
+      "objeto": "reservas.apto_reserva",
+      "consulta": "select count(*) = 1 v from information_schema.columns where table_schema='public' and table_name='reservas' and column_name='apto_reserva' and is_nullable='YES'"
+    },
+    {
+      "id": "REL:COL:reservas.codigo_hospedagem",
+      "objeto": "reservas.codigo_hospedagem",
+      "consulta": "select count(*) = 1 v from information_schema.columns where table_schema='public' and table_name='reservas' and column_name='codigo_hospedagem' and is_nullable='YES'"
+    },
+    {
+      "id": "REL:COL:hospedes.principal_id",
+      "objeto": "hospedes.principal_id",
+      "consulta": "select count(*) = 1 v from information_schema.columns where table_schema='public' and table_name='hospedes' and column_name='principal_id' and is_nullable='YES'"
+    },
+    {
+      "id": "REL:CON:contexto",
+      "objeto": "CHECKs de contexto",
+      "consulta": "select count(*) = 3 v from pg_constraint where conname in ('reservas_contexto_natureza_check','reservas_apto_reserva_check','reservas_codigo_hospedagem_check') and convalidated"
+    },
+    {
+      "id": "REL:CON:principal",
+      "objeto": "FK e CHECK de principal_id",
+      "consulta": "select count(*) = 2 v from pg_constraint where conname in ('hospedes_principal_id_fkey','hospedes_principal_id_check') and convalidated"
+    }
+  ]
+}
