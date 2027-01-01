@@ -11,3 +11,6 @@ Nenhum acesso hospedado, deploy, merge, permissão nova, alteração de aplicati
 
 ## Próxima ação exata
 CI no head do PR; auditoria independente do ChatGPT; autorização expressa do proprietário para merge.
+
+## Sincronização (2027-01-01)
+Autorizada pelo proprietário. Merge `bf87cb1` da main `bf8f68d` (PRs #55 e #56), sem rebase; C1 inalterada (mesmo `patch-id`); suítes reexecutadas. Análise em `docs/C1-MOD-relatorio.md` §5 a §7. **Próxima ação atual:** auditoria do novo head; decisões sobre `begin/commit` na migration e sobre a categoria na troca de titular; autorização para merge.
