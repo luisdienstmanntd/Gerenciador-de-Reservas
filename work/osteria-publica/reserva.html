@@ -25,6 +25,12 @@
         <p class="demonstracao-selo"><strong>Demonstração</strong> Use dados fictícios. Sem cobrança. Recarregar reinicia a simulação.</p>
         <noscript><p>Esta demonstração precisa de JavaScript.</p></noscript>
 
+        <section id="retorno" hidden aria-labelledby="titulo-retorno">
+            <h2 id="titulo-retorno" tabindex="-1">Retorno do pagamento</h2>
+            <p id="estado-retorno" role="status"></p>
+            <button id="reconsultar" type="button" class="botao botao-linha" hidden>Consultar novamente</button>
+            <a id="ajuda-retorno" href="https://www.hotelvalledincanto.com/" target="_blank" rel="noopener" hidden>Atendimento pelo site do hotel<span class="so-leitor"> (abre em nova aba)</span></a>
+        </section>
         <div id="carregamento">
             <p class="mensagem" id="carregamento-texto" role="status">Carregando a reserva…</p>
             <button class="botao botao-linha" id="tentar-carregar" type="button" hidden>Tentar novamente</button>
@@ -66,8 +72,9 @@
             </div>
             <div class="campo">
                 <label for="whatsapp">WhatsApp, com código do país</label>
-                <input id="whatsapp" type="tel" inputmode="tel" placeholder="+55 54 99999-0000" aria-describedby="dica-whatsapp erro-whatsapp">
+                <input id="whatsapp" type="tel" inputmode="tel" placeholder="+55 54 99999-0000" aria-describedby="dica-whatsapp pais-telefone erro-whatsapp">
                 <p class="dica" id="dica-whatsapp">Brasil +55 · Argentina +54 · Uruguai +598<br>Outros países, inclua + e o código do país. Sem código, consideramos Brasil.</p>
+                <p class="dica" id="pais-telefone" role="status"></p>
                 <p class="erro" id="erro-whatsapp"></p>
             </div>
             <div class="campo">
@@ -101,6 +108,11 @@
                 <div><dt>Observações</dt><dd id="resumo-observacoes"></dd></div>
             </dl>
             <button class="corrigir" id="corrigir-dados" type="button">Corrigir dados</button>
+            <details class="politicas">
+                <summary>Privacidade e cancelamento</summary>
+                <p>Política de privacidade em aprovação. Use apenas dados fictícios nesta demonstração.</p>
+                <p>Condições de cancelamento pendentes de aprovação pela Osteria.</p>
+            </details>
             <p class="sinal">Sinal de <strong id="sinal"></strong> por reserva.</p>
             <div class="avisos" role="note" aria-labelledby="titulo-avisos-revisao">
                 <h3 id="titulo-avisos-revisao">Antes de pagar</h3>

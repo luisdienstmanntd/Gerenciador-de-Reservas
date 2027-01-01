@@ -1,0 +1,135 @@
+{
+  "regras": {
+    "maximoPessoas": 4,
+    "sinalCentavos": 20000,
+    "dataMinima": "2030-01-10",
+    "dataMaxima": "2030-02-09"
+  },
+  "agenda": {
+    "situacao": "ok",
+    "data": "2030-01-15",
+    "horarios": [
+      {
+        "horario": "20:00",
+        "disponivel": true
+      },
+      {
+        "horario": "20:30",
+        "disponivel": false
+      }
+    ],
+    "garantida": false
+  },
+  "pedido": {
+    "data": "2030-01-15",
+    "horario": "20:00",
+    "adultos": 2,
+    "criancas": 0
+  },
+  "previa": {
+    "situacao": "ok",
+    "disponivel": true,
+    "garantida": false,
+    "avisos": [
+      "Pagamento pendente não reserva mesa: a disponibilidade não é separada enquanto você paga.",
+      "A reserva só existe depois que o pagamento for verificado e o servidor confirmar a reserva.",
+      "Outro atendimento pode ocupar este horário antes da confirmação; nesse caso o valor pago é estornado integralmente."
+    ]
+  },
+  "entrada": {
+    "pedido": {
+      "data": "2030-01-15",
+      "horario": "20:00",
+      "adultos": 2,
+      "criancas": 0
+    },
+    "cliente": {
+      "nomeCompleto": "Pessoa Sintetica",
+      "whatsapp": "+5554900000000",
+      "email": "teste@example.com",
+      "observacoes": ""
+    }
+  },
+  "inicio": {
+    "situacao": "ok",
+    "intencao": {
+      "id": "INT-EXEMPLO1",
+      "estado": "aberta",
+      "data": "2030-01-15",
+      "horario": "20:00",
+      "adultos": 2,
+      "criancas": 0,
+      "valorCentavos": 20000,
+      "pagamento": {
+        "situacao": "nenhum",
+        "metodo": null,
+        "quantidade": 0
+      },
+      "historico": [],
+      "ocorrencias": [],
+      "estorno": null
+    }
+  },
+  "pagamento": {
+    "tentativa": "c3ludGV0aWNhLXRlbnRhdGl2YS0x",
+    "metodo": "pix",
+    "avisoCiente": true
+  },
+  "checkout": {
+    "situacao": "ok",
+    "redirecionamento": {
+      "url": "https://provedor.example/checkout/SINTETICO"
+    },
+    "intencao": {
+      "id": "INT-EXEMPLO1",
+      "estado": "aberta",
+      "data": "2030-01-15",
+      "horario": "20:00",
+      "adultos": 2,
+      "criancas": 0,
+      "valorCentavos": 20000,
+      "pagamento": {
+        "situacao": "nenhum",
+        "metodo": "pix",
+        "quantidade": 0
+      },
+      "historico": [],
+      "ocorrencias": [],
+      "estorno": null
+    }
+  },
+  "recusa": {
+    "situacao": "aviso_obrigatorio"
+  },
+  "consulta": {
+    "situacao": "ok",
+    "intencao": {
+      "id": "INT-EXEMPLO2",
+      "estado": "pago_sem_reserva",
+      "data": "2030-01-15",
+      "horario": "20:00",
+      "adultos": 2,
+      "criancas": 0,
+      "valorCentavos": 20000,
+      "pagamento": {
+        "situacao": "aprovado",
+        "metodo": "pix",
+        "quantidade": 1
+      },
+      "historico": [
+        "pendente",
+        "aprovado"
+      ],
+      "ocorrencias": [
+        "sem_disponibilidade"
+      ],
+      "estorno": "manual_pendente"
+    }
+  },
+  "erro": {
+    "erro": {
+      "codigo": "indisponivel_temporario",
+      "mensagem": "Tente novamente em instantes."
+    }
+  }
+}
