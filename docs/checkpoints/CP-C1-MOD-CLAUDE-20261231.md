@@ -8,3 +8,7 @@ Escopo autorizado: somente análise e planejamento (proprietário, 2026-12-31).
 
 ## Próxima ação exata
 Aprovação do proprietário e auditoria independente do ChatGPT. Não implementar sem autorização expressa.
+
+## Revisão 2 (2027-01-01)
+
+Proprietário, após auditoria do ChatGPT, aprovou D1 a D6 **como direção de planejamento**, com ressalvas, incorporadas ao plano (travas da D1, limite dos ajustes de teste, matriz H06, contrato da V02, REL-AC-52 parcial, modalidade sem padrão). Somente documentos. **Próxima ação atual:** auditoria do novo SHA; implementação não autorizada.
