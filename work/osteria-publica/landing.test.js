@@ -57,7 +57,7 @@ describe('links e navegação', () => {
         const d = doc(pagina);
         for (const e of d.querySelectorAll('[href], [src], [srcset]')) {
             const alvo = e.getAttribute('href') || e.getAttribute('src') || e.getAttribute('srcset');
-            if (alvo.startsWith('https://')) continue;
+            if (alvo.startsWith('https://') || (e.matches('a[href]') && alvo === 'tel:32861777')) continue;
             if (alvo.startsWith('#')) expect(d.querySelector(alvo), alvo).not.toBeNull();
             else expect(existsSync(pasta + alvo.split('#')[0]), alvo).toBe(true);
         }
@@ -66,12 +66,24 @@ describe('links e navegação', () => {
 
     it('links externos são só os informados pelo proprietário, em nova aba e sem contatos não confirmados', () => {
         const links = paginas.flatMap(p => [...doc(p).querySelectorAll('a[href]')]);
-        const externos = links.filter(a => /^[a-z]+:/i.test(a.getAttribute('href')));
+        const externos = links.filter(a => a.getAttribute('href') !== 'tel:32861777' && /^[a-z]+:/i.test(a.getAttribute('href')));
         expect(new Set(externos.map(a => a.href))).toEqual(new Set([CARDAPIO, HOTEL]));
         for (const a of externos) {
             expect([a.target, a.rel]).toEqual(['_blank', 'noopener']);
             expect(a.textContent).toContain('abre em nova aba');
         }
+    });
+
+    it('telefone oficial na landing e no atendimento sem DDD ou canal presumido', () => {
+        const reserva = doc('reserva.html');
+        const contatos = [doc('index.html').querySelector('footer a[href^="tel:"]'),
+            ...reserva.querySelectorAll('#ajuda-retorno, #manual a, #atendimento a')];
+        expect(contatos).toHaveLength(4);
+        for (const link of contatos) {
+            expect(link.getAttribute('href')).toBe('tel:32861777');
+            expect(link.textContent).toBe('Osteria Di Lucca · Telefone 3286-1777');
+        }
+        expect(reserva.querySelector('a[href*="hotelvalledincanto"]')).toBeNull();
     });
 
     it('menu na ordem pedida e três botões de reserva para a demonstração', () => {

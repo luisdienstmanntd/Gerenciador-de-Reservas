@@ -29,7 +29,7 @@
             <h2 id="titulo-retorno" tabindex="-1">Retorno do pagamento</h2>
             <p id="estado-retorno" role="status"></p>
             <button id="reconsultar" type="button" class="botao botao-linha" hidden>Consultar novamente</button>
-            <a id="ajuda-retorno" href="https://www.hotelvalledincanto.com/" target="_blank" rel="noopener" hidden>Atendimento pelo site do hotel<span class="so-leitor"> (abre em nova aba)</span></a>
+            <a id="ajuda-retorno" hidden href="tel:32861777">Osteria Di Lucca · Telefone 3286-1777</a>
         </section>
         <div id="carregamento">
             <p class="mensagem" id="carregamento-texto" role="status">Carregando a reserva…</p>
@@ -37,14 +37,16 @@
         </div>
 
         <div id="fluxo" hidden>
-        <ol class="etapas">
+        <ol class="etapas" aria-label="Etapas da reserva">
             <li id="marcador-mesa">Sua mesa</li>
             <li id="marcador-dados">Seus dados</li>
             <li id="marcador-revisao">Revisão</li>
+            <li>Pagamento</li>
         </ol>
 
         <form id="etapa-mesa" novalidate autocomplete="off">
             <h2 id="titulo-mesa" tabindex="-1">Sua mesa</h2>
+            <p class="entrada-sinal">Sinal de <strong id="sinal-inicial"></strong> por reserva.</p>
             <div class="campo">
                 <label for="data">Data</label>
                 <input id="data" type="date">
@@ -55,7 +57,7 @@
             </div>
             <button class="botao botao-linha" id="consultar" type="submit">Ver horários</button>
             <p class="mensagem" id="mensagem" role="status"></p>
-            <p id="manual" hidden><a href="https://www.hotelvalledincanto.com/" target="_blank" rel="noopener">Falar com a casa pelo site do Hotel Valle D'Incanto<span class="so-leitor"> (abre em nova aba)</span></a></p>
+            <p id="manual" hidden><a href="tel:32861777">Osteria Di Lucca · Telefone 3286-1777</a></p>
             <fieldset id="horarios" hidden>
                 <legend>Horários</legend>
                 <div class="horarios-lista" id="horarios-lista"></div>
@@ -63,8 +65,9 @@
             <div class="acoes"><button class="botao botao-cheio" id="continuar" type="button" disabled>Continuar</button></div>
         </form>
 
-        <form id="etapa-dados" novalidate autocomplete="off" hidden>
+        <form id="etapa-dados" aria-describedby="privacidade-inicial" novalidate autocomplete="off" hidden>
             <h2 id="titulo-dados" tabindex="-1">Seus dados</h2>
+            <p class="dica privacidade" id="privacidade-inicial"><strong>Use apenas dados fictícios.</strong> A política de privacidade está em aprovação.</p>
             <div class="campo">
                 <label for="nomeCompleto">Nome completo</label>
                 <input id="nomeCompleto" type="text" maxlength="120" aria-describedby="erro-nomeCompleto">
@@ -124,7 +127,8 @@
         </div>
 
         <section id="acompanhamento" aria-labelledby="titulo-acompanhamento" hidden>
-            <h2 id="titulo-acompanhamento" tabindex="-1"></h2>
+            <p class="fase" id="fase"></p>
+            <h2 aria-describedby="fase" id="titulo-acompanhamento" tabindex="-1"></h2>
             <p class="situacao" id="situacao-texto" role="status"></p>
             <ul class="ocorrencias" id="ocorrencias"></ul>
             <p class="dica" id="historico-pagamento" hidden></p>
@@ -149,12 +153,12 @@
                 </fieldset>
                 <p class="dica">Pagamento simulado: nenhum dado de cartão é pedido e nada é cobrado.</p>
             </div>
-            <p id="atendimento" hidden><a href="https://www.hotelvalledincanto.com/" target="_blank" rel="noopener">Falar agora com o atendimento pelo site do Hotel Valle D'Incanto<span class="so-leitor"> (abre em nova aba)</span></a></p>
+            <p id="atendimento" hidden><a href="tel:32861777">Osteria Di Lucca · Telefone 3286-1777</a></p>
             <button class="botao botao-linha" id="reabrir-checkout" type="button" hidden>Retomar simulação</button>
             <p class="mensagem" id="aviso-operacao" role="status"></p>
             <div class="acoes">
-                <button class="botao botao-linha" id="atualizar-situacao" type="button">Atualizar situação</button>
                 <button class="botao botao-cheio" id="pagar" type="button" disabled>Pagar o sinal</button>
+                <button class="botao botao-linha" id="atualizar-situacao" type="button">Atualizar situação</button>
             </div>
             <div class="acoes"><button class="botao botao-linha" id="nova-reserva" type="button" hidden>Fazer outra reserva</button></div>
         </section>
