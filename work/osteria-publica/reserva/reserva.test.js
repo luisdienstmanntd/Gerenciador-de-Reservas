@@ -732,7 +732,7 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
         expect(t.$('situacao-texto').textContent).toContain('Estorno integral: o atendimento fará a devolução manualmente');
         expect(t.$('ocorrencias').textContent).toContain('O horário foi ocupado antes da confirmação');
         expect([t.$('atendimento').hidden, t.$('pagamento-form').hidden, t.$('pagar').hidden, t.$('nova-reserva').hidden]).toEqual([false, true, true, false]);
-        expect(t.$('atendimento').querySelector('a').href).toContain('hotelvalledincanto');
+        expect(t.$('atendimento').querySelector('a').href).toBe('tel:32861777');
         expect(t.$('res-pagamento').textContent).toBe('PIX, aprovado');
         expect((await intencaoNoServidor(t)).estado).toBe('pago_sem_reserva');
         expect(t.$('acompanhamento').textContent).not.toMatch(/Reserva confirmada/);
