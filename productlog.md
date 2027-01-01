@@ -1457,3 +1457,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Arquivos afetados: merge da main em `claude/c1-mod-implementacao-20270101`, `IA_ESTADO.md`, `docs/C1-MOD-relatorio.md`, checkpoint. Relacionados: PL-2027-01-01-056.
 - Sem mudança funcional na C1. Executor hospedado não verificado; REL-AC-52 parcial; E-01 aberta.
 - Próxima ação: auditoria e autorização do proprietário para o merge.
+
+## PL-2027-01-01-058 — C2: análise e plano do motor de criação de reservas
+- Data: 2027-01-01. Status: aguardando auditoria. Tipo: planejamento. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: `docs/C2-plano.md`, checkpoint, `IA_ESTADO.md`, `productlog.md`, `docs/PIL-00-caminho-critico.md`, `docs/PILOTO-E-EVOLUCAO.md`. Relacionados: PL-2027-01-01-057 (C1 integrada pelo PR #58).
+- Somente documentos; nada implementado ou executado. Decisões D1–D9 pendentes; LAB-INT-01 não disponível à sessão.
+- Próxima ação: auditoria e autorização expressa do proprietário.

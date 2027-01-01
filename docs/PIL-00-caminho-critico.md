@@ -4,7 +4,7 @@
 
 **Nota de reconciliação (2026-12-31, auditoria ChatGPT):** #52 e #53 integrados; a fila e o painel devem refletir a premissa da planilha oficial. Gates de RO-13 e D5 anterior preservados. O paralelismo é proposta, não autorização; nenhuma implementação, ambiente externo ou cobrança liberados.
 
-**Situação (2027-01-01):** integrado pelo PR #54. C1 planejada em [C1-MOD-plano](C1-MOD-plano.md), com D1–D6 próprias ratificadas; **não autorizada**. As frases abaixo sobre auditoria pendente são da época.
+**Situação (2027-01-01):** integrado pelo PR #54. C1 planejada em [C1-MOD-plano](C1-MOD-plano.md), com D1–D6 próprias ratificadas, e integrada pelo PR #58. [C2 em planejamento](C2-plano.md), implementação não autorizada. As frases abaixo sobre auditoria pendente são da época.
 
 ## 0. Decisões do proprietário
 
