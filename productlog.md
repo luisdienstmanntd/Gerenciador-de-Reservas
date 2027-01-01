@@ -1418,3 +1418,17 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Decisões: D1–D7 (adendo §11). D5 amplia P8 com a última visita, só em adendo futuro.
 - Reservas passam a guardar apartamento e código de hospedagem; cadastro ganha o campo de principal sem unificação; F36 devolve sete campos. Sem deploy, merge ou dado real.
 - Próxima ação: auditoria independente e autorização do proprietário.
+
+## PL-2027-01-01-052 — Piloto pela alternativa C; REL-02, fila do piloto e PIL-00 integradas
+- Data: 2027-01-01 (registro reconciliado). Status: integrado. Tipo: decisão de produto e integração. Solicitado por: proprietário. Responsável pelo registro: Claude.
+- Arquivos afetados: PRs #52, #53 e #54. Relacionados: PL-2026-12-29-051. Substitui: a premissa de que a recepção opera o aplicativo.
+- A planilha é o sistema oficial; aplicativo e banco atuais são de teste (banco descartável, sem autorização de exclusão).
+- Aprovada a alternativa C: base reconstruída, aplicativo adaptado em fatias. Decisões D1–D7 em `docs/PIL-00-caminho-critico.md` §0.
+- #52 integrado em `6f9cd86`, #53 em `4b5ae5c`, #54 em `bf7dae4`, após auditoria do ChatGPT. Sem deploy, cobrança ou acesso hospedado.
+
+## PL-2027-01-01-053 — C1 (MOD): plano com D1–D6 ratificadas e proteção G11 corrigida (PR #57, draft)
+- Data: 2027-01-01. Status: aguardando autorização. Tipo: planejamento e correção documental. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: `docs/C1-MOD-plano.md`, checkpoint, `IA_ESTADO.md`, `productlog.md`, `docs/PIL-00-*`, `docs/PILOTO-E-EVOLUCAO.md`. Relacionados: PL-2027-01-01-052.
+- D1: abortar com reservas existentes. D2: `RS016` preservado, substituto em suíte nova. D3: modalidade aos quatro perfis nas linhas que já veem. D4: V02 usa a categoria **da reserva** (mudança de cadastro não altera indicadores); E-01 aberta. D5: `nao_informado` só na importação (REL-AC-52 parcial). D6: modalidade sem padrão.
+- Erro corrigido: o plano citava voltar reserva real a linha sem cliente, o que G11 proíbe. Aprendizado: conferir o plano contra os gatilhos de proteção do histórico antes de propor transições.
+- Sem código, migration, teste ou banco. Próxima ação: autorização do proprietário para implementar.
