@@ -12,7 +12,7 @@ const confere = (ok, msg) => { if (!ok) falhas.push(msg); };
 (async () => {
     const servidor = http.createServer((q, r) => {
         let f = path.join(REPO, decodeURIComponent(q.url.split('?')[0]));
-        if (f.endsWith('/')) f += 'index.html';
+        if (f.endsWith(path.sep)) f += 'index.html';
         if (!f.startsWith(REPO + path.sep) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
         r.writeHead(200, { 'content-type': TIPOS[path.extname(f)] || 'application/octet-stream' });
         fs.createReadStream(f).pipe(r);
