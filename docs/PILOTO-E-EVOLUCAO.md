@@ -8,9 +8,9 @@ Prioridade do proprietário em 28/12/2026. Meta do piloto: o cliente encontra um
 
 | ID | Responsável proposto | Entrega e condição de aceite | Estado |
 |---|---|---|---|
-| PIL-00 | Claude Code (planejamento); ChatGPT (auditoria) | Mapear o aplicativo realmente usado, a escrita, leitura e atualização da grade, bloqueios, linhas extras, alterações e cancelamentos. Comparar com a nova base e identificar o menor caminho seguro até F5a. Documentar contrato comum e exemplos sintéticos para a página. | Plano documental no PR #54, aguardando aceite e CI do head atualizado |
+| PIL-00 | Claude Code (planejamento); ChatGPT (auditoria) | Mapear o aplicativo realmente usado, a escrita, leitura e atualização da grade, bloqueios, linhas extras, alterações e cancelamentos. Comparar com a nova base e identificar o menor caminho seguro até F5a. Documentar contrato comum e exemplos sintéticos para a página. | Integrado pelo PR #54 (`bf7dae4`); alternativa C aprovada |
 | PIL-01 | Codex | Finalizar a experiência em [work/osteria-publica](../work/osteria-publica/README.md). Reutilizar as telas, imagens, fontes, validadores e simulador. Entregar testes e capturas sem dados reais. | Paralelo a PIL-00, isolado |
-| PIL-02 | Claude Code | Implementar por fatias autorizadas o motor, integração interna, API e pagamento. Demonstrar idempotência, confirmação, conciliação e tratamento de exceções em ambiente isolado. | Depende do caminho aprovado |
+| PIL-02 | Claude Code | Implementar por fatias autorizadas o motor, integração interna, API e pagamento. Demonstrar idempotência, confirmação, conciliação e tratamento de exceções em ambiente isolado. | C1 planejada no PR #57; implementação não autorizada |
 | PIL-03 | Codex | Conectar somente o adaptador da página à API de teste aprovada e comprovar o percurso completo com a equipe da recepção. | Depende de PIL-01, API autorizada, F5a integral e F2.5/F6 |
 | PIL-04 | Proprietário e recepção | Decidir piloto supervisionado com escopo, responsáveis, suporte, horário, limites, contingência e interrupção definidos. | Bloqueado até homologação e autorização |
 
