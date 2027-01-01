@@ -306,3 +306,17 @@ REL-01, REL-H01..H12 e os 58 critérios aprovados (PR #51). Onde diferirem do te
 | D5 | futuro adendo ao H06: habitué, quantidade de visitas **e última visita** para a Osteria (amplia P8) | indicadores; nada ampliado agora |
 | D6 | E-09 obrigatória antes de dados reais | E-09 |
 | D7 | RS016 e seus testes preservados | até substituta aprovada |
+
+## 12. Adendo da MOD (C1): retorno da F32 e V02
+Decisões D1–D6 ratificadas pelo proprietário ([plano](C1-MOD-plano.md)), implementadas na C1. A EEP congelada e o `S2.3e-adendo-H06.md` não são editados; este item os complementa.
+
+**F32 (`ler_reservas`):** todos os perfis passam a receber a chave `modalidade` (`salao`, `room_service`; nula em bloqueios e linhas sem cliente). Linhas visíveis, demais chaves, filtros e concessões não mudam.
+
+| Perfil | Linhas | Retorno |
+|---|---|---|
+| gerência, recepção | todas do período | anterior + `modalidade` |
+| Osteria | reservas reais não canceladas, de hoje em diante ou com atendimento em curso | anterior + `modalidade` |
+| financeiro | reservas reais, inclusive canceladas | anterior + `modalidade` |
+| sem perfil, inativo, anônimo, `service_role` | nenhuma | `42501` |
+
+**V02:** mesmo contrato de colunas. Categoria é a registrada na reserva; room service de qualquer categoria conta somente em `qtd_roomservice`. E-01 continua aberta.

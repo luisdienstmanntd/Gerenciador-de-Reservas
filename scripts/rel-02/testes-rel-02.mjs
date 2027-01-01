@@ -165,7 +165,7 @@ test('N00 integridade: 41 migrations íntegras, documentos congelados, uma migra
     assert.deepEqual(M.migrations.map(m => m.arquivo), [...BASE, ...NOVAS]);
     for (const m of M.migrations) assert.equal(sha(readFileSync(new URL(m.arquivo, DIR))), m.sha256, m.arquivo);
     assert.equal(hashCadeia(M.migrations), M.hashConjuntoCadeia42);
-    const exatamenteACadeia = presentes => assert.deepEqual([...presentes].sort(), M.migrations.map(m => m.arquivo));
+    const exatamenteACadeia = presentes => assert.deepEqual([...presentes].sort(), JSON.parse(ler('docs/C1-MOD-manifesto-cadeia.json')).migrations.map(m => m.arquivo));
     exatamenteACadeia(readdirSync(DIR));
     for (const intruso of ['20261230000000_outra_fatia.sql', '20261229100050_sem_marcador.sql', '20261229100000_REL02_maiusculo.SQL', 'rascunho.txt'])
         assert.throws(() => exatamenteACadeia([...readdirSync(DIR), intruso]), {code: 'ERR_ASSERTION'}, intruso);

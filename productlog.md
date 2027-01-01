@@ -1432,3 +1432,28 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - D1: abortar com reservas existentes. D2: `RS016` preservado, substituto em suíte nova. D3: modalidade aos quatro perfis nas linhas que já veem. D4: V02 usa a categoria **da reserva** (mudança de cadastro não altera indicadores); E-01 aberta. D5: `nao_informado` só na importação (REL-AC-52 parcial). D6: modalidade sem padrão.
 - Erro corrigido: o plano citava voltar reserva real a linha sem cliente, o que G11 proíbe. Aprendizado: conferir o plano contra os gatilhos de proteção do histórico antes de propor transições.
 - Sem código, migration, teste ou banco. Próxima ação: autorização do proprietário para implementar.
+
+## PL-2027-01-01-054 — C1 (MOD) implementada: categoria e modalidade separadas (PR draft)
+- Data: 2027-01-01. Status: aguardando auditoria. Tipo: implementação de banco. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: migration `20270101100000`, `scripts/c1-mod/`, uma linha em `scripts/ff1/` e `scripts/rel-02/`, `docs/C1-MOD-*`, `docs/REL-adendo-proposto.md` (§12), workflow, `package.json`. Relacionados: PL-2027-01-01-053 (plano integrado pelo PR #57).
+- `roomservice` deixa de ser tipo de cliente; `modalidade` passa a definir o serviço. Com reserva existente ou room service, a migration aborta.
+- Ressalvas: REL-AC-52 parcial; E-01 aberta; atomicidade depende de executor que rode o arquivo numa transação. Sem deploy, merge, banco hospedado ou dado real.
+- Próxima ação: auditoria independente e autorização do proprietário.
+
+## PL-2027-01-01-055 — C1 sincronizada com os PRs #55 e #56; análise de atomicidade e de categoria
+- Data: 2027-01-01. Status: aguardando auditoria. Tipo: integração e análise. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: merge da main em `claude/c1-mod-implementacao-20270101`, `docs/C1-MOD-relatorio.md`, checkpoint, `IA_ESTADO.md`, `docs/PILOTO-E-EVOLUCAO.md`. Relacionados: PL-2027-01-01-054.
+- Achados: sem transação e sem parada no erro a migration fica parcial; a linha REL-AC-53 do plano promete `RS006` para categoria na troca de titular, mas a regra vigente recaptura. Nada foi alterado no comportamento; duas decisões do proprietário pendentes.
+- Aprendizado: conferir cada linha de teste do plano contra o que a suíte de fato exercita.
+
+## PL-2027-01-01-056 — C1: migration 43 atômica por bloco DO; recaptura de categoria ratificada
+- Data: 2027-01-01. Status: aguardando auditoria. Tipo: correção. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: migration `20270101100000`, suíte e manifesto da C1, `docs/C1-MOD-{plano,relatorio,rastreabilidade}.md`, checkpoint, `IA_ESTADO.md`. Relacionados: PL-2027-01-01-055.
+- `BEGIN/COMMIT` foi descartado: quebrava a suíte antiga do harness e encerrava transação externa. O bloco `DO` dá atomicidade sem esses efeitos; executor hospedado não verificado.
+- Aprendizado: rodar as suítes antigas com a solução proposta antes de recomendá-la; testes que clonam bancos devem descartá-los.
+
+## PL-2027-01-01-057 — C1: sincronização final com o PR #59
+- Data: 2027-01-01. Status: aguardando auditoria. Tipo: integração. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: merge da main em `claude/c1-mod-implementacao-20270101`, `IA_ESTADO.md`, `docs/C1-MOD-relatorio.md`, checkpoint. Relacionados: PL-2027-01-01-056.
+- Sem mudança funcional na C1. Executor hospedado não verificado; REL-AC-52 parcial; E-01 aberta.
+- Próxima ação: auditoria e autorização do proprietário para o merge.

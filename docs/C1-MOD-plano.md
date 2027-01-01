@@ -132,7 +132,7 @@ Suíte nova `scripts/c1-mod/testes-c1-mod.mjs`, PostgreSQL 17 descartável e dad
 | REL-AC-41 | F36 com `roomservice`: `22023`, cadastro e reservas iguais, sem registro de auditoria |
 | REL-AC-51 | Quatro categorias × duas modalidades; só room service fora da grade; a capacidade o ignora; categoria `roomservice`: `23514` |
 | REL-AC-52 (parcial) | `nao_informado` recusado; nada é presumido. Metade de importação registrada como não coberta |
-| REL-AC-53 | Alterar categoria ou modalidade: `RS006`, inclusive junto com troca de titular e ao anular; gravar a derivada é recusado; sem registro; papéis de API: `42501` |
+| REL-AC-53 | Sem troca de titular, alterar ou anular categoria ou modalidade: `RS006`. Modalidade: `RS006` também junto com troca de titular. Categoria informada (ou anulada) junto com troca de titular é descartada: recaptura do cadastro do novo titular, auditada (EEP, REL-02; ratificado em 2027-01-01). Gravar a derivada é recusado; recusas sem registro; papéis de API: `42501` |
 | D1 abortos | Um caso por condição (reserva real ativa, passada e cancelada; room service em cadastro e em reserva): aborta; dados e catálogo idênticos antes e depois |
 | D1 concorrência | Escrita não confirmada de outra conexão: a migration espera e então aborta. Inserção durante a migration: espera e segue as regras novas. Trava não obtida no prazo: aborta sem efeito. Isolamento diferente de `READ COMMITTED`: recusa |
 | D6 | Reserva sem modalidade, com valor inválido ou vazio: `23514`; modalidade em linha que não é reserva: `23514`; coluna sem padrão no catálogo |

@@ -153,7 +153,7 @@ test('N00 integridade: 37 migrations íntegras, EEP e rastreabilidade congeladas
     assert.equal(hashCadeia(M.migrations), M.hashConjuntoCadeia41);
     // FF1-03 (cumulativo, S2-D23): nada no diretório fora da cadeia, qualquer que seja o nome; a próxima fatia ajusta este limite
     // limite ajustado pela REL-02: a cadeia da FF1 é prefixo do manifesto mais recente, e o diretório contém exatamente este
-    const ATUAL = JSON.parse(ler('docs/REL-02-manifesto-cadeia.json'));
+    const ATUAL = JSON.parse(ler('docs/C1-MOD-manifesto-cadeia.json'));
     assert.deepEqual(ATUAL.migrations.slice(0, M.migrations.length), M.migrations);
     for (const m of ATUAL.migrations) assert.equal(sha(readFileSync(new URL(m.arquivo, DIR))), m.sha256, m.arquivo);
     const exatamenteACadeia = presentes => assert.deepEqual([...presentes].sort(), ATUAL.migrations.map(m => m.arquivo));
