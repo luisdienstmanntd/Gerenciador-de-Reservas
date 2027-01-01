@@ -2,7 +2,8 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2027-01-01 por Claude (revisão corretiva do PR #58: migration em bloco `DO` e testes de atomicidade e categoria; aguarda auditoria).
+- Última atualização: 2027-01-01 por Claude (sincronização final do PR #58 com a main, após o PR #59; revisão corretiva aceita tecnicamente pelo proprietário).
+- Atualização anterior no mesmo dia: revisão corretiva do PR #58 (bloco `DO` e testes de atomicidade e categoria).
 - Atualização anterior no mesmo dia: PR #58 sincronizado com a main, após os PRs #55 e #56.
 - Atualização anterior no mesmo dia: C1 implementada em PR draft, sob autorização do proprietário.
 - Atualização anterior no mesmo dia: reconciliação documental no PR #57.
@@ -95,7 +96,7 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; F2.1b.2 integrada até 2b e reproduçã
 
 ## 8. Último SHA confirmado da main
 
-**Atual:** `bf8f68d59c77942b8eeb3e58ca96388329be6819` (PRs #55 e #56 integrados), conferido em 2027-01-01; três checks obrigatórios aprovados e Vitest 905/876/29.
+**Atual:** `0f8779f313cbb1c13a87b2b0ac4e50dab188eeb6` (PR #59 integrado), conferido em 2027-01-01. Vitest 910/881/29 na branch sincronizada do PR #58.
 
 Registro de antes do #57: `bf7dae4ef618fff0586a5ca0788abec84272edf1` (PR #54 integrado), conferido em 2027-01-01; CI pós-merge com os três checks obrigatórios aprovados e Vitest 889/860/29.
 
@@ -103,7 +104,7 @@ Registro anterior: `fba433bdefd960731af39e6c1860baa26092fda1` (PR #49/S2.5 integ
 
 ## 9. PRs ativos
 
-**Abertos em 2027-01-01** (confirme os heads no GitHub): #58 (Claude, implementação da C1, draft); #10 (F1.5A, draft, merge não autorizado). Integrados desde o quadro abaixo, entre outros: #50, #51, #52, #53, #54, #57, #55 e #56 (os dois últimos do Codex, interface pública).
+**Abertos em 2027-01-01** (confirme os heads no GitHub): #58 (Claude, implementação da C1, draft); #10 (F1.5A, draft, merge não autorizado). Integrados desde o quadro abaixo, entre outros: #50, #51, #52, #53, #54, #57, #55, #56 e #59 (os três últimos do Codex, interface pública).
 
 ### Quadro anterior (2026-12-14)
 
@@ -130,7 +131,7 @@ PRs #25, #26 e #29 foram integrados; #5 está fechado.
 
 O proprietário decide autorizações e aprovações. Em 2026-12-12 o proprietário autorizou o Claude a assumir as atividades do Codex, temporariamente indisponível; o Claude responde pelo PR #34 (F2.1b.2b). Preservar os registros dos PRs #31, #32 e #33.
 
-**Atual (2027-01-01):** Codex responsável pela interface pública (`work/osteria-publica/`; PRs #55 e #56 integrados); Claude na implementação da C1 (PR #58); ChatGPT na auditoria independente. O parágrafo acima é registro anterior.
+**Atual (2027-01-01):** Codex responsável pela interface pública (`work/osteria-publica/`; PRs #55, #56 e #59 integrados); Claude na implementação da C1 (PR #58); ChatGPT na auditoria independente. O parágrafo acima é registro anterior.
 
 Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch, PR ou arquivos reservados a outro agente ativo.
 

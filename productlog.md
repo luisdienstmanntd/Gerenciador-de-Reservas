@@ -1451,3 +1451,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Arquivos afetados: migration `20270101100000`, suíte e manifesto da C1, `docs/C1-MOD-{plano,relatorio,rastreabilidade}.md`, checkpoint, `IA_ESTADO.md`. Relacionados: PL-2027-01-01-055.
 - `BEGIN/COMMIT` foi descartado: quebrava a suíte antiga do harness e encerrava transação externa. O bloco `DO` dá atomicidade sem esses efeitos; executor hospedado não verificado.
 - Aprendizado: rodar as suítes antigas com a solução proposta antes de recomendá-la; testes que clonam bancos devem descartá-los.
+
+## PL-2027-01-01-057 — C1: sincronização final com o PR #59
+- Data: 2027-01-01. Status: aguardando auditoria. Tipo: integração. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: merge da main em `claude/c1-mod-implementacao-20270101`, `IA_ESTADO.md`, `docs/C1-MOD-relatorio.md`, checkpoint. Relacionados: PL-2027-01-01-056.
+- Sem mudança funcional na C1. Executor hospedado não verificado; REL-AC-52 parcial; E-01 aberta.
+- Próxima ação: auditoria e autorização do proprietário para o merge.

@@ -2,7 +2,7 @@
 
 Claude, 2027-01-01. Base: main `341fec166180c3e328b1cefaa2335726f9972aa9`. Autorização: somente a C1, conforme o [plano ratificado](C1-MOD-plano.md). PR em draft; **aguarda auditoria independente e autorização para merge**. Nada hospedado, planilha ou dado real foi acessado.
 
-**Estado vigente: revisão corretiva de 2027-01-01 (§8).** §2 traz os resultados atuais; §7 registra a sincronização anterior.
+**Estado vigente: revisão corretiva (§8), aceita tecnicamente pelo proprietário, e sincronização final (§9).** §7 registra a sincronização anterior.
 
 ## 1. Entrega
 Uma migration, a 43ª (`20270101100000_c1_mod_categoria_modalidade.sql`):
@@ -95,3 +95,8 @@ Autorizada pelo proprietário sobre `633c9bc`. Commit de código `5273c6b`: migr
 **Ajuste de infraestrutura na suíte nova:** com os cenários adicionais, os clones acumulados derrubaram o PostgreSQL descartável (1 GB em memória, 60 conexões) e 7 testes seguintes falharam por perda de conexão. Cada clone passa a ser descartado ao fim do seu teste; nenhuma asserção foi alterada ou retirada.
 
 Reexecução local em `5273c6b`: S2.3a–S2.5, FF1, REL-02, C1 (52/52), F2.1b2 e diferencial, harness (33/33), experimentos (20/20), replay (43/43), SQL e Vitest (905/876/29).
+
+## 9. Sincronização final com a main (2027-01-01)
+Merge convencional `93afb8e` (pais `0cb2e3c` e `0f8779f`, PR #59 do Codex), sem conflitos, rebase ou force push. Em relação ao SHA auditado `0cb2e3c`, `supabase/`, `scripts/`, `docs/`, `package.json` e `.github/` não mudaram; o `git patch-id` da C1 contra a base é o mesmo antes e depois (`0be27710b9dd058185bf02f22130ee02e82bbc38`); `work/` é idêntico à main. Migration 43: `ca40d2bc…`; os 42 hashes anteriores e o manifesto são conferidos pelo N00.
+
+Reexecução local em `93afb8e`: S2.3a a S2.5, FF1, REL-02, C1 (52/52), fail-before (47 falhas, 4 aprovados, 1 pulado), F2.1b2 e diferencial, harness (33/33), experimentos (20/20), replay (43/43, ressalva antiga), SQL e Vitest **910/881/29**. O baseline original 889/860/29 não mudou. Depois deste commit só há documentos; a CI do head é registrada no PR.

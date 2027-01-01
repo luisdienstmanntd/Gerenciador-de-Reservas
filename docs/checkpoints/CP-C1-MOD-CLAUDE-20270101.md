@@ -17,3 +17,6 @@ Autorizada pelo proprietário. Merge `bf87cb1` da main `bf8f68d` (PRs #55 e #56)
 
 ## Revisão corretiva (2027-01-01)
 Autorizada pelo proprietário sobre `633c9bc`: bloco `DO` único no lugar de `BEGIN/COMMIT` (que quebrava `testes-harness.mjs`) e recaptura da categoria ratificada. Commit de código `5273c6b`; suítes antigas intactas; C1 52/52. Detalhes em `docs/C1-MOD-relatorio.md` §5, §6 e §8. **Próxima ação atual:** nova auditoria do head e autorização expressa para merge. Executor hospedado não verificado.
+
+## Sincronização final (2027-01-01)
+Autorizada pelo proprietário, que aceitou tecnicamente o bloco `DO`, a recaptura da categoria e a linha REL-AC-53. Merge `93afb8e` da main `0f8779f` (PR #59); nada funcional da C1 mudou; Vitest 910/881/29. **Próxima ação atual:** auditoria independente do novo head e autorização expressa para o merge da C1.
