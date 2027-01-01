@@ -6,13 +6,13 @@
 .reserva h2:focus { outline: none; }
 #carregamento { text-align: center; }
 .reserva .demonstracao-selo { text-align: center; font-style: italic; font-size: 1.1rem; color: var(--dourado); margin: 0 0 2rem; }
-.etapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; list-style: none; margin: 0 0 2.25rem; padding: 0; }
+.etapas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; list-style: none; margin: 0 0 2.25rem; padding: 0; }
 .etapas li { border-top: 1px solid rgb(242 232 216 / .25); padding-top: .5rem; text-align: center; font-size: 1.1rem; color: rgb(242 232 216 / .7); }
 .etapas li[aria-current] { border-top: 2px solid var(--dourado); color: var(--marfim); font-weight: 600; }
 .campo { display: grid; gap: .25rem; margin: 0 0 1.25rem; }
 .campo label, #horarios legend { font-weight: 600; }
 .par { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.reserva input:not([type="radio"]), .reserva select, .reserva textarea { width: 100%; box-sizing: border-box; min-height: 48px; padding: .5rem .75rem; background: transparent; color: var(--marfim); border: 1px solid rgb(184 154 96 / .65); border-radius: 2px; font: inherit; color-scheme: dark; }
+.reserva input:not([type="radio"], [type="checkbox"]), .reserva select, .reserva textarea { width: 100%; box-sizing: border-box; min-height: 48px; padding: .5rem .75rem; background: transparent; color: var(--marfim); border: 1px solid rgb(184 154 96 / .65); border-radius: 2px; font: inherit; color-scheme: dark; }
 .reserva select option { background: var(--cafe); }
 .reserva input::placeholder { color: rgb(242 232 216 / .55); }
 .reserva [aria-invalid="true"] { border-color: #f0a48a !important; }
@@ -51,7 +51,7 @@
 .avisos h3 { margin: 0 0 .5rem; font-size: 1.25rem; color: var(--dourado); }
 .avisos ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; line-height: 1.35; }
 .ciente { display: flex; align-items: flex-start; gap: .6rem; min-height: 44px; margin: 0 0 1.25rem; cursor: pointer; }
-.ciente input { width: 1.4rem; min-height: 1.4rem; margin-top: .15rem; accent-color: var(--dourado); }
+.ciente input { flex:0 0 1.4rem; height:1.4rem; width: 1.4rem; min-height: 1.4rem; margin-top: .15rem; accent-color: var(--dourado); }
 #metodos { border: 0; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 #metodos legend { font-weight: 600; margin-bottom: .6rem; }
 #metodos label { position: relative; display: grid; place-content: center; min-height: 56px; border: 1px solid rgb(184 154 96 / .65); border-radius: 2px; cursor: pointer; text-align: center; }
@@ -103,11 +103,30 @@
 #checkout-valor { font-size:1.6rem; color:var(--dourado); margin:.75rem auto; }
 #checkout button { width:100%; margin:.5rem 0 0; font-family:inherit; cursor:pointer; }
 #checkout .botao-linha { background:transparent; color:var(--marfim); }
+.entrada-sinal, .reserva .privacidade { margin:0 0 1rem; line-height:1.4; }
+.entrada-sinal strong, .privacidade strong { color:var(--dourado); }
+.fase { font:600 .82rem/1.5 system-ui; text-align:center; color:var(--dourado); margin:0 0 .4rem; }
+#metodos input:checked + span::before { content:"✓ "; }
+.reserva .acoes:has(> :only-child[hidden]) { display:none; }
 @media (max-width:480px) {
+    .reserva .demonstracao-selo { margin:.25rem auto .85rem; font: .95rem/1.4 system-ui; }
+    .reserva h2, .etapas, .reserva .campo, .ciente { margin-bottom:.75rem; }
+    .reserva .resumo div { padding:.32rem 0; gap:.45rem; }
+    .reserva .situacao { margin-bottom:.65rem; padding:.55rem 0; line-height:1.35; }
+    .avisos { padding:.7rem; margin:.85rem 0 .4rem; font-size:1.1rem; }
+    .reserva .ciente { display:flex; align-items:center; justify-content:flex-start; line-height:1.35; }
+    .ciente input { margin:0; }
+    #metodos { grid-template-columns:3fr 2fr; margin-bottom:.5rem; }
+    #metodos label { padding:.3rem; line-height:1.2; font-size:1.1rem; }
+    .reserva .acoes { margin-top:.75rem; }
+    .reserva .etapas { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem .7rem; }
+    .reserva .etapas li { text-align:left; padding:0 0 .25rem; line-height:1.4; font-size:1.05rem; }
+    .etapas li::before { display:inline; margin-right:.3rem; }
+    .reserva .botao { letter-spacing:.055em; padding:.7rem .55rem; }
     .etapas { gap:.25rem; }
     .etapas li { font-size:.98rem; }
     .reserva .acoes button { width:100%; }
-    #metodos, .controles-lista { grid-template-columns:1fr; }
+    .controles-lista { grid-template-columns:1fr; }
     .reserva .resumo { font-size:1.1rem; }
 }
 @media (min-width:1050px) {

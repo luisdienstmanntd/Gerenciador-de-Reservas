@@ -61,6 +61,9 @@ export function criarTelaDaReserva(documento, {
         const valores = { id: reserva.id, ...formatar(reserva), pagamento: nome };
         for (const [campo, valor] of Object.entries(valores)) $('res-' + campo).textContent = valor;
         const pagavel = tela.podePagar && !sessao.semHorario;
+        const inicial = situacao === 'nenhum' && !sessao.tentativa && !sessao.semHorario;
+        $('fase').textContent = pagavel ? 'Etapa 4 de 4 · Pagamento' : 'Acompanhamento do pedido';
+        $('atualizar-situacao').hidden = inicial;
         $('pagamento-form').hidden = !pagavel;
         $('pagar').hidden = !pagavel;
         $('pagar').disabled = !pagavel || sessao.ocupado || !$('aviso-ciente').checked || metodoEscolhido() === null;

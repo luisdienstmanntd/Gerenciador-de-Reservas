@@ -74,7 +74,7 @@ As fotografias definitivas e o logotipo oficial serão fornecidos depois. Ao tro
 
 1. Fotografias definitivas (abertura e três pratos) e logotipo oficial. A marca completa tem ainda o escudo e "Italian senses", não reproduzidos.
 2. Confirmar que o link do Canva é o cardápio público. Ele não pôde ser aberto neste ambiente.
-3. Contatos e redes da Osteria. Até lá, grupos grandes são encaminhados ao site do hotel.
+3. Telefone oficial da Osteria Di Lucca confirmado em 3286-1777. Horários e responsáveis ainda pendentes.
 4. Estorno (hoje manual), privacidade e retenção de dados, antes de qualquer reserva real.
 5. Como o visitante recuperará o pedido depois de recarregar a página na versão real.
 
