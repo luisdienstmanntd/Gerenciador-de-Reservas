@@ -21,3 +21,7 @@ Escopo exclusivo do protótipo. Antes de uma tentativa nova a tela consulta o ho
 Na RO-13, pago_sem_disponibilidade é a ocorrência de falta de vaga, representada no protótipo por estado pago_sem_reserva e motivo sem_disponibilidade. Antecedência insuficiente e validade comercial são outros motivos desse estado. Falha técnica de revalidação fica em pago_a_processar e não determina estorno. Duplicidade, alteração ou reversão posterior não desfazem a confirmação.
 
 Homologador usa o separador nativo. Testes C02/C04 aguardam estados observáveis. Manter draft para auditoria. A CI geral deve comparar as identidades anteriores e contar os testes novos separadamente. Sem integração externa ou publicação.
+
+## Sincronização documental após #57
+
+Merge de 341fec166180c3e328b1cefaa2335726f9972aa9 sobre 825251e82b11e41f56ff5d23912d9482f33f5a03. Árvore pública preservada exceto este registro. Main protegida, Quality pós-merge 53062446203 com 889/860/29 e três checks obrigatórios aprovados. Conferir neste novo SHA os 179 testes públicos, Chromium e Quality 895/866/29 antes do aceite. Draft para auditoria, sem liberação de C1 ou publicação.
