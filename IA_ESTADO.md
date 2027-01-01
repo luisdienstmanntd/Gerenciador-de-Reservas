@@ -2,7 +2,8 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2027-01-01 por Claude (PR #58 sincronizado com a main, após os PRs #55 e #56; aguarda auditoria).
+- Última atualização: 2027-01-01 por Claude (revisão corretiva do PR #58: migration em bloco `DO` e testes de atomicidade e categoria; aguarda auditoria).
+- Atualização anterior no mesmo dia: PR #58 sincronizado com a main, após os PRs #55 e #56.
 - Atualização anterior no mesmo dia: C1 implementada em PR draft, sob autorização do proprietário.
 - Atualização anterior no mesmo dia: reconciliação documental no PR #57.
 - Última atualização anterior: 2026-12-29 por Claude (REL-01 integrada; REL-02 em PR draft). Registro anterior: 2026-12-26 (America/Sao_Paulo) por Claude (**PR #49/S2.5 integrado**, main `fba433bdefd960731af39e6c1860baa26092fda1`; **FF1** — F35, F36, F41, F26, F27, F28 e CHECK de room service — em PR draft, branch `claude/ff1-cadastros-sessao-config-20261226`, aguardando auditoria independente; `docs/FF1-relatorio.md`).
@@ -201,7 +202,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 **Prioridade comercial reconciliada em 31/12/2026.** [Fila do piloto e pedidos durante o uso](docs/PILOTO-E-EVOLUCAO.md) e [caminho crítico proposto PIL-00](docs/PIL-00-caminho-critico.md). #52 integrado em `6f9cd86c416eb41c7e5e429439ebc756704db328`; #53 integrado em `4b5ae5c8919faaf5ba576060dae9fe331eb6c45e`. PR #54 documental ainda exige autorização no SHA atualizado e CI. Os roteiros abaixo são históricos quanto à ordem. F5a antes do fluxo público integrado; F2.5/F6 antes da API externa; E-09 antes de dado real. Paralelismo e todas as fatias requerem autorização específica.
 
-**Atual (2027-01-01):** auditoria independente do ChatGPT no head do PR #58, decisões do [relatório](docs/C1-MOD-relatorio.md) §5 e §6 e autorização expressa para merge ([relatório](docs/C1-MOD-relatorio.md), [checkpoint](docs/checkpoints/CP-C1-MOD-CLAUDE-20270101.md)). Os itens abaixo são registros anteriores.
+**Atual (2027-01-01):** nova auditoria independente do ChatGPT no head do PR #58 (revisão corretiva, [relatório](docs/C1-MOD-relatorio.md) §8) e autorização expressa para merge ([relatório](docs/C1-MOD-relatorio.md), [checkpoint](docs/checkpoints/CP-C1-MOD-CLAUDE-20270101.md)). Os itens abaixo são registros anteriores.
 
 0. (ChatGPT, PR #54) Aguardar CI do head atualizado e autorização expressa para merge documental. Depois, decidir pendências da MOD (RS016, E-01/V02/BI) e obter autorização específica para C1. Não iniciar MOD, FF2, C2 ou outra etapa automaticamente. Relatório REL-02 preservado em `docs/REL-02-relatorio.md`.
 0b. (registro anterior) (Claude, PR draft da S2.5) Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário. Decisões pendentes em `docs/S2.5-relatorio.md` §8 (legado de notificação, leitura do financeiro L-11, CHECK de room service, E-01, lacunas, ratificação de 23 divergências, primeira fatia). Não iniciar funções de negócio, S2.6 ou posteriores.

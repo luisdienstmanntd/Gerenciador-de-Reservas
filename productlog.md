@@ -1445,3 +1445,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Arquivos afetados: merge da main em `claude/c1-mod-implementacao-20270101`, `docs/C1-MOD-relatorio.md`, checkpoint, `IA_ESTADO.md`, `docs/PILOTO-E-EVOLUCAO.md`. Relacionados: PL-2027-01-01-054.
 - Achados: sem transação e sem parada no erro a migration fica parcial; a linha REL-AC-53 do plano promete `RS006` para categoria na troca de titular, mas a regra vigente recaptura. Nada foi alterado no comportamento; duas decisões do proprietário pendentes.
 - Aprendizado: conferir cada linha de teste do plano contra o que a suíte de fato exercita.
+
+## PL-2027-01-01-056 — C1: migration 43 atômica por bloco DO; recaptura de categoria ratificada
+- Data: 2027-01-01. Status: aguardando auditoria. Tipo: correção. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: migration `20270101100000`, suíte e manifesto da C1, `docs/C1-MOD-{plano,relatorio,rastreabilidade}.md`, checkpoint, `IA_ESTADO.md`. Relacionados: PL-2027-01-01-055.
+- `BEGIN/COMMIT` foi descartado: quebrava a suíte antiga do harness e encerrava transação externa. O bloco `DO` dá atomicidade sem esses efeitos; executor hospedado não verificado.
+- Aprendizado: rodar as suítes antigas com a solução proposta antes de recomendá-la; testes que clonam bancos devem descartá-los.

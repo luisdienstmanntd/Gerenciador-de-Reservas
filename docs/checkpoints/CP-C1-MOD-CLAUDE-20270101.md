@@ -14,3 +14,6 @@ CI no head do PR; auditoria independente do ChatGPT; autorização expressa do p
 
 ## Sincronização (2027-01-01)
 Autorizada pelo proprietário. Merge `bf87cb1` da main `bf8f68d` (PRs #55 e #56), sem rebase; C1 inalterada (mesmo `patch-id`); suítes reexecutadas. Análise em `docs/C1-MOD-relatorio.md` §5 a §7. **Próxima ação atual:** auditoria do novo head; decisões sobre `begin/commit` na migration e sobre a categoria na troca de titular; autorização para merge.
+
+## Revisão corretiva (2027-01-01)
+Autorizada pelo proprietário sobre `633c9bc`: bloco `DO` único no lugar de `BEGIN/COMMIT` (que quebrava `testes-harness.mjs`) e recaptura da categoria ratificada. Commit de código `5273c6b`; suítes antigas intactas; C1 52/52. Detalhes em `docs/C1-MOD-relatorio.md` §5, §6 e §8. **Próxima ação atual:** nova auditoria do head e autorização expressa para merge. Executor hospedado não verificado.
