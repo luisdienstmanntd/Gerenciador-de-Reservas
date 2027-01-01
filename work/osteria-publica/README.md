@@ -11,7 +11,7 @@ Precisa de Git, Python 3 (só para servir os arquivos) e um navegador atual. Nad
 ```
 git clone https://github.com/luisdienstmanntd/Gerenciador-de-Reservas.git
 cd Gerenciador-de-Reservas
-git switch feat/f3-0c3-pagamento-simulado   # dispensável depois que o PR entrar na main
+git switch codex/pil-01-experiencia-publica   # antes da integração
 python3 -m http.server 8000 --bind 127.0.0.1   # no Windows: py -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -53,7 +53,7 @@ A política `connect-src 'none'` de `reserva.html` terá de liberar apenas o end
 | `referencias/conceito-aprovado.png` | composição conceitual gerada pelo ChatGPT a partir de fotografias de referência da Osteria; **não é fotografia documental**. Enviada pelo proprietário em 09/12/2026 | referência de composição; não aparece na página | referência |
 | `img/marca.svg`, `img/icone.svg`, SVG inline em `index.html` | vetorização automática do PNG acima | cabeçalho, rodapé, placa e ícone | **provisório** |
 | `img/fachada.jpg` | `referencias/conceito-aprovado.png` tratado por `ferramentas/preparar_fotografia.py`: textos, botões e letreiro removidos, ampliado 3× | fundo da abertura, em todas as telas | **provisório**: 587×317 na origem, perde nitidez em telas grandes |
-| três quadros "Fotografia de prato a fornecer" | CSS | galeria | **provisório** |
+| três vinhetas vetoriais originais | SVG inline | galeria | provisório |
 | `fontes/*.woff2` | Cormorant Garamond (pacote `@fontsource/cormorant-garamond`) | tipografia | licença OFL em `fontes/OFL.txt` |
 
 Nenhuma imagem foi baixada do TripAdvisor, do site do hotel ou do Canva.
@@ -93,3 +93,17 @@ Os horários seguem os aprovados (20h às 23h), independentemente do que mostrem
 
 - `npx vitest run work/` (página, reserva, isolamento).
 - `NODE_PATH=<node_modules com playwright e axe-core> node work/osteria-publica/ferramentas/homologar.cjs` (usa o Chromium do Playwright, ou `CHROME_PATH`; porta 8766, percorre a página e a reserva e regrava `capturas/`).
+
+## PIL-01 · Prévia para avaliação
+
+Abra a página pelo endereço local acima. Use somente dados fictícios. Escolha uma data disponível, horário e grupo, avance, revise o sinal e marque a ciência dos avisos. Cartão e PIX abrem um diálogo local que representa a ida ao checkout. Simule aprovação, recusa ou retorno pendente. Nesta última opção, use “Retomar simulação” ou os controles de demonstração. Para testar falta de vaga, volte com pagamento pendente, ocupe o horário pelo controle da recepção e aprove. Confira a orientação e só então simule o registro do estorno.
+
+O simulador existe apenas na memória da aba. Recarregar reinicia o fluxo e o navegador pode pedir confirmação. A retomada de uma intenção após recarga ou redirecionamento externo exige o mecanismo seguro da futura API. O diálogo não é o checkout real. A proposta #54 prevê redirecionamento e consulta no retorno. Integrar apenas após aprovação do contrato, com validação do destino, consulta autenticada e confirmação pelo servidor. O telefone mantém a validação existente. O texto ilustra DDIs, sem decidir a política do piloto. Manter o bloqueio de indexação e remover controles de simulação antes de qualquer edição pública futura.
+
+### Substituição das imagens
+
+Em index.html, troque o SVG de cada item de .galeria por uma imagem autorizada, com dimensões, texto alternativo e loading="lazy". Retire aria-hidden da lista quando as fotos forem informativas. Ajuste o recorte em estilo.css e revise o peso em celular. Para a fachada, siga as instruções de alinhamento da placa deste README e confira também o recorte lateral de reserva/reserva.css. O aviso de imagem provisória continua até a validação dos arquivos oficiais.
+
+### Homologação
+
+Passe uma pasta temporária de saída ao comando de homologação para preservar as capturas históricas. A verificação da PIL-01 exercita a volta pendente, a reabertura, o sinal, a recusa e a aprovação. Os casos de atraso e falha permanecem disponíveis em reserva.html?simular=lenta e reserva.html?simular=falha.

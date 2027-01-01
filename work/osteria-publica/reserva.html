@@ -7,6 +7,8 @@
     <meta name="theme-color" content="#19150F">
     <!-- A demonstração não pode se conectar a lugar nenhum nem enviar formulário. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'">
+    <meta name="description" content="Conheça o processo de reserva de mesa da Osteria Di Lucca em Gramado. Demonstração sem cobrança.">
+    <link rel="preload" href="fontes/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <title>Reservar mesa (demonstração), Osteria Di Lucca</title>
     <link rel="icon" href="img/icone.svg" type="image/svg+xml">
     <link rel="stylesheet" href="estilo.css">
@@ -14,14 +16,21 @@
     <script type="module" src="reserva/principal.js"></script>
 </head>
 <body class="pagina-reserva">
+    <a class="pular" href="#reserva">Pular para a reserva</a>
     <header class="topo">
         <a class="topo-marca" href="index.html"><img src="img/marca.svg" alt="Osteria Di Lucca, início" width="202" height="80"></a>
     </header>
-    <main class="reserva">
+    <main class="reserva" id="reserva">
         <h1>Reservar mesa</h1>
-        <p class="demonstracao-selo">Demonstração: use dados fictícios. Nada é enviado, salvo ou cobrado.</p>
+        <p class="demonstracao-selo"><strong>Demonstração</strong> Use dados fictícios. Sem cobrança. Recarregar reinicia a simulação.</p>
         <noscript><p>Esta demonstração precisa de JavaScript.</p></noscript>
 
+        <section id="retorno" hidden aria-labelledby="titulo-retorno">
+            <h2 id="titulo-retorno" tabindex="-1">Retorno do pagamento</h2>
+            <p id="estado-retorno" role="status"></p>
+            <button id="reconsultar" type="button" class="botao botao-linha" hidden>Consultar novamente</button>
+            <a id="ajuda-retorno" href="https://www.hotelvalledincanto.com/" target="_blank" rel="noopener" hidden>Atendimento pelo site do hotel<span class="so-leitor"> (abre em nova aba)</span></a>
+        </section>
         <div id="carregamento">
             <p class="mensagem" id="carregamento-texto" role="status">Carregando a reserva…</p>
             <button class="botao botao-linha" id="tentar-carregar" type="button" hidden>Tentar novamente</button>
@@ -63,8 +72,9 @@
             </div>
             <div class="campo">
                 <label for="whatsapp">WhatsApp, com código do país</label>
-                <input id="whatsapp" type="tel" inputmode="tel" placeholder="+55 54 99999-0000" aria-describedby="dica-whatsapp erro-whatsapp">
-                <p class="dica" id="dica-whatsapp">Sem o código do país, o número é considerado do Brasil.</p>
+                <input id="whatsapp" type="tel" inputmode="tel" placeholder="+55 54 99999-0000" aria-describedby="dica-whatsapp pais-telefone erro-whatsapp">
+                <p class="dica" id="dica-whatsapp">Brasil +55 · Argentina +54 · Uruguai +598<br>Outros países, inclua + e o código do país. Sem código, consideramos Brasil.</p>
+                <p class="dica" id="pais-telefone" role="status"></p>
                 <p class="erro" id="erro-whatsapp"></p>
             </div>
             <div class="campo">
@@ -98,6 +108,11 @@
                 <div><dt>Observações</dt><dd id="resumo-observacoes"></dd></div>
             </dl>
             <button class="corrigir" id="corrigir-dados" type="button">Corrigir dados</button>
+            <details class="politicas">
+                <summary>Privacidade e cancelamento</summary>
+                <p>Política de privacidade em aprovação. Use apenas dados fictícios nesta demonstração.</p>
+                <p>Condições de cancelamento pendentes de aprovação pela Osteria.</p>
+            </details>
             <p class="sinal">Sinal de <strong id="sinal"></strong> por reserva.</p>
             <div class="avisos" role="note" aria-labelledby="titulo-avisos-revisao">
                 <h3 id="titulo-avisos-revisao">Antes de pagar</h3>
@@ -135,6 +150,7 @@
                 <p class="dica">Pagamento simulado: nenhum dado de cartão é pedido e nada é cobrado.</p>
             </div>
             <p id="atendimento" hidden><a href="https://www.hotelvalledincanto.com/" target="_blank" rel="noopener">Falar agora com o atendimento pelo site do Hotel Valle D'Incanto<span class="so-leitor"> (abre em nova aba)</span></a></p>
+            <button class="botao botao-linha" id="reabrir-checkout" type="button" hidden>Retomar simulação</button>
             <p class="mensagem" id="aviso-operacao" role="status"></p>
             <div class="acoes">
                 <button class="botao botao-linha" id="atualizar-situacao" type="button">Atualizar situação</button>
@@ -162,5 +178,14 @@
 
         <p class="voltar-inicio"><a href="index.html">Voltar ao início</a></p>
     </main>
+    <dialog id="checkout" aria-labelledby="checkout-titulo" aria-describedby="checkout-info">
+        <p class="origem">Demonstração · Checkout Pro</p>
+        <h2 id="checkout-titulo">Simular pagamento</h2>
+        <p id="checkout-valor"></p>
+        <p id="checkout-info">Esta tela representa a saída para o provedor. Nenhum valor será cobrado. O pagamento pendente não garante mesa.</p>
+        <button type="button" class="botao botao-cheio" id="aprovar-demo">Simular aprovação</button>
+        <button type="button" class="botao botao-linha" id="recusar-demo">Simular recusa</button>
+        <button type="button" class="corrigir" id="voltar-demo" autofocus>Voltar com pagamento pendente</button>
+    </dialog>
 </body>
 </html>

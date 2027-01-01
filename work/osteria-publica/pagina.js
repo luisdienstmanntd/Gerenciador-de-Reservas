@@ -22,3 +22,20 @@ document.addEventListener('keydown', e => {
 const marcarRolagem = () => topo.classList.toggle('rolou', window.scrollY > 24);
 window.addEventListener('scroll', marcarRolagem, { passive: true });
 marcarRolagem();
+
+const inicio = menu.querySelector('[href="#inicio"]');
+const osteria = menu.querySelector('[href="#osteria"]');
+const secao = document.getElementById('osteria');
+function indicarSecao() {
+    const segunda = secao.getBoundingClientRect().top <= window.innerHeight * .35;
+    (segunda ? inicio : osteria).removeAttribute('aria-current');
+    (segunda ? osteria : inicio).setAttribute('aria-current', 'location');
+}
+window.addEventListener('scroll', indicarSecao, { passive: true });
+window.addEventListener('resize', indicarSecao);
+indicarSecao();
+function fecharFora(evento) {
+    if (!topo.contains(evento.target)) abrirMenu(false);
+}
+document.addEventListener('pointerdown', fecharFora);
+document.addEventListener('focusin', fecharFora);
