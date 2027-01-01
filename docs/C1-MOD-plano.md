@@ -1,6 +1,6 @@
 # C1 — MOD: categoria e modalidade (análise e plano)
 
-Claude, 2026-12-31; revisão 2 em 2027-01-01 (ressalvas do proprietário após auditoria do ChatGPT). Base: main `bf7dae4ef618fff0586a5ca0788abec84272edf1`. **Proposta. Implementação não autorizada.** Contrato de origem: [adendo REL §5](REL-adendo-proposto.md), [REL-AC-41, 51, 52, 53](REL-01-aceite-e-plano.md), [caminho crítico](PIL-00-caminho-critico.md). Nada foi executado em banco; nenhum ambiente hospedado, planilha ou provedor foi acessado.
+Claude, 2026-12-31; revisão 2 em 2027-01-01 (ressalvas do proprietário); revisão 3 em 2027-01-01 (ratificação de D1–D6, V02 definitiva e correção sobre G11). Base: main `bf7dae4ef618fff0586a5ca0788abec84272edf1`. **Proposta. Implementação não autorizada.** Contrato de origem: [adendo REL §5](REL-adendo-proposto.md), [REL-AC-41, 51, 52, 53](REL-01-aceite-e-plano.md), [caminho crítico](PIL-00-caminho-critico.md). Nada foi executado em banco; nenhum ambiente hospedado, planilha ou provedor foi acessado.
 
 ## 0. Estado conferido
 
@@ -37,7 +37,9 @@ Uma única migration (a 43ª), sem período com duas fontes. Nenhuma função de
 | V02 | Recalculada por categoria e modalidade (D4) |
 | Sem mudança | Índices I01/I09, F26/F27, restrição de no-show de room service (usam a derivada), tabelas de auditoria, concessões, V01/V03/V04/V05 |
 
-Regra de imutabilidade da modalidade: `RS006` quando a linha **era e continua sendo** reserva e o valor muda, **mesmo que o titular também mude**. A conversão entre linha sem cliente e reserva continua possível.
+Regra de imutabilidade da modalidade: em linha que **já é reserva**, qualquer mudança do valor (inclusive para nulo) é `RS006`, **mesmo que o titular também mude**.
+
+**Proteção do histórico, inalterada (G07 e G11, função F16):** uma reserva real **nunca** é excluída nem deixa de ser reserva; `natureza` não sai de `'reserva'`, `hospede_id` não é anulado e `bloqueio_origem_id` não muda. A saída de uma reserva é o **cancelamento lógico**, que preserva a linha, o histórico e a auditoria. Só o sentido linha sem cliente → reserva continua possível. A migration não toca em G07, G11 nem na F16. A revisão anterior citava a conversão inversa, **por engano**.
 
 ## 3. Achados da análise
 
@@ -47,9 +49,9 @@ Regra de imutabilidade da modalidade: `RS006` quando a linha **era e continua se
 4. **A troca do teste `RS016` pode ser aditiva.** As suítes FF1 e REL-02 aplicam só a própria cadeia; continuam provando `RS016` sem alteração. A suíte nova prova o substituto na cadeia completa (D2).
 5. **Duas asserções antigas precisam mudar.** FF1 e REL-02 exigem que a pasta de migrations contenha exatamente a cadeia mais recente que conhecem. Cada fatia atualiza esse limite; é alteração de teste e precisa constar da autorização.
 
-## 4. Decisões aprovadas como direção, com ressalvas
+## 4. Decisões ratificadas, com ressalvas
 
-O proprietário aprovou D1 a D6 **como direção de planejamento**. Isso não autoriza implementar. Alternativas preteridas: preencher reservas como salão (D1); editar as asserções `RS016` antigas (D2); modalidade só para recepção e gerência, ou adiada (D3); contar categorias nas duas modalidades, não tocar na V02 ou alterar a V01 (D4); criar `nao_informado` já (D5); padrão `salao` (D6).
+O proprietário **ratificou** D1 a D6 após a segunda auditoria do ChatGPT. Isso não autoriza implementar. Alternativas preteridas: preencher reservas como salão (D1); editar as asserções `RS016` antigas (D2); modalidade só para recepção e gerência, ou adiada (D3); contar categorias nas duas modalidades, não tocar na V02 ou alterar a V01 (D4); criar `nao_informado` já (D5); padrão `salao` (D6).
 
 ### D1 — Abortar, sem converter
 
@@ -83,7 +85,7 @@ Chave `modalidade` acrescentada no nível da reserva. **As linhas que cada perfi
 | financeiro | só reservas reais (`natureza='reserva'`), inclusive canceladas | atual + `modalidade` |
 | sem perfil, inativo, anônimo, `service_role` | nenhuma | acesso negado, como hoje |
 
-Em bloqueios e linhas sem cliente (vistos por recepção e gerência), `modalidade` é nula. A atualização da matriz entra como adendo no `REL-adendo-proposto.md`; a EEP congelada não é editada.
+Em bloqueios e linhas sem cliente (vistos por recepção e gerência), `modalidade` é nula. A atualização da matriz entra como adendo no `REL-adendo-proposto.md`; a EEP congelada e o `S2.3e-adendo-H06.md` (com hash registrado) não são editados.
 
 ### D4 — V02 com o contrato preservado
 
@@ -99,7 +101,7 @@ Só a V02 é recriada (`create or replace view`). **Nomes, ordem e tipos** perma
 
 Assim, as cinco colunas de tipo continuam exclusivas e somam `total_reservas`, como hoje.
 
-**Uma diferença de significado, para o auditor confirmar:** a categoria passa a ser a **da reserva** (como pede a especificação), e não a do cadastro no momento da consulta. Os números só divergem da V02 atual se o tipo do cadastro mudar depois da reserva. Como a D1 exige base sem reservas, nenhum número existente muda. Manter a categoria pelo cadastro é a alternativa se a preservação tiver de ser literal.
+**Decisão definitiva do proprietário:** a V02 usa a categoria **registrada na reserva**, conforme a EEP, e não a do cadastro no momento da consulta. Mudança cadastral posterior **não altera indicadores históricos**. O contrato da V02 (nomes, ordem, tipos, filtros e totais) é preservado. A D1 exige base sem reservas, portanto nenhum número existente muda.
 
 A **E-01 continua aberta**: nenhuma concessão ao BI, V01/V03/V04/V05 intactas, Power BI atual lendo a base atual, que a C1 não altera.
 
@@ -114,7 +116,7 @@ Em reserva real, modalidade ausente ou fora de `salao`/`room_service` é recusad
 ## 5. Garantias
 
 - **Histórico:** `reservas_log` não é reescrito; nenhuma linha é convertida; identidade do cliente e contexto da REL-02 inalterados.
-- **Integridade:** restrições no banco, derivada calculada só pelo servidor, fonte única na mesma transação.
+- **Integridade:** G07, G11 e `RS006` preservados; restrições no banco, derivada calculada só pelo servidor, fonte única na mesma transação.
 - **Permissões:** nenhuma concessão nova; funções recriadas mantêm dono, `SECURITY`, `search_path` e ACL, comprovado por comparação de catálogo; a F32 só muda conforme D3.
 - **Auditoria:** F19/F31/G10 inalteradas; o registro de reserva passa a incluir a modalidade.
 - **Atomicidade:** migration numa transação; falha em qualquer ponto não deixa objeto alterado.
@@ -134,12 +136,14 @@ Suíte nova `scripts/c1-mod/testes-c1-mod.mjs`, PostgreSQL 17 descartável e dad
 | D1 abortos | Um caso por condição (reserva real ativa, passada e cancelada; room service em cadastro e em reserva): aborta; dados e catálogo idênticos antes e depois |
 | D1 concorrência | Escrita não confirmada de outra conexão: a migration espera e então aborta. Inserção durante a migration: espera e segue as regras novas. Trava não obtida no prazo: aborta sem efeito. Isolamento diferente de `READ COMMITTED`: recusa |
 | D6 | Reserva sem modalidade, com valor inválido ou vazio: `23514`; modalidade em linha que não é reserva: `23514`; coluna sem padrão no catálogo |
-| Conversão | Linha sem cliente vira reserva e volta, com a modalidade coerente |
+| Conversão | Linha sem cliente vira reserva, com modalidade obrigatória |
+| G07/G11 | Em reserva ativa e cancelada, nas duas modalidades: excluir; mudar só `natureza`; voltar a linha sem cliente anulando titular e modalidade; anular só o titular; mudar `bloqueio_origem_id`. Tudo `RS006`, também pelo proprietário do banco; linha idêntica e nenhum registro novo; definição de gatilhos e F16 inalterada no catálogo |
+| Cancelamento lógico | Cancelar mantém linha, categoria, modalidade e histórico, com auditoria; a posição é liberada |
 | Grade | G06, I01, I09, F26 e F27 nas duas modalidades; disputa da mesma posição com duas conexões |
 | Avisos e rotina | F06 não avisa room service; F11a não o conta |
 | D3 positivos | Chaves exatas da F32 por perfil: as de antes mais `modalidade`; mesmos identificadores de linha antes e depois |
 | D3 negativos | Sem perfil, inativo, anônimo e `service_role` negados; Osteria não recebe passadas encerradas, canceladas nem bloqueios; financeiro não recebe bloqueios; `SELECT` direto de `reservas.modalidade` negado a todos os papéis de API; concessões de `EXECUTE` inalteradas |
-| D4 | V02 idêntica entre as duas cadeias para fixtures equivalentes, incluindo cancelados, bloqueios, dia só com cancelamento, cortesia e room service; nomes, ordem e tipos por catálogo; colunas de tipo somam o total; cenário da mudança posterior de cadastro demonstrado; `bi_leitura` e papéis de API sem `SELECT` |
+| D4 | V02 idêntica entre as duas cadeias para fixtures equivalentes, incluindo cancelados, bloqueios, dia só com cancelamento, cortesia e room service; nomes, ordem e tipos por catálogo; colunas de tipo somam o total; mudar o tipo no cadastro depois da reserva não altera nenhuma coluna da V02; `bi_leitura` e papéis de API sem `SELECT` |
 | D2 | Ramo `RS016` presente na F36; suítes FF1 e REL-02 verdes com o diff restrito ao limite da cadeia |
 | Auditoria e atomicidade | Modalidade no registro; falha injetada no fim da migration desfaz tudo |
 
@@ -155,18 +159,11 @@ Suíte nova `scripts/c1-mod/testes-c1-mod.mjs`, PostgreSQL 17 descartável e dad
 
 **Arquivos previstos:** 1 migration, 1 suíte, 2 testes antigos (só a asserção de limite da cadeia), adendo H06 e documentos da fatia, `package.json`, `.github/workflows/pg-harness.yml`, painel e checkpoint. **Fora:** aplicativo, `work/`, baseline, F20 e demais funções, E-09, ambiente hospedado. O aplicativo atual continua usando `roomservice` no banco atual; o mapeamento na tela é da C3.
 
-## 8. Pendências de continuidade (identificadas, não alteradas)
+## 8. Continuidade
 
-| Registro | Divergência ou pendência |
-|---|---|
-| `IA_ESTADO.md` | Último SHA da main (§8) e PRs ativos (§9) antigos; próxima atividade ainda aguarda o #54; roadmap sem as fatias C1–C9; não registra o #57 nem a aprovação condicionada de D1–D6 |
-| `PIL-00-caminho-critico.md` e `PIL-00-integracao-sistema-atual.md` | Dizem que o plano aguarda auditoria; o #54 foi integrado |
-| `PILOTO-E-EVOLUCAO.md` | PIL-00 como "aguardando aceite e CI" |
-| `productlog.md` | Sem entradas para a integração de #52, #53 e #54, a alternativa C e D1–D6 |
-| `CP-REL-02-CLAUDE` | "aguardando_aceite" (histórico; basta anotar a integração no painel) |
-| Depois da C1 | Adendo H06; REL-AC-52 parcial até a H1; E-01 aberta; mapeamento de `roomservice` na tela (C3); `RS016` até a FF3 |
+Reconciliados nesta revisão, só em documentos e sem tocar nos registros dos outros agentes: `IA_ESTADO.md`, `productlog.md`, caminho crítico e análise da PIL-00 e a fila do piloto. Os checkpoints anteriores ficam como registro da época.
 
-Painel e productlog serão reconciliados no primeiro commit da C1, se ela for autorizada, ou em PR documental próprio, se o proprietário preferir antes.
+Seguem pendentes, para depois da C1: adendo H06; REL-AC-52 parcial até a H1; E-01 aberta; mapeamento de `roomservice` na tela (C3); `RS016` até a FF3.
 
 ## 9. Riscos restantes
 
@@ -176,7 +173,6 @@ Painel e productlog serão reconciliados no primeiro commit da C1, se ela for au
 
 ## 10. Próximo passo
 
-1. Auditoria independente do ChatGPT no SHA atual do PR #57.
-2. Autorização expressa do proprietário para implementar a C1: migration, suíte nova, ajuste só do limite de cadeia em FF1 e REL-02, `package.json`, workflow do harness e documentos.
+Autorização expressa do proprietário para implementar a C1: migration, suíte nova, ajuste só do limite de cadeia em FF1 e REL-02, `package.json`, workflow do harness e documentos.
 
-Não há autorização para implementar, criar migration, usar banco hospedado, mudar permissões, publicar, integrar ou iniciar outra fatia.
+Não há autorização para implementar, criar ou executar migration, alterar testes funcionais, usar banco hospedado, mudar permissões, publicar, integrar ou iniciar outra fase.

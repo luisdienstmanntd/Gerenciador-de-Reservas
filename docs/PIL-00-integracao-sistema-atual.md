@@ -1,6 +1,6 @@
 # PIL-00 — Integração das reservas online
 
-Análise e planejamento (Claude, 2026-12-29). **Revisão 3**: alternativa C **aprovada pelo proprietário** como direção; o plano vigente, com as decisões D1–D7 e as correções PIL-H01 a H05, está no [caminho crítico](PIL-00-caminho-critico.md), que prevalece onde este texto divergir. Aguarda auditoria. Base: main `93e00d14346107dbae729443e0e4b60879eb54ec`; PR #52 em `f74bbcb` (42ª migration, não integrada); PR #53 em `4f4fbd5`. Nada hospedado ou planilha foi consultado; nada foi implementado. Contrato: [PIL-00-contrato-api-publica](PIL-00-contrato-api-publica.md). Sequência: [PIL-00-caminho-critico](PIL-00-caminho-critico.md).
+Análise e planejamento (Claude, 2026-12-29). **Revisão 3**: alternativa C **aprovada pelo proprietário** como direção; o plano vigente, com as decisões D1–D7 e as correções PIL-H01 a H05, está no [caminho crítico](PIL-00-caminho-critico.md), que prevalece onde este texto divergir. Integrado pelo PR #54 (2026-12-31). Base da análise: main `93e00d14346107dbae729443e0e4b60879eb54ec`; PR #52 em `f74bbcb` (42ª migration, não integrada); PR #53 em `4f4fbd5`. Nada hospedado ou planilha foi consultado; nada foi implementado. Contrato: [PIL-00-contrato-api-publica](PIL-00-contrato-api-publica.md). Sequência: [PIL-00-caminho-critico](PIL-00-caminho-critico.md).
 
 ## 0. Premissas esclarecidas (2026-12-29)
 

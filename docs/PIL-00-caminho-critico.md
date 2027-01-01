@@ -4,6 +4,8 @@
 
 **Nota de reconciliação (2026-12-31, auditoria ChatGPT):** #52 e #53 integrados; a fila e o painel devem refletir a premissa da planilha oficial. Gates de RO-13 e D5 anterior preservados. O paralelismo é proposta, não autorização; nenhuma implementação, ambiente externo ou cobrança liberados.
 
+**Situação (2027-01-01):** integrado pelo PR #54. C1 planejada em [C1-MOD-plano](C1-MOD-plano.md), com D1–D6 próprias ratificadas; **não autorizada**. As frases abaixo sobre auditoria pendente são da época.
+
 ## 0. Decisões do proprietário
 
 | # | Decisão | Efeito no plano |
@@ -31,7 +33,7 @@ Codex: K1 a K5, em paralelo (§6)
 
 | Fatia | Entrega | Depende de | Aceite |
 |---|---|---|---|
-| **C1 MOD** | `modalidade` separada da categoria, como na REL (adendo §5), numa única migration | #52 integrado; aprovação para trocar o teste da `RS016`; destino de V02/BI (E-01) | REL-AC-41, 51, 52, 53; suítes cumulativas |
+| **C1 MOD** | `modalidade` separada da categoria, como na REL (adendo §5), numa única migration | #52 integrado; autorização de implementação (`RS016` preservado e V02 decidida no [plano da C1](C1-MOD-plano.md)) | REL-AC-41, 51, 52, 53; suítes cumulativas |
 | **C2 Criação** | F04 nova, F25, F20 (reserva e bloqueio manual) e F34 sobre um **núcleo interno** reutilizável, com os campos de solicitante e presença previstos na REL | C1 | Ver H02 e H03; idempotência; duas conexões na última linha; 4 adultos atômico; auditoria; rollback |
 | **C3a Ver** | Login e perfis, calendário, grade (F32), sinais entre computadores, avisos (F33) | C2 | Dois computadores; sessão aberta atualiza; telas não convertidas desligadas, sem escrita direta |
 | **C3b Cadastrar** | Busca básica de clientes (REL, FF2), criação e bloqueio pela tela; nome, telefone internacional, categoria, apartamento, adultos, crianças, mesa, observações | C3a; adendo H06 para a busca | REL-AC-02, 07, 26, 43; anonimizado e secundário recusados |
@@ -95,7 +97,7 @@ Cronômetro de permanência (F14b–d), no-show automático (F11b) e agendador, 
 
 ## 5. Primeira implementação recomendada
 
-**C1 — MOD**, proposta após o PR #52, já integrado em `6f9cd86c416eb41c7e5e429439ebc756704db328`. Ainda requer decisão E-01, autorização específica e aceite do plano. É pequena, já especificada, não depende de provedor, hospedagem nem dados, e evita reescrever a criação de reservas. A porta única de criação (C2) vem em seguida.
+**C1 — MOD**, proposta após o PR #52, já integrado em `6f9cd86c416eb41c7e5e429439ebc756704db328`. Requer autorização específica; a E-01 segue aberta e não bloqueia a C1. É pequena, já especificada, não depende de provedor, hospedagem nem dados, e evita reescrever a criação de reservas. A porta única de criação (C2) vem em seguida.
 
 ## 6. Trabalho paralelo
 
@@ -146,8 +148,8 @@ Cronômetro de permanência (F14b–d), no-show automático (F11b) e agendador, 
 | Pendência | Recomendação |
 |---|---|
 | Domínio: a hospedagem atual do site é Firebase, que (a confirmar) só redireciona para funções próprias | Decidir antes da C7: intermediar pelas funções do mesmo provedor ou mudar a hospedagem do site |
-| Trocar o teste da `RS016` na MOD | Aprovar na autorização da C1 |
-| V02/BI na MOD (E-01) | Decidir antes da C1; indicadores não são do piloto |
+| `RS016` e V02 na MOD | Decididos (plano da C1, D2 e D4) |
+| Power BI (E-01) | Aberta; bloqueia acesso e redefinição de V01/V04, não a C1 |
 | Índice legado de notificações | Autorizar o tratamento na C5 |
 | Sinal manual: quais estados e quem vê valores | Definir no adendo da C6 |
 | Restrição alimentar em campo próprio | Observação no piloto; campo depois |
