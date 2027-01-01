@@ -1,0 +1,27 @@
+{
+  "descricao": "Evolução da C1 posterior à matriz E2 (que descreve a cadeia de 37 e não é reescrita). Itens novos vêm do adendo REL.",
+  "baseSha256Matriz": "44bdfba78ad99d4603c3f5ffc1c7f4a0e723b3d890a22a686f311de969ceb172",
+  "cadeia": 43,
+  "itens": [
+    {
+      "id": "REL:COL:reservas.modalidade",
+      "objeto": "reservas.modalidade",
+      "consulta": "select count(*) = 1 v from information_schema.columns where table_schema='public' and table_name='reservas' and column_name='modalidade' and is_nullable='YES' and column_default is null"
+    },
+    {
+      "id": "REL:CON:modalidade",
+      "objeto": "CHECKs de modalidade",
+      "consulta": "select count(*) = 2 v from pg_constraint where conname in ('reservas_modalidade_dominio_check','reservas_modalidade_natureza_check') and convalidated"
+    },
+    {
+      "id": "REL:CON:dominios",
+      "objeto": "domínios de categoria sem roomservice",
+      "consulta": "select count(*) = 2 v from pg_constraint where conname in ('reservas_tipo_cliente_dominio_check','hospedes_tipo_check') and convalidated and pg_get_constraintdef(oid) !~ 'roomservice'"
+    },
+    {
+      "id": "REL:CON:derivada",
+      "objeto": "fora_grade_roomservice derivada da modalidade",
+      "consulta": "select pg_get_constraintdef(oid) ~ 'modalidade' v from pg_constraint where conname = 'reservas_fora_grade_roomservice_check' and convalidated"
+    }
+  ]
+}

@@ -1432,3 +1432,10 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - D1: abortar com reservas existentes. D2: `RS016` preservado, substituto em suíte nova. D3: modalidade aos quatro perfis nas linhas que já veem. D4: V02 usa a categoria **da reserva** (mudança de cadastro não altera indicadores); E-01 aberta. D5: `nao_informado` só na importação (REL-AC-52 parcial). D6: modalidade sem padrão.
 - Erro corrigido: o plano citava voltar reserva real a linha sem cliente, o que G11 proíbe. Aprendizado: conferir o plano contra os gatilhos de proteção do histórico antes de propor transições.
 - Sem código, migration, teste ou banco. Próxima ação: autorização do proprietário para implementar.
+
+## PL-2027-01-01-054 — C1 (MOD) implementada: categoria e modalidade separadas (PR draft)
+- Data: 2027-01-01. Status: aguardando auditoria. Tipo: implementação de banco. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: migration `20270101100000`, `scripts/c1-mod/`, uma linha em `scripts/ff1/` e `scripts/rel-02/`, `docs/C1-MOD-*`, `docs/REL-adendo-proposto.md` (§12), workflow, `package.json`. Relacionados: PL-2027-01-01-053 (plano integrado pelo PR #57).
+- `roomservice` deixa de ser tipo de cliente; `modalidade` passa a definir o serviço. Com reserva existente ou room service, a migration aborta.
+- Ressalvas: REL-AC-52 parcial; E-01 aberta; atomicidade depende de executor que rode o arquivo numa transação. Sem deploy, merge, banco hospedado ou dado real.
+- Próxima ação: auditoria independente e autorização do proprietário.

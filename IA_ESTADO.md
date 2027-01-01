@@ -2,7 +2,8 @@
 
 Repositório público. Leia primeiro `AGENTS.md` e `CLAUDE.md`, depois este painel, depois **confira o estado real do GitHub** (o GitHub prevalece sobre este arquivo). Este painel descreve estado, não histórico; o histórico está em `docs/checkpoints/` e `productlog.md`. Nada aqui autoriza merge, deploy, migration, mudança de permissões ou escrita no banco.
 
-- Última atualização: 2027-01-01 por Claude (reconciliação documental no PR #57; C1 planejada e **não autorizada**).
+- Última atualização: 2027-01-01 por Claude (C1 implementada em PR draft, sob autorização do proprietário; aguarda auditoria).
+- Atualização anterior no mesmo dia: reconciliação documental no PR #57.
 - Última atualização anterior: 2026-12-29 por Claude (REL-01 integrada; REL-02 em PR draft). Registro anterior: 2026-12-26 (America/Sao_Paulo) por Claude (**PR #49/S2.5 integrado**, main `fba433bdefd960731af39e6c1860baa26092fda1`; **FF1** — F35, F36, F41, F26, F27, F28 e CHECK de room service — em PR draft, branch `claude/ff1-cadastros-sessao-config-20261226`, aguardando auditoria independente; `docs/FF1-relatorio.md`).
 - Reconciliação PIL-00 (2026-12-31, ChatGPT): PRs #52 e #53 integrados, PR #54 documental em auditoria. Fonte oficial: planilha; aplicativo e banco de teste; nenhuma exclusão, acesso hospedado ou implementação autorizada.
 - Como atualizar: ver "Atualização obrigatória" em `AGENTS.md`. Edite só o que mudou e o seu bloco em "Registro por agente".
@@ -53,7 +54,7 @@ Este é o roadmap de evolução solicitado pelo proprietário. As fases futuras 
 
 ## 4. Fase atual
 
-**Atual (2027-01-01):** piloto de reservas online pela alternativa C (base reconstruída, aplicativo adaptado em fatias C1–C9; [caminho crítico](docs/PIL-00-caminho-critico.md)). Cadeia integrada de 42 migrations. **C1 (MOD)** com plano e D1–D6 ratificadas no PR #57 ([plano](docs/C1-MOD-plano.md)); implementação não autorizada. A planilha segue como fonte oficial. O texto abaixo é registro anterior.
+**Atual (2027-01-01):** piloto de reservas online pela alternativa C (base reconstruída, aplicativo adaptado em fatias C1–C9; [caminho crítico](docs/PIL-00-caminho-critico.md)). Cadeia integrada de 42 migrations. **C1 (MOD)**: plano integrado (PR #57) e implementação autorizada, em PR draft com a 43ª migration ([relatório](docs/C1-MOD-relatorio.md)); **não integrada**. A planilha segue como fonte oficial. O texto abaixo é registro anterior.
 
 Fortalecimento (F1.x), segurança (F0.2/F2) e preparação do motor de reservas. Estratégia **C → B aprovada** (PR #38): reconstrução local descartável e, só depois, novo projeto hospedado, com o atual intacto como referência. **S0 e S1 homologadas** (PR #39, main `2fb15ec1a47955bcf01f0783ab2e4bc1ab76e3a6`). **S2.1 (especificação independente e verificável do esquema) em PR draft**: `docs/S2.1-EEP.md` (candidata, hash em `docs/S2.1-EEP.sha256`), `docs/S2.1-rastreabilidade.md` e `docs/S2.1-relatorio.md`; congelamento só após auditoria independente e aprovação do SHA. S2.2 em diante, F4.1, F4.2, F5a, provisionamento hospedado, Mercado Pago e migrations não iniciados e não autorizados.
 
@@ -92,13 +93,15 @@ F2.0 a F2.5 (F2.1a e F2.1b.1 integradas; F2.1b.2 integrada até 2b e reproduçã
 
 ## 8. Último SHA confirmado da main
 
-**Atual:** `bf7dae4ef618fff0586a5ca0788abec84272edf1` (PR #54 integrado), conferido em 2027-01-01; CI pós-merge com os três checks obrigatórios aprovados e Vitest 889/860/29.
+**Atual:** `341fec166180c3e328b1cefaa2335726f9972aa9` (PR #57 integrado), conferido em 2027-01-01; três checks obrigatórios aprovados e Vitest 889/860/29.
+
+Registro de antes do #57: `bf7dae4ef618fff0586a5ca0788abec84272edf1` (PR #54 integrado), conferido em 2027-01-01; CI pós-merge com os três checks obrigatórios aprovados e Vitest 889/860/29.
 
 Registro anterior: `fba433bdefd960731af39e6c1860baa26092fda1` (PR #49/S2.5 integrado; SHA integrado do PR `b3a9ee4138f0919ef8799aa184276d5a8e670772`), conferido no GitHub em 2026-12-26. CI pós-merge: `regressions`, `pg-harness`, `isolated-checks` e `installation-windows` com sucesso; `vitest` vermelho (baseline). Diagnóstico E2 aprovado; homologação integral da S2.5 condicionada às pendências. Cadeia integrada de 37 `6b20200014a2c231905cd5ac66e302eb6ddf2b1b443f34dc2e684a7fe449f799`. Registro anterior (S2.4b): main `1756f569bd434ba9cabd98f4493229a529259a8c`.
 
 ## 9. PRs ativos
 
-**Abertos em 2027-01-01** (confirme os heads no GitHub): #57 (Claude, plano da C1, draft, só documentos); #55 e #56 (Codex, interface pública, draft); #10 (F1.5A, draft, merge não autorizado). Integrados desde o quadro abaixo, entre outros: #50, #51, #52, #53 e #54.
+**Abertos em 2027-01-01** (confirme os heads no GitHub): o PR da implementação da C1 (Claude, branch `claude/c1-mod-implementacao-20270101`, draft); #55 e #56 (Codex, interface pública, draft); #10 (F1.5A, draft, merge não autorizado). Integrados desde o quadro abaixo, entre outros: #50, #51, #52, #53, #54 e #57.
 
 ### Quadro anterior (2026-12-14)
 
@@ -125,7 +128,7 @@ PRs #25, #26 e #29 foram integrados; #5 está fechado.
 
 O proprietário decide autorizações e aprovações. Em 2026-12-12 o proprietário autorizou o Claude a assumir as atividades do Codex, temporariamente indisponível; o Claude responde pelo PR #34 (F2.1b.2b). Preservar os registros dos PRs #31, #32 e #33.
 
-**Atual (2027-01-01):** Codex ativo na interface pública (`work/osteria-publica/`, PRs #55 e #56); Claude no planejamento da C1 (PR #57); ChatGPT na auditoria independente. O parágrafo acima é registro anterior.
+**Atual (2027-01-01):** Codex ativo na interface pública (`work/osteria-publica/`, PRs #55 e #56); Claude na implementação da C1; ChatGPT na auditoria independente. O parágrafo acima é registro anterior.
 
 Ao assumir atividade, confirme estado remoto e exclusividade. Não altere branch, PR ou arquivos reservados a outro agente ativo.
 
@@ -180,7 +183,7 @@ O servidor simulado **não** é apropriado para produção. A API real deve ter:
 
 ## 14. Decisões pendentes
 
-**Atuais (2027-01-01):** autorização para implementar a C1; E-01 (Power BI) aberta; E-09 antes de qualquer dado real; demais pendências do piloto em `docs/PIL-00-caminho-critico.md` §10. Abaixo, registro anterior.
+**Atuais (2027-01-01):** auditoria e autorização de merge da C1; E-01 (Power BI) aberta; E-09 antes de qualquer dado real; demais pendências do piloto em `docs/PIL-00-caminho-critico.md` §10. Abaixo, registro anterior.
 
 Pendências da S2.1 (EEP §10 e `docs/S2.1-relatorio.md` §8): resolvidas E-02..E-05, E-10..E-12, R-04, R-05 e a arquitetura E; **abertas, com fase-limite/responsável/critério em EEP §10:** Power BI (E-01), agendador (E-06), mecanismo de auditoria (E-07, bloqueia implementar escritas), perfis (E-08), retenção (E-09), dados legados (E-13, só se houver decisão de migrar; **não autorizada**), Realtime (E-14), credenciais privilegiadas (E-15), `pg_locks` (E-16). Nenhuma impede reconstruir as 20 migrations. Demais itens históricos:
 
@@ -188,7 +191,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 ## 15. Autorizações e propostas
 
-**Vigente (2027-01-01):** somente documentação no PR #57. Sem implementação da C1, migrations, alteração de testes funcionais, consulta ao Supabase hospedado, deploy, merge ou outra fase. Abaixo, registros anteriores.
+**Vigente (2027-01-01):** implementar somente a C1, em PR draft. Sem C2, C3, FF2, Supabase hospedado, dados reais, privilégios novos, baseline, deploy, merge, rebase ou force push. Abaixo, registros anteriores.
 
 - Autorização vigente: somente a **S2.1** (primeira entrega e **revisões 2 e 3 no mesmo PR #40**, concedidas em 2026-12-14), exclusivamente documental, em nova branch e um único PR draft (especificação, registro da homologação do PR #39, decisões complementares S2-D01 a S2-D10, correção das ressalvas editoriais da S1, exceções temporárias e checklist da S2.2), concedida pelo proprietário em 2026-12-14. Proibidos: S2.2 ou fatias posteriores; consultas ao Supabase hospedado; captura de catálogo; reconstrução de banco; SQL histórico; execução ou alteração de migrations; alterações funcionais; alteração de testes ou workflows; criação ou exclusão de projetos; reset; deploy; merge; alteração do baseline; F4.1, F4.2 e F5a. Autorizações anteriores estão concluídas e integradas.
 - Proibidos: consultar Supabase hospedado; executar SQL histórico recuperado; alterar migrations, PR #10, PR #31 ou evidências privadas; alterar `scripts/f2-1b2/`; iniciar F2.1b.3, F4.1, F4.2 ou F5a; deploy, merge ou alteração de proteções.
@@ -197,7 +200,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 **Prioridade comercial reconciliada em 31/12/2026.** [Fila do piloto e pedidos durante o uso](docs/PILOTO-E-EVOLUCAO.md) e [caminho crítico proposto PIL-00](docs/PIL-00-caminho-critico.md). #52 integrado em `6f9cd86c416eb41c7e5e429439ebc756704db328`; #53 integrado em `4b5ae5c8919faaf5ba576060dae9fe331eb6c45e`. PR #54 documental ainda exige autorização no SHA atualizado e CI. Os roteiros abaixo são históricos quanto à ordem. F5a antes do fluxo público integrado; F2.5/F6 antes da API externa; E-09 antes de dado real. Paralelismo e todas as fatias requerem autorização específica.
 
-**Atual (2027-01-01):** aguardar a autorização expressa do proprietário para implementar a C1 ([plano](docs/C1-MOD-plano.md), [checkpoint](docs/checkpoints/CP-C1-MOD-CLAUDE-20261231.md)). O #54 foi integrado em `bf7dae4`. Os itens abaixo são registros anteriores.
+**Atual (2027-01-01):** auditoria independente do ChatGPT no head do PR da C1 e autorização expressa para merge ([relatório](docs/C1-MOD-relatorio.md), [checkpoint](docs/checkpoints/CP-C1-MOD-CLAUDE-20270101.md)). Os itens abaixo são registros anteriores.
 
 0. (ChatGPT, PR #54) Aguardar CI do head atualizado e autorização expressa para merge documental. Depois, decidir pendências da MOD (RS016, E-01/V02/BI) e obter autorização específica para C1. Não iniciar MOD, FF2, C2 ou outra etapa automaticamente. Relatório REL-02 preservado em `docs/REL-02-relatorio.md`.
 0b. (registro anterior) (Claude, PR draft da S2.5) Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário. Decisões pendentes em `docs/S2.5-relatorio.md` §8 (legado de notificação, leitura do financeiro L-11, CHECK de room service, E-01, lacunas, ratificação de 23 divergências, primeira fatia). Não iniciar funções de negócio, S2.6 ou posteriores.
@@ -222,7 +225,8 @@ Cada agente edita apenas o próprio bloco, resumido (detalhes no checkpoint).
 - 2026-12-31: #53 integrado no SHA autorizado; CI pós-merge 53052116404, baseline 889/860/29, três checks obrigatórios aprovados. #54 atualizado à main por merge, reconciliação exclusivamente documental; aguarda CI e nova autorização. [Checkpoint](docs/checkpoints/CP-PIL-00-CHATGPT-20261231.md). Nenhuma implementação autorizada.
 
 ### Claude
-- C1 — MOD (2027-01-01): somente planejamento, PR #57 draft, branch `claude/c1-mod-plano-20261231`; D1–D6 ratificadas; G07/G11 preservados; `docs/C1-MOD-plano.md`.
+- C1 — MOD (2027-01-01): **implementação** em PR draft, branch `claude/c1-mod-implementacao-20270101`; `docs/C1-MOD-relatorio.md`; checkpoint `docs/checkpoints/CP-C1-MOD-CLAUDE-20270101.md`. Aguarda auditoria.
+- C1 — MOD (planejamento): integrado pelo PR #57 (main `341fec1`).
 - PIL-00: **integrada** (PR #54, main `bf7dae4`).
 - REL-02 (contexto da reserva, `principal_id`, F02, G06, F32, F36): **integrada** (PR #52, main `6f9cd86`); branch `claude/rel-02-contexto-reserva-20261229`; `docs/REL-02-relatorio.md`; checkpoint `docs/checkpoints/CP-REL-02-CLAUDE-20261229.md`.
 - REL-01: **integrada e homologada** (PR #51, main `93e00d1`); checkpoints `CP-REL-01-CLAUDE-20261227.md`, `CP-REL-01-POSMERGE-CLAUDE-20261229.md`, `CP-FF1-POSMERGE-CLAUDE-20261227.md`.
