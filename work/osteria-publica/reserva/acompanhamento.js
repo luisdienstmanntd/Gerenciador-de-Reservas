@@ -48,10 +48,18 @@ export function telaDaReserva({ estado, pagamento: { situacao }, ocorrencias, es
         return {
             ...base, comAtendimento: true, titulo: 'Pagamento aprovado, confirmando a reserva',
             texto: 'Seu pagamento foi aprovado e está registrado. Ainda não foi possível conferir a disponibilidade com segurança, e isso não significa que o horário esteja indisponível. '
-                + 'A reserva será efetuada assim que a conferência for concluída. Não pague de novo. Se preferir, fale agora com o atendimento.' + CONCILIACAO
+                + 'A reserva depende do resultado da conferência. Não pague de novo. Se preferir, fale agora com o atendimento.' + CONCILIACAO
         };
     }
     if (estado === 'pago_sem_reserva') {
+        // pago_sem_disponibilidade é a ocorrência RO-13 apenas para sem_disponibilidade.
+        const causa = ocorrencias.find(m => ['antecedencia_insuficiente', 'validade_comercial'].includes(m));
+        if (causa) return {
+            ...base, semReserva: true, comAtendimento: true,
+            titulo: 'Reserva não efetuada',
+            texto: OCORRENCIAS[causa] + (aprovadoOuEstornado ? ESTORNO[estorno] ?? '' : ' Pagamento em conferência.')
+                + ' Não pague de novo. Fale com o atendimento.' + CONCILIACAO
+        };
         if (!aprovadoOuEstornado) {
             return {
                 ...base, semReserva: true, comAtendimento: true, titulo: 'Reserva não efetuada; pagamento em conferência',
@@ -68,7 +76,7 @@ export function telaDaReserva({ estado, pagamento: { situacao }, ocorrencias, es
         };
     }
     if (situacao === 'recusado') {
-        return { ...base, podePagar: true, titulo: 'Pagamento recusado', texto: 'Nenhuma reserva foi criada. Você pode tentar de novo; a disponibilidade só é conferida quando o pagamento é aprovado.' };
+        return { ...base, podePagar: true, titulo: 'Pagamento recusado', texto: 'Nenhuma reserva foi criada. Você pode tentar de novo; vamos conferir a disponibilidade antes de pagar e novamente na aprovação.' };
     }
     if (situacao === 'nenhum') {
         return {

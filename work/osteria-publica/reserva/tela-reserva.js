@@ -47,6 +47,8 @@ export function criarTelaDaReserva(documento, {
     function desenhar() {
         const { reserva } = sessao;
         const tela = telaDaReserva(reserva);
+        $('acompanhamento').dataset.estado = reserva.estado;
+        $('acompanhamento').dataset.pagamento = reserva.pagamento.situacao;
         $('titulo-acompanhamento').textContent = tela.titulo;
         if ($('situacao-texto').textContent !== tela.texto) $('situacao-texto').textContent = tela.texto;
         $('ocorrencias').replaceChildren(...tela.ocorrencias.map(texto => {
@@ -61,7 +63,7 @@ export function criarTelaDaReserva(documento, {
         const pagavel = tela.podePagar && !sessao.semHorario;
         $('pagamento-form').hidden = !pagavel;
         $('pagar').hidden = !pagavel;
-        $('pagar').disabled = sessao.ocupado || !$('aviso-ciente').checked || metodoEscolhido() === null;
+        $('pagar').disabled = !pagavel || sessao.ocupado || !$('aviso-ciente').checked || metodoEscolhido() === null;
         $('atendimento').hidden = !tela.comAtendimento;
         // Histórico financeiro: só quando houve mais de uma situação (ex.: pendente, aprovado, estornado).
         const historico = (reserva.historico ?? []).map(h => NOME_PAGAMENTO[h]);
@@ -113,16 +115,43 @@ export function criarTelaDaReserva(documento, {
     }
 
     /** Uma operação por vez; sem resposta, consulta antes de qualquer nova tentativa. */
-    async function executar(operacao, semResposta, ...argumentos) {
+    async function solicitarPagamento(metodo) {
         const atual = sessao;
         if (!atual || atual.ocupado) return;
         atual.ocupado = true;
         avisar(atual, '');
         desenhar();
         try {
-            await pedir(atual, operacao, ...argumentos);
+            const anterior = atual.reserva;
+            if (!atual.tentativa) {
+                const { data, horario, adultos, criancas } = anterior;
+                let previa;
+                try {
+                    previa = await comLimite(() => pagamento.preVerificar({ data, horario, adultos, criancas }));
+                } catch {
+                    avisar(atual, 'Não foi possível conferir o horário. Tente consultar novamente.');
+                    return;
+                }
+                if (!viva(atual) || atual.reserva !== anterior || metodoEscolhido() !== metodo || !$('aviso-ciente').checked) return;
+                if (previa?.situacao === 'indisponivel') {
+                    atual.semHorario = true;
+                    avisar(atual, RECUSAS.indisponivel);
+                    return;
+                }
+                if (previa?.situacao !== 'ok' || previa.disponivel !== true || previa.garantida !== false
+                    || JSON.stringify(previa.avisos) !== JSON.stringify(AVISOS_ANTES_DO_PAGAMENTO)) {
+                    avisar(atual, 'Não foi possível validar o horário e os avisos. Confira o pedido com o atendimento.');
+                    return;
+                }
+                atual.tentativa = { id: gerarTentativa(), cobrancasAntes: anterior.pagamento.quantidade, metodo };
+            }
+            if (atual.tentativa.metodo !== metodo) {
+                avisar(atual, 'Confira a situação antes de mudar a forma de pagamento.');
+                return;
+            }
+            await pedir(atual, 'pagar', atual.tentativa.id, { metodo, avisoCiente: true });
         } catch {
-            avisar(atual, semResposta);
+            avisar(atual, 'Não recebemos a resposta. Isso não significa que o pagamento falhou. Confira a situação antes de repetir.');
             await atualizarSituacao(atual);
         } finally {
             atual.ocupado = false;
@@ -152,15 +181,13 @@ export function criarTelaDaReserva(documento, {
         controle.addEventListener('change', () => { if (sessao) desenhar(); });
     }
     $('pagar').addEventListener('click', () => {
-        if ($('pagar').disabled) return;
+        if (!sessao || $('pagar').disabled || $('pagar').hidden) return;
         const atual = sessao;
         const { situacao, quantidade } = atual.reserva.pagamento;
         // Cada clique do visitante é uma tentativa. Repetir sem saber o resultado reaproveita a identidade,
         // para o servidor não cobrar duas vezes; só uma recusa dessa tentativa permite uma nova.
         if (atual.tentativa && situacao === 'recusado' && quantidade > atual.tentativa.cobrancasAntes) atual.tentativa = null;
-        atual.tentativa ??= { id: gerarTentativa(), cobrancasAntes: quantidade };
-        executar('pagar', 'Não recebemos a resposta. Isso não significa que o pagamento falhou. Confira a situação antes de repetir.',
-            atual.tentativa.id, { metodo: metodoEscolhido(), avisoCiente: $('aviso-ciente').checked });
+        solicitarPagamento(metodoEscolhido());
     });
     $('atualizar-situacao').addEventListener('click', () => { avisar(sessao, ''); atualizarSituacao(); });
     $('nova-reserva').addEventListener('click', () => {

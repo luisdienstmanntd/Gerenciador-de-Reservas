@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, it, expect, afterEach } from 'vitest';
+import { vi, describe, it, expect, afterEach } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
@@ -177,6 +177,7 @@ async function montar({ disponibilidade, tempoLimiteMs, pagamento = {}, aguardar
             consultarDisponibilidade: pedido => { chamadas.consultas++; return disponibilidade.consultarDisponibilidade(pedido); }
         },
         pagamento: {
+            preVerificar: pedido => provedor.preVerificar(pedido),
             iniciar: pedido => { chamadas.pagamentos++; chamadas.chaves.push(pedido.chaveIdempotencia); return provedor.iniciar(pedido); },
             consultar: chave => provedor.consultar(chave),
             pagar: (chave, tentativa, opcoes) => { chamadas.cobrancas++; chamadas.tentativas.push(tentativa); chamadas.opcoes.push(opcoes); return provedor.pagar(chave, tentativa, opcoes); }
@@ -717,8 +718,13 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
     });
 
     it('a disponibilidade pode mudar entre a pré-verificação e o pagamento: sem horário, nada é cobrado (teste 6)', async () => {
-        const t = await naPagina();
-        t.servidor.controles.ocuparPelaRecepcao(dia(2), '21:30');
+        const t = await naPagina({ pagamento: s => ({
+            async preVerificar(pedido) {
+                const previa = await s.pagamento.preVerificar(pedido);
+                s.controles.ocuparPelaRecepcao(pedido.data, pedido.horario);
+                return previa;
+            }
+        }) });
         await pagar(t);
         expect(t.chamadas.cobrancas).toBe(1);
         expect((await intencaoNoServidor(t)).pagamento.quantidade).toBe(0);
@@ -986,6 +992,61 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
     /* ---- Revisão independente do PR #23, mantida no novo fluxo ---- */
 
     const cobrancasNoServidor = async t => (await intencaoNoServidor(t)).pagamento.quantidade;
+    it('bloqueia antes do envio se a recepção já ocupou a vaga', async () => {
+        const t = await naPagina();
+        t.servidor.controles.ocuparPelaRecepcao(dia(2), '21:30');
+        await pagar(t);
+        expect(t.chamadas.tentativas).toEqual([]);
+        expect(await cobrancasNoServidor(t)).toBe(0);
+        expect(t.$('pagar').hidden).toBe(true);
+    });
+
+    it('prévia atrasada não autoriza método alterado nem cria tentativa', async () => {
+        let liberar;
+        const t = await naPagina({ pagamento: s => ({
+            preVerificar: p => new Promise(ok => { liberar = () => ok(s.pagamento.preVerificar(p)); })
+        }) });
+        await pagar(t);
+        metodo(t, 'pix');
+        liberar();
+        await passar();
+        expect(t.chamadas.tentativas).toEqual([]);
+        expect(t.$('pagar').disabled).toBe(false);
+    });
+
+    it('reconsultas preservam intenção e cobrança pendente até recusa explícita', async () => {
+        let previas = 0;
+        const t = await naPagina({ pagamento: s => ({
+            preVerificar: p => { previas++; return s.pagamento.preVerificar(p); }
+        }) });
+        const id = chave(t);
+        await pagar(t);
+        for (let i = 0; i < 3; i++) {
+            await clicar(t, 'atualizar-situacao');
+            await clicar(t, 'pagar');
+        }
+        expect([previas, t.chamadas.cobrancas, await cobrancasNoServidor(t)]).toEqual([1, 1, 1]);
+        t.servidor.controles.recusar(id);
+        await clicar(t, 'atualizar-situacao');
+        await pagar(t, 'pix');
+        expect([chave(t), previas, await cobrancasNoServidor(t)]).toEqual([id, 2, 2]);
+    });
+
+    it('confirmação não regride com duplicidade posterior nem libera nova cobrança', async () => {
+        const t = await naPagina();
+        await pagar(t);
+        const pendente = await intencaoNoServidor(t);
+        t.servidor.controles.aprovar(chave(t));
+        await clicar(t, 'atualizar-situacao');
+        t.servidor.controles.pagarEmDuplicidade(chave(t));
+        await clicar(t, 'atualizar-situacao');
+        const atual = await intencaoNoServidor(t);
+        expect(atual.ocorrencias).toContain('pagamento_duplicado');
+        expect(transicaoValida(atual, pendente)).toBe(false);
+        expect(titulo(t)).toBe('Reserva confirmada');
+        expect(t.$('pagar').disabled).toBe(true);
+    });
+
     const IDENTIDADE = /^[0-9a-f]{32}$/;
 
     it('P1: cada pagamento pedido pelo visitante tem identidade própria; repetir sem resposta usa a mesma', async () => {
@@ -1370,15 +1431,14 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
 
     describe('C02 e C04: os novos estados financeiros na tela', () => {
         const ritmo = () => { let tique = 0; return { intervaloMs: 1, agora: () => meioDia().getTime() + (tique += 10) }; };
-        const esperar = async () => { for (let i = 0; i < 8; i++) await passar(); };
+        // Aguarde a mudança observável, sem acumular 96 timers por atualização no Windows.
 
         it('C04: pagamento aprovado com a revalidação fora do ar fica registrado, sem estorno, e a tela recupera sozinha', async () => {
             const t = await naPagina(ritmo());
             await pagar(t);
             t.servidor.controles.falharRevalidacao(true);
             t.servidor.controles.aprovar(chave(t));
-            await esperar();
-            expect(titulo(t)).toBe('Pagamento aprovado, confirmando a reserva');
+            await vi.waitFor(() => expect(titulo(t)).toBe('Pagamento aprovado, confirmando a reserva'));
             expect(t.$('situacao-texto').textContent).toContain('isso não significa que o horário esteja indisponível');
             expect(t.$('situacao-texto').textContent).toContain('Não pague de novo');
             expect(t.$('res-pagamento').textContent).toBe('Cartão de crédito, aprovado');
@@ -1391,8 +1451,7 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
             expect(evento.defaultPrevented).toBe(true); // há pagamento aprovado ainda não processado
             t.servidor.controles.falharRevalidacao(false);
             t.servidor.controles.reprocessar(chave(t));
-            await esperar();
-            expect(titulo(t)).toBe('Reserva confirmada');
+            await vi.waitFor(() => expect(titulo(t)).toBe('Reserva confirmada'));
             expect(t.$('nova-reserva').hidden).toBe(false);
             expect(await livre(t)).toBe(false);
         });
@@ -1402,12 +1461,11 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
             await pagar(t);
             t.servidor.controles.falharRevalidacao(true);
             t.servidor.controles.aprovar(chave(t));
-            await esperar();
+            await vi.waitFor(() => expect(titulo(t)).toBe('Pagamento aprovado, confirmando a reserva'));
             t.servidor.controles.ocuparPelaRecepcao(dia(2), '21:30');
             t.servidor.controles.falharRevalidacao(false);
             t.servidor.controles.reprocessar(chave(t));
-            await esperar();
-            expect(titulo(t)).toBe('Pagamento aprovado, reserva não efetuada');
+            await vi.waitFor(() => expect(titulo(t)).toBe('Pagamento aprovado, reserva não efetuada'));
             expect(t.$('atendimento').hidden).toBe(false);
             expect(t.$('situacao-texto').textContent).toContain('estorno');
         });
@@ -1417,11 +1475,9 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
             await pagar(t);
             t.servidor.controles.ocuparPelaRecepcao(dia(2), '21:30');
             t.servidor.controles.aprovar(chave(t));
-            await esperar();
-            expect(titulo(t)).toBe('Pagamento aprovado, reserva não efetuada');
+            await vi.waitFor(() => expect(titulo(t)).toBe('Pagamento aprovado, reserva não efetuada'));
             t.servidor.controles.avisarCobranca(chave(t), 0, 'recusado');
-            await esperar();
-            expect(titulo(t)).toBe('Reserva não efetuada; pagamento em conferência');
+            await vi.waitFor(() => expect(titulo(t)).toBe('Reserva não efetuada; pagamento em conferência'));
             expect(t.$('aviso-operacao').textContent).toBe('');            // a resposta foi aceita, não "inválida"
             expect(t.$('res-pagamento').textContent).toBe('Cartão de crédito, recusado');
             expect(t.$('ocorrencias').textContent).toContain('voltou a outra situação');
@@ -1429,8 +1485,7 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
             expect(t.$('pagar').hidden).toBe(true);
             expect((await intencaoNoServidor(t)).estado).toBe('pago_sem_reserva');
             t.servidor.controles.avisarCobranca(chave(t), 0, 'aprovado'); // a reaprovação não cria reserva
-            await esperar();
-            expect(titulo(t)).toBe('Pagamento aprovado, reserva não efetuada');
+            await vi.waitFor(() => expect(titulo(t)).toBe('Pagamento aprovado, reserva não efetuada'));
             expect((await intencaoNoServidor(t)).estado).toBe('pago_sem_reserva');
         });
 
@@ -1438,12 +1493,10 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
             const t = await naPagina(ritmo());
             await pagar(t);
             t.servidor.controles.aprovar(chave(t));
-            await esperar();
-            expect(t.$('historico-pagamento').hidden).toBe(false);
+            await vi.waitFor(() => expect(t.$('historico-pagamento').hidden).toBe(false));
             expect(t.$('historico-pagamento').textContent).toBe('Histórico do pagamento: Pendente, Aprovado.');
             t.servidor.controles.avisarCobranca(chave(t), 0, 'estornado');
-            await esperar();
-            expect(t.$('historico-pagamento').textContent).toBe('Histórico do pagamento: Pendente, Aprovado, Estornado.');
+            await vi.waitFor(() => expect(t.$('historico-pagamento').textContent).toBe('Histórico do pagamento: Pendente, Aprovado, Estornado.'));
         });
     });
 });
@@ -1454,6 +1507,13 @@ describe('textos das novas situações financeiras (C02 e C04)', () => {
         const tela = telaDaReserva({ ...base, estado: 'pago_a_processar', pagamento: { situacao: 'aprovado' }, ocorrencias: ['revalidacao_pendente'] });
         expect(tela).toMatchObject({ titulo: 'Pagamento aprovado, confirmando a reserva', podePagar: false, semReserva: false, comAtendimento: true });
         expect(tela.texto).not.toMatch(/estorn|não está mais disponível|reserva não foi efetuada/i);
+    });
+    it.each(['antecedencia_insuficiente', 'validade_comercial'])('distingue %s de falta de vaga', causa => {
+        const tela = telaDaReserva({ estado: 'pago_sem_reserva', pagamento: { situacao: 'aprovado' },
+            ocorrencias: [causa], estorno: 'manual_pendente' });
+        expect(tela.texto).not.toMatch(/ocupado|indisponível|não está mais disponível/);
+        expect(tela.texto).toContain('Estorno integral');
+        expect(tela.podePagar).toBe(false);
     });
     it.each(['recusado', 'pendente'])('pago sem reserva que voltou a %s não diz que o pagamento está aprovado', situacao => {
         const tela = telaDaReserva({ ...base, estado: 'pago_sem_reserva', pagamento: { situacao }, ocorrencias: ['sem_disponibilidade', 'pagamento_revertido'], estorno: 'manual_pendente' });
