@@ -2,18 +2,20 @@
 -- Migration única e atômica. Não apaga, não converte e não preenche dado algum: com reserva existente ou room service, ABORTA.
 -- Nenhuma concessão nova, nenhuma função nova. G07, G11, F16, F19/F31/G10 e o ramo RS016 da F36 não mudam.
 
--- D1: travas ANTES das verificações, mantidas até o fim da transação. LOCK TABLE exige bloco de transação (fora dele a migration falha aqui).
-do $$
+-- D1: travas ANTES das verificações, mantidas até o fim da transação.
+-- O arquivo é UM ÚNICO COMANDO (bloco DO): atômico mesmo sem transação do executor, e não encerra transação externa.
+-- Não acrescentar comandos fora do bloco, BEGIN/COMMIT nem tratamento de exceção.
+do $c1_mod$
+begin
 begin
   if current_setting('transaction_isolation') <> 'read committed' then
     raise exception 'C1: a migration exige READ COMMITTED' using errcode = 'RS009';
   end if;
-end $$;
+end;
 set local lock_timeout = '5s';
-select pg_advisory_xact_lock(hashtextextended('rs:global', 0));
+perform pg_advisory_xact_lock(hashtextextended('rs:global', 0));
 lock table public.reservas, public.hospedes in access exclusive mode;
 
-do $$
 declare n_reservas bigint; n_cadastros bigint; n_rs bigint;
 begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'reservas' and column_name = 'apto_reserva') then
@@ -29,7 +31,7 @@ begin
     raise exception 'C1: pré-condição: % reserva(s), % cadastro(s) room service e % linha(s) room service; nada alterado (exige decisão do proprietário)',
       n_reservas, n_cadastros, n_rs;
   end if;
-end $$;
+end;
 
 -- Categoria (quem é o cliente) sem room service; modalidade (como é servido) obrigatória em reserva real, nula nas demais, sem padrão.
 alter table public.reservas
@@ -322,3 +324,5 @@ select
 from public.vw_reservas_detalhado d
 join public.reservas r on r.id = d.id
 group by d.data, d.ano, d.mes, d.dia_semana_num, d.dia_semana_nome;
+end
+$c1_mod$;

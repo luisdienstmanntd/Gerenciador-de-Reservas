@@ -1,7 +1,7 @@
 {
   "descricao": "Cadeia após a C1 (MOD): 42 integradas + 1 incremental. Manifestos anteriores preservados.",
   "hashConjuntoCadeia42": "f240beef54d26e47b56e00761d835cb9ee9cf1e4fb2012d11cb75496ffd959bf",
-  "hashConjuntoCadeia43": "ca372bb397cdbee8b60cc3b29a5b4a3b86b9496965f7ccec4b9396f1b2476db5",
+  "hashConjuntoCadeia43": "c7a4b32bbeb8a1a144042e17bc5979a972c00415ba3046ed345481fbad377172",
   "migrations": [
     {
       "arquivo": "20260709133321_initial_schema.sql",
@@ -173,7 +173,7 @@
     },
     {
       "arquivo": "20270101100000_c1_mod_categoria_modalidade.sql",
-      "sha256": "a570b92c6805bf25c855a6fbc9ccdfcd705dccf59e4fcb0a0e6897fe92d37fe2"
+      "sha256": "ca40d2bc2679abd7a882a6ca9ddab05adcb927631d4b712d808212e153957fa1"
     }
   ]
 }

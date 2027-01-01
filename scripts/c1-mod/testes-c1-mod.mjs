@@ -2,9 +2,10 @@
 // PostgreSQL 17 descartável (harness F4.0), dados sintéticos, sem acesso a ambiente hospedado. Sequencial.
 // Um banco-modelo com a cadeia de 42 é clonado por cenário; a migration da C1 é aplicada nos clones "novos".
 // Fail-before reproduzível: C1_MOD_SEM_MIGRATION=1 npm run test:c1-mod (falhas esperadas).
-import test, {before, after} from 'node:test';
+import test, {before, after, afterEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {readFileSync, readdirSync} from 'node:fs';
 import pg from 'pg';
 import * as H from '../pg-harness/harness.mjs';
@@ -31,6 +32,7 @@ let banco, adm, HOJE, ONTEM, FUT, FUT2, MESA;
 let nBanco = 0, nId = 1000;
 const novoId = () => uid(nId++);
 const abertos = [];
+const descartaveis = new Set(); // clones de um único teste: o contêiner tem 1 GB em memória e 60 conexões
 
 async function conexao(db, nome = db) {
     const x = new pg.Client({...H.opcoesConexao(banco, nome, {instrucaoMs: 60000, travaMs: 10000}), database: db});
@@ -38,6 +40,7 @@ async function conexao(db, nome = db) {
     await x.connect();
     x.pid = (await x.query('select pg_backend_pid() pid')).rows[0].pid;
     x.nome = nome;
+    x.banco = db;
     abertos.push(x);
     return x;
 }
@@ -57,6 +60,7 @@ async function clonar({novo = false} = {}) {
     await adm.query(`create database ${db} template modelo42`);
     const x = await conexao(db);
     x.db = db;
+    descartaveis.add(db);
     if (novo) await migrar(x);
     return x;
 }
@@ -166,6 +170,15 @@ before(async () => {
         from (select (now() at time zone 'America/Sao_Paulo')::date d) x`));
     await m.end();
 });
+async function descartarClones() {
+    for (const db of descartaveis) {
+        for (let i = abertos.length - 1; i >= 0; i--) if (abertos[i].banco === db) { try { await abertos[i].end(); } catch {} abertos.splice(i, 1); }
+        await adm.query(`drop database ${db} with (force)`);
+    }
+    descartaveis.clear();
+}
+const manter = x => { descartaveis.delete(x.db); return x; }; // banco compartilhado entre testes
+afterEach(descartarClones);
 after(async () => {
     for (const x of abertos) { try { await x.end(); } catch {} }
     if (banco) { const l = H.encerrarBanco(banco); assert.equal(l.comprovada, true); assert.equal(l.restantes, 0); }
@@ -307,9 +320,138 @@ test('D1 trava não obtida no prazo, isolamento errado e falha no fim: nada muda
     assert.deepEqual(await dados(x), antesD);
 });
 
+// ---------- atomicidade do arquivo (bloco DO único) ----------
+const psql = (db, opcoes, sql) => spawnSync('docker', ['exec', '-i', banco.contenedor, 'psql', '-X', '-U', 'postgres', '-d', db, '-q', ...opcoes, '-f', '-'], {input: sql, encoding: 'utf8', timeout: 120000});
+const resultadoPsql = r => ({aplicou: r.status === 0 && !/ERROR:/.test(r.stderr), erro: r.stderr});
+const EXECUTORES = {
+    'harness (begin; arquivo; commit)': async x => { try { await migrar(x); return {aplicou: true, erro: ''}; } catch (e) { return {aplicou: false, erro: e.message}; } },
+    'uma consulta simples, sem transação': async x => { try { await x.query(SQL_MIG()); return {aplicou: true, erro: ''}; } catch (e) { return {aplicou: false, erro: e.message}; } },
+    'psql -1 e ON_ERROR_STOP': async x => resultadoPsql(psql(x.db, ['-1', '-v', 'ON_ERROR_STOP=1'], SQL_MIG())),
+    'psql ON_ERROR_STOP, sem -1': async x => resultadoPsql(psql(x.db, ['-v', 'ON_ERROR_STOP=1'], SQL_MIG())),
+    'psql -1, sem ON_ERROR_STOP': async x => resultadoPsql(psql(x.db, ['-1'], SQL_MIG())),
+    'psql sem -1 e sem ON_ERROR_STOP': async x => resultadoPsql(psql(x.db, [], SQL_MIG())),
+};
+async function baseParaAtomicidade(x) {
+    slot = 0;
+    await hospede(x, 'externo');
+    await dia(x, FUT);
+    await linhaNova(x, {id: novoId(), data: FUT, horario: '20:00', original_base: '20:00', posicao: 9, paxs: 0, natureza: 'linha_sem_cliente'});
+}
+const semModalidade = d => ({...d, reservas: d.reservas.map(({modalidade, ...r}) => r)});
+let referencia; // catálogo de um banco migrado com sucesso
+const catalogoMigrado = async () => referencia ??= await catalogo(await clonar({novo: true}));
+const intocado = async (x, antesC, antesD, msg) => { assert.deepEqual(await catalogo(x), antesC, `catálogo: ${msg}`); assert.deepEqual(await dados(x), antesD, `dados: ${msg}`); };
+
+test('Forma: o arquivo é um único bloco DO, sem controle de transação nem tratamento de exceção no nível do bloco', () => {
+    const sql = readFileSync(new URL(NOVAS[0], DIR), 'utf8');
+    const codigo = sql.replace(/--.*$/gm, '').trim();
+    assert.equal(temTransacaoPropria(sql), false);
+    assert.ok(codigo.startsWith('do $c1_mod$') && codigo.endsWith('$c1_mod$;'));
+    assert.equal(codigo.split('$c1_mod$').length, 3);
+    assert.doesNotMatch(codigo, /\b(commit|rollback|savepoint|start\s+transaction|begin\s*;|begin\s+(isolation|transaction|work))\b/i);
+    assert.doesNotMatch(sql.slice(0, sql.indexOf('-- F02')), /\bexception\s+when\b/i, 'travas e pré-condições não capturam erro');
+});
+
+const BASES = {
+    'base limpa': {semente: async () => {}, aplica: true},
+    'reserva real existente': {semente: async x => { await linhaNova(x, base({hospede_id: await hospede(x)})); }, aplica: false},
+    'room service existente': {semente: async x => { await hospede(x, 'roomservice'); }, aplica: false},
+};
+for (const [nomeBase, {semente, aplica}] of Object.entries(BASES)) {
+    for (const [nomeExecutor, executar] of Object.entries(EXECUTORES)) {
+        test(`Atomicidade: ${nomeBase} × ${nomeExecutor}`, async () => {
+            const x = await clonar();
+            await baseParaAtomicidade(x);
+            await semente(x);
+            const antesC = await catalogo(x), antesD = await dados(x);
+            const r = await executar(x);
+            if (aplica) {
+                assert.equal(r.aplicou, true, r.erro);
+                assert.deepEqual(await catalogo(x), await catalogoMigrado());
+                assert.notDeepEqual(await catalogo(x), antesC);
+                assert.deepEqual(semModalidade(await dados(x)), antesD);
+            } else {
+                assert.match(r.erro, /C1: pré-condição/);
+                await intocado(x, antesC, antesD, nomeExecutor);
+            }
+        });
+    }
+}
+
+test('Falha injetada em cada etapa do catálogo e antes do fim do bloco: nada muda, com e sem transação', async () => {
+    const sql = readFileSync(new URL(NOVAS[0], DIR), 'utf8');
+    const pontos = [...sql.matchAll(/^(alter table|create or replace (function|trigger|view)) .*$|^end\n\$c1_mod\$;/gm)].map(m => m.index);
+    assert.equal(pontos.length, 10, 'duas tabelas, cinco funções, um gatilho, uma vista e o fim do bloco');
+    const x = await clonar();
+    await baseParaAtomicidade(x);
+    const antesC = await catalogo(x), antesD = await dados(x);
+    for (const [i, p] of pontos.entries()) {
+        const comFalha = `${sql.slice(0, p)}raise exception 'falha injetada ${i}';\n${sql.slice(p)}`;
+        const marca = new RegExp(`falha injetada ${i}`);
+        await assert.rejects(x.query(comFalha), marca);
+        await intocado(x, antesC, antesD, `ponto ${i}, consulta simples`);
+        assert.match(psql(x.db, [], comFalha).stderr, marca);
+        await intocado(x, antesC, antesD, `ponto ${i}, psql sem parada no erro`);
+    }
+});
+
+test('Falha real do catálogo no meio da migration (restrição já existente com o nome novo): nada muda', async () => {
+    const x = await clonar();
+    await baseParaAtomicidade(x);
+    await x.query('alter table public.reservas add constraint reservas_modalidade_dominio_check check (true)');
+    const antesC = await catalogo(x), antesD = await dados(x);
+    await assert.rejects(x.query(SQL_MIG()), {code: '42710'});
+    await intocado(x, antesC, antesD, 'objeto duplicado');
+});
+
+test('Transação externa: a migration não a encerra; rollback externo desfaz tudo', async () => {
+    const x = await clonar(), obs = await conexao(x.db, 'obs-externa');
+    await baseParaAtomicidade(x);
+    const antesC = await catalogo(x), antesD = await dados(x);
+    // sucesso seguido de falha posterior do executor
+    await x.query('begin');
+    const txid = (await um(x, 'select pg_current_xact_id()::text t')).t;
+    await x.query('create table public.marca_externa(i int)');
+    await x.query(SQL_MIG());
+    assert.equal((await um(x, 'select pg_current_xact_id()::text t')).t, txid, 'mesma transação depois do bloco');
+    assert.equal((await um(obs, `select to_regclass('public.marca_externa') r`)).r, null, 'nada confirmado antes do commit externo');
+    assert.equal((await um(obs, `select count(*)::int n from information_schema.columns where table_name='reservas' and column_name='modalidade'`)).n, 0);
+    await assert.rejects(x.query('select 1/0'), {code: '22012'});
+    await x.query('rollback');
+    assert.equal((await um(x, `select to_regclass('public.marca_externa') r`)).r, null);
+    await intocado(x, antesC, antesD, 'rollback externo');
+    // falha dentro da migration: a transação externa fica abortada e o COMMIT vira ROLLBACK
+    await hospede(x, 'roomservice');
+    const antesC2 = await catalogo(x), antesD2 = await dados(x);
+    await x.query('begin');
+    await x.query('create table public.marca_externa(i int)');
+    await assert.rejects(x.query(SQL_MIG()), /C1: pré-condição/);
+    await assert.rejects(x.query('select 1'), {code: '25P02'});
+    assert.equal((await x.query('commit')).command, 'ROLLBACK');
+    assert.equal((await um(x, `select to_regclass('public.marca_externa') r`)).r, null);
+    await intocado(x, antesC2, antesD2, 'falha dentro de transação externa');
+});
+
+test('Concorrência com o arquivo executado sozinho: espera a escrita em curso, reconfirma e aborta', async () => {
+    const x = await clonar(), w = await conexao(x.db, 'escritor-solo'), obs = await conexao(x.db, 'obs-solo');
+    const antesC = await catalogo(x);
+    await w.query('begin');
+    await w.query(`select set_config('request.jwt.claim.sub', $1, true)`, [U.ger]);
+    const op = novoId();
+    await w.query(`insert into public.hospedes(id,nome,tipo,ultima_operacao_id) values ($1,'Concorrente','roomservice',$2)`, [novoId(), op]);
+    await w.query(`select aud_interno.registrar_auditoria($1,'HOSPEDE',null)`, [op]);
+    const m = H.liquidar(x.query(SQL_MIG()));
+    await H.esperarBloqueio(obs, x, m);
+    await w.query('commit');
+    await m.p;
+    assert.equal(m.ok, false);
+    assert.match(m.erro.message, /1 cadastro\(s\) room service/);
+    assert.deepEqual(await catalogo(x), antesC);
+});
+
 // ---------- comportamento novo ----------
 let n; // banco novo compartilhado pelos cenários de comportamento
-const novoBanco = async () => n ??= await clonar({novo: true});
+const novoBanco = async () => n ??= manter(await clonar({novo: true}));
 let diaSeq = 50;
 async function novoDia(x) { slot = 0; return dia(x, await diaN(diaSeq++)); }
 
@@ -366,6 +508,52 @@ test('REL-AC-53 categoria, modalidade e derivada de reserva existente não são 
     await editar(x, rs, 'hospede_id = $2', [outro]);
     assert.deepEqual([(await linha(x, rs)).tipo_cliente, (await linha(x, rs)).modalidade, (await linha(x, rs)).fora_grade_roomservice],
         ['cortesia', 'room_service', true], 'troca de titular recaptura a categoria e mantém a modalidade');
+});
+
+test('Categoria na troca de titular: recaptura do novo cadastro, valor arbitrário descartado, modalidade preservada e auditada', async () => {
+    const x = await clonar({novo: true});
+    const d = await dia(x, await diaN(70));
+    slot = 0;
+    const a = await hospede(x, 'hospede'), b = await hospede(x, 'externo'), c = await hospede(x, 'passante');
+    const salao = await reserva(x, {data: d, hospede_id: a}), rs = await reserva(x, {data: d, hospede_id: a, modalidade: 'room_service'});
+    const estado = async id => { const l = await linha(x, id); return [l.hospede_id, l.tipo_cliente, l.modalidade, l.fora_grade_roomservice]; };
+    for (const [id, modalidade, fora] of [[salao, 'salao', false], [rs, 'room_service', true]]) {
+        await editar(x, id, 'hospede_id = $2', [b]);
+        assert.deepEqual(await estado(id), [b, 'externo', modalidade, fora], 'recaptura legítima');
+        await editar(x, id, 'hospede_id = $2, tipo_cliente = $3', [c, 'cortesia']);
+        assert.deepEqual(await estado(id), [c, 'passante', modalidade, fora], 'categoria arbitrária descartada');
+        await editar(x, id, 'hospede_id = $2, tipo_cliente = null', [a]);
+        assert.deepEqual(await estado(id), [a, 'hospede', modalidade, fora], 'anulação descartada');
+        const antes = await dados(x);
+        await assert.rejects(editar(x, id, 'hospede_id = $2, modalidade = $3', [b, modalidade === 'salao' ? 'room_service' : 'salao']), {code: 'RS006'});
+        await assert.rejects(editar(x, id, 'tipo_cliente = null'), {code: 'RS006'});
+        assert.deepEqual(await dados(x), antes);
+    }
+    const log = await q(x, `select l.acao, l.usuario_id, l.dados_antes ->> 'tipo_cliente' a, l.dados_depois ->> 'tipo_cliente' d, l.dados_antes ->> 'hospede_id' ha,
+        l.dados_depois ->> 'hospede_id' hd, l.dados_depois ->> 'modalidade' m from public.reservas_log l where l.reserva_id = $1 and l.acao = 'EDITAR' order by l.criado_em`, [salao]);
+    assert.deepEqual(log.map(e => [e.a, e.d, e.ha, e.hd, e.m]),
+        [['hospede', 'externo', a, b, 'salao'], ['externo', 'passante', b, c, 'salao'], ['passante', 'hospede', c, a, 'salao']]);
+    assert.ok(log.every(e => e.usuario_id === U.ger), 'autor registrado');
+});
+
+test('Categoria na troca de titular: V02 acompanha a recaptura no salão; cadastro editado sozinho não altera o histórico', async () => {
+    const x = await clonar({novo: true});
+    const data = await diaN(71);
+    const d = await dia(x, data);
+    slot = 0;
+    const a = await hospede(x, 'hospede'), b = await hospede(x, 'externo');
+    const salao = await reserva(x, {data: d, hospede_id: a}), rs = await reserva(x, {data: d, hospede_id: a, modalidade: 'room_service'});
+    const indicadores = async () => { const v = (await q(x, V02, [[data]]))[0].r; return [v.total_reservas, v.qtd_hospede, v.qtd_externo, v.qtd_passante, v.qtd_cortesia, v.qtd_roomservice]; };
+    assert.deepEqual(await indicadores(), [2, 1, 0, 0, 0, 1]);
+    await editar(x, salao, 'hospede_id = $2, tipo_cliente = $3', [b, 'cortesia']);
+    assert.deepEqual(await indicadores(), [2, 0, 1, 0, 0, 1], 'conta a categoria recapturada, não a informada');
+    await editar(x, rs, 'hospede_id = $2', [b]);
+    assert.deepEqual(await indicadores(), [2, 0, 1, 0, 0, 1], 'room service continua só em qtd_roomservice');
+    const antes = await indicadores();
+    for (const [h, tipo] of [[b, 'passante'], [a, 'cortesia']])
+        await semear(x, op => [[`update public.hospedes set tipo = $2, ultima_operacao_id = $3 where id = $1`, [h, tipo, op]]], 'HOSPEDE');
+    assert.deepEqual(await indicadores(), antes);
+    assert.equal((await linha(x, salao)).tipo_cliente, 'externo');
 });
 
 test('D6 modalidade ausente ou inválida é recusada; fora de reserva real, qualquer valor é recusado', async () => {
@@ -511,7 +699,7 @@ async function cenario(x, antigo) {
 }
 let par;
 const pares = () => par ??= (async () => {
-    const antes = await clonar(), depois = await clonar({novo: true});
+    const antes = manter(await clonar()), depois = manter(await clonar({novo: true}));
     await cenario(antes, true);
     await cenario(depois, false);
     return {antes, depois};
