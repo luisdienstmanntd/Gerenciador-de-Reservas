@@ -1463,3 +1463,9 @@ O proprietário ratificou a consulta somente leitura dos SQL históricos exclusi
 - Arquivos afetados: `docs/C2-plano.md`, checkpoint, `IA_ESTADO.md`, `productlog.md`, `docs/PIL-00-caminho-critico.md`, `docs/PILOTO-E-EVOLUCAO.md`. Relacionados: PL-2027-01-01-057 (C1 integrada pelo PR #58).
 - Somente documentos; nada implementado ou executado. Decisões D1–D9 pendentes; LAB-INT-01 não disponível à sessão.
 - Próxima ação: auditoria e autorização expressa do proprietário.
+
+## PL-2027-01-01-059 — C2: revisão 2 do plano, com as ressalvas da auditoria
+- Data: 2027-01-01. Status: aguardando nova auditoria. Tipo: planejamento. Solicitado por: proprietário. Responsável: Claude.
+- Arquivos afetados: `docs/C2-plano.md`, checkpoint, `IA_ESTADO.md`, `productlog.md`. Relacionados: PL-2027-01-01-058.
+- Somente documentos; nada implementado ou executado. Decisões D1–D12 pendentes; LAB-INT-01 não verificado.
+- Próxima ação: auditoria e autorização expressa do proprietário.

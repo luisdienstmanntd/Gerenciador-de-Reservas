@@ -187,7 +187,7 @@ O servidor simulado **não** é apropriado para produção. A API real deve ter:
 
 ## 14. Decisões pendentes
 
-**Atuais (2027-01-01):** D1–D9 do [plano da C2](docs/C2-plano.md) §9; E-01 (Power BI) aberta; E-09 antes de qualquer dado real; demais pendências do piloto em `docs/PIL-00-caminho-critico.md` §10. Abaixo, registro anterior.
+**Atuais (2027-01-01):** D1–D12 do [plano da C2](docs/C2-plano.md) §9; E-01 (Power BI) aberta; E-09 antes de qualquer dado real; demais pendências do piloto em `docs/PIL-00-caminho-critico.md` §10. Abaixo, registro anterior.
 
 Pendências da S2.1 (EEP §10 e `docs/S2.1-relatorio.md` §8): resolvidas E-02..E-05, E-10..E-12, R-04, R-05 e a arquitetura E; **abertas, com fase-limite/responsável/critério em EEP §10:** Power BI (E-01), agendador (E-06), mecanismo de auditoria (E-07, bloqueia implementar escritas), perfis (E-08), retenção (E-09), dados legados (E-13, só se houver decisão de migrar; **não autorizada**), Realtime (E-14), credenciais privilegiadas (E-15), `pg_locks` (E-16). Nenhuma impede reconstruir as 20 migrations. Demais itens históricos:
 
@@ -204,7 +204,7 @@ Política de retenção do log; retomada seletiva do Log v4 e granularidade do r
 
 **Prioridade comercial reconciliada em 31/12/2026.** [Fila do piloto e pedidos durante o uso](docs/PILOTO-E-EVOLUCAO.md) e [caminho crítico proposto PIL-00](docs/PIL-00-caminho-critico.md). #52 integrado em `6f9cd86c416eb41c7e5e429439ebc756704db328`; #53 integrado em `4b5ae5c8919faaf5ba576060dae9fe331eb6c45e`. PR #54 documental ainda exige autorização no SHA atualizado e CI. Os roteiros abaixo são históricos quanto à ordem. F5a antes do fluxo público integrado; F2.5/F6 antes da API externa; E-09 antes de dado real. Paralelismo e todas as fatias requerem autorização específica.
 
-**Atual (2027-01-01):** auditoria do [plano da C2](docs/C2-plano.md) e autorização expressa antes de qualquer implementação ([checkpoint](docs/checkpoints/CP-C2-CLAUDE-20270101.md)).
+**Atual (2027-01-01):** nova auditoria da revisão 2 do [plano da C2](docs/C2-plano.md) e autorização expressa antes de qualquer implementação ([checkpoint](docs/checkpoints/CP-C2-CLAUDE-20270101.md)).
 
 0. (ChatGPT, PR #54) Aguardar CI do head atualizado e autorização expressa para merge documental. Depois, decidir pendências da MOD (RS016, E-01/V02/BI) e obter autorização específica para C1. Não iniciar MOD, FF2, C2 ou outra etapa automaticamente. Relatório REL-02 preservado em `docs/REL-02-relatorio.md`.
 0b. (registro anterior) (Claude, PR draft da S2.5) Aguardar a auditoria independente do ChatGPT e nova autorização expressa do proprietário. Decisões pendentes em `docs/S2.5-relatorio.md` §8 (legado de notificação, leitura do financeiro L-11, CHECK de room service, E-01, lacunas, ratificação de 23 divergências, primeira fatia). Não iniciar funções de negócio, S2.6 ou posteriores.
