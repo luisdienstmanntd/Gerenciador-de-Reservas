@@ -94,3 +94,42 @@ test('colar e corrigir DDI sem máscara brasileira', () => {
         expect(doc.querySelector('#pais-telefone').textContent).toContain(numero);
     }
 });
+
+test('V1 mantém a mesma intenção e não reabre checkout durante a conciliação', async () => {
+    const pendente = structuredClone(ex.inicio);
+    pendente.intencao.pagamento = { situacao: 'pendente', metodo: 'pix', quantidade: 1 };
+    pendente.intencao.historico = ['pendente'];
+    const fim = structuredClone(ex.consulta);
+    fim.intencao.id = ex.inicio.intencao.id;
+    const s = simular(ex.regras, ex.inicio, ex.previa, ex.checkout, pendente, pendente, ex.consulta, fim, pendente);
+    const p = s.pagamento;
+    await s.disponibilidade.obterRegras();
+    await p.iniciar(iniciar);
+    await p.preVerificar(ex.pedido);
+    await p.pagar(...pagar);
+    expect(await p.consultar(chave)).toEqual(pendente);
+    expect(await p.consultar(chave)).toEqual(pendente);
+    expect(await p.pagar(chave, 'outra-tentativa', ex.pagamento)).toEqual({situacao:'nao_permitido'});
+    await expect(p.consultar(chave)).rejects.toThrow();
+    expect(await p.consultar(chave)).toEqual(fim);
+    await expect(p.consultar(chave)).rejects.toThrow('resposta_antiga');
+    expect(s.transporte.mock.calls.filter(([url]) => url.endsWith('/pagamentos'))).toHaveLength(1);
+});
+
+test('V1 distingue seleção de método da cobrança e rejeita seleção divergente', async () => {
+    const resposta = metodo => {
+        const r = structuredClone(ex.checkout);
+        r.intencao.pagamento.metodo = metodo;
+        return r;
+    };
+    for (const metodo of [null, 'pix']) {
+        const s = simular(ex.regras, ex.inicio, resposta(metodo));
+        await s.disponibilidade.obterRegras();
+        await s.pagamento.iniciar(iniciar);
+        expect((await s.pagamento.pagar(...pagar)).intencao.pagamento).toEqual(ex.inicio.intencao.pagamento);
+    }
+    const s = simular(ex.regras, ex.inicio, resposta('cartao_credito'));
+    await s.disponibilidade.obterRegras();
+    await s.pagamento.iniciar(iniciar);
+    await expect(s.pagamento.pagar(...pagar)).rejects.toThrow();
+});

@@ -37,7 +37,8 @@ function conferirIntencao(r, esperado, metodo) {
     exigir(typeof r.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(r.id) && Array.isArray(r.historico));
     exigir(['adultos','criancas','valorCentavos'].every(c => Number.isSafeInteger(r[c])) &&
         Number.isSafeInteger(r.pagamento.quantidade));
-    // No exemplo do checkout, método escolhido com zero cobranças não é um pagamento.
+    // A escolha pertence à tentativa. Preserve o JSON de origem e normalize
+    // somente a visão local do checkout quando ainda não há cobrança.
     const p = r.pagamento;
     if (metodo && p.situacao === 'nenhum' && p.metodo === metodo && p.quantidade === 0)
         r = { ...r, pagamento: { ...p, metodo: null } };
@@ -149,6 +150,12 @@ export function criarAdaptadorV1({ transporte, destinos = [], limiteMs = 8000 })
                 exigir(metodos.includes(metodo) && avisoCiente === true);
                 const id = JSON.stringify([chave, tentativa]);
                 const envio = tentativas.get(id);
+                const atual = intencoes.get(chave);
+                // Uma consulta pode ter encerrado a intenção desde o clique.
+                if (atual && (atual.estado !== 'aberta' ||
+                    !['nenhum', 'recusado'].includes(atual.pagamento.situacao))) {
+                    return { situacao: 'nao_permitido' };
+                }
                 exigir(!envio || envio.metodo === metodo, 'tentativa_divergente');
                 if (envio?.pendente) return envio.pendente;
                 const pendente = operacao('intencoes/atual/pagamentos', chave, {tentativa, metodo, avisoCiente},
