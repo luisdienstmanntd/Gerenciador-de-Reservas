@@ -37,14 +37,16 @@
         </div>
 
         <div id="fluxo" hidden>
-        <ol class="etapas">
+        <ol class="etapas" aria-label="Etapas da reserva">
             <li id="marcador-mesa">Sua mesa</li>
             <li id="marcador-dados">Seus dados</li>
             <li id="marcador-revisao">Revisão</li>
+            <li>Pagamento</li>
         </ol>
 
         <form id="etapa-mesa" novalidate autocomplete="off">
             <h2 id="titulo-mesa" tabindex="-1">Sua mesa</h2>
+            <p class="entrada-sinal">Sinal de <strong id="sinal-inicial"></strong> por reserva.</p>
             <div class="campo">
                 <label for="data">Data</label>
                 <input id="data" type="date">
@@ -63,8 +65,9 @@
             <div class="acoes"><button class="botao botao-cheio" id="continuar" type="button" disabled>Continuar</button></div>
         </form>
 
-        <form id="etapa-dados" novalidate autocomplete="off" hidden>
+        <form id="etapa-dados" aria-describedby="privacidade-inicial" novalidate autocomplete="off" hidden>
             <h2 id="titulo-dados" tabindex="-1">Seus dados</h2>
+            <p class="dica privacidade" id="privacidade-inicial"><strong>Use apenas dados fictícios.</strong> A política de privacidade está em aprovação.</p>
             <div class="campo">
                 <label for="nomeCompleto">Nome completo</label>
                 <input id="nomeCompleto" type="text" maxlength="120" aria-describedby="erro-nomeCompleto">
@@ -124,7 +127,8 @@
         </div>
 
         <section id="acompanhamento" aria-labelledby="titulo-acompanhamento" hidden>
-            <h2 id="titulo-acompanhamento" tabindex="-1"></h2>
+            <p class="fase" id="fase"></p>
+            <h2 aria-describedby="fase" id="titulo-acompanhamento" tabindex="-1"></h2>
             <p class="situacao" id="situacao-texto" role="status"></p>
             <ul class="ocorrencias" id="ocorrencias"></ul>
             <p class="dica" id="historico-pagamento" hidden></p>
@@ -153,8 +157,8 @@
             <button class="botao botao-linha" id="reabrir-checkout" type="button" hidden>Retomar simulação</button>
             <p class="mensagem" id="aviso-operacao" role="status"></p>
             <div class="acoes">
-                <button class="botao botao-linha" id="atualizar-situacao" type="button">Atualizar situação</button>
                 <button class="botao botao-cheio" id="pagar" type="button" disabled>Pagar o sinal</button>
+                <button class="botao botao-linha" id="atualizar-situacao" type="button">Atualizar situação</button>
             </div>
             <div class="acoes"><button class="botao botao-linha" id="nova-reserva" type="button" hidden>Fazer outra reserva</button></div>
         </section>

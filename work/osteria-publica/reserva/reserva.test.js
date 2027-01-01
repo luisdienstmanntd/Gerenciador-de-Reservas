@@ -573,6 +573,50 @@ describe('pagamento sem reserva temporária na tela (RO-13)', () => {
     const pagar = async (t, forma = 'cartao_credito') => { ciente(t); metodo(t, forma); await clicar(t, 'pagar'); };
     const intencaoNoServidor = async t => (await t.servidor.pagamento.consultar(chave(t))).intencao;
 
+    it('VIS-06 apresenta o sinal das regras antes dos dados e na revisão', async () => {
+        const fonte = simulado();
+        const regras = await fonte.obterRegras();
+        const t = await montar({ disponibilidade: { ...fonte, obterRegras: async () => ({ ...regras, sinalCentavos: 13550 }) } });
+        expect(t.$('etapa-mesa').contains(t.$('sinal-inicial'))).toBe(true);
+        expect(t.$('sinal-inicial').textContent.replace(/\s/g, ' ')).toBe('R$ 135,50');
+        await t.ateRevisao();
+        expect(t.$('sinal').textContent).toBe(t.$('sinal-inicial').textContent);
+    });
+
+    it('VIS-07 e VIS-11 mostram escolha, orientação provisória e progresso', async () => {
+        const t = await montar();
+        await t.buscar();
+        t.radio('21:30').click();
+        expect(t.$('mensagem').textContent).toContain('21:30');
+        t.$('continuar').click();
+        expect(t.$('marcador-dados').getAttribute('aria-current')).toBe('step');
+        const aviso = t.$('privacidade-inicial');
+        expect(aviso.textContent).toMatch(/dados fictícios.*em aprovação/);
+        expect(aviso.compareDocumentPosition(t.$('nomeCompleto')) & t.janela.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('VIS-10 e VIS-12 destacam pagamento e depois acompanhamento', async () => {
+        const t = await naPagina();
+        expect(t.$('fase').textContent).toContain('4 de 4');
+        expect(t.$('atualizar-situacao').hidden).toBe(true);
+        await pagar(t);
+        expect(t.$('fase').textContent).toContain('Acompanhamento');
+        expect(t.$('atualizar-situacao').hidden).toBe(false);
+        expect(t.$('pagar').hidden).toBe(true);
+    });
+
+    it('VIS-04 separa registro, crédito e conciliação sem prometer nova devolução', () => {
+        const base = { estado: 'pago_sem_reserva', pagamento: { situacao: 'estornado' },
+            ocorrencias: ['sem_disponibilidade', 'pagamento_duplicado'], estorno: 'registrado' };
+        const tela = telaDaReserva(base);
+        expect(tela.titulo).toContain('Estorno registrado');
+        expect(tela.texto).toContain('não confirma que o crédito');
+        expect(tela.texto).not.toMatch(/será estornado|fará a devolução/);
+        expect(tela.ocorrencias[0]).not.toContain('Pendente');
+        expect(tela.ocorrencias[1]).toContain('Pendente de conciliação');
+        expect(telaDaReserva({ ...base, pagamento: { situacao: 'aprovado' }, estorno: 'manual_pendente' }).texto).toContain('ainda está pendente');
+    });
+
     it('depois da revisão há pagamento, não mesa separada: sem prazo e sem alterar a disponibilidade', async () => {
         const t = await naPagina();
         expect([titulo(t), t.$('pagamento-form').hidden, t.$('pagar').disabled]).toEqual(['Pagamento do sinal', false, true]);

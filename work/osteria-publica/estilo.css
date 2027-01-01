@@ -151,7 +151,7 @@ html { scroll-padding-top:7rem; }
 /* o traço começa escondido (deslocado além do comprimento) para a ponta arredondada não aparecer antes */
 @keyframes escrever { from { stroke-dashoffset: 1.2; visibility: hidden; } 1% { visibility: visible; } }
 @media (max-width: 359px) {
-    .abertura-cena { height: 45svh; }
+    .abertura-cena { height: 40svh; }
     .topo { padding-inline: .6rem; }
     .topo-marca img { width: 92px; }
 }

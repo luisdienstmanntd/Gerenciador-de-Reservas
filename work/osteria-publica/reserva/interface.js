@@ -115,7 +115,9 @@ export async function iniciarReserva(documento, {
 
         const mensagem = mensagemDaConsulta(estado.consulta, regras);
         const perdido = estado.aviso === 'horario_perdido' && !estado.horario;
-        $('mensagem').textContent = perdido ? `O horário escolhido deixou de estar disponível. ${mensagem.texto}` : mensagem.texto;
+        $('mensagem').textContent = estado.horario && estado.consulta.status === 'pronta'
+            ? 'Horário selecionado às ' + estado.horario + '.'
+            : perdido ? `O horário escolhido deixou de estar disponível. ${mensagem.texto}` : mensagem.texto;
         $('mensagem').dataset.tipo = perdido ? 'aviso' : mensagem.tipo;
         $('manual').hidden = mensagem.tipo !== 'manual';
         $('consultar').disabled = estado.consulta.status === 'carregando';
@@ -232,7 +234,9 @@ export async function iniciarReserva(documento, {
 
     $('data').min = regras.dataMinima;
     $('data').max = regras.dataMaxima;
-    $('sinal').textContent = moeda(regras.sinalCentavos);
+    const sinal = moeda(regras.sinalCentavos);
+    $('sinal-inicial').textContent = sinal;
+    $('sinal').textContent = sinal;
     $('avisos-revisao').replaceChildren(...AVISOS_ANTES_DO_PAGAMENTO.map(texto => Object.assign(documento.createElement('li'), { textContent: texto })));
 
     for (const evento of ['input', 'change']) {

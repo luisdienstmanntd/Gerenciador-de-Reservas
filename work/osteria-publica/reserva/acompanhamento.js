@@ -3,6 +3,7 @@
  * A situação da intenção e a do pagamento são independentes e aparecem separadas.
  * Nada aqui fala em prazo, contagem regressiva, mesa separada ou expiração: nada é retido.
  */
+import { MOTIVOS_SEM_RESERVA } from './validacao.js';
 import { ORIENTACAO_ATENDIMENTO } from '../../../js/core/contratoReservaPublica.js';
 
 const OCORRENCIAS = {
@@ -22,8 +23,8 @@ const OCORRENCIAS = {
 /** Quem concilia é o servidor, não esta página: a tela só mostra o que ele informa. */
 const CONCILIACAO = ' Na versão real, a conferência dos pagamentos continua no servidor da casa, mesmo com esta página fechada.';
 const ESTORNO = {
-    manual_pendente: ' Estorno integral: o atendimento fará a devolução manualmente (simulado nesta demonstração).',
-    registrado: ' Estorno integral registrado (simulado nesta demonstração).'
+    manual_pendente: ' Estorno integral: o atendimento fará a devolução manualmente (simulado nesta demonstração). O registro do estorno ainda está pendente.',
+    registrado: 'Estorno integral registrado (simulado nesta demonstração). O registro não confirma que o crédito já está disponível na sua conta.'
 };
 export const NOME_PAGAMENTO = Object.freeze({
     nenhum: 'Ainda não iniciado', pendente: 'Pendente', aprovado: 'Aprovado', recusado: 'Recusado', estornado: 'Estornado'
@@ -31,9 +32,11 @@ export const NOME_PAGAMENTO = Object.freeze({
 export const NOME_METODO = Object.freeze({ cartao_credito: 'Cartão de crédito', pix: 'PIX' });
 
 export function telaDaReserva({ estado, pagamento: { situacao }, ocorrencias, estorno }) {
+    const registrado = estorno === 'registrado';
     const base = {
         podePagar: false, pendente: false, semReserva: false, comAtendimento: false,
-        ocorrencias: ocorrencias.map(m => `${OCORRENCIAS[m] ?? 'Há uma ocorrência financeira.'} Pendente de conciliação; não há estorno automático.`)
+        ocorrencias: ocorrencias.map(m => registrado && MOTIVOS_SEM_RESERVA.includes(m)
+            ? OCORRENCIAS[m] : `${OCORRENCIAS[m] ?? 'Há uma ocorrência financeira.'} Pendente de conciliação; não há estorno automático.`)
     };
     const aprovadoOuEstornado = ['aprovado', 'estornado'].includes(situacao);
     if (estado === 'confirmada') {
@@ -54,6 +57,11 @@ export function telaDaReserva({ estado, pagamento: { situacao }, ocorrencias, es
     if (estado === 'pago_sem_reserva') {
         // pago_sem_disponibilidade é a ocorrência RO-13 apenas para sem_disponibilidade.
         const causa = ocorrencias.find(m => ['antecedencia_insuficiente', 'validade_comercial'].includes(m));
+        if (registrado) return {
+            ...base, semReserva: true, comAtendimento: true,
+            titulo: 'Reserva não efetuada · Estorno registrado',
+            texto: ESTORNO.registrado + ' Em caso de dúvida, fale com o atendimento.'
+        };
         if (causa) return {
             ...base, semReserva: true, comAtendimento: true,
             titulo: 'Reserva não efetuada',
